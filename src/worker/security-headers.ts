@@ -7,10 +7,10 @@ import { POSTHOG_CONFIGURED, RDYRCT_SITE } from "../shared/site";
 import type { Env } from "./env";
 import { turnstileMode } from "./turnstile";
 
-const POSTHOG = POSTHOG_CONFIGURED ? "https://*.posthog.com" : "";
+const POSTHOG = ""; // telemetry removed in this fork
 const SENTRY =
   "https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://*.ingest.us.sentry.io";
-const STATS = RDYRCT_SITE ? "https://stats.brnr.dev" : "";
+const STATS = ""; // author telemetry removed in this fork
 /** The only remote images: each directory wants its own badge. rdyrct.com only. */
 const FAZIER = RDYRCT_SITE ? "https://fazier.com" : "";
 const PEERPUSH = RDYRCT_SITE ? "https://peerpush.com" : "";
