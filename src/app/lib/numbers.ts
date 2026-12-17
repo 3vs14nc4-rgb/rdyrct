@@ -1,7 +1,7 @@
 // No grouping separator: `toLocaleString()` takes the browser's locale, so one page said
 // 1,234 and 1.234 and a dot means "thousands" to one reader and "decimal" to the next.
 // One decimal place, so 8412 is 8.4k rather than 8k.
-const NUMBER = new Intl.NumberFormat("en-US", {
+const NUMBER = new Intl.NumberFormat("pt-BR", {
   notation: "compact",
   compactDisplay: "short",
   maximumFractionDigits: 1,
@@ -12,7 +12,7 @@ export function formatNumber(value: number): string {
   return NUMBER.format(value).replace("K", "k");
 }
 
-const WHOLE = new Intl.NumberFormat("en-US", {
+const WHOLE = new Intl.NumberFormat("pt-BR", {
   notation: "compact",
   compactDisplay: "short",
   maximumFractionDigits: 0,

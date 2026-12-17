@@ -239,7 +239,7 @@ function OrgRows({
 
 function deleteHint(links: number | undefined, domains: number): string {
   if (links === undefined) return "Its links and domains stop working at once.";
-  const linkPart = links === 1 ? "1 link" : `${links.toLocaleString("en-US")} links`;
+  const linkPart = links === 1 ? "1 link" : `${links.toLocaleString("pt-BR")} links`;
   if (domains === 0) return `Its ${linkPart} stop working at once.`;
   return `Its ${linkPart} and ${domains === 1 ? "1 domain" : `${domains} domains`} stop working at once.`;
 }

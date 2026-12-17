@@ -21,15 +21,15 @@ export function clickUsageLevel(clicks: number, limit: number): ClickUsageLevel 
   return "under";
 }
 
-const EXACT = new Intl.NumberFormat("en-US");
+const EXACT = new Intl.NumberFormat("pt-BR");
 
 /** Exact, since the app's compact 4.1k is too coarse near the cap. */
 export function exactCount(n: number): string {
   return EXACT.format(n);
 }
 
-const MONTH = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" });
-const DAY = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+const MONTH = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" });
+const DAY = new Intl.DateTimeFormat("pt-BR", { month: "long", day: "numeric", timeZone: "UTC" });
 
 export function monthName(ms: number): string {
   return MONTH.format(ms);

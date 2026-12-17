@@ -5,7 +5,7 @@ import { StableLabel } from "../../ui/stable-label";
 import { OverflowTip } from "@/app/ui/overflow-tip";
 import { Tooltip } from "@/app/ui/tooltip";
 
-const COUNT = new Intl.NumberFormat("en-US");
+const COUNT = new Intl.NumberFormat("pt-BR");
 
 export const fullNumber = (n: number) => COUNT.format(n);
 

@@ -356,13 +356,13 @@ function DeltaBadge({ pct }: { pct: number }) {
   return (
     <span className={`tnum inline-flex items-center gap-0.5 text-xs font-medium ${color}`}>
       {!flat && <Arrow aria-hidden size={12} stroke={2.25} />}
-      <span className="sr-only">{flat ? "No change" : up ? "Up" : "Down"}</span>
+      <span className="sr-only">{flat ? "Sem mudança" : up ? "Subiu" : "Caiu"}</span>
       {Math.abs(pct)}%
     </span>
   );
 }
 
-const placeName = (code: string) => (code === "unknown" ? "Unknown" : countryName(code));
+const placeName = (code: string) => (code === "unknown" ? "Desconhecido" : countryName(code));
 
 // Nine rows of ROW_PX run as tall as the map and its footnote.
 const MAP_HEIGHT = { desk: 270, phone: 220 };

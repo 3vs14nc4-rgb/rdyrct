@@ -1,10 +1,10 @@
-const SHORT_DATE = new Intl.DateTimeFormat("en", {
+const SHORT_DATE = new Intl.DateTimeFormat("pt-BR", {
   month: "short",
   day: "numeric",
   year: "numeric",
 });
 
-const RELATIVE = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+const RELATIVE = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 365 * 86_400_000],
@@ -27,7 +27,7 @@ export function relativeDate(ts: number | string | Date): string {
 }
 
 export const dayTick = (day: string) =>
-  new Date(`${day.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", {
+  new Date(`${day.slice(0, 10)}T00:00:00Z`).toLocaleDateString("pt-BR", {
     month: "short",
     day: "numeric",
     timeZone: "UTC",

@@ -61,7 +61,7 @@ export function selfHostConfig(source: string, host: string, target: Target): st
 
 const Named = v.object({
   name: v.string(),
-  r2_buckets: v.array(v.object({ bucket_name: v.string() })),
+  r2_buckets: v.optional(v.array(v.object({ bucket_name: v.string() })), []),
   d1_databases: v.array(v.object({ database_name: v.string() })),
   queues: v.object({
     producers: v.array(v.object({ queue: v.string() })),

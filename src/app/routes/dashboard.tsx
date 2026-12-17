@@ -66,7 +66,7 @@ export function preload(qc: QueryClient, orgId: string, { org, user }: PageConte
 }
 
 function creatorNameFrom(memberNames: Map<string, string>, id: string | null): string {
-  return (id && memberNames.get(id)) || "A former member";
+  return (id && memberNames.get(id)) || "Ex-membro";
 }
 
 function useDashboardData(orgId: string, range: RangePreset) {
@@ -96,13 +96,16 @@ type DashboardData = ReturnType<typeof useDashboardData>;
 function dashboardFigures(s: OrgStats) {
   const top = s.countries[0];
   return [
-    { label: "Clicks", value: formatNumber(s.totalClicks), delta: s.totalClicksDelta },
-    { label: "Links clicked", value: formatNumber(s.linksClicked), delta: s.linksClickedDelta },
+    { label: "Cliques", value: formatNumber(s.totalClicks), delta: s.totalClicksDelta },
+    { label: "Links clicados", value: formatNumber(s.linksClicked), delta: s.linksClickedDelta },
     {
-      label: "Top country",
-      value: top && top.key !== "unknown" ? countryName(top.key) : "None yet",
+      label: "País principal",
+      value: top && top.key !== "unknown" ? countryName(top.key) : "Nada ainda",
     },
-    { label: "Top source", value: s.referrers[0] ? sourceLabel(s.referrers[0].key) : "None yet" },
+    {
+      label: "Origem principal",
+      value: s.referrers[0] ? sourceLabel(s.referrers[0].key) : "Nada ainda",
+    },
   ];
 }
 
@@ -117,7 +120,7 @@ function DashboardBody({
 }) {
   const attention = [
     ...s.decayingLinks.map((l) => ({ ...l, suffix: `${l.drop}% fewer clicks` })),
-    ...s.deadLinks.map((l) => ({ ...l, suffix: "No clicks in 30 days" })),
+    ...s.deadLinks.map((l) => ({ ...l, suffix: "Sem cliques há 30 dias" })),
   ];
   const hourly = s.bucket === "hour";
   const topLinks: (StatsLinkRef & { clicks: number })[] = s.topLinks.length
@@ -147,10 +150,10 @@ function DashboardBody({
           tabs={[
             {
               value: "top",
-              label: "Top links",
+              label: "Links mais clicados",
               panel: (
                 <BarList
-                  empty="Your busiest links appear here once they start collecting clicks."
+                  empty="Seus links mais acessados aparecem aqui quando começarem a receber cliques."
                   items={topLinks.map((l) => ({ key: l.id, clicks: l.clicks }))}
                   formatKey={(id) => {
                     const link = topLinks.find((l) => l.id === id);
@@ -165,7 +168,7 @@ function DashboardBody({
             },
             {
               value: "attention",
-              label: "Needs attention",
+              label: "Precisa de atenção",
               count: attention.length > 0 ? attention.length : undefined,
               panel: <AttentionList rows={attention.slice(0, 6)} />,
             },
@@ -175,12 +178,12 @@ function DashboardBody({
           tabs={[
             {
               value: "clicks",
-              label: "Recent clicks",
+              label: "Cliques recentes",
               panel: <RecentClicks clicks={data.clicks} />,
             },
             {
               value: "team",
-              label: "Team activity",
+              label: "Atividade da equipe",
               panel: <TeamActivity links={data.recentLinks} creatorName={data.creatorName} />,
             },
           ]}
@@ -205,7 +208,7 @@ export function Dashboard() {
     case "noOrg":
       return <NoOrgState />;
     case "statsError":
-      return <p className="text-sm text-danger">Could not load stats.</p>;
+      return <p className="text-sm text-danger">Não deu para carregar as estatísticas.</p>;
     case "ready":
       return (
         <DashboardScreen
@@ -238,7 +241,7 @@ function NewLinkAction({
 
 function ReadOnlyNewLinkButton() {
   return (
-    <Tooltip content="This organization is read-only">
+    <Tooltip content="Esta organização está só para leitura">
       <Button
         variant="primary"
         aria-disabled
@@ -274,7 +277,7 @@ function DashboardScreen({
   return (
     <div>
       <PageHeader
-        title="Dashboard"
+        title="Início"
         action={
           <div className="flex flex-wrap items-center gap-2">
             <NewLinkAction canCreate={canCreate} locked={!!org?.locked} onOpen={openNewLink} />
@@ -320,8 +323,12 @@ function useHeldFirstRun(firstRun: boolean, holding: boolean): boolean {
 function FirstRun({ onCreate }: { onCreate: () => void }) {
   return (
     <section className="flex flex-col items-center rounded-xl bg-surface px-5 py-14 text-center smooth-shadow-ring-xs sm:py-20">
-      <h2 className="text-lg font-semibold tracking-tight text-balance">Shorten your first link</h2>
-      <p className="mt-1.5 text-sm text-pretty text-muted">Its clicks and QR code show up here.</p>
+      <h2 className="text-lg font-semibold tracking-tight text-balance">
+        Encurte seu primeiro link
+      </h2>
+      <p className="mt-1.5 text-sm text-pretty text-muted">
+        Os cliques e o QR code dele aparecem aqui.
+      </p>
       <Button variant="primary" className="mt-6" onClick={onCreate}>
         <IconPlus size={15} aria-hidden /> Create link
       </Button>
@@ -331,9 +338,7 @@ function FirstRun({ onCreate }: { onCreate: () => void }) {
 
 function RecentClicks({ clicks }: { clicks: RecentClick[] }) {
   if (!clicks.length)
-    return (
-      <p className="py-2 text-sm text-pretty text-muted">Each click shows here as it happens.</p>
-    );
+    return <p className="py-2 text-sm text-pretty text-muted">Cada clique aparece aqui na hora.</p>;
   return (
     <ul className="flex flex-col">
       {clicks.map((click) => {
@@ -351,10 +356,10 @@ function RecentClicks({ clicks }: { clicks: RecentClick[] }) {
               /{click.slug}
             </HrefLink>
             <span className="truncate text-muted">{sourceLabel(click.referrer || "direct")}</span>
-            <Tooltip content={place || "Unknown country"}>
+            <Tooltip content={place || "País desconhecido"}>
               <span className="flex">
                 <Flag code={click.country || "unknown"} />
-                <span className="sr-only">{place || "Unknown country"}</span>
+                <span className="sr-only">{place || "País desconhecido"}</span>
               </span>
             </Tooltip>
             <Tooltip content={`${shortDate(click.ts)}, ${relativeDate(click.ts)}`}>

@@ -169,7 +169,7 @@ function overLimitAdvice(org: UserOrg): string {
 }
 
 function monthDay(at: number): string {
-  return new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return new Date(at).toLocaleDateString("pt-BR", { month: "short", day: "numeric" });
 }
 
 export function ClickCapBanner() {
@@ -206,7 +206,7 @@ function useClickCapNotice() {
   const usage = useClickUsage(org?.id ?? "");
   const notice = clickCapNotice(org, usage.data, Date.now());
   if (!notice || !usage.data) return null;
-  const n = (v: number) => v.toLocaleString("en-US");
+  const n = (v: number) => v.toLocaleString("pt-BR");
   return {
     ...notice,
     reached: usage.data.clicks >= usage.data.limit,

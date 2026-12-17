@@ -10,7 +10,7 @@ import { ApiError } from "../lib/api";
 import { addressOf } from "../lib/links-data";
 import posthog from "../lib/posthog";
 
-const n = (v: number) => v.toLocaleString("en-US");
+const n = (v: number) => v.toLocaleString("pt-BR");
 
 function warning(links: LinkDTO[]): string {
   const clicks = links.reduce((sum, link) => sum + link.clicks, 0);

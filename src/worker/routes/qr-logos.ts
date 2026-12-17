@@ -45,13 +45,13 @@ function validateQrLogoBody(type: string, body: ArrayBuffer): string {
   const ext = lookup(EXT_BY_TYPE, type);
   if (!ext)
     throw new HTTPException(400, {
-      message: "Logo must be a compressed WebP or SVG image",
+      message: "A logo precisa ser WebP comprimido ou SVG",
     });
   if (!body.byteLength) throw new HTTPException(400, { message: "Empty file" });
   if ((type === "image/webp" && !isWebp(body)) || (type === "image/svg+xml" && !isSvg(body)))
     throw new HTTPException(400, { message: "Logo file does not match its format" });
   if (body.byteLength > QR_LOGO_MAX_BYTES)
-    throw new HTTPException(400, { message: "Logo too large (max 256 KB)" });
+    throw new HTTPException(400, { message: "Logo grande demais (máximo 256 KB)" });
   return ext;
 }
 
@@ -89,15 +89,15 @@ export async function putQrLogoIfOrgWritable(
   return false;
 }
 
+// Without R2 (this fork), logos up to QR_LOGO_MAX_BYTES live in KV under
+// qrlogo:{orgId}/{file}; the URL shape is the same either way.
+const kvLogoKey = (orgId: string, file: string) => `qrlogo:${orgId}/${file}`;
+
 qrLogoRoutes.post("/", requireOrgRole("member"), async (c) => {
-  if (!c.env.MEDIA)
-    throw new HTTPException(503, {
-      message: "QR logos are unavailable: R2 storage is not configured",
-    });
   const { limits } = await orgPlan(c.var.db, c.req.param("orgId")!);
   if (!limits.qrCustom)
     throw new HTTPException(402, {
-      message: "Changing how QR codes look needs a paid plan",
+      message: "Personalizar o QR code precisa de um plano pago",
     });
 
   const type = c.req.header("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
@@ -107,15 +107,28 @@ qrLogoRoutes.post("/", requireOrgRole("member"), async (c) => {
   const orgId = c.req.param("orgId")!;
   // Concurrent uploads can each see room for one more, so the cap can be
   // passed by the few the qr_upload rate limit lets through at once, and no further.
-  if (await qrLogoCapReached(c.env.MEDIA, orgId, qrLogoCap(limits)))
+  if (c.env.MEDIA && (await qrLogoCapReached(c.env.MEDIA, orgId, qrLogoCap(limits))))
     throw new HTTPException(429, {
-      message: "This organization has too many logos stored. Try again tomorrow",
+      message: "Esta organização já tem logos demais guardadas. Tente amanhã",
     });
 
   const file = `${uid()}.${ext}`;
+  if (!c.env.MEDIA) {
+    const existing = await c.env.LINKS.list({ prefix: `qrlogo:${orgId}/`, limit: 1000 });
+    if (existing.keys.length >= qrLogoCap(limits))
+      throw new HTTPException(429, {
+        message: "Esta organização já tem logos demais guardadas. Tente amanhã",
+      });
+    await c.env.LINKS.put(kvLogoKey(orgId, file), body, { metadata: { contentType: type } });
+    if (!(await orgPresentAndNotDeleting(c.var.db, orgId))) {
+      await c.env.LINKS.delete(kvLogoKey(orgId, file));
+      throw new HTTPException(409, { message: "A organização está sendo apagada" });
+    }
+    return c.json({ url: qrLogoUrl(orgId, file) }, 201);
+  }
   const key = `${orgId}/${file}`;
   const stored = await putQrLogoIfOrgWritable(c.var.db, c.env.MEDIA, orgId, key, body, type);
-  if (!stored) throw new HTTPException(409, { message: "Organization is being deleted" });
+  if (!stored) throw new HTTPException(409, { message: "A organização está sendo apagada" });
   return c.json({ url: qrLogoUrl(orgId, file) }, 201);
 });
 
@@ -134,16 +147,25 @@ qrLogoRoutes.get("/:file", async (c) => {
   const role = await orgRole(c.var.db, user, orgId);
   if (!role) throw new HTTPException(404, { message: "Not found" });
 
-  const obj = c.env.MEDIA ? await c.env.MEDIA.get(`${orgId}/${file}`) : null;
-  if (!obj) throw new HTTPException(404, { message: "Not found" });
   const headers = new Headers();
-  obj.writeHttpMetadata(headers);
   headers.set("cache-control", "private, max-age=31536000, immutable");
   headers.set("x-content-type-options", "nosniff");
   headers.set(
     "content-security-policy",
     "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:",
   );
+  if (!c.env.MEDIA) {
+    const { value, metadata } = await c.env.LINKS.getWithMetadata<{ contentType?: string }>(
+      kvLogoKey(orgId, file),
+      "arrayBuffer",
+    );
+    if (!value) throw new HTTPException(404, { message: "Not found" });
+    headers.set("content-type", metadata?.contentType ?? "application/octet-stream");
+    return new Response(value, { headers });
+  }
+  const obj = await c.env.MEDIA.get(`${orgId}/${file}`);
+  if (!obj) throw new HTTPException(404, { message: "Not found" });
+  obj.writeHttpMetadata(headers);
   headers.set("etag", obj.httpEtag);
   return new Response(obj.body, { headers });
 });

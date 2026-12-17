@@ -26,18 +26,18 @@ function InviteAuthActions({
   if (signedIn) {
     return (
       <Button variant="primary" onClick={accept}>
-        Accept invite
+        Aceitar convite
       </Button>
     );
   }
   return (
     <>
       <Button variant="primary" onClick={onSignIn}>
-        Sign in to accept
+        Entrar para aceitar
       </Button>
       <p className="text-xs text-muted">
-        New here?{" "}
-        <HrefLink href={`/signup?next=${encodeURIComponent(here)}`}>Create an account</HrefLink>
+        Novo por aqui?{" "}
+        <HrefLink href={`/signup?next=${encodeURIComponent(here)}`}>Criar conta</HrefLink>
       </p>
     </>
   );
@@ -85,7 +85,9 @@ export function InvitePage() {
   if (preview.isError || !preview.data)
     return (
       <AuthPanel className="text-center">
-        <p className="text-sm text-muted">This invite is invalid or has expired.</p>
+        <p className="text-sm text-muted">
+          Este convite é inválido ou expirou. Peça um novo link para quem convidou você.
+        </p>
       </AuthPanel>
     );
   return (

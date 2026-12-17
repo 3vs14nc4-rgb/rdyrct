@@ -17,37 +17,37 @@ import { ROLE_OPTIONS, isEmail, splitEmails } from "../lib/members-data";
 import { Tooltip } from "@/app/ui/tooltip";
 
 const ROLE_HINT = {
-  viewer: "Viewers see links and analytics, and change nothing.",
-  member: "Members create and edit links and see analytics.",
-  admin: "Admins manage links, domains and members.",
+  viewer: "Leitores veem links e estatísticas, sem alterar nada.",
+  member: "Membros criam e editam links e veem as estatísticas.",
+  admin: "Admins cuidam de links, domínios e equipe.",
 } satisfies Record<InvitableRole, string>;
 
 export type EmailInvites = { emails: string[]; role: InvitableRole; resend: boolean };
 
 function sendLabel(count: number): string {
-  return count > 1 ? `Send ${count} invites` : "Send invite";
+  return count > 1 ? `Enviar ${count} convites` : "Enviar convite";
 }
 
 function emailsError(emails: string[], needed: number, seatsLeft: number, limited: boolean) {
-  if (emails.length === 0) return "Add an email";
+  if (emails.length === 0) return "Adicione um e-mail";
   return badEmailsError(emails) ?? (limited ? seatsError(needed, seatsLeft) : undefined);
 }
 
 function badEmailsError(emails: string[]): string | undefined {
   const bad = emails.filter((e) => !isEmail(e));
   if (bad.length === 0) return undefined;
-  return bad.length === 1 ? `Not an email: ${bad[0]}` : `${bad.length} are not emails`;
+  return bad.length === 1 ? `Não é um e-mail: ${bad[0]}` : `${bad.length} não são e-mails`;
 }
 
 function seatsError(count: number, seatsLeft: number): string | undefined {
   if (count <= seatsLeft) return undefined;
-  return seatsLeft === 1 ? "Only 1 seat free" : `Only ${seatsLeft} seats free`;
+  return seatsLeft === 1 ? "Só 1 vaga livre" : `Só ${seatsLeft} vagas livres`;
 }
 
 function seatsLine(count: number, left: number): string {
   if (count === 0)
-    return left === 1 ? "1 free seat on your plan." : `${left} free seats on your plan.`;
-  return `${count} of ${left} free ${left === 1 ? "seat" : "seats"} on your plan.`;
+    return left === 1 ? "1 vaga livre no seu plano." : `${left} vagas livres no seu plano.`;
+  return `${count} de ${left} vagas livres no seu plano.`;
 }
 
 export function InvitePeopleDialog({
@@ -106,14 +106,14 @@ export function InvitePeopleDialog({
       {
         onSuccess: ({ failed, reused }) => {
           const sent = all.length - failed.length - reused.length;
-          if (sent > 0) toast(sent > 1 ? `${sent} invites sent` : "Invite sent");
+          if (sent > 0) toast(sent > 1 ? `${sent} convites enviados` : "Convite enviado");
           if (failed.length === 0) return close(false);
           setEmails(failed);
           retrying.current = true;
           setError(
             failed.length > 1
-              ? "Couldn't email these. Try again"
-              : "Couldn't email this. Try again",
+              ? "Não deu para enviar para estes. Tente de novo, ou copie o link de convite."
+              : "Não deu para enviar o e-mail. Copie o link de convite e mande você mesmo.",
           );
           input.current?.focus();
         },
@@ -122,11 +122,11 @@ export function InvitePeopleDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={close} title="Invite people" size="lg">
+    <Dialog open={open} onOpenChange={close} title="Convidar pessoas" size="lg">
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <EmailChips
           ref={input}
-          label="Emails"
+          label="E-mails"
           emails={emails}
           onChange={(next) => {
             setEmails(next);
@@ -138,13 +138,13 @@ export function InvitePeopleDialog({
             setError(undefined);
           }}
           error={error}
-          placeholder="teammate@company.com"
+          placeholder="pessoa@empresa.com.br"
         />
         <div className="grid items-center gap-x-4 gap-y-1.5 sm:grid-cols-2">
           <div>
-            <span className="mb-1.5 block text-xs text-muted">Role</span>
+            <span className="mb-1.5 block text-xs text-muted">Papel</span>
             <MenuSelect
-              label="Role"
+              label="Papel"
               value={role}
               onChange={(next) => setRole(oneOf(INVITABLE_ROLES, next, "member"))}
               options={ROLE_OPTIONS}
@@ -154,7 +154,7 @@ export function InvitePeopleDialog({
         </div>
         {limited && <p className="text-xs text-muted tnum">{seatsLine(needed, seats.left)}</p>}
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <Tooltip content="Makes a single-use link, valid 7 days, and copies it">
+          <Tooltip content="Link de uso único, válido por 7 dias. Não precisa de e-mail: copie e mande no WhatsApp.">
             <Button
               type="button"
               variant="ghost"
@@ -164,7 +164,7 @@ export function InvitePeopleDialog({
             >
               <BusyContent busy={createInvite.isPending}>
                 <span className="inline-flex items-center gap-1.5">
-                  <Link size={15} aria-hidden /> Copy invite link
+                  <Link size={15} aria-hidden /> Copiar link de convite
                 </span>
               </BusyContent>
             </Button>

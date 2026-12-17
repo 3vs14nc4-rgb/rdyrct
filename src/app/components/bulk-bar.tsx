@@ -33,7 +33,7 @@ export function BulkBar({
         <IconX size={15} stroke={2} aria-hidden />
       </button>
       <span className="tnum" aria-live="polite">
-        <b className="font-semibold">{count.toLocaleString("en-US")}</b> selected
+        <b className="font-semibold">{count.toLocaleString("pt-BR")}</b> selected
       </span>
       <span className="flex-1" />
       <button type="button" onClick={onDownloadQr} disabled={downloading} className={ACTION}>

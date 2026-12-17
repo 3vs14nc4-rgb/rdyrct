@@ -319,7 +319,7 @@ function ImportForm({ orgId, role }: { orgId: string; role: OrgRole }) {
 
   const serviceName = SERVICE_TABS.find((s) => s.id === service)?.label ?? "CSV";
   const info = IMPORT_SERVICES.find((s) => s.id === service);
-  const n = (v: number) => v.toLocaleString("en-US");
+  const n = (v: number) => v.toLocaleString("pt-BR");
 
   if (sending)
     return (
@@ -502,7 +502,7 @@ function tallyOf(
 function openTable(name: string, table: string[][]): FileState | { error: string } {
   if (!table.length) return { error: "That file has no rows" };
   if (table.length - 1 > MAX_ROWS)
-    return { error: `Over ${MAX_ROWS.toLocaleString("en-US")} links` };
+    return { error: `Over ${MAX_ROWS.toLocaleString("pt-BR")} links` };
   return { name, table, map: detectColumns(table[0]), hasHeader: true };
 }
 
@@ -594,7 +594,7 @@ function Counts({
   error?: string;
   unlimited: boolean;
 }) {
-  const n = (v: number) => v.toLocaleString("en-US");
+  const n = (v: number) => v.toLocaleString("pt-BR");
   if (error) return <span className="text-sm text-danger">{error}</span>;
   if (check.kind === "checking")
     return (
@@ -694,7 +694,7 @@ function DropZone({
           <Check size={20} className="text-accent-2" aria-hidden />
           <span className="font-mono text-sm break-all">{file.name}</span>
           <span className="tnum text-xs text-muted">
-            {found.toLocaleString("en-US")} {found === 1 ? "link" : "links"} found. Choose another
+            {found.toLocaleString("pt-BR")} {found === 1 ? "link" : "links"} found. Choose another
             file to replace it.
           </span>
         </>
@@ -708,7 +708,7 @@ function DropZone({
           </span>
           <span className="text-xs text-muted">
             or <span className="text-text underline underline-offset-2">choose a file</span>. CSV,
-            up to {MAX_ROWS.toLocaleString("en-US")} links.
+            up to {MAX_ROWS.toLocaleString("pt-BR")} links.
           </span>
         </>
       )}
@@ -738,8 +738,8 @@ function PastImports({ orgId, shown }: { orgId: string; shown?: string }) {
             >
               <span className="truncate font-semibold">{serviceTabName(item.service)}</span>
               <span className="tnum truncate text-muted">
-                {total.toLocaleString("en-US")} {total === 1 ? "link" : "links"}
-                {skips ? `, ${skips.toLocaleString("en-US")} skipped` : ""}
+                {total.toLocaleString("pt-BR")} {total === 1 ? "link" : "links"}
+                {skips ? `, ${skips.toLocaleString("pt-BR")} skipped` : ""}
               </span>
               <span className="tnum text-muted max-sm:hidden">{tableDate(item.finishedAt)}</span>
               <span
@@ -861,7 +861,7 @@ function HostRow({
             {host}
           </span>
           <span className="tnum text-xs text-pretty text-muted">
-            {links.toLocaleString("en-US")} {links === 1 ? "link" : "links"}
+            {links.toLocaleString("pt-BR")} {links === 1 ? "link" : "links"}
             {" · "}
             {hostNote(plan)}
             {records && (
@@ -930,7 +930,7 @@ function hostNote(plan: HostPlan): string {
 }
 
 const shortDate = (ms: number) =>
-  new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  new Date(ms).toLocaleDateString("pt-BR", { month: "short", day: "numeric" });
 
 function HostAction({
   orgId,

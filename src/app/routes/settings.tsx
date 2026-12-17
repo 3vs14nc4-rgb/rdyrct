@@ -155,8 +155,8 @@ function AccountGroup({ user }: { user: User | undefined }) {
   const { register, currentName, pic, save, isSubmitting, dirty } = useAccountForm(user);
 
   return (
-    <SettingsGroup title="Account">
-      <SettingsRow label="Name">
+    <SettingsGroup title="Conta">
+      <SettingsRow label="Nome">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -176,7 +176,7 @@ function AccountGroup({ user }: { user: User | undefined }) {
           )}
           <Input
             {...register("name")}
-            aria-label="Your name"
+            aria-label="Seu nome"
             autoComplete="name"
             className="min-w-0 flex-1 sm:w-56 sm:flex-none"
           />
@@ -185,12 +185,12 @@ function AccountGroup({ user }: { user: User | undefined }) {
           </Button>
         </form>
       </SettingsRow>
-      <SettingsRow label="Email">
+      <SettingsRow label="E-mail">
         <span className="font-mono text-[13px] [overflow-wrap:anywhere]">{user?.email}</span>
       </SettingsRow>
-      <SettingsRow label="Theme">
+      <SettingsRow label="Tema">
         <Segmented
-          label="Theme"
+          label="Tema"
           items={THEMES}
           value={theme === "dark" ? "dark" : "light"}
           onChange={(next) => next !== theme && toggleTheme()}
@@ -234,7 +234,7 @@ function ListRow({ list, user }: { list: MarketingList; user: User | undefined }
 /** Waits for the server's answer: the cached user is a page load old. */
 function EmailGroup({ user }: { user: User | undefined }) {
   return (
-    <SettingsGroup title="Updates">
+    <SettingsGroup title="Novidades">
       {MARKETING_LISTS.map((list) => (
         <ListRow key={list} list={list} user={user} />
       ))}
@@ -286,8 +286,8 @@ function DeleteAccountGroup({
 }) {
   return (
     <SettingsGroup danger>
-      <SettingsRow label="Delete account" hint={deleteAccountHint(owned)}>
-        <Button variant="danger" onClick={onDelete} disabled={disabled} aria-label="Delete account">
+      <SettingsRow label="Apagar conta" hint={deleteAccountHint(owned)}>
+        <Button variant="danger" onClick={onDelete} disabled={disabled} aria-label="Apagar conta">
           Delete
         </Button>
       </SettingsRow>
@@ -337,7 +337,7 @@ export function SettingsPage() {
 
   return (
     <div className="mx-auto w-full max-w-[760px]">
-      <PageHeader title="Settings" />
+      <PageHeader title="Ajustes" />
       <div className="flex max-w-[760px] flex-col gap-8">
         <AccountGroup user={currentUser.data?.user} />
         <SigningInGroup />
@@ -350,7 +350,7 @@ export function SettingsPage() {
       </div>
 
       <ConfirmDialog
-        title="Delete account"
+        title="Apagar conta"
         open={deleteAccountFlow.open}
         onClose={() => deleteAccountFlow.setOpen(false)}
         onConfirm={deleteAccountFlow.deleteAccount}

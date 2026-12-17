@@ -46,7 +46,7 @@ export function FilterChips<Id extends string>({
             <StableLabel>{item.label}</StableLabel>
             {item.count !== undefined && (
               <span className={cn("tnum font-medium", on ? "text-muted" : "text-placeholder")}>
-                {item.count.toLocaleString("en-US")}
+                {item.count.toLocaleString("pt-BR")}
               </span>
             )}
           </button>

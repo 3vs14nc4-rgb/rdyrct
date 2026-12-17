@@ -14,7 +14,7 @@ import { SectionHeading, fullNumber } from "./admin-kit";
 import { rangeDays, usageDaysFrom, useUsageRange } from "./usage-range";
 
 const dayTick = (day: string) =>
-  new Date(`${day.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", {
+  new Date(`${day.slice(0, 10)}T00:00:00Z`).toLocaleDateString("pt-BR", {
     month: "short",
     day: "numeric",
     timeZone: "UTC",

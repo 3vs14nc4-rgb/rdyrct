@@ -64,17 +64,17 @@ function SourcesPanel({ s, period }: { s: OrgStats; period?: string }) {
   const utm = [
     {
       value: "campaigns",
-      label: "Campaigns",
+      label: "Campanhas",
       items: s.campaigns.map((c) => ({ key: c.campaign, clicks: c.clicks })),
     },
     {
       value: "sources",
-      label: "Sources",
+      label: "Fontes",
       items: s.sources.map((x) => ({ key: x.source, clicks: x.clicks })),
     },
     {
       value: "mediums",
-      label: "Mediums",
+      label: "Meios",
       items: s.mediums.map((x) => ({ key: x.medium, clicks: x.clicks })),
     },
   ].filter((g) => g.items.length > 0);
@@ -84,12 +84,12 @@ function SourcesPanel({ s, period }: { s: OrgStats; period?: string }) {
       tabs={[
         listTab({
           value: "referrers",
-          label: "Referrers",
+          label: "Origens",
           items: s.referrers,
           formatKey: sourceLabel,
           lead: (key) => <SourceTile source={key} />,
           limit: CARD_ROWS,
-          empty: "Where people were when they followed a link appears here.",
+          empty: "De onde as pessoas clicaram aparece aqui.",
         }),
         ...utm.map((g) =>
           listTab({
@@ -126,8 +126,8 @@ function LinksPanel({ s }: { s: OrgStats }) {
       tabs={[
         listTab({
           value: "top",
-          label: "Top links",
-          empty: "Your busiest links appear here once they start collecting clicks.",
+          label: "Links mais clicados",
+          empty: "Seus links mais acessados aparecem aqui quando começarem a receber cliques.",
           items: s.topLinks.map((l) => ({ key: l.id, clicks: l.clicks })),
           limit: CARD_ROWS,
           formatKey: (id) => {
@@ -145,18 +145,18 @@ function LinksPanel({ s }: { s: OrgStats }) {
         }),
         {
           value: "decaying",
-          label: "Decaying",
+          label: "Caindo",
           panel: linkList(
-            s.decayingLinks.map((l) => ({ ...l, suffix: `${l.drop}% fewer clicks` })),
-            "No link lost half its clicks this week.",
+            s.decayingLinks.map((l) => ({ ...l, suffix: `${l.drop}% menos cliques` })),
+            "Nenhum link perdeu metade dos cliques esta semana.",
           ),
         },
         {
           value: "dead",
-          label: "Dead",
+          label: "Parados",
           panel: linkList(
-            s.deadLinks.map((l) => ({ ...l, suffix: "No clicks in 30 days" })),
-            "Every link had a click in the last 30 days.",
+            s.deadLinks.map((l) => ({ ...l, suffix: "Sem cliques há 30 dias" })),
+            "Todo link teve clique nos últimos 30 dias.",
           ),
         },
       ]}
@@ -166,23 +166,23 @@ function LinksPanel({ s }: { s: OrgStats }) {
 
 /** Breakdowns read daily rollups, so in the 24-hour view they cover today's UTC day, not the last 24 hours. */
 function breakdownPeriod(bucket: "day" | "hour"): string | undefined {
-  return bucket === "hour" ? "Today (UTC)" : undefined;
+  return bucket === "hour" ? "Hoje (UTC)" : undefined;
 }
 
 function analyticsFigures(s: OrgStats): ChartFigure[] {
   const perLink = clicksPerLink(s);
   return [
-    { label: "Clicks", value: formatNumber(s.totalClicks), delta: s.totalClicksDelta },
-    { label: "Links clicked", value: formatNumber(s.linksClicked), delta: s.linksClickedDelta },
-    { label: "Countries", value: formatNumber(s.countryCount) },
+    { label: "Cliques", value: formatNumber(s.totalClicks), delta: s.totalClicksDelta },
+    { label: "Links clicados", value: formatNumber(s.linksClicked), delta: s.linksClickedDelta },
+    { label: "Países", value: formatNumber(s.countryCount) },
     ...(perLink
-      ? [{ label: "Clicks per link", value: formatNumber(perLink.value), delta: perLink.delta }]
+      ? [{ label: "Cliques por link", value: formatNumber(perLink.value), delta: perLink.delta }]
       : []),
   ];
 }
 
 function rangeSub(s: OrgStats) {
-  return `All links · ${s.bucket === "hour" ? "last 24 hours" : `last ${s.rangeDays} days`}`;
+  return `Todos os links · ${s.bucket === "hour" ? "últimas 24 horas" : `últimos ${s.rangeDays} dias`}`;
 }
 
 function AnalyticsReport({
@@ -204,7 +204,7 @@ function AnalyticsReport({
   return (
     <div>
       <PageHeader
-        title="Analytics"
+        title="Estatísticas"
         sub={rangeSub(s)}
         action={
           <div className="flex flex-wrap items-center gap-2">
@@ -246,12 +246,12 @@ function AnalyticsReport({
             tabs={[
               {
                 value: "devices",
-                label: "Devices",
+                label: "Aparelhos",
                 panel: (
                   <BarList
                     items={s.devices}
                     formatKey={deviceLabel}
-                    empty="Phone, desktop or tablet, counted here once clicks arrive."
+                    empty="Celular, computador ou tablet, contado aqui quando os cliques chegam."
                   />
                 ),
               },
@@ -260,7 +260,7 @@ function AnalyticsReport({
           {timing && (
             <PanelTabs
               end="UTC"
-              tabs={[{ value: "when", label: "When", panel: <WhenHeatmap data={s.heatmap} /> }]}
+              tabs={[{ value: "when", label: "Quando", panel: <WhenHeatmap data={s.heatmap} /> }]}
             />
           )}
         </div>
@@ -326,7 +326,7 @@ function NoClicksYet({
   return (
     <div>
       <PageHeader
-        title="Analytics"
+        title="Estatísticas"
         sub={rangeSub(s)}
         action={
           <RangeControl
@@ -343,7 +343,7 @@ function NoClicksYet({
         <span className="grid size-11 place-items-center rounded-xl bg-bg text-muted">
           <IconChartLine size={20} stroke={1.75} aria-hidden />
         </span>
-        <h2 className="text-base font-semibold">No clicks yet</h2>
+        <h2 className="text-base font-semibold">Nenhum clique ainda</h2>
         <p className="max-w-[44ch] text-sm text-pretty text-muted">
           Clicks per day, top links, countries, sources and devices appear here once someone follows
           one of your links.
@@ -366,7 +366,8 @@ function AnalyticsForOrg({ org }: { org: UserOrg }) {
   useClickUsage(org.id);
 
   if (stats.isLoading) return <AnalyticsSkeleton />;
-  if (!stats.data) return <p className="text-sm text-danger">Could not load stats.</p>;
+  if (!stats.data)
+    return <p className="text-sm text-danger">Não deu para carregar as estatísticas.</p>;
   if (!stats.data.everClicked)
     return (
       <NoClicksYet

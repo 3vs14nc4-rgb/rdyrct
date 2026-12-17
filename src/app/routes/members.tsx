@@ -515,7 +515,7 @@ function seatSummary(org: UserOrg, management: MemberManagement): SeatSummary {
 
 function seatLine(org: UserOrg, canManage: boolean, seats: SeatSummary, members: number): string {
   if (org.plan === "unlimited" || !canManage) {
-    return members === 1 ? "1 person" : `${members.toLocaleString("en-US")} people`;
+    return members === 1 ? "1 person" : `${members.toLocaleString("pt-BR")} people`;
   }
   const line = `${seats.taken} of ${seats.limit} on your plan`;
   return seats.taken > seats.limit ? `${line} (over the limit)` : line;

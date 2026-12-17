@@ -215,7 +215,7 @@ function LinkCountLabel({
   limit: number;
   unlimited: boolean;
 }) {
-  const n = (v: number) => v.toLocaleString("en-US");
+  const n = (v: number) => v.toLocaleString("pt-BR");
   const what = count === 1 ? "short link" : "short links";
   if (unlimited) return <>{`${n(count)} ${what}`}</>;
   return (
@@ -600,7 +600,7 @@ function LinkRowsSkeleton() {
 function NothingFound() {
   return (
     <div className="flex flex-col items-center gap-1 rounded-xl py-14 text-center smooth-shadow-ring-xs">
-      <p className="font-semibold">No links match</p>
+      <p className="font-semibold">Nenhum link encontrado</p>
       <p className="text-sm text-muted">Try another word, or clear the filters.</p>
     </div>
   );
@@ -612,7 +612,7 @@ function NoLinksYet({ onCreate }: { onCreate?: () => void }) {
       <span className="mb-1 grid size-11 place-items-center rounded-xl bg-bg text-muted">
         <IconLink size={20} stroke={1.75} aria-hidden />
       </span>
-      <h2 className="text-base font-semibold">No links yet</h2>
+      <h2 className="text-base font-semibold">Nenhum link ainda</h2>
       <p className="max-w-[44ch] text-sm text-pretty text-muted">
         {onCreate
           ? "Shorten a long URL and it shows up here, with its clicks and its QR code."

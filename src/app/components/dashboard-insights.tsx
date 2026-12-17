@@ -54,8 +54,8 @@ function during(days: number): string {
   return `in the last ${days} days`;
 }
 
-const WEEKDAY = new Intl.DateTimeFormat("en", { weekday: "long", timeZone: "UTC" });
-const MONTH_DAY = new Intl.DateTimeFormat("en", {
+const WEEKDAY = new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" });
+const MONTH_DAY = new Intl.DateTimeFormat("pt-BR", {
   month: "short",
   day: "numeric",
   timeZone: "UTC",

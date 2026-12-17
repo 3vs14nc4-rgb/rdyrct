@@ -90,7 +90,7 @@ export function BulkOutput({ bulk }: { bulk: Bulk }) {
           {links.length ? (
             <>
               <span className="tnum font-semibold text-text">
-                {links.length.toLocaleString("en-US")}
+                {links.length.toLocaleString("pt-BR")}
               </span>{" "}
               {links.length === 1 ? "link" : "links"}
             </>

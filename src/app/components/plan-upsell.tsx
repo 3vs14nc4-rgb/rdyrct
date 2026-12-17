@@ -70,7 +70,7 @@ const PLAN_NAMES = { hobby: "Hobby", pro: "Pro" } as const;
 
 function planFacts(plan: PaidPlan, reason: Reason): string[] {
   const l = PLAN_LIMITS[plan];
-  const n = (count: number) => count.toLocaleString("en-US");
+  const n = (count: number) => count.toLocaleString("pt-BR");
   const domains = `${l.domains} custom domain${l.domains === 1 ? "" : "s"}`;
   const qr = "QR style on every code";
   const [lead, next] = reason === "qr" ? [qr, domains] : [domains, qr];

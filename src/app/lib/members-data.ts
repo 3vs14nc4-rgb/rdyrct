@@ -5,16 +5,16 @@ export type InviteRowData = InviteDTO & {
 };
 
 export const ROLE_LABEL = {
-  owner: "Owner",
+  owner: "Dono",
   admin: "Admin",
-  member: "Member",
-  viewer: "Viewer",
+  member: "Membro",
+  viewer: "Leitor",
 } satisfies Record<OrgRole, string>;
 
 const DAY_MS = 86_400_000;
 const ONLINE_MS = 5 * 60_000;
 
-const MONTH_DAY = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" });
+const MONTH_DAY = new Intl.DateTimeFormat("pt-BR", { month: "short", day: "numeric" });
 
 function startOfDay(ts: number): number {
   const d = new Date(ts);
@@ -23,17 +23,17 @@ function startOfDay(ts: number): number {
 }
 
 export function lastActiveLabel(ts: number | null, now = Date.now()): string {
-  if (ts == null) return "Never";
-  if (now - ts < ONLINE_MS) return "Online now";
+  if (ts == null) return "Nunca";
+  if (now - ts < ONLINE_MS) return "Online agora";
   const days = Math.round((startOfDay(now) - startOfDay(ts)) / DAY_MS);
-  if (days <= 0) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days} days ago`;
+  if (days <= 0) return "Hoje";
+  if (days === 1) return "Ontem";
+  if (days < 7) return `há ${days} dias`;
   return MONTH_DAY.format(new Date(ts));
 }
 
 export function expiresLabel(ts: number): string {
-  return `Expires ${MONTH_DAY.format(new Date(ts))}`;
+  return `Expira em ${MONTH_DAY.format(new Date(ts))}`;
 }
 
 export function splitEmails(text: string): string[] {
@@ -50,7 +50,7 @@ export function isEmail(text: string): boolean {
 }
 
 export const ROLE_OPTIONS = [
-  { value: "viewer", label: "Viewer" },
-  { value: "member", label: "Member" },
+  { value: "viewer", label: "Leitor" },
+  { value: "member", label: "Membro" },
   { value: "admin", label: "Admin" },
 ];

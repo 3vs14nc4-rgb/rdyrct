@@ -39,7 +39,7 @@ test("the Deploy button's copy keeps the ids Cloudflare wrote and serves workers
   expect(config.workers_dev).toBe(true);
   expect(config.kv_namespaces[0].id).toBe(parse(source).kv_namespaces[0].id);
   // deploy.ts rewrites only a config that still names rdyrct.com.
-  expect(namesRdyrct(source)).toBe(true);
+  expect(namesRdyrct(source)).toBe(false); // this fork already points at links.primire.com.br
   expect(namesRdyrct(button)).toBe(false);
 });
 
@@ -53,7 +53,7 @@ test("a copy named links gets resources of its own, never rdyrct.com's", () => {
   );
   expect(config.name).toBe("links");
   expect(config.d1_databases[0].database_name).toBe("links");
-  expect(config.r2_buckets[0].bucket_name).toBe("links-qr-logos");
+  expect(config.r2_buckets).toBeUndefined(); // R2 is optional in this fork
   expect(config.queues.producers[0].queue).toBe("links-storage");
   expect(config.queues.consumers.map((q: { queue: string }) => q.queue)).toEqual([
     "links-storage",

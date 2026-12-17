@@ -529,7 +529,7 @@ function TrendScene({ step }: { step: number }) {
           {change}% on the week before
         </Reveal>
       </div>
-      <p className="tnum text-lg font-bold">{total.toLocaleString("en-US")} clicks</p>
+      <p className="tnum text-lg font-bold">{total.toLocaleString("pt-BR")} clicks</p>
       <div className="flex h-16 items-end gap-1">
         {DAYS.map((day, index) => (
           <span
@@ -565,7 +565,7 @@ function SourcesScene({ step }: { step: number }) {
             />
           </span>
           <Reveal at={2} step={step} className="tnum text-right">
-            {source.clicks.toLocaleString("en-US")}
+            {source.clicks.toLocaleString("pt-BR")}
           </Reveal>
         </div>
       ))}

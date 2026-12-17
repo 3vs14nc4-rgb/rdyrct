@@ -47,7 +47,7 @@ type Kind = (typeof KINDS)[number]["id"];
 
 const kindTest = (id: Kind) => KINDS.find((k) => k.id === id)?.test ?? (() => true);
 
-const WHEN = new Intl.DateTimeFormat("en-US", {
+const WHEN = new Intl.DateTimeFormat("pt-BR", {
   month: "short",
   day: "numeric",
   hour: "2-digit",
@@ -55,7 +55,7 @@ const WHEN = new Intl.DateTimeFormat("en-US", {
   hourCycle: "h23",
 });
 
-const WHEN_FULL = new Intl.DateTimeFormat("en-US", {
+const WHEN_FULL = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "medium",
   timeStyle: "medium",
   hourCycle: "h23",

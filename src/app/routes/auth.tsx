@@ -84,30 +84,30 @@ function ForgotView({
 
   return (
     <AuthPanel>
-      <AuthHeading>Reset your password</AuthHeading>
+      <AuthHeading>Redefinir sua senha</AuthHeading>
       {sent ? (
         <div className="flex flex-col gap-2 text-center">
           <p className="text-sm text-pretty text-muted">
             If that account exists, we sent a reset link to{" "}
             <span className="font-mono text-text">{getValues("email")}</span>.
           </p>
-          <p className="text-xs text-muted">Not there? Check your spam folder.</p>
+          <p className="text-xs text-muted">Não chegou? Confira a caixa de spam.</p>
         </div>
       ) : (
         <form onSubmit={onFormSubmit} noValidate className="flex flex-col gap-4">
-          <Field label="Email" error={errors.email?.message}>
+          <Field label="E-mail" error={errors.email?.message}>
             <Input
               type="email"
               {...register("email")}
               autoComplete="email"
-              placeholder="you@company.com"
+              placeholder="voce@empresa.com.br"
               className="h-10"
             />
           </Field>
           <TurnstileSlot challenge={challenge} />
           <Button type="submit" variant="primary" disabled={button.disabled} className="h-10">
             <BusyContent busy={button.spinning}>
-              {button.waiting ? CHALLENGE_LABEL : "Send reset link"}
+              {button.waiting ? CHALLENGE_LABEL : "Enviar link de redefinição"}
             </BusyContent>
           </Button>
         </form>
@@ -151,7 +151,7 @@ function VerifyOtpView({
 
   const onFormSubmit = handleSubmit(
     (data) => onSubmit(data.otp, clearOtp),
-    (errors) => toast(firstFormError(errors, "Enter a 6-digit code"), "error"),
+    (errors) => toast(firstFormError(errors, "Digite o código de 6 números"), "error"),
   );
 
   const verified = verifyPhase !== "idle";
@@ -159,13 +159,13 @@ function VerifyOtpView({
   return (
     <AuthPanel className={verifyPhase === "leaving" ? "auth-card-leaving" : undefined}>
       <form onSubmit={onFormSubmit} className="contents">
-        <AuthHeading>Check your email</AuthHeading>
+        <AuthHeading>Confira seu e-mail</AuthHeading>
         <p className="text-center text-sm text-pretty text-muted">
           We sent a 6-digit code to{" "}
           <span className="font-mono [overflow-wrap:anywhere] text-text">{email}</span>. It expires
           in 10 minutes.
         </p>
-        <div role="group" aria-label="Verification code">
+        <div role="group" aria-label="Código de confirmação">
           <Controller
             control={control}
             name="otp"
@@ -199,18 +199,18 @@ function VerifyOtpView({
             Verify and continue
           </BusyContent>
         </Button>
-        <p className="-mb-2 text-center text-xs text-muted">Not there? Check your spam folder.</p>
+        <p className="-mb-2 text-center text-xs text-muted">Não chegou? Confira a caixa de spam.</p>
         <p className="text-center text-xs text-muted">
           {resent ? (
-            <span role="status">New code sent</span>
+            <span role="status">Novo código enviado</span>
           ) : (
             <button type="button" className={AUTH_LINK} onClick={onResend}>
-              Send a new code
+              Enviar novo código
             </button>
           )}
           <span aria-hidden> · </span>
           <Link to="/login" onClick={onBack} className={AUTH_LINK}>
-            Use another email
+            Usar outro e-mail
           </Link>
         </p>
       </form>
@@ -221,29 +221,29 @@ function VerifyOtpView({
 const AUTH_MODE_COPY = {
   login: {
     schema: loginSchema,
-    title: "Sign in",
-    submitLabel: "Sign in",
+    title: "Entrar",
+    submitLabel: "Entrar",
     passwordAutoComplete: "current-password" as const,
-    footerPrompt: "No account?",
+    footerPrompt: "Ainda não tem conta?",
     footerTo: "/signup",
-    footerLabel: "Sign up",
+    footerLabel: "Criar conta",
   },
   signup: {
     schema: signupSchema,
-    title: "Create an account",
-    submitLabel: "Sign up",
+    title: "Criar conta",
+    submitLabel: "Criar conta",
     passwordAutoComplete: "new-password" as const,
-    footerPrompt: "Have an account?",
+    footerPrompt: "Já tem conta?",
     footerTo: "/login",
-    footerLabel: "Sign in",
+    footerLabel: "Entrar",
   },
 };
 
 function SignupSubtitle({ next }: { next: string }) {
   const body = storedAnonLinks().length
-    ? "Sign up to keep your link and its clicks."
+    ? "Crie a conta para guardar seu link e os cliques dele."
     : next.startsWith("/billing") || next.startsWith("/welcome")
-      ? "Create your account, then check out. No card needed to create the account."
+      ? "Crie sua conta para continuar. Não precisa de cartão."
       : null;
   if (!body) return null;
   return <p className="-mt-2 text-center text-xs text-pretty text-muted">{body}</p>;
@@ -276,13 +276,13 @@ function PasswordField({
     <div>
       <div className="mb-1.5 flex min-h-4 items-center gap-3 text-xs text-muted">
         <label htmlFor={id} className="shrink-0">
-          Password
+          Senha
         </label>
         <span className="ml-auto flex min-w-0 items-center gap-3">
           {error && <FieldReason id={reasonId} reason={error} />}
           {mode === "login" && (
             <button type="button" className={cn(AUTH_LINK, "shrink-0")} onClick={onForgot}>
-              Forgot it?
+              Esqueceu?
             </button>
           )}
         </span>
@@ -315,12 +315,12 @@ function CredentialFields({
 }) {
   return (
     <>
-      <Field label="Email" error={errors.email?.message}>
+      <Field label="E-mail" error={errors.email?.message}>
         <Input
           type="email"
           {...register("email")}
           autoComplete="email"
-          placeholder="you@company.com"
+          placeholder="voce@empresa.com.br"
           className="h-10"
         />
       </Field>
@@ -365,7 +365,7 @@ function GoogleButton({
         className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-surface text-sm font-semibold smooth-shadow-ring-xs transition-[background-color,scale] duration-200 ease-out active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:hover)]:hover:bg-surface-2 [@media(hover:hover)]:disabled:hover:bg-surface"
       >
         <GoogleG />
-        Continue with Google
+        Continuar com Google
       </button>
     );
   }
@@ -374,20 +374,20 @@ function GoogleButton({
       type="button"
       onClick={onClick}
       {...off}
-      aria-label={`Continue as ${email}`}
+      aria-label={`Continuar como ${email}`}
       className="flex h-10 cursor-pointer items-center gap-3 rounded-lg bg-surface px-3 text-sm smooth-shadow-ring-xs transition-[background-color,scale] duration-200 ease-out active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 [@media(hover:hover)]:hover:bg-surface-2 [@media(hover:hover)]:disabled:hover:bg-surface"
     >
       <GoogleG />
       <span className="min-w-0 flex-1 truncate text-left font-medium">{email}</span>
       <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-2xs font-medium text-accent">
-        Last used
+        Usado por último
       </span>
       <ArrowRight size={16} className="shrink-0 text-muted" />
     </button>
   );
 }
 
-const GOOGLE_OFF = "Google sign-in is not available here";
+const GOOGLE_OFF = "Login com Google não está disponível aqui";
 
 function GoogleEntry(props: { email?: string; onClick: () => void; disabled: boolean }) {
   return (
@@ -612,8 +612,12 @@ async function trySignUp(
   deps: SubmitDeps & { emailEnabled: boolean },
 ) {
   // Turnstile token (#304), solved while typing. Through the guard, so a forgotten token is re-solved, not shown as an error.
+  const inviteToken = deps.next.match(/^\/invite\/([^/?#]+)/)?.[1];
   const { data: signup, error: signUpError } = await deps.turnstileGuarded((headers) =>
-    authClient.signUp.email({ email, password, name: email.split("@")[0] }, { headers }),
+    authClient.signUp.email(
+      { email, password, name: email.split("@")[0] },
+      { headers: inviteToken ? { ...headers, "x-invite-token": inviteToken } : headers },
+    ),
   );
   if (signUpError) {
     posthog.capture(SIGNUP_FAILED, { reason: signUpError.code ?? `http_${signUpError.status}` });
@@ -621,7 +625,8 @@ async function trySignUp(
   } else {
     // Before goVerify, so a failed code send cannot lose the signup that already happened.
     captureEmailSignup((event, props) => posthog.capture(event, props), signup);
-    if (deps.emailEnabled) await deps.goVerify(email);
+    // An invite link is the proof of address; no code is mailed to invitees.
+    if (deps.emailEnabled && !inviteToken) await deps.goVerify(email);
     else await trySignIn(email, password, deps);
   }
 }
@@ -642,7 +647,7 @@ async function establishSessionAfterVerify(deps: VerifyDeps): Promise<boolean> {
   }
   if (!deps.authPassword) {
     clearPending();
-    deps.toast("Email verified. Sign in to continue.");
+    deps.toast("E-mail confirmado. Entre para continuar.");
     void deps.navigate({ href: `/login?next=${encodeURIComponent(deps.next)}`, replace: true });
     return false;
   }
@@ -706,7 +711,10 @@ function useForgotPassword(
 
   const submitForgot = async (email: string) => {
     if (!emailEnabled) {
-      toast("This instance has no email provider, so passwords cannot be reset by email.", "error");
+      toast(
+        "O envio de e-mail está desligado aqui, então não dá para redefinir a senha por e-mail.",
+        "error",
+      );
       return;
     }
     setForgotBusy(true);
@@ -716,7 +724,7 @@ function useForgotPassword(
         authClient.requestPasswordReset({ email, redirectTo: "/reset-password" }, { headers }),
       );
       if (resetError) {
-        toast(resetError.message ?? "Something went wrong", "error");
+        toast(resetError.message ?? "Algo deu errado. Tente de novo.", "error");
         return;
       }
       posthog.capture("password_reset_requested");
@@ -800,7 +808,7 @@ function useAuthFlow(mode: "login" | "signup") {
       type: "email-verification",
     });
     // No EMAIL_VERIFIED branch: the server answers a verified address like a fresh one, so callers cannot tell them apart (#53).
-    if (error) failSubmit(error.message ?? "Could not send the verification code");
+    if (error) failSubmit(error.message ?? "Não deu para enviar o código de confirmação");
     // Step 4 does not belong here: goVerify is also reached from EMAIL_NOT_VERIFIED, so it would count returning users as new.
     else posthog.capture(FUNNEL.verificationSent, { resend: false });
 
@@ -833,7 +841,7 @@ function useAuthFlow(mode: "login" | "signup") {
         ? trySignIn(email, password, deps)
         : trySignUp(email, password, { ...deps, emailEnabled }));
     } catch (error) {
-      failSubmit(error instanceof Error ? error.message : "Something went wrong");
+      failSubmit(error instanceof Error ? error.message : "Algo deu errado. Tente de novo.");
     } finally {
       setBusy(false);
     }
@@ -848,7 +856,7 @@ function useAuthFlow(mode: "login" | "signup") {
         otp: code.trim(),
       });
       if (verifyError) {
-        failSubmit(verifyError.message ?? "That code is invalid or expired");
+        failSubmit(verifyError.message ?? "Esse código é inválido ou expirou");
         // Clear before `finally` flips `busy`, so OtpInput's re-enable effect focuses an empty field.
         onInvalid?.();
         return false;
@@ -879,7 +887,7 @@ function useAuthFlow(mode: "login" | "signup") {
       });
       return true;
     } catch {
-      failSubmit("Could not check the code. Try again.");
+      failSubmit("Não deu para conferir o código. Tente de novo.");
       return false;
     } finally {
       setBusy(false);
@@ -893,7 +901,7 @@ function useAuthFlow(mode: "login" | "signup") {
       type: "email-verification",
     });
     if (resendError) {
-      toast(resendError.message ?? "Could not resend the code", "error");
+      toast(resendError.message ?? "Não deu para reenviar o código", "error");
       return;
     }
     posthog.capture(FUNNEL.verificationSent, { resend: true });

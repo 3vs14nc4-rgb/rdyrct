@@ -318,7 +318,7 @@ function LinkRowView({
           <TrendCell link={link} />
         </Td>
         <Td className="tnum py-3 text-end text-[15px] font-semibold whitespace-nowrap max-sm:w-[5.25rem] max-sm:px-1">
-          {link.clicks.toLocaleString("en-US")}
+          {link.clicks.toLocaleString("pt-BR")}
         </Td>
         <Td className="hidden py-3 sm:table-cell">
           <span className="flex min-w-0 flex-col gap-0.5">

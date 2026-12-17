@@ -63,7 +63,7 @@ export function NoOrgState() {
         className="flex w-full max-w-md flex-col gap-4 rounded-xl bg-surface p-6 smooth-shadow-ring-sm"
       >
         <div>
-          <h1 className="font-bold">Create an organization</h1>
+          <h1 className="font-bold">Criar uma organização</h1>
           <p className="mt-1 text-sm text-muted">
             Links, domains and teammates belong to an organization. Name it whatever you like.
           </p>
@@ -72,7 +72,7 @@ export function NoOrgState() {
           <Input {...register("name")} autoFocus />
         </Field>
         <Button type="submit" variant="primary" disabled={isSubmitting}>
-          <BusyContent busy={isSubmitting}>Create organization</BusyContent>
+          <BusyContent busy={isSubmitting}>Criar organização</BusyContent>
         </Button>
       </form>
     </div>

@@ -63,8 +63,8 @@ export const useImportHistory = (orgId: string) =>
     enabled: !!orgId,
   });
 
-const DAY_MONTH = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" });
-const DAY_MONTH_YEAR = new Intl.DateTimeFormat("en", {
+const DAY_MONTH = new Intl.DateTimeFormat("pt-BR", { month: "short", day: "numeric" });
+const DAY_MONTH_YEAR = new Intl.DateTimeFormat("pt-BR", {
   month: "short",
   day: "numeric",
   year: "numeric",

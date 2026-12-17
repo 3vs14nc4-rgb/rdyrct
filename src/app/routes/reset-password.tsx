@@ -52,14 +52,14 @@ export function ResetPasswordPage() {
   return (
     <AuthPanel>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <AuthHeading>Set a new password</AuthHeading>
+        <AuthHeading>Defina uma nova senha</AuthHeading>
         {!token && (
           <p className="text-sm text-danger">
             This reset link is missing its token. Request a new one from the sign-in page.
           </p>
         )}
         <Field
-          label="New password"
+          label="Nova senha"
           error={errors.password}
           hint={<PasswordMeter password={password} />}
         >
@@ -74,7 +74,7 @@ export function ResetPasswordPage() {
             autoComplete="new-password"
           />
         </Field>
-        <Field label="Confirm password" error={errors.confirm}>
+        <Field label="Confirmar senha" error={errors.confirm}>
           <Input
             ref={confirmRef}
             type="password"
@@ -93,7 +93,7 @@ export function ResetPasswordPage() {
           className={shake.className}
           onAnimationEnd={shake.end}
         >
-          <BusyContent busy={busy}>Reset password</BusyContent>
+          <BusyContent busy={busy}>Redefinir senha</BusyContent>
         </Button>
       </form>
     </AuthPanel>

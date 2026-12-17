@@ -422,7 +422,7 @@ function NoBillingAccountNote({ name, comped }: { name: string; comped: boolean 
   );
 }
 
-const MONTH_DAY = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" });
+const MONTH_DAY = new Intl.DateTimeFormat("pt-BR", { month: "short", day: "numeric" });
 
 function renewalLine(snapshot: PlanActionSnapshot): string | null {
   // Enterprise is priced by hand: the plan's list price would be a wrong figure.
@@ -615,7 +615,7 @@ function InvoiceRow({ invoice }: { invoice: Invoice }) {
 }
 
 function formatMoney(cents: number, currency: string): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(cents / 100);
+  return new Intl.NumberFormat("pt-BR", { style: "currency", currency }).format(cents / 100);
 }
 
 function UsageRow({

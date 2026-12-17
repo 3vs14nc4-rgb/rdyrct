@@ -156,7 +156,7 @@ function OrgTrigger({
         </span>
       )}
       <span className={cn("min-w-0 flex-1 truncate font-semibold", fade(collapsed))}>
-        {org ? org.name : "No organization"}
+        {org ? org.name : "Sem organização"}
       </span>
       {!still && (
         <ChevronsUpDown size={14} className={cn("shrink-0 text-muted", fade(collapsed))} />
@@ -187,7 +187,7 @@ function OrgSwitcherMenu({
   return (
     <Menu
       trigger={<OrgTrigger org={org} collapsed={collapsed} phone={phone} />}
-      label="Switch organization"
+      label="Trocar de organização"
     >
       <OrgMenuItems orgs={orgs} currentId={org?.id} onPick={onSwitchOrg} />
       {canCreateOrg && (
@@ -280,7 +280,7 @@ function SidebarTop({ collapsed }: { collapsed: boolean }) {
             type="button"
             data-setup-logo
             onClick={toggleSidebar}
-            aria-label="Expand sidebar"
+            aria-label="Expandir menu"
             className="group/mark relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg [@media(hover:hover)]:hover:bg-surface-2"
           >
             <LogoMark className="h-[18px] transition-[opacity,scale,filter] duration-200 ease-out group-hover/mark:scale-25 group-hover/mark:opacity-0 group-hover/mark:blur-[4px] group-focus-visible/mark:scale-25 group-focus-visible/mark:opacity-0" />
@@ -309,7 +309,7 @@ function SidebarTop({ collapsed }: { collapsed: boolean }) {
           <button
             type="button"
             onClick={toggleSidebar}
-            aria-label="Collapse sidebar"
+            aria-label="Recolher menu"
             className="grid size-8 cursor-pointer place-items-center rounded-md text-muted transition-[background-color,color,scale] duration-200 ease-out active:scale-[0.96] [@media(hover:hover)]:hover:bg-surface-2 [@media(hover:hover)]:hover:text-text"
           >
             <PanelLeftClose size={16} />
@@ -339,7 +339,7 @@ function AccountMenu({
 }) {
   const navigate = useNavigate();
   return (
-    <Menu label="Account menu" trigger={trigger}>
+    <Menu label="Menu da conta" trigger={trigger}>
       <MenuHeader title={user.name} detail={user.email} />
       <MenuSeparator />
       {extra}
@@ -353,7 +353,7 @@ function AccountMenu({
           spring="snappy"
           className="text-muted"
         />
-        {theme === "dark" ? "Light theme" : "Dark theme"}
+        {theme === "dark" ? "Tema claro" : "Tema escuro"}
       </MenuItem>
       <MenuItem onClick={openCommandMenu}>
         <Search size={15} className="text-muted" /> Search and commands
@@ -492,12 +492,12 @@ function AppSidebar({
                   }
                 />
               </div>
-              <Tooltip grouped content="Search and commands">
+              <Tooltip grouped content="Buscar e comandos">
                 <button
                   type="button"
                   inert={collapsed}
                   onClick={openCommandMenu}
-                  aria-label="Search and commands"
+                  aria-label="Buscar e comandos"
                   className={cn(
                     "shrink-0 cursor-pointer rounded-md p-0.5 transition-[scale,opacity] duration-200 ease-out active:scale-[0.96] [@media(hover:hover)]:hover:[&_kbd]:text-text",
                     fade(collapsed),
@@ -539,7 +539,7 @@ function MobileDrawer({
             <div data-app-drawer className="fixed inset-0 z-40 md:hidden">
               <m.button
                 type="button"
-                aria-label="Close menu"
+                aria-label="Fechar menu"
                 className="absolute inset-0 cursor-default bg-[rgb(23_21_31/0.32)] dark:bg-black/50"
                 onClick={onClose}
                 initial={{ opacity: 0 }}
@@ -604,7 +604,7 @@ function NewOrgDialog({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      setError("Required");
+      setError("Obrigatório");
       input.current?.focus();
       return;
     }
@@ -617,13 +617,13 @@ function NewOrgDialog({
         if (!next) setError(undefined);
         onOpenChange(next);
       }}
-      title="New organization"
+      title="Nova organização"
     >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <Field
           label="Name"
           error={error}
-          hint="Its own links, domains and members. Your plan covers it."
+          hint="Links, domínios e equipe próprios. Seu plano cobre."
         >
           <Input
             ref={input}
@@ -644,7 +644,7 @@ function NewOrgDialog({
             Cancel
           </Button>
           <Button type="submit" variant="primary" disabled={pending}>
-            <BusyContent busy={pending}>Create organization</BusyContent>
+            <BusyContent busy={pending}>Criar organização</BusyContent>
           </Button>
         </div>
       </form>
@@ -667,7 +667,7 @@ function useClaimAnonLinks(orgId: string | undefined) {
       await qc.invalidateQueries({ queryKey: ["links", orgId] });
       await qc.invalidateQueries({ queryKey: ["stats", orgId] });
       await qc.invalidateQueries({ queryKey: ["linkQuotaUsage", orgId] });
-      toast("Your link is saved to your account.");
+      toast("Seu link ficou salvo na sua conta.");
     })();
   }, [orgId, qc, toast]);
 }
@@ -786,7 +786,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
           <button
             type="button"
             onClick={openCommandMenu}
-            aria-label="Search and commands"
+            aria-label="Buscar e comandos"
             className="ml-auto grid size-10 cursor-pointer place-items-center rounded-lg text-muted transition-[scale] duration-200 ease-out active:scale-[0.96]"
           >
             <Search size={20} />

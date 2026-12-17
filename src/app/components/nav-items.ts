@@ -11,13 +11,13 @@ import {
 } from "../ui/nav-icons";
 
 export const appNavItems = [
-  { to: "/dashboard", icon: GridIcon, label: "Dashboard" },
-  { to: "/analytics", icon: ChartIcon, label: "Analytics" },
+  { to: "/dashboard", icon: GridIcon, label: "Início" },
+  { to: "/analytics", icon: ChartIcon, label: "Estatísticas" },
   { to: "/links", icon: LinkIcon, label: "Links" },
-  { to: "/domains", icon: GlobeIcon, label: "Domains" },
-  { to: "/members", icon: UsersIcon, label: "Members" },
-  { to: "/organization", icon: BuildingIcon, label: "Organization" },
+  { to: "/domains", icon: GlobeIcon, label: "Domínios" },
+  { to: "/members", icon: UsersIcon, label: "Equipe" },
+  { to: "/organization", icon: BuildingIcon, label: "Organização" },
   { to: "/api-keys", icon: KeyIcon, label: "API" },
-  { to: "/billing", icon: CardIcon, label: "Billing" },
-  { to: "/settings", icon: GearIcon, label: "Settings" },
+  { to: "/billing", icon: CardIcon, label: "Plano" },
+  { to: "/settings", icon: GearIcon, label: "Ajustes" },
 ] as const;

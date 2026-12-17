@@ -451,7 +451,7 @@ TinyURL shortens a link for free, with no account. Its branded domains and analy
     markdown: undefined,
   },
   "/signup": {
-    title: "Sign up - rdyrct URL shortener and QR codes",
+    title: "Criar conta — Primire Links",
     description:
       "Create a free rdyrct account: short links with click analytics, QR codes, and UTM tracking for your team. No card required.",
     markdown: undefined,
@@ -463,8 +463,9 @@ TinyURL shortens a link for free, with no account. Its branded domains and analy
     markdown: undefined,
   },
   "/login": {
-    title: "Log in - rdyrct",
-    description: "Log in to your rdyrct account to manage short links, QR codes and analytics.",
+    title: "Entrar — Primire Links",
+    description:
+      "Entre na sua conta Primire Links para cuidar dos links curtos, QR codes e estatísticas.",
     markdown: undefined,
   },
   "/privacy": {

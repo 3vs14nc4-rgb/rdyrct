@@ -23,7 +23,7 @@ export function CursorPager({
   className?: string;
 }) {
   if (rows === 0) return null;
-  const n = (v: number) => v.toLocaleString("en-US");
+  const n = (v: number) => v.toLocaleString("pt-BR");
   const from = page * pageSize + 1;
   const to = page * pageSize + rows;
   const single = page === 0 && !hasNext;

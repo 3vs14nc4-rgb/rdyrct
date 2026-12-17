@@ -67,7 +67,7 @@ const TONE_CLASS = {
   bad: "text-danger",
 } satisfies Record<Tone, string>;
 
-const MONTH_DAY = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" });
+const MONTH_DAY = new Intl.DateTimeFormat("pt-BR", { month: "short", day: "numeric" });
 const monthDay = (ts: number) => MONTH_DAY.format(new Date(ts));
 
 const transitional = (status: DomainDTO["status"]) =>
@@ -102,15 +102,15 @@ export function DomainsPage() {
   if (!canManage && org.limits.domains === 0)
     return (
       <div className="mx-auto w-full max-w-[760px]">
-        <PageHeader title="Domains" />
+        <PageHeader title="Domínios" />
         <DomainsLocked orgId={orgId} isOwner={false} />
       </div>
     );
   if (!canManage)
     return (
       <div className="mx-auto w-full max-w-[760px]">
-        <PageHeader title="Domains" />
-        <p className="text-sm text-muted">You don't have access to domains.</p>
+        <PageHeader title="Domínios" />
+        <p className="text-sm text-muted">Você não tem acesso aos domínios.</p>
       </div>
     );
 
@@ -130,11 +130,11 @@ function DeleteDomainDialog({
 }) {
   return (
     <ConfirmDialog
-      title="Delete domain"
+      title="Apagar domínio"
       open={!!deleting}
       onClose={onClose}
       onConfirm={onConfirm}
-      confirmLabel="Delete domain"
+      confirmLabel="Apagar domínio"
       danger
       pending={pending}
     >
@@ -146,8 +146,8 @@ function DeleteDomainDialog({
 
 function fieldReason(e: Error): string | null {
   if (!(e instanceof ApiError)) return null;
-  if (e.status === 409) return "Already in use";
-  if (e.status === 400) return e.message.length <= 28 ? e.message : "Not a valid domain";
+  if (e.status === 409) return "Já está em uso";
+  if (e.status === 400) return e.message.length <= 28 ? e.message : "Domínio inválido";
   return null;
 }
 
@@ -215,7 +215,8 @@ function useDomainActions({
         onError: (e) => {
           const field = linkFieldError(e);
           if (field?.field === "destination") onFieldError(field.reason);
-          else if (e instanceof ApiError && e.status === 400) onFieldError("Not a web address");
+          else if (e instanceof ApiError && e.status === 400)
+            onFieldError("Isso não é um endereço web");
           else withErrorToast(toast)(e);
         },
       },
@@ -225,7 +226,9 @@ function useDomainActions({
     setDefault.mutate(id, {
       onSuccess: () => {
         posthog.capture("domain_default_set", { cleared: id === null });
-        toast(id ? `New links will use ${hostname}` : "New links will use the shared domain");
+        toast(
+          id ? `New links will use ${hostname}` : "Links novos vão usar o domínio compartilhado",
+        );
       },
       onError: withErrorToast(toast),
     });
@@ -236,7 +239,7 @@ function useDomainActions({
       onSuccess: () => {
         posthog.capture("domain_deleted");
         setDeleting(null);
-        toast("Domain deleted");
+        toast("Domínio apagado");
       },
       onError: withErrorToast(toast),
     });
@@ -285,8 +288,8 @@ function useDomainsModel(orgId: string, limits: PlanLimits) {
 type DomainsModel = ReturnType<typeof useDomainsModel>;
 
 function hostnameReason(hostname: string): string | null {
-  if (!hostname) return "Type a domain";
-  return v.safeParse(hostnameSchema, { hostname }).success ? null : "Not a domain";
+  if (!hostname) return "Digite um domínio";
+  return v.safeParse(hostnameSchema, { hostname }).success ? null : "Isso não é um domínio";
 }
 
 function AddDomainField({ model }: { model: DomainsModel }) {
@@ -376,7 +379,7 @@ function AddDomainField({ model }: { model: DomainsModel }) {
             setValue(e.target.value);
             setReason(null);
           }}
-          aria-label="Domain"
+          aria-label="Domínio"
           aria-invalid={reason ? true : undefined}
           aria-describedby={reason ? "add-domain-reason" : undefined}
           placeholder="go.yourbrand.com"
@@ -403,7 +406,7 @@ function DomainsLocked({ orgId, isOwner }: { orgId: string; isOwner: boolean }) 
   const owner = useOwnerLabel(orgId);
   return (
     <FeatureLocked
-      title="Custom domains are available on Hobby and Pro."
+      title="Domínios próprios estão nos planos pagos."
       line={
         <>
           Your short links on a domain you own, like{" "}
@@ -431,7 +434,7 @@ function DomainsSection({
   return (
     <div className="mx-auto w-full max-w-[760px]">
       <PageHeader
-        title="Domains"
+        title="Domínios"
         sub={domainsSubtitle(plan, limits.domains, model.domains.data?.length, defaultHost)}
         action={<AddDomainField model={model} />}
       />
@@ -469,7 +472,7 @@ function DomainsBody({ model }: { model: DomainsModel }) {
   if (domains.isError && !domains.data)
     return (
       <LoadError
-        title="Could not load your domains"
+        title="Não deu para carregar seus domínios"
         onRetry={() => void domains.refetch()}
         retrying={domains.isFetching}
       />
@@ -516,7 +519,7 @@ function domainsSubtitle(
   defaultHost: string,
 ): ReactNode {
   if (count === undefined) return undefined;
-  if (cap === 0) return count > 0 ? "Custom domains need a paid plan." : undefined;
+  if (cap === 0) return count > 0 ? "Domínio próprio precisa de plano pago." : undefined;
   const used =
     plan === "unlimited" ? (count === 1 ? "1 domain" : `${count} domains`) : `${count} of ${cap}`;
   return (
@@ -554,18 +557,18 @@ function DomainStatus({
     return graceRunning(graceEndsAt) ? (
       <StillStatus tone="warn" label={`Stops ${monthDay(graceEndsAt!)}`} />
     ) : (
-      <StillStatus tone="bad" label="Stopped" />
+      <StillStatus tone="bad" label="Parado" />
     );
-  if (d.status === "error") return <StillStatus tone="bad" label="Failed" />;
+  if (d.status === "error") return <StillStatus tone="bad" label="Falhou" />;
   return (
     <LiveStatus
       done={d.status === "active"}
       label={
         d.status === "active"
-          ? "Live"
+          ? "No ar"
           : d.status === "issuing_tls"
-            ? "Issuing certificate"
-            : "Checking DNS"
+            ? "Emitindo certificado"
+            : "Conferindo o DNS"
       }
     />
   );
@@ -632,15 +635,15 @@ function DefaultMarker({
   );
   if (isDefault)
     return (
-      <Tooltip content="New links start here">
-        <span className="relative grid size-7 shrink-0 place-items-center" aria-label="Default">
+      <Tooltip content="Links novos começam aqui">
+        <span className="relative grid size-7 shrink-0 place-items-center" aria-label="Padrão">
           {dot}
         </span>
       </Tooltip>
     );
   if (!onPick) return <span className="size-7 shrink-0" />;
   return (
-    <Tooltip content="Make default">
+    <Tooltip content="Tornar padrão">
       <button
         type="button"
         onClick={onPick}
@@ -661,10 +664,12 @@ const DEFAULT_TINT =
 function checkActions(d: DomainDTO, { canWrite, pending, actions }: DomainsModel): RowAction[] {
   if (transitional(d.status))
     return [
-      { label: "Re-check now", onClick: () => actions.recheck(d), disabled: pending.refreshing },
+      { label: "Conferir agora", onClick: () => actions.recheck(d), disabled: pending.refreshing },
     ];
   if (canWrite && d.status === "error")
-    return [{ label: "Try again", onClick: () => actions.retry(d), disabled: pending.retrying }];
+    return [
+      { label: "Tentar de novo", onClick: () => actions.retry(d), disabled: pending.retrying },
+    ];
   return [];
 }
 
@@ -680,7 +685,7 @@ function domainRowActions(d: DomainDTO, model: DomainsModel, isDefault: boolean)
       disabled: pending.savingDefault,
     });
   if (canWrite)
-    items.push({ label: "Delete domain", onClick: () => model.setDeleting(d), danger: true });
+    items.push({ label: "Apagar domínio", onClick: () => model.setDeleting(d), danger: true });
   return items;
 }
 
@@ -763,10 +768,12 @@ function SharedDomainRow({ model }: { model: DomainsModel }) {
           <p className="font-mono text-sm font-bold [overflow-wrap:anywhere]">
             {displayHost(linkHost)}
           </p>
-          <p className="mt-0.5 text-xs text-muted">Shared by every account · random slugs</p>
+          <p className="mt-0.5 text-xs text-muted">
+            Compartilhado por todas as contas · final aleatório
+          </p>
         </div>
         <div className="flex shrink-0 items-center gap-3">
-          <LiveStatus done label="Live" />
+          <LiveStatus done label="No ar" />
           <div className="w-8" />
         </div>
       </div>
@@ -794,18 +801,19 @@ function DomainLine({
       <DetailLine className="tnum">
         {graceRunning(graceEndsAt)
           ? `Still redirecting until ${shortDate(graceEndsAt!)} (${graceLabel(graceEndsAt!)}), then it stops.`
-          : "Nothing is deleted. Upgrading brings it back with no DNS to redo."}
+          : "Nada é apagado. Voltando ao plano, ele retorna sem refazer o DNS."}
       </DetailLine>
     );
   if (d.status === "error")
     return (
       <DetailLine>
-        {d.statusReason || "Activation failed. Delete and re-add the domain to try again."}
+        {d.statusReason ||
+          "A ativação falhou. Apague e adicione o domínio de novo para tentar outra vez."}
       </DetailLine>
     );
   if (d.status === "active") return <RootRedirectLine domain={d} model={model} />;
   if (d.status === "issuing_tls")
-    return <DetailLine>DNS found. The certificate usually takes a few minutes.</DetailLine>;
+    return <DetailLine>DNS encontrado. O certificado leva alguns minutos.</DetailLine>;
   return <DetailLine>Added {relativeDate(d.createdAt)}</DetailLine>;
 }
 
@@ -882,7 +890,7 @@ function RootRedirectView({
           {canEdit && (
             <>
               {" · "}
-              <span className="text-accent">Choose a page</span>
+              <span className="text-accent">Escolha uma página</span>
             </>
           )}
         </span>
@@ -894,7 +902,7 @@ function RootRedirectView({
           className="shrink-0 opacity-0 transition-opacity group-hover/root:opacity-100"
         />
       )}
-      <span className="sr-only">Edit the root redirect</span>
+      <span className="sr-only">Editar o destino da raiz</span>
     </button>
   );
 }
@@ -958,7 +966,7 @@ function RootRedirectForm({
         type="submit"
         className={buttonClass({ variant: "primary", size: "sm", className: "h-6 px-2" })}
       >
-        {model.pending.savingRedirect ? <Spinner /> : "Save"}
+        {model.pending.savingRedirect ? <Spinner /> : "Salvar"}
       </button>
     </form>
   );

@@ -11,7 +11,7 @@ import { mcp } from "@better-auth/mcp";
 import { cimd } from "@better-auth/cimd";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { drizzle } from "drizzle-orm/d1";
-import { and, eq } from "drizzle-orm";
+import { and, eq, gte } from "drizzle-orm";
 import * as schema from "./db/schema";
 import type { DB, Env } from "./env";
 import { captureAlert } from "./sentry";
@@ -234,7 +234,7 @@ async function sendExistingAccountNotice(env: Env, email: string) {
           "Someone just tried to create an rdyrct account with this address. Nothing changed, and no new account was made.",
           "If that was you, sign in instead. If you cannot remember your password, reset it.",
         ],
-        cta: { label: "Sign in", url: `${env.APP_URL}/login` },
+        cta: { label: "Entrar", url: `${env.APP_URL}/login` },
         note: "If this was not you, you can ignore this email. Nobody can use your address without reading this inbox.",
         footerLine: NOTICE_FOOTER,
       },
@@ -249,18 +249,48 @@ async function sendExistingAccountNotice(env: Env, email: string) {
  * gets an email with no code and no session. better-auth's own disguise mailed a working
  * code and signed the visitor into the existing account.
  */
+// A valid invite is the proof of address in this fork: the free mail plan
+// only reaches verified recipients, so an invitee's OTP would never arrive.
+// guardSignUp records the address here; the user-create hook in the same
+// request marks it verified. Entries expire with the request's usefulness.
+const inviteVerifiedEmails = new Map<string, number>();
+
+async function hasOpenInvite(db: Db, email: string, token: string | null): Promise<boolean> {
+  const now = Date.now();
+  const byEmail = await db
+    .select({ token: schema.invites.token })
+    .from(schema.invites)
+    .where(and(eq(schema.invites.email, email), gte(schema.invites.expiresAt, now)))
+    .limit(1);
+  if (byEmail.length) return true;
+  if (!token) return false;
+  const [invite] = await db
+    .select({ email: schema.invites.email, expiresAt: schema.invites.expiresAt })
+    .from(schema.invites)
+    .where(eq(schema.invites.token, token))
+    .limit(1);
+  return !!invite && invite.expiresAt > now && (!invite.email || invite.email === email);
+}
+
 async function guardSignUp(
   env: Env,
   db: Db,
   rawBody: JsonValue,
+  inviteToken: string | null,
 ): Promise<ReturnType<typeof pendingSignUpResponse> | undefined> {
   const body = parseOptionalBody(signUpBodySchema, rawBody);
   if (!body.email) return;
   const normalized = body.email.toLowerCase();
   // Fork hardening: public sign-up closed unless SIGNUP_MODE=open; the
-  // superadmin can always create the first account.
-  if (env.SIGNUP_MODE !== "open" && normalized !== env.SUPERADMIN_EMAIL.toLowerCase())
-    throw new APIError(403, { message: "Sign-up is closed.", code: "SIGNUP_CLOSED" });
+  // superadmin and anyone holding an open invite can create an account.
+  const invited = await hasOpenInvite(db, normalized, inviteToken);
+  if (invited) inviteVerifiedEmails.set(normalized, Date.now() + 10 * 60 * 1000);
+  if (env.SIGNUP_MODE !== "open" && normalized !== env.SUPERADMIN_EMAIL.toLowerCase() && !invited)
+    throw new APIError(403, {
+      message:
+        "Cadastro fechado por aqui. Se você já tem conta, é só entrar. Precisa de acesso? Fale com a Primire.",
+      code: "SIGNUP_CLOSED",
+    });
 
   // Before the existence check, so both branches answer a dead domain the same way.
   const domain = normalized.split("@")[1];
@@ -492,7 +522,7 @@ function buildAuth(env: Env) {
           return guardVerificationOTPSend(db, bodyOf(ctx));
         }
         if (ctx.path === "/sign-up/email") {
-          return guardSignUp(env, db, bodyOf(ctx));
+          return guardSignUp(env, db, bodyOf(ctx), ctx.headers?.get("x-invite-token") ?? null);
         }
       }),
     },
@@ -522,6 +552,9 @@ function buildAuth(env: Env) {
                 ...user,
                 isAdmin: isSuper,
                 plan: isSuper ? "pro" : "free",
+                emailVerified:
+                  user.emailVerified ||
+                  (inviteVerifiedEmails.get(user.email.toLowerCase()) ?? 0) > Date.now(),
               },
             };
           },

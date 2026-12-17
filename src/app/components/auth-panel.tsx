@@ -17,7 +17,12 @@ export function AuthPanel({ children, className }: { children: ReactNode; classN
           className,
         )}
       >
-        <Link to="/" aria-label="rdyrct home" data-setup-logo className="self-center text-base">
+        <Link
+          to="/"
+          aria-label="Primire Links, início"
+          data-setup-logo
+          className="self-center text-base"
+        >
           <Logo />
         </Link>
         {children}
@@ -39,10 +44,10 @@ function inviteTokenOf(next: string): string | null {
 }
 
 const ROLE_WITH_ARTICLE = {
-  owner: "an owner",
-  admin: "an admin",
-  member: "a member",
-  viewer: "a viewer",
+  owner: "dono",
+  admin: "admin",
+  member: "membro",
+  viewer: "leitor",
 } satisfies Record<OrgRole, string>;
 
 function OrgInitial({ name, size = 28 }: { name: string; size?: 28 | 48 }) {
@@ -73,7 +78,7 @@ export function InviteBanner({ next }: { next: string }) {
     <div className="flex items-center gap-2.5 rounded-[10px] bg-surface px-3 py-2.5 sm:bg-bg">
       <OrgInitial name={preview.data.orgName} />
       <p className="text-sm">
-        Then you join <b className="font-semibold">{preview.data.orgName}</b> as{" "}
+        Depois você entra em <b className="font-semibold">{preview.data.orgName}</b> como{" "}
         {ROLE_WITH_ARTICLE[preview.data.role]}.
       </p>
     </div>
@@ -81,10 +86,10 @@ export function InviteBanner({ next }: { next: string }) {
 }
 
 const ROLE_SAYS = {
-  owner: "Owners run the organization, its billing and its members.",
-  admin: "Admins manage links, domains and members.",
-  member: "Members create and edit links and see analytics.",
-  viewer: "Viewers see links and analytics.",
+  owner: "O dono cuida da organização, do plano e da equipe.",
+  admin: "Admins cuidam de links, domínios e equipe.",
+  member: "Membros criam e editam links e veem as estatísticas.",
+  viewer: "Leitores veem links e estatísticas.",
 } satisfies Record<OrgRole, string>;
 
 export function InviteJoinCard({
@@ -100,14 +105,14 @@ export function InviteJoinCard({
       <span className="self-center">
         <OrgInitial name={preview.orgName} size={48} />
       </span>
-      <AuthHeading>Join {preview.orgName}</AuthHeading>
+      <AuthHeading>Entrar em {preview.orgName}</AuthHeading>
       <p className="text-sm text-pretty text-muted">
         {inviter ? (
           <>
-            <b className="font-semibold text-text">{inviter}</b> invited you
+            <b className="font-semibold text-text">{inviter}</b> convidou você
           </>
         ) : (
-          "You are invited"
+          "Você foi convidado"
         )}{" "}
         as {ROLE_WITH_ARTICLE[preview.role].split(" ")[0]}{" "}
         <b className="font-semibold text-text">{preview.role}</b>. {ROLE_SAYS[preview.role]}
