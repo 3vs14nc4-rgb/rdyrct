@@ -93,9 +93,9 @@ billingRoutes.get("/details", requireUser, async (c) => {
   } catch (cause) {
     throw createError({
       status: 502,
-      message: "Could not load the card and invoices from Polar",
-      why: `Polar refused or did not answer (${polarRefusal(cause) ?? "no refusal name"}).`,
-      fix: "The subscription portal shows both. If this persists, check the Polar token can still create customer sessions.",
+      message: "Não foi possível carregar o cartão e as faturas da Polar",
+      why: `A Polar recusou ou não respondeu (${polarRefusal(cause) ?? "sem nome da recusa"}).`,
+      fix: "O portal da assinatura mostra os dois. Se isso continuar, confira se o token da Polar ainda consegue criar sessões de cliente.",
       cause: cause instanceof Error ? cause : undefined,
     });
   }
@@ -105,7 +105,7 @@ billingRoutes.get("/details", requireUser, async (c) => {
 });
 
 billingRoutes.use("*", async (c, next) => {
-  if (!billingEnabled()) throw new HTTPException(404, { message: "Billing is not enabled" });
+  if (!billingEnabled()) throw new HTTPException(404, { message: "A cobrança não está ativada" });
   await next();
 });
 
@@ -118,7 +118,7 @@ billingRoutes.get("/invoices/:orderId", requireUser, async (c) => {
   const orderId = c.req.param("orderId");
   log.set({ userId: user.id, billing: { orderId } });
   const customerId = await polarCustomerOf(c.var.db, user.id);
-  if (!customerId) throw new HTTPException(404, { message: "No such invoice" });
+  if (!customerId) throw new HTTPException(404, { message: "Fatura não encontrada" });
   let url: string | null;
   try {
     url = await invoicePdfUrl(await polarFor(c.env), customerId, orderId);
@@ -126,13 +126,13 @@ billingRoutes.get("/invoices/:orderId", requireUser, async (c) => {
     throw createError({
       status: 502,
       message:
-        "Polar could not produce this invoice. Try again in a minute, or open it from the subscription portal.",
-      why: `Polar refused or did not answer (${polarRefusal(cause) ?? "no refusal name"}).`,
-      fix: "Try again shortly; a new invoice takes Polar a few seconds to generate.",
+        "A Polar não conseguiu gerar esta fatura. Tente de novo em um minuto, ou abra pelo portal da assinatura.",
+      why: `A Polar recusou ou não respondeu (${polarRefusal(cause) ?? "sem nome da recusa"}).`,
+      fix: "Tente de novo em instantes; uma fatura nova leva alguns segundos para a Polar gerar.",
       cause: cause instanceof Error ? cause : undefined,
     });
   }
-  if (!url) throw new HTTPException(404, { message: "No such invoice" });
+  if (!url) throw new HTTPException(404, { message: "Fatura não encontrada" });
   return c.redirect(url, 302);
 });
 
@@ -175,7 +175,8 @@ function checkoutField<T extends string>(
 ): T {
   const picked = value ?? choices[0];
   const known = choices.find((choice) => choice === picked);
-  if (!known) throw new HTTPException(400, { message: `${name} must be ${choices.join(" or ")}` });
+  if (!known)
+    throw new HTTPException(400, { message: `${name} precisa ser ${choices.join(" ou ")}` });
   return known;
 }
 
@@ -191,7 +192,9 @@ billingRoutes.post("/checkout", requireUser, async (c) => {
   const from = checkoutField(body.from, ["billing", "welcome"], "from");
   const productId = productIdFor(c.env, plan, interval);
   if (!productId) {
-    throw new HTTPException(503, { message: `No Polar product is set for ${plan} (${interval})` });
+    throw new HTTPException(503, {
+      message: `Nenhum produto da Polar está definido para ${plan} (${interval})`,
+    });
   }
   const checkout = await (
     await polarFor(c.env)
@@ -280,7 +283,7 @@ billingRoutes.post("/checkout/:id/confirm", requireUser, async (c) => {
   // set server-side at creation and Polar does not let the client change it, so this rejects a
   // stranger's checkout id and a stale one from before an account switch.
   if (metadataUserId(checkout.metadata) !== user.id) {
-    throw new HTTPException(404, { message: "Not found" });
+    throw new HTTPException(404, { message: "Não encontrado" });
   }
   log.set({ userId: user.id, checkoutId, checkoutStatus: checkout.status });
   const plan = await confirmCheckoutPlan(c.env, c.var.db, user.id, checkoutId, checkout);
@@ -293,7 +296,7 @@ billingRoutes.post("/portal", requireUser, async (c) => {
   const log = c.get("log");
   log.set({ userId: c.var.user!.id });
   const customerId = await polarCustomerOf(c.var.db, c.var.user!.id);
-  if (!customerId) throw new HTTPException(400, { message: "No billing account yet" });
+  if (!customerId) throw new HTTPException(400, { message: "Ainda não há conta de cobrança" });
   const polar = await polarFor(c.env);
   // A refusal here is Polar's, not ours: say so, rather than a bare 500.
   try {
@@ -302,9 +305,9 @@ billingRoutes.post("/portal", requireUser, async (c) => {
   } catch (cause) {
     throw createError({
       status: 502,
-      message: "Could not open the subscription portal",
-      why: `Polar refused or did not answer (${polarRefusal(cause) ?? "no refusal name"}).`,
-      fix: "Try again in a moment. If this persists, check the Polar token and that the customer id exists in this Polar environment.",
+      message: "Não foi possível abrir o portal da assinatura",
+      why: `A Polar recusou ou não respondeu (${polarRefusal(cause) ?? "sem nome da recusa"}).`,
+      fix: "Tente de novo em instantes. Se isso continuar, confira o token da Polar e se o id do cliente existe neste ambiente da Polar.",
       cause: cause instanceof Error ? cause : undefined,
     });
   }
@@ -563,13 +566,15 @@ async function readCapped(req: Request, limit: number): Promise<string | null> {
 }
 
 export async function handlePolarWebhook(req: Request, env: Env): Promise<Response> {
-  if (!env.POLAR_WEBHOOK_SECRET) return Response.json({ message: "Not found" }, { status: 404 });
+  if (!env.POLAR_WEBHOOK_SECRET)
+    return Response.json({ message: "Não encontrado" }, { status: 404 });
   const body = await readCapped(req, WEBHOOK_BODY_LIMIT);
-  if (body === null) return Response.json({ message: "Request body too large" }, { status: 413 });
+  if (body === null)
+    return Response.json({ message: "Corpo da requisição grande demais" }, { status: 413 });
   const headers = Object.fromEntries(req.headers.entries());
   const secret = env.POLAR_WEBHOOK_SECRET;
   if (!verifiesWith(btoa(secret), body, headers) && !verifiesWith(secret, body, headers)) {
-    return Response.json({ message: "Invalid signature" }, { status: 403 });
+    return Response.json({ message: "Assinatura inválida" }, { status: 403 });
   }
   // SAFETY: the webhook signature was verified above, so this body is one
   // Polar sent. Every field PolarEvent declares is optional except the type

@@ -28,11 +28,11 @@ export function ChangelogPage() {
   return (
     <MarketingPage
       path="/changelog"
-      title="Changelog"
+      title="Novidades"
       intro={
         <>
-          What changed in each release of EliLink. Work started in July 2026, and 1.0.0 shipped on 9
-          October 2026. Every change is a pull request you can read on{" "}
+          O que mudou em cada versão do EliLink. O trabalho começou em julho de 2026, e a 1.0.0 saiu
+          em 9 de outubro de 2026. Cada mudança é um pull request que você pode ler no{" "}
           <a href={`${GITHUB_URL}/pulls?q=is%3Apr+is%3Amerged`} className="text-accent">
             GitHub
           </a>
@@ -41,11 +41,13 @@ export function ChangelogPage() {
       }
     >
       {RELEASES.map((release) => (
-        <section key={release.version} className="mx-auto max-w-3xl border-t border-border py-12">
+        <section key={release.version} className="mx-auto max-w-5xl border-t border-border py-12">
           <h2 className="text-2xl font-bold tracking-tight">{release.version}</h2>
           {release.date && (
             <p className="mt-1 text-sm text-muted">
-              {release.unreleased ? "Live on links.primire.com.br, last change " : "Released "}
+              {release.unreleased
+                ? "No ar em links.primire.com.br, última mudança em "
+                : "Lançado em "}
               <time dateTime={release.date}>{formatReleaseDate(release.date)}</time>
             </p>
           )}

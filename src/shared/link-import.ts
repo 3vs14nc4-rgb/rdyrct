@@ -16,43 +16,43 @@ export const IMPORT_SERVICES: ImportService[] = [
     id: "shortio",
     name: "Short.io",
     steps: [
-      "Short.io turns exporting on when you ask its support, so ask them first.",
-      "Open Domain settings for your domain and choose Export links.",
-      "Short.io emails you the file. Download it and choose it below.",
+      "O Short.io libera a exportação quando você pede ao suporte; peça primeiro.",
+      "Abra as configurações do domínio e escolha Exportar links.",
+      "O Short.io envia o arquivo por e-mail. Baixe e escolha abaixo.",
     ],
   },
   {
     id: "bitly",
     name: "Bitly",
     steps: [
-      "Exporting needs a paid Bitly plan.",
-      "Open Links in the sidebar and choose Export, then Export links.",
-      "Bitly emails you the file, which can take half an hour. Download it and choose it below.",
+      "Exportar exige um plano pago do Bitly.",
+      "Abra Links no menu lateral e escolha Exportar, depois Exportar links.",
+      "O Bitly envia o arquivo por e-mail, o que pode levar meia hora. Baixe e escolha abaixo.",
     ],
   },
   {
     id: "rebrandly",
     name: "Rebrandly",
     steps: [
-      "Rebrandly no longer has an export screen. Its API exports links to CSV: follow the recipe at developers.rebrandly.com, under Export links to CSV.",
-      "Choose the file it writes below.",
+      "O Rebrandly não tem mais tela de exportação. A API dele exporta para CSV: siga o passo a passo em developers.rebrandly.com, em Export links to CSV.",
+      "Escolha abaixo o arquivo gerado.",
     ],
   },
   {
     id: "dub",
     name: "Dub",
     steps: [
-      "Open Links, then the ⋮ menu, and choose Export as CSV.",
-      "Up to 1,000 links download at once. Dub emails you a larger export.",
-      "Choose the file below.",
+      "Abra Links, depois o menu ⋮, e escolha Exportar como CSV.",
+      "Até 1.000 links baixam de uma vez. Exportações maiores chegam por e-mail.",
+      "Escolha o arquivo abaixo.",
     ],
   },
   {
     id: "csv",
-    name: "Another service",
+    name: "Outro serviço",
     steps: [
-      "Export your links as a CSV file: one row per link, with the short URL and where it goes.",
-      "Choose the file below. If we cannot tell which column is which, you pick them.",
+      "Exporte seus links em CSV: uma linha por link, com a URL curta e o destino.",
+      "Escolha o arquivo abaixo. Se não der para reconhecer as colunas, você indica.",
     ],
   },
 ];

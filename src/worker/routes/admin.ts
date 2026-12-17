@@ -17,7 +17,7 @@ import {
 } from "../schemas";
 import * as v from "valibot";
 import { HTTPException } from "hono/http-exception";
-import { eq, ne, gte, and, desc, lt, inArray, isNotNull, sql } from "drizzle-orm";
+import { eq, ne, gte, and, desc, lt, inArray, isNotNull, sql, like, or } from "drizzle-orm";
 import * as schema from "../db/schema";
 import type { AppEnv, DB } from "../env";
 import { requireAdmin } from "../guards";
@@ -88,13 +88,15 @@ adminRoutes.use("*", requireAdmin);
 adminRoutes.route("/links", adminLinkRoutes);
 adminRoutes.route("/newsletter", adminNewsletterRoutes);
 
-const AUDIT_MAX_ROWS = 200;
-
 adminRoutes.get("/audit", async (c) => {
   const log = c.get("log");
   const db = c.var.db;
   const targetType = c.req.query("targetType");
   const targetId = c.req.query("targetId");
+  const action = c.req.query("action");
+  const q = c.req.query("q")?.trim();
+  const page = Math.max(0, parseInt(c.req.query("page") ?? "0", 10) || 0);
+  const pageSize = Math.min(100, Math.max(1, parseInt(c.req.query("pageSize") ?? "50", 10) || 50));
   log.set({ auditTargetType: targetType, auditTargetId: targetId });
   const rows = await db
     .select({
@@ -111,16 +113,50 @@ adminRoutes.get("/audit", async (c) => {
     // Left join: the actor may be deleted since, and the entry must outlive them (no foreign key).
     .leftJoin(schema.user, eq(schema.user.id, schema.adminActions.actorUserId))
     .where(
-      targetType && targetId
-        ? and(
-            eq(schema.adminActions.targetType, targetType),
-            eq(schema.adminActions.targetId, targetId),
-          )
-        : undefined,
+      and(
+        targetType && targetId
+          ? and(
+              eq(schema.adminActions.targetType, targetType),
+              eq(schema.adminActions.targetId, targetId),
+            )
+          : undefined,
+        action ? eq(schema.adminActions.action, action) : undefined,
+        q
+          ? or(
+              like(schema.adminActions.action, `%${q}%`),
+              like(schema.adminActions.detail, `%${q}%`),
+              like(schema.user.email, `%${q}%`),
+            )
+          : undefined,
+      ),
     )
     .orderBy(desc(schema.adminActions.createdAt))
-    .limit(AUDIT_MAX_ROWS);
+    .limit(pageSize)
+    .offset(page * pageSize);
   return c.json(rows satisfies AdminActionRow[]);
+});
+
+adminRoutes.get("/logs", async (c) => {
+  const db = c.var.db;
+  const level = c.req.query("level");
+  const q = c.req.query("q")?.trim();
+  const page = Math.max(0, parseInt(c.req.query("page") ?? "0", 10) || 0);
+  const pageSize = Math.min(100, Math.max(1, parseInt(c.req.query("pageSize") ?? "50", 10) || 50));
+  const rows = await db
+    .select()
+    .from(schema.appLogs)
+    .where(
+      and(
+        level ? eq(schema.appLogs.level, level) : undefined,
+        q
+          ? or(like(schema.appLogs.event, `%${q}%`), like(schema.appLogs.message, `%${q}%`))
+          : undefined,
+      ),
+    )
+    .orderBy(desc(schema.appLogs.createdAt))
+    .limit(pageSize)
+    .offset(page * pageSize);
+  return c.json(rows);
 });
 
 const day = sql<string>`date(ts / 1000, 'unixepoch')`;
@@ -487,7 +523,7 @@ adminRoutes.get("/usage", async (c) => {
   const anomalyNames = await resolveAnomalyNames(db, anomalyCandidates);
   const anomalies = anomalyCandidates.map((a) => ({
     ...a,
-    orgName: anomalyNames.get(a.orgId) ?? "Unknown",
+    orgName: anomalyNames.get(a.orgId) ?? "Desconhecida",
   }));
 
   const allOrgs = await db
@@ -596,7 +632,7 @@ adminRoutes.get("/orgs/:orgId", async (c) => {
   log.set({ orgId });
   const orgRows = await db.select().from(schema.orgs).where(eq(schema.orgs.id, orgId));
   const org = orgRows[0];
-  if (!org) throw new HTTPException(404, { message: "Org not found" });
+  if (!org) throw new HTTPException(404, { message: "Organização não encontrada" });
   const { plan } = await orgPlan(db, orgId);
 
   const days = 30;
@@ -754,9 +790,9 @@ function validateIsAdminPatch(
   selfId: string,
 ): boolean | undefined {
   if (value === undefined) return undefined;
-  if (value === null) throw new HTTPException(400, { message: "isAdmin must be boolean" });
+  if (value === null) throw new HTTPException(400, { message: "isAdmin precisa ser booleano" });
   if (targetId === selfId && !value)
-    throw new HTTPException(400, { message: "Cannot demote yourself" });
+    throw new HTTPException(400, { message: "Você não pode rebaixar a si mesmo" });
   return value;
 }
 
@@ -767,15 +803,18 @@ async function validateBannedPatch(
   selfId: string,
 ): Promise<boolean | undefined> {
   if (value === undefined) return undefined;
-  if (value === null) throw new HTTPException(400, { message: "banned must be boolean" });
-  if (targetId === selfId) throw new HTTPException(400, { message: "Cannot ban yourself" });
+  if (value === null) throw new HTTPException(400, { message: "banned precisa ser booleano" });
+  if (targetId === selfId)
+    throw new HTTPException(400, { message: "Você não pode banir a si mesmo" });
   if (value) {
     const target = await db
       .select({ isAdmin: schema.user.isAdmin })
       .from(schema.user)
       .where(eq(schema.user.id, targetId));
     if (target[0]?.isAdmin)
-      throw new HTTPException(400, { message: "Cannot ban a platform admin" });
+      throw new HTTPException(400, {
+        message: "Não é possível banir um administrador da plataforma",
+      });
   }
   return value;
 }
@@ -807,17 +846,17 @@ adminRoutes.patch("/users/:userId", async (c) => {
 
   if (body.plan !== undefined)
     throw new HTTPException(400, {
-      message: "Plan is derived from a subscription or a comp: use the comp routes",
+      message: "O plano vem de uma assinatura ou de uma cortesia: use as rotas de cortesia",
     });
   const patch = {
     isAdmin: validateIsAdminPatch(body.isAdmin, targetId, self.id),
     banned: await validateBannedPatch(db, body.banned, targetId, self.id),
   };
   if (patch.isAdmin === undefined && patch.banned === undefined)
-    throw new HTTPException(400, { message: "Nothing to update" });
+    throw new HTTPException(400, { message: "Nada para atualizar" });
   const banReason = body.reason.trim();
   if (patch.banned === true && !banReason)
-    throw new HTTPException(400, { message: "A reason is required" });
+    throw new HTTPException(400, { message: "Um motivo é obrigatório" });
 
   if (patch.isAdmin !== undefined)
     await db
@@ -872,7 +911,8 @@ async function writeComp(
       auditedPlan: effectivePlanSql({ compPlan: comp?.plan ?? null }),
     })
     .where(eq(schema.user.id, targetId));
-  if (result.meta.changes === 0) throw new HTTPException(404, { message: "User not found" });
+  if (result.meta.changes === 0)
+    throw new HTTPException(404, { message: "Usuário não encontrado" });
 }
 
 /** Manual too: an admin fixing a stuck org runs this route (#158). */
@@ -946,11 +986,11 @@ adminRoutes.post("/users/:userId/comp", async (c) => {
   const body = await c.req.json<CompBody>().catch(() => ({}) as CompBody);
   const plan = body.plan;
   if (plan !== "hobby" && plan !== "pro")
-    throw new HTTPException(400, { message: "plan must be hobby or pro" });
+    throw new HTTPException(400, { message: "plan precisa ser hobby ou pro" });
   const reason = (body.reason ?? "").trim();
   // A comp with no reason is the state #81 was written about: access nobody can account for.
-  if (!reason) throw new HTTPException(400, { message: "reason is required" });
-  if (reason.length > 500) throw new HTTPException(400, { message: "reason is too long" });
+  if (!reason) throw new HTTPException(400, { message: "reason é obrigatório" });
+  if (reason.length > 500) throw new HTTPException(400, { message: "reason é longo demais" });
 
   await writeComp(c.var.db, c.req.param("userId"), {
     plan,
@@ -996,7 +1036,7 @@ adminRoutes.put("/users/:userId/limits", async (c) => {
   const overrides = body.overrides && Object.keys(body.overrides).length ? body.overrides : null;
   const note = body.note || null;
   if (!(await saveLimitOverrides(c.var.db, targetId, overrides, { note, setBy: c.var.user!.id })))
-    throw new HTTPException(404, { message: "User not found" });
+    throw new HTTPException(404, { message: "Usuário não encontrado" });
   await reconcileUser(c.env, c.var.db, targetId);
   log.audit({
     action: "admin.limits",
@@ -1020,13 +1060,13 @@ adminRoutes.delete("/users/:userId", async (c) => {
   const targetId = c.req.param("userId");
   log.set({ userId: targetId });
   if (targetId === c.var.user!.id)
-    throw new HTTPException(400, { message: "Cannot delete yourself" });
+    throw new HTTPException(400, { message: "Você não pode apagar a si mesmo" });
   // Read the address and the orgs first: the entry has to say who was deleted (#67).
   const target = await db
     .select({ email: schema.user.email })
     .from(schema.user)
     .where(eq(schema.user.id, targetId));
-  if (!target[0]) throw new HTTPException(404, { message: "User not found" });
+  if (!target[0]) throw new HTTPException(404, { message: "Usuário não encontrado" });
   const owned = await db
     .select({ orgId: schema.orgMembers.orgId })
     .from(schema.orgMembers)

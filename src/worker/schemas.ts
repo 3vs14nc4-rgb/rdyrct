@@ -9,7 +9,11 @@ export function parseBody<const TSchema extends v.GenericSchema>(
 ): v.InferOutput<TSchema> {
   const result = v.safeParse(schema, body);
   if (!result.success) {
-    const message = result.issues[0]?.message ?? "Invalid request";
+    const raw = result.issues[0]?.message;
+    const message =
+      !raw || raw.startsWith("Invalid ")
+        ? "Pedido inválido. Confira os campos e tente de novo."
+        : raw;
     throw new HTTPException(400, { message });
   }
   return result.output;
@@ -32,13 +36,13 @@ export const optionalText = v.optional(v.fallback(v.string(), ""), "");
 
 export const marketingBodySchema = v.pipe(
   v.object({
-    source: v.picklist(MARKETING_SOURCES, "source must be onboarding, prompt or settings"),
-    news: v.optional(v.boolean("news must be true or false")),
-    offers: v.optional(v.boolean("offers must be true or false")),
+    source: v.picklist(MARKETING_SOURCES, "source precisa ser onboarding, prompt ou settings"),
+    news: v.optional(v.boolean("news precisa ser true ou false")),
+    offers: v.optional(v.boolean("offers precisa ser true ou false")),
   }),
   v.check(
     (body) => body.news !== undefined || body.offers !== undefined,
-    "Answer for news, offers or both",
+    "Responda para news, offers ou os dois",
   ),
 );
 
@@ -46,11 +50,11 @@ export const optionalFlag = v.optional(v.fallback(v.nullable(v.boolean()), null)
 
 /** Strict: a key it does not know is a typo, and dropping it would look like it took. */
 export const limitsBodySchema = v.object({
-  note: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(200, "note is too long"))),
+  note: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(200, "note é longo demais"))),
   overrides: v.nullable(
     v.pipe(
       v.strictObject(limitOverridesSchema.entries),
-      v.check((o) => !Array.isArray(o), "overrides must be an object"),
+      v.check((o) => !Array.isArray(o), "overrides precisa ser um objeto"),
     ),
   ),
 });
@@ -63,4 +67,5 @@ export const inviteBodySchema = v.object({
   emails: v.optional(v.pipe(v.array(v.string()), v.maxLength(MAX_INVITE_EMAILS)), []),
   /** Without it a repeated request could fill an inbox. */
   resend: v.optional(v.boolean(), false),
+  categoryId: v.optional(v.nullable(v.string())),
 });

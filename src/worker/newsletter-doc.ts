@@ -15,7 +15,7 @@ const MAX_NODES = 5_000;
 const MAX_TEXT = 20_000;
 
 const notAllowed = (what: string) => (issue: v.BaseIssue<unknown>) =>
-  `A newsletter cannot hold a ${issue.received} ${what}`;
+  `Uma newsletter não pode conter um ${issue.received} (${what})`;
 
 const markSchema = v.variant(
   "type",
@@ -23,10 +23,12 @@ const markSchema = v.variant(
     v.object({ type: v.picklist(["bold", "italic", "underline"]) }),
     v.object({
       type: v.literal("link"),
-      attrs: v.object({ href: v.pipe(v.string("A link needs an address"), v.maxLength(2_000)) }),
+      attrs: v.object({
+        href: v.pipe(v.string("Um link precisa de um endereço"), v.maxLength(2_000)),
+      }),
     }),
   ],
-  notAllowed("mark"),
+  notAllowed("marcação"),
 );
 
 const inlineSchema = v.variant(
@@ -39,7 +41,7 @@ const inlineSchema = v.variant(
     }),
     v.object({ type: v.literal("hardBreak") }),
   ],
-  notAllowed("inline node"),
+  notAllowed("nó em linha"),
 );
 
 const inlineContent = v.optional(v.array(inlineSchema));
@@ -52,13 +54,15 @@ const blockSchema: v.GenericSchema<DocBlock> = v.lazy(() =>
       v.object({ type: v.literal("paragraph"), content: inlineContent }),
       v.object({
         type: v.literal("heading"),
-        attrs: v.object({ level: v.picklist([2, 3], "Headings are large or small only") }),
+        attrs: v.object({ level: v.picklist([2, 3], "Os títulos são só grandes ou pequenos") }),
         content: inlineContent,
       }),
       v.object({ type: v.literal("horizontalRule") }),
       v.object({
         type: v.literal("button"),
-        attrs: v.object({ href: v.pipe(v.string("A button needs a link"), v.maxLength(2_000)) }),
+        attrs: v.object({
+          href: v.pipe(v.string("Um botão precisa de um link"), v.maxLength(2_000)),
+        }),
         content: inlineContent,
       }),
       v.object({ type: v.literal("bulletList"), content: v.array(listItemSchema) }),
@@ -74,13 +78,13 @@ const blockSchema: v.GenericSchema<DocBlock> = v.lazy(() =>
         content: v.array(listItemSchema),
       }),
     ],
-    notAllowed("block"),
+    notAllowed("bloco"),
   ),
 );
 
 const listItemSchema = v.object({
-  type: v.literal("listItem", "A list holds list items only"),
-  content: v.pipe(v.array(blockSchema), v.minLength(1, "A list item is empty")),
+  type: v.literal("listItem", "Uma lista guarda só itens de lista"),
+  content: v.pipe(v.array(blockSchema), v.minLength(1, "Um item da lista está vazio")),
 });
 
 function inlineRuns(blocks: DocBlock[]): DocInline[] {
@@ -139,22 +143,22 @@ function buttons(blocks: DocBlock[]): Extract<DocBlock, { type: "button" }>[] {
 export const newsletterDocSchema = v.pipe(
   v.object(
     {
-      type: v.literal("doc", "The email is not an editor document"),
+      type: v.literal("doc", "O e-mail não é um documento do editor"),
       content: v.array(blockSchema),
     },
-    "The email is not an editor document",
+    "O e-mail não é um documento do editor",
   ),
-  v.check((doc) => docText(doc).trim().length > 0, "Write the email"),
-  v.check((doc) => docText(doc).length <= MAX_TEXT, "The email is too long"),
-  v.check((doc) => measure(doc.content).nodes <= MAX_NODES, "The email is too long"),
+  v.check((doc) => docText(doc).trim().length > 0, "Escreva o e-mail"),
+  v.check((doc) => docText(doc).length <= MAX_TEXT, "O e-mail é longo demais"),
+  v.check((doc) => measure(doc.content).nodes <= MAX_NODES, "O e-mail é longo demais"),
   v.check(
     (doc) => measure(doc.content).depth <= MAX_LIST_DEPTH,
-    `Lists nest ${MAX_LIST_DEPTH} deep at most`,
+    `As listas aninham no máximo ${MAX_LIST_DEPTH} níveis`,
   ),
   v.check(
     (doc) =>
       buttons(doc.content).every((b) => buttonLabel(b.content) && safeUrl(b.attrs.href) !== "#"),
-    "A button needs a label and an http(s) link",
+    "Um botão precisa de um rótulo e um link http(s)",
   ),
 );
 

@@ -8,23 +8,23 @@ import { SUPPORT_EMAIL } from "@/shared/support";
  */
 
 const LIGHT = {
-  bg: "#f7f4ef",
+  bg: "#eef2ec",
   surface: "#ffffff",
-  surface2: "#efeae2",
-  border: "#ddd5c8",
-  text: "#2a2733",
-  muted: "#6e6880",
-  accent: "#7a5fc2",
+  surface2: "#e2eae0",
+  border: "#c9d4c6",
+  text: "#1a2b22",
+  muted: "#43584b",
+  accent: "#a63d22",
 };
 
 const DARK = {
-  bg: "#17151f",
-  surface: "#1f1c2b",
-  surface2: "#262336",
-  border: "#34304a",
-  text: "#eae7f2",
-  muted: "#9d95b3",
-  accent: "#cdb9f5",
+  bg: "#0f1713",
+  surface: "#17211b",
+  surface2: "#1f2c23",
+  border: "#33463a",
+  text: "#edf4ee",
+  muted: "#bccabd",
+  accent: "#f0916a",
 };
 
 // Email cannot fetch a webfont: name Figtree for machines that have it, then each platform's sans-serif.
@@ -249,7 +249,7 @@ export function renderEmail(content: EmailContent, appUrl: string, to: string): 
   );
 
   const html = emailHtml`<!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -285,7 +285,7 @@ ${preheaderBlock(content.preheader)}
             : emailHtml`<tr>
           <td style="padding:24px 26px 26px">
             <hr class="rule" style="border:none;border-top:1px solid ${LIGHT.border};margin:0 0 14px">
-            <p class="muted" style="margin:0;font-family:${FONT};font-size:12px;line-height:1.6;color:${LIGHT.muted}">EliLink, link shortening and QR codes. Sent to ${to}. ${content.footerLine ?? NOT_YOU}${content.unsubscribeUrl ? emailHtml` <a class="muted" href="${safeUrl(content.unsubscribeUrl)}" style="color:${LIGHT.muted};text-decoration:underline">Unsubscribe</a>.` : null}</p>
+            <p class="muted" style="margin:0;font-family:${FONT};font-size:12px;line-height:1.6;color:${LIGHT.muted}">EliLink, encurtador de links e QR codes. Enviado para ${to}. ${content.footerLine ?? NOT_YOU}${content.unsubscribeUrl ? emailHtml` <a class="muted" href="${safeUrl(content.unsubscribeUrl)}" style="color:${LIGHT.muted};text-decoration:underline">Cancelar a inscrição</a>.` : null}</p>
             ${content.unsubscribeUrl && content.postalAddress ? emailHtml`<p class="muted" style="margin:6px 0 0;font-family:${FONT};font-size:12px;line-height:1.6;color:${LIGHT.muted}">${content.postalAddress}</p>` : null}
           </td>
         </tr>`
@@ -303,9 +303,9 @@ ${preheaderBlock(content.preheader)}
 
 export { SUPPORT_EMAIL };
 
-const NOT_YOU = `Not you? Ignore it, or write to ${SUPPORT_EMAIL}.`;
+const NOT_YOU = `Não foi você? Ignore, ou escreva para ${SUPPORT_EMAIL}.`;
 
-export const NOTICE_FOOTER = `Questions? Write to ${SUPPORT_EMAIL}.`;
+export const NOTICE_FOOTER = `Dúvidas? Escreva para ${SUPPORT_EMAIL}.`;
 
 /** HTML-only mail is a deliverability penalty, and text-only clients otherwise get nothing. */
 function renderText(content: EmailContent, appUrl: string, to: string): string {
@@ -325,10 +325,12 @@ function renderText(content: EmailContent, appUrl: string, to: string): string {
   if (content.footer !== false) {
     lines.push(
       "--",
-      "EliLink, link shortening and QR codes.",
-      `Sent to ${to}.`,
+      "EliLink, encurtador de links e QR codes.",
+      `Enviado para ${to}.`,
       content.footerLine ?? NOT_YOU,
-      ...(content.unsubscribeUrl ? [`Unsubscribe: ${safeUrl(content.unsubscribeUrl)}`] : []),
+      ...(content.unsubscribeUrl
+        ? [`Cancelar a inscrição: ${safeUrl(content.unsubscribeUrl)}`]
+        : []),
       ...(content.unsubscribeUrl && content.postalAddress ? [content.postalAddress] : []),
       appUrl,
     );

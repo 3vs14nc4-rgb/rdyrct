@@ -67,6 +67,7 @@ const ConsentPage = lazy(() => consent().then((m) => ({ default: m.ConsentPage }
 const dashboard = () => import("./routes/dashboard");
 const analytics = () => import("./routes/analytics");
 const links = () => import("./routes/links");
+const bio = () => import("./routes/bio");
 const linkImport = () => import("./routes/link-import");
 const linkImportPreload = () => import("./routes/link-import-preload");
 const linkDetail = () => import("./routes/link-detail");
@@ -81,6 +82,7 @@ const adminLinks = () => import("./routes/admin/links");
 const adminOrgs = () => import("./routes/admin/orgs");
 const adminUsers = () => import("./routes/admin/users");
 const adminAudit = () => import("./routes/admin/audit");
+const adminLogs = () => import("./routes/admin/logs");
 const adminNewsletter = () => import("./routes/admin/newsletter");
 const adminLayout = () => import("./routes/admin/layout");
 const AdminLayout = lazy(() => adminLayout().then((m) => ({ default: m.AdminLayout })));
@@ -203,6 +205,12 @@ const linksRoute = createRoute({
   component: lazyPage(links, "LinksPage"),
   loader: pageLoader(links),
 });
+const bioRoute = createRoute({
+  ...appPage,
+  path: "/pagina",
+  component: lazyPage(bio, "BioPage"),
+  loader: pageLoader(bio),
+});
 const linkDetailRoute = createRoute({
   ...appPage,
   path: "/links/$slug",
@@ -299,6 +307,12 @@ const adminAuditRoute = createRoute({
   component: lazyPage(adminAudit, "AdminAuditPage"),
   loader: adminLoader(adminAudit),
 });
+const adminLogsRoute = createRoute({
+  ...adminPage,
+  path: "logs",
+  component: lazyPage(adminLogs, "AdminLogsPage"),
+  loader: adminLoader(adminLogs),
+});
 const adminNewsletterRoute = createRoute({
   ...adminPage,
   path: "newsletter",
@@ -319,6 +333,7 @@ const routeTree = rootRoute.addChildren([
     dashboardRoute,
     analyticsRoute,
     linksRoute,
+    bioRoute,
     linkImportRoute,
     linkDetailRoute,
     membersRoute,
@@ -333,6 +348,7 @@ const routeTree = rootRoute.addChildren([
       adminOrgsRoute,
       adminUsersRoute,
       adminAuditRoute,
+      adminLogsRoute,
       adminNewsletterRoute,
     ]),
   ]),

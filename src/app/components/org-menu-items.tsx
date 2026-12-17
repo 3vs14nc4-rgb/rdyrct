@@ -44,9 +44,9 @@ export function OrgMenuItems({
         {/* A locked org stays in the list and says so (#160). */}
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="truncate">{o.name}</span>
-          {o.locked && <span className="text-xs text-muted">Read-only</span>}
+          {o.locked && <span className="text-xs text-muted">Somente leitura</span>}
         </span>
-        {current && <Check size={15} className="shrink-0 text-accent" aria-label="Current" />}
+        {current && <Check size={15} className="shrink-0 text-accent" aria-label="Atual" />}
       </MenuItem>
     );
   });

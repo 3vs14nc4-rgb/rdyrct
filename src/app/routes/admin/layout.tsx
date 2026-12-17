@@ -7,19 +7,31 @@ import { useConfig } from "../../lib/hooks";
 import { Segmented } from "../../ui/segmented";
 import { useUsageRange, RANGE_ITEMS } from "./usage-range";
 import { StableLabel } from "../../ui/stable-label";
+import {
+  IconBuilding,
+  IconChartBar,
+  IconLink,
+  IconMail,
+  IconListDetails,
+  IconTerminal2,
+  IconUsers,
+} from "@tabler/icons-react";
+import { LayersIcon } from "../../ui/nav-icons";
+import { Helptip } from "../../ui/misc";
 
 const TABS = [
-  { to: "/admin", end: true, label: "Usage" },
-  { to: "/admin/users", end: false, label: "Users" },
-  { to: "/admin/orgs", end: false, label: "Organizations" },
-  { to: "/admin/links", end: false, label: "Links" },
-  { to: "/admin/audit", end: false, label: "Audit log" },
-  { to: "/admin/newsletter", end: false, label: "Newsletter" },
+  { to: "/admin", end: true, label: "Uso", icon: IconChartBar },
+  { to: "/admin/users", end: false, label: "Usuários", icon: IconUsers },
+  { to: "/admin/orgs", end: false, label: "Organizações", icon: IconBuilding },
+  { to: "/admin/links", end: false, label: "Links", icon: IconLink },
+  { to: "/admin/audit", end: false, label: "Registro de auditoria", icon: IconListDetails },
+  { to: "/admin/logs", end: false, label: "Logs", icon: IconTerminal2 },
+  { to: "/admin/newsletter", end: false, label: "Newsletter", icon: IconMail },
 ] as const;
 
 function RangeControl() {
   const [range, setRange] = useUsageRange();
-  return <Segmented label="Range" items={RANGE_ITEMS} value={range} onChange={setRange} />;
+  return <Segmented label="Período" items={RANGE_ITEMS} value={range} onChange={setRange} />;
 }
 
 export function AdminLayout() {
@@ -32,38 +44,43 @@ export function AdminLayout() {
     <div className="flex flex-col gap-5">
       {unverified && (
         <p className="rounded-lg bg-surface-2 p-3 text-xs text-muted">
-          This instance has no email provider and no Google sign-in, so accounts are not verified
-          and passwords cannot be reset. Do not run it open to the public. Set RESEND_API_KEY to
-          turn verification on.
+          Esta instância não tem provedor de e-mail nem login com Google, então as contas não são
+          verificadas e as senhas não podem ser redefinidas. Não a deixe aberta ao público. Defina
+          RESEND_API_KEY para ligar a verificação.
         </p>
       )}
       <div data-platform-head className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-xl font-semibold tracking-tight text-balance">Platform</h1>
-            <p className="mt-1 text-sm text-pretty text-muted">
-              Everything, across all organizations.
-            </p>
+            <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight whitespace-nowrap">
+              <LayersIcon aria-hidden className="size-5 shrink-0 text-accent" />
+              Plataforma
+              <Helptip
+                text="Tudo, em todas as organizações: uso, usuários, links e auditoria."
+                label="Ajuda: Plataforma"
+              />
+            </h1>
           </div>
           {onUsage && <RangeControl />}
         </div>
         <nav
           ref={bar}
-          aria-label="Platform sections"
+          aria-label="Seções da plataforma"
           className="relative flex gap-5 overflow-x-auto shadow-[inset_0_-1px_0_var(--border)] max-sm:pr-10 max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)]"
         >
-          {TABS.map(({ to, end, label }) => (
+          {TABS.map(({ to, end, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
               activeOptions={{ exact: end, includeSearch: false }}
-              className="shrink-0 pb-2.5 text-sm whitespace-nowrap transition-colors"
+              className="inline-flex shrink-0 items-center gap-1.5 pb-2.5 text-sm whitespace-nowrap transition-colors"
               activeProps={{
                 className: "font-semibold text-text",
                 "aria-current": "page",
               }}
               inactiveProps={{ className: "text-muted [@media(hover:hover)]:hover:text-text" }}
             >
+              <Icon size={15} aria-hidden />
               <StableLabel>{label}</StableLabel>
             </Link>
           ))}

@@ -67,7 +67,7 @@ function OrgChip() {
   return (
     <span className="inline-block min-w-0 shrink-0 [&>div]:rounded-md">
       <Menu
-        label="Choose the organization for new links"
+        label="Escolha a organização dos links novos"
         trigger={<OrgChipFace name={org.name} menu />}
       >
         <OrgMenuItems orgs={orgs} currentId={org.id} onPick={setOrg} />
@@ -129,7 +129,7 @@ function Made({ link, existing, orgName }: { link: LinkDTO; existing: boolean; o
           </HrefLink>
         }
       />
-      <HeroFooter ruled action={<DashboardLink>Open in dashboard</DashboardLink>}>
+      <HeroFooter ruled action={<DashboardLink>Abrir no painel</DashboardLink>}>
         Saved to {orgName}.
       </HeroFooter>
     </>
@@ -169,7 +169,7 @@ function useQuickCreate(orgId: string, domainId: string | null) {
         },
       );
     },
-    () => toast("Enter a valid URL", "error"),
+    () => toast("Digite uma URL válida", "error"),
   );
   return { form, submit, made, pending: create.isPending };
 }
@@ -219,7 +219,7 @@ function QuickForm({ name, orgId }: { name: string; orgId: string }) {
       {made ? (
         <Made {...made} orgName={org?.name ?? "your organization"} />
       ) : (
-        <HeroFooter action={<DashboardLink>Dashboard</DashboardLink>}>
+        <HeroFooter action={<DashboardLink>Painel</DashboardLink>}>
           <WeekLine name={name} orgId={orgId} />
         </HeroFooter>
       )}
@@ -239,7 +239,7 @@ function QuickLink({ name, orgId }: { name: string; orgId: string }) {
           You can view this organization, not add to it.
         </span>
       </div>
-      <HeroFooter action={<DashboardLink>Dashboard</DashboardLink>}>
+      <HeroFooter action={<DashboardLink>Painel</DashboardLink>}>
         <WeekLine name={name} orgId={orgId} />
       </HeroFooter>
     </div>

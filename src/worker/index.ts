@@ -21,6 +21,27 @@ import {
   sweepStalledOrgDeletions,
 } from "./routes/orgs";
 import { linkRoutes } from "./routes/links";
+import {
+  bioRoutes,
+  trackingRoutes,
+  templateRoutes,
+  historyRoutes,
+  publicBioPage,
+} from "./routes/bio";
+import { categoryRoutes } from "./routes/categories";
+import {
+  dispatchWebhook,
+  isSocialCrawler,
+  ogPage,
+  passwordPage,
+  pickDestination,
+  pixelPage,
+  statePage,
+  sweepLinkHealth,
+  unlockToken,
+  verifyLinkPassword,
+} from "./link-features";
+import { appLog } from "./app-log";
 import { linkImportRoutes } from "./routes/link-import";
 import { linkExportRoutes } from "./routes/link-export";
 import { apiKeyRoutes } from "./routes/api-keys";
@@ -122,7 +143,7 @@ app.onError((err, c) => {
     );
   }
   Sentry.captureException(err);
-  return respond({ message: "Internal error" }, 500);
+  return respond({ message: "Erro interno" }, 500);
 });
 
 // Registered first so it wraps every handler. Assign c.res, do not return it: after next()
@@ -139,28 +160,86 @@ function redirectWithClick(c: Context<AppEnv>, hit: KVLink): Response {
     hit.orgId ? enqueueClick(c, hit) : countAnonClick(c.env, hit.linkId, c.req.method),
   );
   c.executionCtx.waitUntil(revalidateOnRedirect(c.env, hit));
+  if (hit.orgId) {
+    const db = drizzle(c.env.DB, { schema });
+    c.executionCtx.waitUntil(
+      dispatchWebhook(c.env, db, hit, {
+        // SAFETY: cf.country é código de 2 letras posto pela Cloudflare.
+        country: (c.req.raw.cf?.country as string) ?? "",
+        device: c.req.header("user-agent") ?? "",
+        referrer: c.req.header("referer") ?? "",
+        variant: hit.variant ?? "",
+      }).catch(() => undefined),
+    );
+  }
+  if (hit.metaPixelId || hit.googleTagId)
+    return pixelPage({
+      url: hit.url,
+      metaPixelId: hit.metaPixelId,
+      googleTagId: hit.googleTagId,
+    });
   return c.redirect(hit.url, 302);
+}
+
+async function clickTotal(c: Context<AppEnv>, linkId: string): Promise<number> {
+  const count = await c.env.DB.prepare("select count(*) as n from clicks where link_id = ?")
+    .bind(linkId)
+    .first<{ n: number }>();
+  return count?.n ?? 0;
 }
 
 // A warning view records a click like a redirect: the abuse sweep counts clicks and would
 // miss warned traffic. Continue goes straight to the destination (#344).
-function serveLink(
+async function serveLink(
   c: Context<AppEnv>,
   hit: KVSlugValue | null,
   home: string | null,
-): Promise<Response> | null {
+  slug = "",
+): Promise<Response | null> {
   if (!hit || !isLive(hit)) return null;
   if (isHeld(hit))
     return hit.disabled
       ? disabledPage(c.env.ASSETS, c.req.url, home)
       : heldPage(c.env.ASSETS, c.req.url);
+  // Validade do link (campanha que expira sozinha).
+  if (hit.linkExpiresAt != null && hit.linkExpiresAt <= Date.now())
+    return statePage("Link expirado", "Este link passou da validade e não abre mais.");
+  const ua = c.req.header("user-agent") ?? "";
+  // Prévia social pro robô do WhatsApp/Instagram, sem contar clique.
+  if (isSocialCrawler(ua) && (hit.ogTitle || hit.ogDescription || hit.ogImage))
+    return ogPage({
+      title: hit.ogTitle || hit.title || "EliLink",
+      description: hit.ogDescription || "",
+      image: hit.ogImage || "",
+      url: hit.url,
+    });
+  // Senha: cookie de desbloqueio ou página pedindo a senha.
+  if (hit.passwordHash) {
+    const cookie = c.req.header("cookie") ?? "";
+    const token = await unlockToken(hit.passwordHash);
+    if (!cookie.includes(`elilink_unlock_${hit.linkId}=${token}`)) return passwordPage(slug);
+  }
+  // Limite de cliques.
+  if (hit.clickLimit != null && hit.orgId) {
+    const total = await clickTotal(c, hit.linkId).catch(() => 0);
+    if (total >= hit.clickLimit)
+      return statePage("Limite atingido", "Este link já recebeu o máximo de cliques combinado.");
+  }
+  // Destino por país/aparelho e teste A/B.
+  const picked = pickDestination(hit, {
+    userAgent: ua,
+    // SAFETY: cf.country é código de 2 letras posto pela Cloudflare.
+    country: (c.req.raw.cf?.country as string) ?? "",
+    random: Math.random(),
+  });
+  const finalHit: KVLink = { ...hit, url: picked.url, variant: picked.variant };
   if (hit.warn) {
     c.executionCtx.waitUntil(
-      hit.orgId ? enqueueClick(c, hit) : countAnonClick(c.env, hit.linkId, c.req.method),
+      hit.orgId ? enqueueClick(c, finalHit) : countAnonClick(c.env, hit.linkId, c.req.method),
     );
-    return warnPage(c.env.ASSETS, c.req.url, hit.url);
+    return warnPage(c.env.ASSETS, c.req.url, picked.url);
   }
-  return Promise.resolve(redirectWithClick(c, hit));
+  return redirectWithClick(c, finalHit);
 }
 
 // == null on purpose: a KV value written before this field existed has it undefined,
@@ -195,7 +274,7 @@ async function resolveSharedLinkHost(c: Context<AppEnv>): Promise<Response> {
   const slug = path.slice(1).replace(/\/+$/, "");
   if (!slug) return c.redirect(c.env.APP_URL, 302);
   if (!slug.includes("/") && !RESERVED_SLUGS.has(slug.toLowerCase())) {
-    const served = serveLink(c, await resolveLink(c, slug, null), c.env.APP_URL);
+    const served = await serveLink(c, await resolveLink(c, slug, null), c.env.APP_URL, slug);
     if (served) return served;
   }
   return notFoundPage(c.env.ASSETS, c.req.url, c.env.APP_URL);
@@ -217,7 +296,7 @@ app.use("*", async (c, next) => {
   // Never calls next(), so trim the trailing slash here: trimTrailingSlash below never runs for a custom domain.
   const slug = path.slice(1).replace(/\/+$/, "");
   if (slug && !slug.includes("/")) {
-    const served = serveLink(c, await resolveLink(c, slug, host), null);
+    const served = await serveLink(c, await resolveLink(c, slug, host), null, slug);
     if (served) return served;
   }
   if (domain.rootRedirect) return c.redirect(domain.rootRedirect, 302);
@@ -233,7 +312,7 @@ app.use(
   methodNotAllowed<AppEnv>({
     app,
     onMethodNotAllowed: (c, methods) =>
-      c.json({ message: "Method not allowed" }, 405, { Allow: methods.join(", ") }),
+      c.json({ message: "Método não permitido" }, 405, { Allow: methods.join(", ") }),
   }),
 );
 
@@ -312,6 +391,11 @@ api.use("*", async (c, next) => {
 api.route("/", userRoutes);
 api.route("/orgs", orgRoutes);
 api.route("/orgs/:orgId/links", linkRoutes);
+api.route("/orgs/:orgId/bio", bioRoutes);
+api.route("/orgs/:orgId/tracking", trackingRoutes);
+api.route("/orgs/:orgId/templates", templateRoutes);
+api.route("/orgs/:orgId/history", historyRoutes);
+api.route("/orgs/:orgId/categories", categoryRoutes);
 api.route("/orgs/:orgId/link-import", linkImportRoutes);
 api.route("/orgs/:orgId/link-export", linkExportRoutes);
 api.route("/orgs/:orgId/qr-logo", qrLogoRoutes);
@@ -328,7 +412,7 @@ app.route("/api", api);
 app.all("/api/*", (c) => {
   // log is absent for a bare /api: evlog include globs do not match it.
   c.get("log")?.set({ route: c.req.path });
-  return c.json({ message: "Not found" }, 404);
+  return c.json({ message: "Não encontrado" }, 404);
 });
 
 // Public pages get their title, description and canonical written in before the bytes leave (#96):
@@ -452,15 +536,40 @@ app.get("/pricing.md", (c) => {
   canonicalUrl.pathname = "/pricing";
   return (
     markdownPage(canonicalUrl, "text/markdown") ??
-    new Response("The pricing page has no Markdown source.", { status: 404 })
+    new Response("A página de preços não tem fonte em Markdown.", { status: 404 })
   );
+});
+
+app.get("/bio/:slug", async (c) => {
+  const page = await publicBioPage(drizzle(c.env.DB, { schema }), c.req.param("slug"));
+  return page ?? serveSpa(c, 404);
+});
+
+app.post("/:slug", async (c, next) => {
+  const slug = c.req.param("slug");
+  if (RESERVED_SLUGS.has(slug.toLowerCase())) return next();
+  const hit = await resolveLink(c, slug, null);
+  if (!hit || isHeld(hit) || !hit.passwordHash) return next();
+  const form = await c.req.formData().catch(() => null);
+  const senhaRaw = form?.get("senha");
+  const senha = senhaRaw instanceof File ? "" : (senhaRaw ?? "");
+  if (!(await verifyLinkPassword(hit.passwordHash, senha))) return passwordPage(slug, true);
+  const token = await unlockToken(hit.passwordHash);
+  const res = await serveLink(c, { ...hit, passwordHash: undefined }, c.env.APP_URL, slug);
+  if (!res) return serveSpa(c, 404);
+  const headers = new Headers(res.headers);
+  headers.append(
+    "set-cookie",
+    `elilink_unlock_${hit.linkId}=${token}; Path=/${slug}; Max-Age=86400; HttpOnly; SameSite=Lax; Secure`,
+  );
+  return new Response(res.body, { status: res.status, headers });
 });
 
 app.get("/:slug", async (c, next) => {
   const slug = c.req.param("slug");
   c.get("log")?.set({ slug });
   if (RESERVED_SLUGS.has(slug.toLowerCase())) return next();
-  const served = serveLink(c, await resolveLink(c, slug, null), c.env.APP_URL);
+  const served = await serveLink(c, await resolveLink(c, slug, null), c.env.APP_URL, slug);
   if (served) return served;
   return serveSpa(c, 404);
 });
@@ -590,6 +699,13 @@ async function runScheduled(controller: ScheduledController, env: Env): Promise<
   ]);
 
   await sweepExpiredAliases(env, drizzle(env.DB, { schema }));
+
+  await runIsolated([
+    async () => {
+      const checked = await sweepLinkHealth(drizzle(env.DB, { schema }));
+      await appLog(env, "info", "saude.destinos", `Saúde dos destinos conferida: ${checked} links`);
+    },
+  ]);
 
   await sweepExpiredInvites(env);
 

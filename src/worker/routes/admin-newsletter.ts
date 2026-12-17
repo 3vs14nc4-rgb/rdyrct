@@ -25,14 +25,14 @@ import { createError } from "evlog";
 import { parseBody } from "../schemas";
 import { docToBlocks, newsletterDocSchema } from "../newsletter-doc";
 
-const listField = v.picklist(MARKETING_LISTS, "list must be news or offers");
+const listField = v.picklist(MARKETING_LISTS, "list precisa ser news ou offers");
 
 const audienceFields = {
   stage: v.optional(
-    v.picklist(AUDIENCE_STAGES, "stage must be any, new, active or slipping"),
+    v.picklist(AUDIENCE_STAGES, "stage precisa ser any, new, active ou slipping"),
     "any",
   ),
-  plan: v.optional(v.picklist(AUDIENCE_PLANS, "plan must be any, free or paid"), "any"),
+  plan: v.optional(v.picklist(AUDIENCE_PLANS, "plan precisa ser any, free ou paid"), "any"),
 };
 
 const audienceSchema = v.object(audienceFields);
@@ -42,10 +42,10 @@ const countSchema = v.object({ list: listField, ...audienceFields });
 const issueFields = {
   list: listField,
   subject: v.pipe(
-    v.string("subject is required"),
+    v.string("subject é obrigatório"),
     v.trim(),
-    v.minLength(1, "Add a subject"),
-    v.maxLength(150, "The subject is too long"),
+    v.minLength(1, "Adicione um assunto"),
+    v.maxLength(150, "O assunto é longo demais"),
   ),
   // The editor's JSON document, never HTML: newsletter-doc.ts allows only what the layout renders.
   doc: newsletterDocSchema,
@@ -55,10 +55,13 @@ const testSchema = v.object(issueFields);
 const sendSchema = v.object({
   ...issueFields,
   // The provider ignores a batch already sent under this id, so a retry cannot send twice.
-  sendId: v.pipe(v.string("sendId is required"), v.regex(/^[\w-]{8,64}$/, "sendId is not valid")),
+  sendId: v.pipe(v.string("sendId é obrigatório"), v.regex(/^[\w-]{8,64}$/, "sendId não é válido")),
   audience: v.optional(audienceSchema, EVERYONE),
   scheduledFor: v.optional(
-    v.pipe(v.number("scheduledFor must be a time"), v.integer("scheduledFor must be a time")),
+    v.pipe(
+      v.number("scheduledFor precisa ser um horário"),
+      v.integer("scheduledFor precisa ser um horário"),
+    ),
   ),
 });
 
@@ -124,7 +127,12 @@ adminNewsletterRoutes.get("/", async (c) => {
 
 adminNewsletterRoutes.get("/audience", async (c) => {
   const log = c.get("log");
-  const { list, ...filter } = parseBody(countSchema, c.req.query());
+  const query = Object.fromEntries(
+    Object.entries(c.req.query()).filter(
+      (entry): entry is [string, string] => entry[1] !== undefined,
+    ),
+  );
+  const { list, ...filter } = parseBody(countSchema, query);
   const count = await countOptedIn(drizzle(c.env.DB, { schema }), list, filter);
   log.set({ newsletter: { list, audience: filter, count } });
   return c.json({ count, list, filter } satisfies NewsletterAudienceCount);
@@ -166,10 +174,10 @@ adminNewsletterRoutes.get("/sends/:id", async (c) => {
   log.set({ newsletter: { sendId: id, found: Boolean(row) } });
   if (!row) {
     throw createError({
-      message: "That send is gone",
+      message: "Esse envio não existe mais",
       status: 404,
-      why: `No newsletter send ${id}`,
-      fix: "Reload the page",
+      why: `Nenhum envio de newsletter ${id}`,
+      fix: "Recarregue a página",
     });
   }
   return c.json(row satisfies NewsletterDraft);
@@ -183,10 +191,10 @@ function checkScheduledFor(at: number | undefined): Date | null {
   const now = Date.now();
   if (at < now - 60_000 || at > now + MAX_AHEAD_MS) {
     throw createError({
-      message: at < now ? "Pick a time in the future" : "Pick a time within a year",
+      message: at < now ? "Escolha um horário no futuro" : "Escolha um horário dentro de um ano",
       status: 400,
-      why: `scheduledFor ${at} is outside the next year`,
-      fix: "Choose another date and time",
+      why: `scheduledFor ${at} está fora do próximo ano`,
+      fix: "Escolha outra data e horário",
     });
   }
   return new Date(at);

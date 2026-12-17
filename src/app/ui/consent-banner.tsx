@@ -15,7 +15,7 @@ export function ConsentBanner() {
   return (
     <div
       role="region"
-      aria-label="Cookie consent"
+      aria-label="Consentimento de cookies"
       data-consent-banner
       className="fixed right-4 bottom-4 z-50 max-w-xs max-sm:left-4 max-sm:max-w-none rounded-xl bg-surface/95 p-4 text-xs text-muted smooth-shadow-ring-xl backdrop-blur"
     >

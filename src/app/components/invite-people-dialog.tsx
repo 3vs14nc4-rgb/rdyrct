@@ -170,7 +170,7 @@ export function InvitePeopleDialog({
             </Button>
           </Tooltip>
           <Button type="button" variant="ghost" onClick={() => close(false)}>
-            Cancel
+            Cancelar
           </Button>
           <Button type="submit" variant="primary" disabled={sendEmailInvites.isPending}>
             <BusyContent busy={sendEmailInvites.isPending}>{sendLabel(all.length)}</BusyContent>

@@ -18,7 +18,7 @@ export function RemoveMemberDialog({
 }) {
   return (
     <ConfirmDialog
-      title="Remove member?"
+      title="Remover membro?"
       open
       onClose={onClose}
       onConfirm={() => {
@@ -26,12 +26,12 @@ export function RemoveMemberDialog({
           onSuccess: onClose,
         });
       }}
-      confirmLabel="Remove member"
+      confirmLabel="Remover membro"
       danger
       pending={remove.isPending}
     >
-      Remove <span className="font-medium">{member.name}</span> from this organization? They will
-      lose access to all shared links and domains.
+      Remover <span className="font-medium">{member.name}</span> desta organização? A pessoa perderá
+      o acesso a todos os links e domínios compartilhados.
     </ConfirmDialog>
   );
 }
@@ -52,28 +52,28 @@ export function InviteMemberDialog({
   isCreating: boolean;
 }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title="Invite a teammate">
+    <Dialog open={open} onOpenChange={onOpenChange} title="Convidar alguém da equipe">
       <div className="flex flex-col gap-4">
         <p className="text-sm text-muted">
-          Creates a single-use invite link (valid 7 days). It is copied to your clipboard so you can
-          share it any way you like.
+          Cria um link de convite de uso único (válido por 7 dias). Ele é copiado para sua área de
+          transferência, para você compartilhar como quiser.
         </p>
-        <Field label="Role">
+        <Field label="Papel">
           <Select
             value={role}
             onChange={(e) => onRoleChange(oneOf(INVITABLE_ROLES, e.target.value, "member"))}
           >
-            <option value="viewer">viewer · read only</option>
-            <option value="member">member · manage links</option>
-            <option value="admin">admin · manage links and team</option>
+            <option value="viewer">visualizador · somente leitura</option>
+            <option value="member">membro · gerencia links</option>
+            <option value="admin">admin · gerencia links e equipe</option>
           </Select>
         </Field>
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Cancel
+            Cancelar
           </Button>
           <Button variant="primary" disabled={isCreating} onClick={onCreate}>
-            <BusyContent busy={isCreating}>Create invite link</BusyContent>
+            <BusyContent busy={isCreating}>Criar link de convite</BusyContent>
           </Button>
         </div>
       </div>

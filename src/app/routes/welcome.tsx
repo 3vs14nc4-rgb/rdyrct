@@ -279,10 +279,10 @@ function cardWords(
   intent: PlanIntent | null,
   newAccount: boolean,
   email = "",
-  orgName = "Your organization",
+  orgName = "Sua organização",
 ): WelcomeCopy {
   if (phase === "google") return googleCopy(newAccount, email);
-  return copyFor(phase, intent ? PLAN_NAME[intent.target] : "Your plan", intent, orgName);
+  return copyFor(phase, intent ? PLAN_NAME[intent.target] : "Seu plano", intent, orgName);
 }
 
 function WelcomeCard({
@@ -307,16 +307,16 @@ function WelcomeCard({
         {phase === "failed" && (
           <div className="mt-1 flex gap-2">
             <Button variant="primary" onClick={onRetry}>
-              Try again
+              Tentar de novo
             </Button>
             <Button variant="outline" onClick={onMoveOn}>
-              Start free
+              Começar grátis
             </Button>
           </div>
         )}
         {phase === "slow" && (
           <Button variant="outline" className="mt-1" onClick={onMoveOn}>
-            Continue
+            Continuar
           </Button>
         )}
       </div>
@@ -397,31 +397,34 @@ interface CopyContext {
 }
 
 const opening = ({ name, intent }: CopyContext): WelcomeCopy => ({
-  heading: "Opening checkout",
-  body: intent ? `${name}, ${priceLine(intent)}.` : "One moment.",
+  heading: "Abrindo o checkout",
+  body: intent ? `${name}, ${priceLine(intent)}.` : "Um momento.",
 });
 
 const COPY = {
   opening,
   flow: opening,
   failed: () => ({
-    heading: "Checkout did not open",
-    body: "Your account is ready. Try again, or start free and upgrade later.",
+    heading: "O checkout não abriu",
+    body: "Sua conta está pronta. Tente de novo, ou comece grátis e faça upgrade depois.",
   }),
   confirming: () => ({
-    heading: "Confirming your payment with Polar",
-    body: "Polar tells us when the payment goes through, usually within seconds.",
+    heading: "Confirmando seu pagamento com a Polar",
+    body: "A Polar avisa quando o pagamento passa, geralmente em segundos.",
   }),
   slow: () => ({
-    heading: "Still waiting on Polar",
-    body: "Polar has not told us yet. Billing shows your plan the moment it does.",
+    heading: "Ainda esperando a Polar",
+    body: "A Polar ainda não avisou. A cobrança mostra seu plano assim que avisar.",
   }),
   on: ({ name, orgName }: CopyContext) => ({
-    heading: `${name} is on`,
-    body: `Thanks. ${orgName} has everything in ${name}.`,
+    heading: `${name} está ativo`,
+    body: `Obrigado. ${orgName} tem tudo do ${name}.`,
   }),
-  cancelled: () => ({ heading: "No charge made", body: "You are on Free. Upgrade any time." }),
-  google: () => ({ heading: "Signed in with Google", body: "" }),
+  cancelled: () => ({
+    heading: "Nenhuma cobrança feita",
+    body: "Você está no Free. Faça upgrade quando quiser.",
+  }),
+  google: () => ({ heading: "Entrou com o Google", body: "" }),
 } satisfies Record<Phase, (context: CopyContext) => WelcomeCopy>;
 
 function copyFor(phase: Phase, name: string, intent: PlanIntent | null, orgName: string) {
@@ -429,12 +432,12 @@ function copyFor(phase: Phase, name: string, intent: PlanIntent | null, orgName:
 }
 
 function googleCopy(newAccount: boolean, email: string): WelcomeCopy {
-  if (!newAccount) return { heading: "Signed in with Google", body: "" };
+  if (!newAccount) return { heading: "Entrou com o Google", body: "" };
   return {
-    heading: "Account created",
+    heading: "Conta criada",
     body: (
       <>
-        Signed up with Google as <span className="font-mono text-text">{email}</span>.
+        Cadastro feito com o Google como <span className="font-mono text-text">{email}</span>.
       </>
     ),
   };

@@ -27,14 +27,14 @@ import {
 } from "./hero-link-bar";
 
 function shortenErrorMessage(cause: unknown): string {
-  return errorMessage(cause, "Could not shorten that link");
+  return errorMessage(cause, "Não deu para encurtar esse link");
 }
 
 function refusedAddress(cause: unknown): BarError | null {
   if (!isRefusal(cause)) return null;
   const detail = cause.message;
   return {
-    reason: /web address/i.test(detail) ? "Not a web address" : "Can't shorten this",
+    reason: /web address/i.test(detail) ? "Não é um endereço web" : "Não dá para encurtar isso",
     detail,
   };
 }
@@ -53,18 +53,18 @@ function KeepItFooter({ link }: { link: StoredAnonLink }) {
           onClick={() => trackCta("hero_shortener_claim")}
           className={buttonClass({ variant: "primary", size: "sm" })}
         >
-          Keep this link <ArrowRight size={14} />
+          Manter este link <ArrowRight size={14} />
         </HrefLink>
       }
     >
       {clicks ? (
         <>
-          <span className="tnum font-bold text-text">{clicksLabel(clicks)} so far.</span> Works for
-          24 hours, then someone else can get its address. Sign up to keep it for good and see where
-          they came from.
+          <span className="tnum font-bold text-text">{clicksLabel(clicks)} até agora.</span>{" "}
+          Funciona por 24 horas; depois outra pessoa pode pegar o endereço. Crie conta para manter
+          para sempre e ver de onde vieram.
         </>
       ) : (
-        "Works for 24 hours, then someone else can get its address. Sign up to keep it for good."
+        "Funciona por 24 horas; depois outra pessoa pode pegar o endereço. Crie conta para manter para sempre."
       )}
     </HeroFooter>
   );
@@ -81,22 +81,17 @@ function MadeLinks({ made }: { made: StoredAnonLink[] }) {
             onClick={() => trackCta("hero_shortener_signup")}
             className="inline-flex shrink-0 items-center gap-1 hover:text-text"
           >
-            Sign up free <ArrowRight size={13} />
+            Criar conta grátis <ArrowRight size={13} />
           </HrefLink>
         }
       >
-        No account needed. The link lasts 24 hours.
+        Sem conta. O link dura 24 horas.
       </HeroFooter>
     );
   return (
     <>
       {/* Keyed by slug so the mount animation does not replay on re-render. */}
-      <MadeLinkPanel
-        key={link.slug}
-        url={link.url}
-        slug={link.slug}
-        detail={`from ${link.source}`}
-      />
+      <MadeLinkPanel key={link.slug} url={link.url} slug={link.slug} detail={`de ${link.source}`} />
       <KeepItFooter link={link} />
     </>
   );

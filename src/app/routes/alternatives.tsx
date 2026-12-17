@@ -16,21 +16,21 @@ import { Table, Th, Td } from "../ui/misc";
 const LIT_TABLE = "lit rounded-3xl border border-border";
 import { ArrowRight } from "../ui/icons";
 
-const CHECKED = "November 2026";
+const CHECKED = "novembro de 2026";
 
 const ORG_FAQ: [string, string] = [
-  "How many organizations does each EliLink plan include?",
-  `${PLAN_LIMITS.pro.orgs}, on Free, Hobby and Pro alike. Only its owner pays, and teammates join it. For several organizations, email us about Enterprise.`,
+  "Quantas organizações cada plano do EliLink inclui?",
+  `${PLAN_LIMITS.pro.orgs}, no Free, Hobby e Pro igualmente. Só o dono paga, e os colegas de equipe entram nela. Para várias organizações, envie um e-mail sobre o Enterprise.`,
 ];
 
-const ELILINK_PRICE_LINE = `Free, or ${PLAN_PRICES.hobby} a month with a custom domain`;
+const ELILINK_PRICE_LINE = `Grátis, ou ${PLAN_PRICES.hobby} por mês com um domínio personalizado`;
 
 const ELILINK_ROWS = {
-  entry: `Hobby, ${PLAN_PRICES.hobby} a month`,
-  links: `${formatNumber(PLAN_LIMITS.hobby.links)} links held at one time (delete one to free a slot)`,
-  domains: `${PLAN_LIMITS.hobby.domains} custom domain`,
-  history: `${PLAN_LIMITS.hobby.analyticsDays} days (${PLAN_LIMITS.pro.analyticsDays} on Pro, ${PLAN_PRICES.pro} a month)`,
-  free: `${PLAN_LIMITS.free.links} links, ${PLAN_LIMITS.free.analyticsDays} days of analytics, ${formatNumber(PLAN_LIMITS.free.trackedClicks)} clicks counted a month, no custom domain`,
+  entry: `Hobby, ${PLAN_PRICES.hobby} por mês`,
+  links: `${formatNumber(PLAN_LIMITS.hobby.links)} links mantidos por vez (exclua um para liberar uma vaga)`,
+  domains: `${PLAN_LIMITS.hobby.domains} domínio personalizado`,
+  history: `${PLAN_LIMITS.hobby.analyticsDays} dias (${PLAN_LIMITS.pro.analyticsDays} no Pro, ${PLAN_PRICES.pro} por mês)`,
+  free: `${PLAN_LIMITS.free.links} links, ${PLAN_LIMITS.free.analyticsDays} dias de estatísticas, ${formatNumber(PLAN_LIMITS.free.trackedClicks)} cliques contados por mês, sem domínio personalizado`,
 };
 
 interface Alternative {
@@ -57,180 +57,186 @@ const ALTERNATIVES = {
     name: "Bitly",
     path: "/bitly-alternative",
     pricingUrl: "bitly.com/pages/pricing",
-    blurb: "The best-known shortener, with an Enterprise tier",
-    theirPrice: "From $29 a month with a custom domain",
-    title: "Bitly alternative: EliLink vs Bitly",
-    intro: "What each costs once you want links on your own domain, and who should stay put.",
-    answer: `Bitly's first plan with a custom domain is Growth at $29 a month on annual billing. EliLink includes one from ${PLAN_PRICES.hobby} a month. If you only need branded links, that is the difference. If you need an enterprise contract, Bitly is the safer pick.`,
+    blurb: "O encurtador mais conhecido, com um nível Enterprise",
+    theirPrice: "A partir de $29 por mês com um domínio personalizado",
+    title: "Alternativa ao Bitly: EliLink vs Bitly",
+    intro:
+      "Quanto cada um custa quando você quer links no seu próprio domínio, e quem deve ficar onde está.",
+    answer: `O primeiro plano do Bitly com domínio personalizado é o Growth, a $29 por mês na cobrança anual. O EliLink inclui um a partir de ${PLAN_PRICES.hobby} por mês. Se você só precisa de links com a sua marca, essa é a diferença. Se precisa de um contrato enterprise, o Bitly é a escolha mais segura.`,
     theirs: {
-      entry: "Growth, $29 a month (billed annually)",
-      links: "500 new links a month, renewing every month",
-      domains: "1 custom domain",
-      history: "4 months (1 year on Premium, $199 a month)",
-      free: "5 links and 2 QR codes a month, shown with ads, no custom domain",
+      entry: "Growth, $29 por mês (cobrado anualmente)",
+      links: "500 novos links por mês, renovando todo mês",
+      domains: "1 domínio personalizado",
+      history: "4 meses (1 ano no Premium, $199 por mês)",
+      free: "5 links e 2 códigos QR por mês, mostrados com anúncios, sem domínio personalizado",
     },
     theyWin: [
-      "An Enterprise tier with custom pricing and two years of click history, for a company that needs a vendor contract.",
-      "Its link allowance renews every month. 500 new links a month adds up to more than a cap on links held at one time, which is what EliLink has.",
-      "Premium allows 3,000 links and 200 QR codes a month, with a year of click data.",
-      "It is the best-known name, which matters when a legal or procurement team has to approve the tool.",
+      "Um nível Enterprise com preço personalizado e dois anos de histórico de cliques, para uma empresa que precisa de um contrato com fornecedor.",
+      "A cota de links dele renova todo mês. 500 novos links por mês somam mais do que um limite de links mantidos por vez, que é o que o EliLink tem.",
+      "O Premium permite 3.000 links e 200 códigos QR por mês, com um ano de dados de cliques.",
+      "É o nome mais conhecido, o que importa quando uma equipe jurídica ou de compras precisa aprovar a ferramenta.",
     ],
     weWin: [
-      `A custom domain from ${PLAN_PRICES.hobby} a month instead of $29, and ${PLAN_LIMITS.pro.domains} domains on Pro for ${PLAN_PRICES.pro}.`,
-      "No step from $29 to $199 with nothing in between.",
-      "Click analytics that never store a visitor's IP address.",
-      "The API and the MCP connector on every plan, and public code you can host yourself.",
+      `Um domínio personalizado a partir de ${PLAN_PRICES.hobby} por mês em vez de $29, e ${PLAN_LIMITS.pro.domains} domínios no Pro por ${PLAN_PRICES.pro}.`,
+      "Sem salto de $29 para $199 sem nada no meio.",
+      "Estatísticas de cliques que nunca guardam o endereço IP de um visitante.",
+      "A API e o conector MCP em todos os planos, e código público que você pode hospedar por conta própria.",
     ],
     plans: [
-      ["Free", "$0", "5 links, 2 QR codes a month, ads"],
+      ["Free", "$0", "5 links, 2 códigos QR por mês, anúncios"],
       [
         "Core",
-        "$10 a month, annual only",
-        "100 links, 5 QR codes, 30 days of data, no custom domain",
+        "$10 por mês, só anual",
+        "100 links, 5 códigos QR, 30 dias de dados, sem domínio personalizado",
       ],
       [
         "Growth",
-        "$29 a month, annual",
-        "500 links, 10 QR codes, 4 months of data, a custom domain",
+        "$29 por mês, anual",
+        "500 links, 10 códigos QR, 4 meses de dados, um domínio personalizado",
       ],
-      ["Premium", "$199 a month, annual", "3,000 links, 200 QR codes, 1 year of data"],
-      ["Enterprise", "Custom", "Custom limits, 2 years of data"],
+      ["Premium", "$199 por mês, anual", "3.000 links, 200 códigos QR, 1 ano de dados"],
+      ["Enterprise", "Personalizado", "Limites personalizados, 2 anos de dados"],
     ],
     planNote:
-      "Bitly's page showed annual prices only for Growth and Premium, so paying month to month costs more.",
+      "A página do Bitly mostrou preços anuais só para Growth e Premium, então pagar mês a mês custa mais.",
     faq: [
       [
-        "How do I move off Bitly without breaking old links?",
-        "Links on bit.ly stay with Bitly, so keep that account for as long as they must work. Make new links on your own domain from now on.",
+        "Como saio do Bitly sem quebrar links antigos?",
+        "Links em bit.ly ficam com o Bitly, então mantenha essa conta enquanto eles precisarem funcionar. Crie novos links no seu próprio domínio daqui em diante.",
       ],
       [
-        "Is EliLink cheaper than Bitly?",
-        `For one custom domain, yes: ${PLAN_PRICES.hobby} a month against $29 a month. Bitly's Free and Core plans cost less but have no custom domain.`,
+        "O EliLink é mais barato que o Bitly?",
+        `Para um domínio personalizado, sim: ${PLAN_PRICES.hobby} por mês contra $29 por mês. Os planos Free e Core do Bitly custam menos, mas não têm domínio personalizado.`,
       ],
       [
-        "Does EliLink have an API?",
-        "Yes, on every plan, along with an MCP server for AI assistants.",
+        "O EliLink tem uma API?",
+        "Sim, em todos os planos, junto com um servidor MCP para assistentes de IA.",
       ],
       ORG_FAQ,
     ],
-    blog: { href: "/blog/migrate-from-bitly", label: "How to migrate from Bitly" },
+    blog: { href: "/blog/migrate-from-bitly", label: "Como migrar do Bitly" },
   },
   rebrandly: {
     name: "Rebrandly",
     path: "/rebrandly-alternative",
     pricingUrl: "rebrandly.com/pricing",
-    blurb: "Branded links and QR codes",
-    theirPrice: "Free, or from $11 a month billed yearly",
-    title: "Rebrandly alternative: EliLink vs Rebrandly",
-    intro: "Where each is cheaper, and the one thing Rebrandly gives away that we do not.",
-    answer: `Rebrandly's free plan includes a custom domain and ours does not. Past the free plans, EliLink costs less: one custom domain from ${PLAN_PRICES.hobby} a month, where Rebrandly's Essentials costs $11 a month billed yearly. If you need a domain without paying, use Rebrandly.`,
+    blurb: "Links com a sua marca e códigos QR",
+    theirPrice: "Grátis, ou a partir de $11 por mês cobrado anualmente",
+    title: "Alternativa ao Rebrandly: EliLink vs Rebrandly",
+    intro: "Onde cada um é mais barato, e a única coisa que o Rebrandly dá de graça e nós não.",
+    answer: `O plano gratuito do Rebrandly inclui um domínio personalizado e o nosso não. Passando dos planos gratuitos, o EliLink custa menos: um domínio personalizado a partir de ${PLAN_PRICES.hobby} por mês, onde o Essentials do Rebrandly custa $11 por mês cobrado anualmente. Se você precisa de um domínio sem pagar, use o Rebrandly.`,
     theirs: {
-      entry: "Free, $0 (Essentials $11 a month billed yearly, $16 monthly)",
-      links: "10 new links and 10 QR codes a month on Free, 250 on Essentials",
-      domains: "1 custom domain on Free, 2 on Essentials",
-      history: "Not stated (conversion data kept 6 months on Professional)",
-      free: "10 links and 10 QR codes a month, 1 custom domain, watermarked QR codes",
+      entry: "Free, $0 (Essentials $11 por mês cobrado anualmente, $16 mensal)",
+      links: "10 novos links e 10 códigos QR por mês no Free, 250 no Essentials",
+      domains: "1 domínio personalizado no Free, 2 no Essentials",
+      history: "Não informado (dados de conversão mantidos por 6 meses no Professional)",
+      free: "10 links e 10 códigos QR por mês, 1 domínio personalizado, códigos QR com marca d’água",
     },
     theyWin: [
-      "A custom domain on the free plan, plus a free rebrand.ly domain.",
-      "Two custom domains on Essentials, against one on our Hobby.",
-      "Its link allowance renews every month, where EliLink caps the links you hold at one time.",
-      "QR codes counted next to links, with 1,500 of each a month on Professional.",
+      "Um domínio personalizado no plano gratuito, mais um domínio rebrand.ly grátis.",
+      "Dois domínios personalizados no Essentials, contra um no nosso Hobby.",
+      "A cota de links dele renova todo mês, onde o EliLink limita os links que você mantém por vez.",
+      "Códigos QR contados junto com links, com 1.500 de cada por mês no Professional.",
     ],
     weWin: [
-      `Pro costs ${PLAN_PRICES.pro} a month for ${PLAN_LIMITS.pro.domains} domains and ${formatNumber(PLAN_LIMITS.pro.links)} links. Rebrandly's Professional lists 3 domains at $32 a month billed yearly, $39 monthly.`,
-      `${PLAN_LIMITS.pro.analyticsDays} days of click history on Pro.`,
-      "No watermark on QR codes, and no IP address stored on any click.",
-      "Teammates on every plan, from 3 on Free. Rebrandly's Free plan has none.",
+      `O Pro custa ${PLAN_PRICES.pro} por mês por ${PLAN_LIMITS.pro.domains} domínios e ${formatNumber(PLAN_LIMITS.pro.links)} links. O Professional do Rebrandly lista 3 domínios a $32 por mês cobrado anualmente, $39 mensal.`,
+      `${PLAN_LIMITS.pro.analyticsDays} dias de histórico de cliques no Pro.`,
+      "Sem marca d’água nos códigos QR, e nenhum endereço IP guardado em nenhum clique.",
+      "Colegas de equipe em todos os planos, a partir de 3 no Free. O plano Free do Rebrandly não tem nenhum.",
     ],
     plans: [
-      ["Free", "$0", "10 links and 10 QR codes a month, 1 custom domain, watermark"],
-      ["Essentials", "$11 a month yearly, $16 monthly", "250 links and QR codes, 2 domains"],
+      ["Free", "$0", "10 links e 10 códigos QR por mês, 1 domínio personalizado, marca d’água"],
+      ["Essentials", "$11 por mês anual, $16 mensal", "250 links e códigos QR, 2 domínios"],
       [
         "Professional",
-        "$32 a month yearly, $39 monthly",
-        "1,500 links and QR codes, 3 domains, 2+ teammates",
+        "$32 por mês anual, $39 mensal",
+        "1.500 links e códigos QR, 3 domínios, 2+ colegas de equipe",
       ],
       [
         "Growth",
-        "$149 a month yearly, $179 monthly",
-        "3,500 links and QR codes, 10 domains, 1 year of conversion data",
+        "$149 por mês anual, $179 mensal",
+        "3.500 links e códigos QR, 10 domínios, 1 ano de dados de conversão",
       ],
-      ["Enterprise", "Custom quote", "Custom limits, 2 years of conversion data"],
+      [
+        "Enterprise",
+        "Orçamento personalizado",
+        "Limites personalizados, 2 anos de dados de conversão",
+      ],
     ],
     planNote:
-      "Prices from Rebrandly's Standard Plans tab, billed yearly and month to month. A High Volume Plans tab lists larger plans.",
+      "Preços da aba Standard Plans do Rebrandly, cobrado anualmente e mês a mês. Uma aba High Volume Plans lista planos maiores.",
     faq: [
       [
-        "Does Rebrandly have a free custom domain?",
-        "Yes, one on the free plan. EliLink's free plan has no custom domain: that starts on Hobby.",
+        "O Rebrandly tem um domínio personalizado grátis?",
+        "Sim, um no plano gratuito. O plano gratuito do EliLink não tem domínio personalizado: isso começa no Hobby.",
       ],
       [
-        "Which is better for QR codes?",
-        "Rebrandly counts QR codes per month and watermarks them on Free. EliLink has a free QR generator with no account and no watermark, and logo and color QR codes on paid plans.",
+        "Qual é melhor para códigos QR?",
+        "O Rebrandly conta códigos QR por mês e coloca marca d’água neles no Free. O EliLink tem um gerador de QR grátis sem conta e sem marca d’água, e códigos QR com logotipo e cores nos planos pagos.",
       ],
       [
-        "Can I use more than one organization?",
-        `Each plan covers one organization, and only its owner pays. For several organizations, email us about Enterprise.`,
+        "Posso usar mais de uma organização?",
+        `Cada plano cobre uma organização, e só o dono paga. Para várias organizações, envie um e-mail sobre o Enterprise.`,
       ],
     ],
     // Not /blog/rebrandly-alternatives: that post redirects back to this page.
-    blog: { href: "/blog/rebrandly-vs-bitly", label: "Rebrandly vs Bitly, compared" },
+    blog: { href: "/blog/rebrandly-vs-bitly", label: "Rebrandly vs Bitly, comparados" },
   },
   dub: {
     name: "Dub",
     path: "/dub-alternative",
     pricingUrl: "dub.co/pricing",
-    blurb: "Link management built for volume",
-    theirPrice: "From $90 a month, no free plan listed",
-    title: "Dub alternative: EliLink vs Dub",
-    intro: "Dub is built for volume. Here is what that costs, and when it is more than you need.",
-    answer: `Dub's pricing page lists no free plan, and its plans start at $90 a month. EliLink includes a custom domain from ${PLAN_PRICES.hobby} a month. If you create thousands of links a month, Dub is built for that and we are not. If you create a few hundred, you are paying for volume you will not use.`,
+    blurb: "Gerenciamento de links feito para volume",
+    theirPrice: "A partir de $90 por mês, nenhum plano gratuito listado",
+    title: "Alternativa ao Dub: EliLink vs Dub",
+    intro:
+      "O Dub é feito para volume. Aqui está quanto isso custa, e quando é mais do que você precisa.",
+    answer: `A página de preços do Dub não lista plano gratuito, e os planos dele começam em $90 por mês. O EliLink inclui um domínio personalizado a partir de ${PLAN_PRICES.hobby} por mês. Se você cria milhares de links por mês, o Dub é feito para isso e nós não. Se cria algumas centenas, você está pagando por volume que não vai usar.`,
     theirs: {
-      entry: "Business, $90 a month",
-      links: "10,000 new links a month",
-      domains: "100 custom domains",
-      history: "3 years (5 years on Advanced, $300 a month)",
-      free: "No free plan listed, a 14-day trial of Business and Advanced",
+      entry: "Business, $90 por mês",
+      links: "10.000 novos links por mês",
+      domains: "100 domínios personalizados",
+      history: "3 anos (5 anos no Advanced, $300 por mês)",
+      free: "Nenhum plano gratuito listado, um teste de 14 dias do Business e do Advanced",
     },
     theyWin: [
-      "10,000 new links and 250,000 tracked events a month on Business, and 50,000 links on Advanced.",
-      "100 custom domains and 10 users on Business, 250 domains and 20 users on Advanced.",
-      "Three to five years of analytics history, against 30 to 365 days on EliLink.",
+      "10.000 novos links e 250.000 eventos rastreados por mês no Business, e 50.000 links no Advanced.",
+      "100 domínios personalizados e 10 usuários no Business, 250 domínios e 20 usuários no Advanced.",
+      "Três a cinco anos de histórico de estatísticas, contra 30 a 365 dias no EliLink.",
     ],
     weWin: [
-      `A custom domain from ${PLAN_PRICES.hobby} a month, and ${PLAN_LIMITS.pro.domains} domains on Pro for ${PLAN_PRICES.pro}, where Dub starts at $90.`,
-      `A free plan, with ${PLAN_LIMITS.free.links} links and a QR code generator. Dub lists none.`,
-      "Click analytics that never store a visitor's IP address.",
-      "The API and MCP connector on every plan. Both can be self-hosted: Dub's code is AGPL-3.0 with an enterprise folder under a commercial licence, EliLink's is MIT.",
+      `Um domínio personalizado a partir de ${PLAN_PRICES.hobby} por mês, e ${PLAN_LIMITS.pro.domains} domínios no Pro por ${PLAN_PRICES.pro}, onde o Dub começa em $90.`,
+      `Um plano gratuito, com ${PLAN_LIMITS.free.links} links e um gerador de código QR. O Dub não lista nenhum.`,
+      "Estatísticas de cliques que nunca guardam o endereço IP de um visitante.",
+      "A API e o conector MCP em todos os planos. Os dois podem ser hospedados por conta própria: o código do Dub é AGPL-3.0 com uma pasta enterprise sob licença comercial, o do EliLink é MIT.",
     ],
     plans: [
       [
         "Business",
-        "$90 a month",
-        "10,000 new links and 250,000 events a month, 100 domains, 10 users",
+        "$90 por mês",
+        "10.000 novos links e 250.000 eventos por mês, 100 domínios, 10 usuários",
       ],
       [
         "Advanced",
-        "$300 a month",
-        "50,000 new links and 1 million events a month, 250 domains, 20 users",
+        "$300 por mês",
+        "50.000 novos links e 1 milhão de eventos por mês, 250 domínios, 20 usuários",
       ],
-      ["Enterprise", "Custom, annual", "Unlimited links, events, domains and users"],
+      ["Enterprise", "Personalizado, anual", "Links, eventos, domínios e usuários ilimitados"],
     ],
     planNote:
-      "Dub's page shows a yearly toggle advertising a 10% discount, with no dollar amounts. Review sites disagree on whether a free tier still exists, so confirm on their page.",
+      "A página do Dub mostra um alternador anual anunciando um desconto de 10%, sem valores em dólares. Sites de avaliação discordam sobre se um nível gratuito ainda existe, então confirme na página deles.",
     faq: [
       [
-        "Does Dub have a free plan?",
-        "Its pricing page lists a 14-day trial and no free plan. EliLink's Free plan has no card and no trial clock, but no custom domain either.",
+        "O Dub tem um plano gratuito?",
+        "A página de preços dele lista um teste de 14 dias e nenhum plano gratuito. O plano Free do EliLink não tem cartão nem relógio de teste, mas também não tem domínio personalizado.",
       ],
       [
-        "When is Dub the better choice?",
-        "When you create thousands of links a month, need a hundred domains, or want years of click history. EliLink tops out at 3,000 links held at once on Pro.",
+        "Quando o Dub é a melhor escolha?",
+        "Quando você cria milhares de links por mês, precisa de cem domínios ou quer anos de histórico de cliques. O EliLink vai até 3.000 links mantidos por vez no Pro.",
       ],
       [
-        "Can I try EliLink before moving?",
-        "Yes. The Free plan needs no card, and the QR generator needs no account.",
+        "Posso testar o EliLink antes de mudar?",
+        "Sim. O plano Free não precisa de cartão, e o gerador de QR não precisa de conta.",
       ],
       ORG_FAQ,
     ],
@@ -239,50 +245,50 @@ const ALTERNATIVES = {
     name: "Short.io",
     path: "/short-io-alternative",
     pricingUrl: "short.io/pricing",
-    blurb: "Branded links with a large free plan",
-    theirPrice: "Free, or $5 a month for more",
-    title: "Short.io alternative: EliLink vs Short.io",
-    intro: "Short.io is cheaper on raw numbers. Here is when that stops mattering.",
-    answer: `Short.io beats us on price and free-plan size: its free plan lists 5 custom domains, and ours lists none. We are the better pick when you care that click analytics never store a visitor's IP address, or want to host the code yourself. For a budget with no other needs, take Short.io.`,
+    blurb: "Links com a sua marca com um plano gratuito grande",
+    theirPrice: "Grátis, ou $5 por mês por mais",
+    title: "Alternativa ao Short.io: EliLink vs Short.io",
+    intro: "O Short.io é mais barato nos números brutos. Aqui está quando isso para de importar.",
+    answer: `O Short.io ganha de nós em preço e tamanho do plano gratuito: o plano gratuito dele lista 5 domínios personalizados, e o nosso nenhum. Somos a melhor escolha quando você se importa que as estatísticas de cliques nunca guardem o endereço IP de um visitante, ou quer hospedar o código por conta própria. Para um orçamento sem outras necessidades, fique com o Short.io.`,
     theirs: {
-      entry: "Free, $0 (Hobby $5 a month)",
-      links: "1,000 branded links on Free, issued once for the life of the account",
-      domains: "5 custom domains on Free, 7 on Hobby",
-      history: "Not stated",
-      free: "1,000 branded links, 50,000 tracked clicks a month, 5 custom domains, 1 user",
+      entry: "Free, $0 (Hobby $5 por mês)",
+      links: "1.000 links com a sua marca no Free, emitidos uma vez para a vida da conta",
+      domains: "5 domínios personalizados no Free, 7 no Hobby",
+      history: "Não informado",
+      free: "1.000 links com a sua marca, 50.000 cliques rastreados por mês, 5 domínios personalizados, 1 usuário",
     },
     theyWin: [
-      "A free plan with 5 custom domains and 1,000 branded links.",
-      "Hobby at $5 a month for 2,500 links and 100,000 tracked clicks.",
-      "Unlimited links and clicks on Pro at $18 a month.",
+      "Um plano gratuito com 5 domínios personalizados e 1.000 links com a sua marca.",
+      "Hobby a $5 por mês por 2.500 links e 100.000 cliques rastreados.",
+      "Links e cliques ilimitados no Pro a $18 por mês.",
     ],
     weWin: [
-      "Click analytics that never store an IP address: only country, referrer, device and time.",
-      "Public code you can deploy to your own Cloudflare account, with no caps.",
-      `Team members on every plan (${PLAN_LIMITS.free.members} on Free, ${PLAN_LIMITS.pro.members} on Pro). Short.io's Free, Hobby and Pro plans are one user each.`,
-      "The API and the MCP connector on every plan.",
+      "Estatísticas de cliques que nunca guardam um endereço IP: só país, origem, dispositivo e hora.",
+      "Código público que você pode implantar na sua própria conta Cloudflare, sem limites.",
+      `Membros da equipe em todos os planos (${PLAN_LIMITS.free.members} no Free, ${PLAN_LIMITS.pro.members} no Pro). Os planos Free, Hobby e Pro do Short.io são de um usuário cada.`,
+      "A API e o conector MCP em todos os planos.",
     ],
     plans: [
-      ["Free", "$0", "1,000 branded links, 50,000 clicks a month, 5 domains, 1 user"],
-      ["Hobby", "$5 a month", "2,500 links, 100,000 clicks a month, 7 domains"],
-      ["Pro", "$18 a month", "Unlimited links and clicks, 10 domains, 1 user"],
-      ["Team", "$48 a month", "Unlimited links and clicks, 50 domains, unlimited users"],
-      ["Enterprise", "$148 a month", "Unlimited domains and users"],
+      ["Free", "$0", "1.000 links com a sua marca, 50.000 cliques por mês, 5 domínios, 1 usuário"],
+      ["Hobby", "$5 por mês", "2.500 links, 100.000 cliques por mês, 7 domínios"],
+      ["Pro", "$18 por mês", "Links e cliques ilimitados, 10 domínios, 1 usuário"],
+      ["Team", "$48 por mês", "Links e cliques ilimitados, 50 domínios, usuários ilimitados"],
+      ["Enterprise", "$148 por mês", "Domínios e usuários ilimitados"],
     ],
     planNote:
-      "Short.io's table does not say which billing cycle its prices use, and its branded-link allowance is issued once for the life of the account.",
+      "A tabela do Short.io não diz qual ciclo de cobrança os preços usam, e a cota de links com a sua marca é emitida uma vez para a vida da conta.",
     faq: [
       [
-        "Is Short.io's free plan really free?",
-        "Its pricing page lists a free plan with no card. After 50,000 tracked clicks in a month, statistics are restricted but existing links keep working.",
+        "O plano gratuito do Short.io é grátis mesmo?",
+        "A página de preços dele lista um plano gratuito sem cartão. Depois de 50.000 cliques rastreados em um mês, as estatísticas são restringidas, mas os links existentes continuam funcionando.",
       ],
       [
-        "Why would I choose EliLink over a larger free plan?",
-        "Mostly for privacy and ownership: no IP addresses stored, and public code you can host yourself.",
+        "Por que eu escolheria o EliLink em vez de um plano gratuito maior?",
+        "Principalmente por privacidade e posse: nenhum endereço IP guardado, e código público que você pode hospedar por conta própria.",
       ],
       [
-        "Do both let me use my own domain?",
-        `Yes. Short.io includes domains on its free plan. EliLink includes ${PLAN_LIMITS.hobby.domains} from Hobby and ${PLAN_LIMITS.pro.domains} on Pro.`,
+        "Os dois deixam eu usar meu próprio domínio?",
+        `Sim. O Short.io inclui domínios no plano gratuito. O EliLink inclui ${PLAN_LIMITS.hobby.domains} a partir do Hobby e ${PLAN_LIMITS.pro.domains} no Pro.`,
       ],
       ORG_FAQ,
     ],
@@ -292,59 +298,63 @@ const ALTERNATIVES = {
     name: "TinyURL",
     path: "/tinyurl-alternative",
     pricingUrl: "tinyurl.com/app/pricing",
-    blurb: "The oldest free shortener, with paid branded domains",
-    theirPrice: "Free, or $9 a month with a branded domain",
-    title: "TinyURL alternative: EliLink vs TinyURL",
+    blurb: "O encurtador gratuito mais antigo, com domínios com marca pagos",
+    theirPrice: "Grátis, ou $9 por mês com um domínio com marca",
+    title: "Alternativa ao TinyURL: EliLink vs TinyURL",
     intro:
-      "TinyURL is free until you want your own domain or your numbers. Here is what each costs then.",
-    answer: `TinyURL shortens a link for free, with no account. Its branded domains and analytics start on Pro at $9 a month, with 125 new links a month. EliLink includes a custom domain and 30 days of click analytics from ${PLAN_PRICES.hobby} a month. If you only ever need a short link and nothing about who clicked it, TinyURL's free tool is enough.`,
+      "O TinyURL é grátis até você querer seu próprio domínio ou seus números. Aqui está quanto cada um custa então.",
+    answer: `O TinyURL encurta um link de graça, sem conta. Os domínios com marca e as estatísticas dele começam no Pro a $9 por mês, com 125 novos links por mês. O EliLink inclui um domínio personalizado e 30 dias de estatísticas de cliques a partir de ${PLAN_PRICES.hobby} por mês. Se você só precisa de um link curto e nada sobre quem clicou, a ferramenta gratuita do TinyURL basta.`,
     theirs: {
-      entry: "Pro, $9 a month ($108 a year)",
-      links: "125 new links a month on Pro, $1.50 for each 10 more",
-      domains: "3 branded domains on Pro",
-      history: "Not stated on the pricing page",
-      free: "Short links with no account; branded domains and analytics need a paid plan",
+      entry: "Pro, $9 por mês ($108 por ano)",
+      links: "125 novos links por mês no Pro, $1,50 por cada 10 a mais",
+      domains: "3 domínios com marca no Pro",
+      history: "Não informado na página de preços",
+      free: "Links curtos sem conta; domínios com marca e estatísticas precisam de um plano pago",
     },
     theyWin: [
-      "Shorten as many links as you like with no account at all. EliLink's home page makes one link without an account, then asks you to sign up.",
-      "3 branded domains on Pro at $9 a month, where our Hobby has 1 (Pro has 5, for the same $9).",
-      "Unlimited tracked clicks on Pro, and Bulk 50K at $69 a month for 50,000 new links a month.",
-      "Link expiry dates you can set, and an Enterprise plan with a 99.9% uptime guarantee.",
+      "Encurte quantos links quiser sem conta nenhuma. A página inicial do EliLink faz um link sem conta, depois pede para você se cadastrar.",
+      "3 domínios com marca no Pro a $9 por mês, onde nosso Hobby tem 1 (o Pro tem 5, pelos mesmos $9).",
+      "Cliques rastreados ilimitados no Pro, e Bulk 50K a $69 por mês por 50.000 novos links por mês.",
+      "Datas de expiração de link que você pode definir, e um plano Enterprise com garantia de 99,9% de disponibilidade.",
     ],
     weWin: [
-      `A custom domain from ${PLAN_PRICES.hobby} a month instead of $9.`,
-      `A cap on links you hold, not links you make: ${formatNumber(PLAN_LIMITS.hobby.links)} on Hobby, with no charge for each 10 more.`,
-      `Teammates on every plan (${PLAN_LIMITS.free.members} on Free, ${PLAN_LIMITS.pro.members} on Pro).`,
-      "Click analytics that never store a visitor's IP address, the API and MCP connector on every plan, and public code you can host yourself.",
+      `Um domínio personalizado a partir de ${PLAN_PRICES.hobby} por mês em vez de $9.`,
+      `Um limite nos links que você mantém, não nos que cria: ${formatNumber(PLAN_LIMITS.hobby.links)} no Hobby, sem cobrança por cada 10 a mais.`,
+      `Colegas de equipe em todos os planos (${PLAN_LIMITS.free.members} no Free, ${PLAN_LIMITS.pro.members} no Pro).`,
+      "Estatísticas de cliques que nunca guardam o endereço IP de um visitante, a API e o conector MCP em todos os planos, e código público que você pode hospedar por conta própria.",
     ],
     plans: [
-      ["Free", "$0", "Short links with no account, no branded domain or analytics"],
+      ["Free", "$0", "Links curtos sem conta, sem domínio com marca ou estatísticas"],
       [
         "Pro",
-        "$9 a month ($108 a year)",
-        "125 links a month (+$1.50 per 10), unlimited tracked clicks, 3 branded domains",
+        "$9 por mês ($108 por ano)",
+        "125 links por mês (+$1,50 por 10), cliques rastreados ilimitados, 3 domínios com marca",
       ],
       [
         "Bulk 50K",
-        "$69 a month ($828 a year)",
-        "50,000 links and 50,000 tracked clicks a month, 3 branded domains",
+        "$69 por mês ($828 por ano)",
+        "50.000 links e 50.000 cliques rastreados por mês, 3 domínios com marca",
       ],
-      ["Enterprise", "From $3,999 a year", "Custom limits, 99.9% uptime guarantee"],
+      [
+        "Enterprise",
+        "A partir de $3.999 por ano",
+        "Limites personalizados, garantia de 99,9% de disponibilidade",
+      ],
     ],
     planNote:
-      "TinyURL's page lists each paid plan with a monthly and a yearly figure, before tax. Its Free column shows its limits as icons rather than numbers, so check there for the detail.",
+      "A página do TinyURL lista cada plano pago com um valor mensal e um anual, antes de impostos. A coluna Free dele mostra os limites como ícones em vez de números, então confira lá o detalhe.",
     faq: [
       [
-        "Is TinyURL free?",
-        "Making a short link is free, with no account. Branded domains, link analytics and editing come with its paid plans, from $9 a month.",
+        "O TinyURL é grátis?",
+        "Criar um link curto é grátis, sem conta. Domínios com marca, estatísticas de links e edição vêm com os planos pagos dele, a partir de $9 por mês.",
       ],
       [
-        "Will my old TinyURL links keep working if I move?",
-        "Links on tinyurl.com stay with TinyURL, so leave them where they are. Make new links on your own domain from now on, and those move with you.",
+        "Meus links antigos do TinyURL continuam funcionando se eu mudar?",
+        "Links em tinyurl.com ficam com o TinyURL, então deixe-os onde estão. Crie novos links no seu próprio domínio daqui em diante, e esses se mudam com você.",
       ],
       [
-        "Bitly or TinyURL?",
-        `Bitly's first plan with a custom domain costs $29 a month, TinyURL's $9 and EliLink's ${PLAN_PRICES.hobby}. Our Bitly page has the detail.`,
+        "Bitly ou TinyURL?",
+        `O primeiro plano do Bitly com domínio personalizado custa $29 por mês, o do TinyURL $9 e o do EliLink ${PLAN_PRICES.hobby}. Nossa página do Bitly tem o detalhe.`,
       ],
     ],
   },
@@ -352,72 +362,76 @@ const ALTERNATIVES = {
     name: "Flowcode",
     path: "/flowcode-alternative",
     pricingUrl: "flowcode.com/pricing",
-    checked: "November 2026",
-    blurb: "A QR code platform for brands, with landing pages",
-    theirPrice: "Free for 2 codes, or $25 a month (annual)",
-    title: "Flowcode alternative: EliLink vs Flowcode",
+    checked: "novembro de 2026",
+    blurb: "Uma plataforma de código QR para marcas, com páginas de destino",
+    theirPrice: "Grátis para 2 códigos, ou $25 por mês (anual)",
+    title: "Alternativa ao Flowcode: EliLink vs Flowcode",
     intro:
-      "Flowcode is a QR platform built for large brands. Here is what it costs, and when EliLink is the simpler choice.",
-    answer: `Flowcode's free plan holds 2 codes with analytics for 500 scans, and its first paid plan, Pro Plus, is $25 a month billed annually for 50 codes. EliLink's free plan holds ${PLAN_LIMITS.free.links} links, each with a QR code, and a custom domain starts at ${PLAN_PRICES.hobby} a month. If you need landing pages, CRM integrations or an enterprise team, Flowcode is built for that and we are not.`,
+      "O Flowcode é uma plataforma de QR feita para grandes marcas. Aqui está quanto custa, e quando o EliLink é a escolha mais simples.",
+    answer: `O plano gratuito do Flowcode mantém 2 códigos com estatísticas para 500 leituras, e o primeiro plano pago dele, Pro Plus, é $25 por mês cobrado anualmente por 50 códigos. O plano gratuito do EliLink mantém ${PLAN_LIMITS.free.links} links, cada um com um código QR, e um domínio personalizado começa em ${PLAN_PRICES.hobby} por mês. Se você precisa de páginas de destino, integrações de CRM ou uma equipe enterprise, o Flowcode é feito para isso e nós não.`,
     theirs: {
-      entry: "Not stated. First paid plan: Pro Plus, $25 a month, billed annually",
-      links: "50 codes on Pro Plus, 2 on Free, 150 or more on Growth",
-      domains: "Not stated on the pricing page",
-      history: "Not stated on the pricing page",
-      free: "2 codes, analytics for 500 scans, 1 seat",
+      entry: "Não informado. Primeiro plano pago: Pro Plus, $25 por mês, cobrado anualmente",
+      links: "50 códigos no Pro Plus, 2 no Free, 150 ou mais no Growth",
+      domains: "Não informado na página de preços",
+      history: "Não informado na página de preços",
+      free: "2 códigos, estatísticas para 500 leituras, 1 assento",
     },
     theyWin: [
-      "Landing pages for each code: 2 on Free, 50 on Pro Plus, more on Growth.",
-      "CRM and CDP integrations, audience retargeting and custom tracking pixels on its higher plans.",
-      "Enterprise features: an API, a brand design studio, unlimited workspaces and a dedicated customer success team.",
-      "It is built for large brands, which helps when a procurement team has to approve the tool.",
+      "Páginas de destino para cada código: 2 no Free, 50 no Pro Plus, mais no Growth.",
+      "Integrações de CRM e CDP, retargeting de público e pixels de rastreamento personalizados nos planos mais altos dele.",
+      "Recursos Enterprise: uma API, um estúdio de design de marca, espaços de trabalho ilimitados e uma equipe dedicada de sucesso do cliente.",
+      "É feito para grandes marcas, o que ajuda quando uma equipe de compras precisa aprovar a ferramenta.",
     ],
     weWin: [
-      `${PLAN_LIMITS.free.links} links on the free plan, each with a QR code, against 2 codes on Flowcode's.`,
-      `A custom domain from ${PLAN_PRICES.hobby} a month, and logo and color codes on every paid plan.`,
-      "Prices you can read: every plan is on our pricing page, with no demo to book.",
-      "Scans counted by country, device and time, never with an IP address, plus the API and MCP connector on every plan and public code you can host yourself.",
+      `${PLAN_LIMITS.free.links} links no plano gratuito, cada um com um código QR, contra 2 códigos no do Flowcode.`,
+      `Um domínio personalizado a partir de ${PLAN_PRICES.hobby} por mês, e códigos com logotipo e cores em todos os planos pagos.`,
+      "Preços que você pode ler: todos os planos estão na nossa página de preços, sem demonstração para agendar.",
+      "Leituras contadas por país, dispositivo e hora, nunca com um endereço IP, mais a API e o conector MCP em todos os planos e código público que você pode hospedar por conta própria.",
     ],
     plans: [
-      ["Free", "$0", "2 Flowcodes, 2 landing pages, analytics for 500 scans, 1 seat"],
+      [
+        "Free",
+        "$0",
+        "2 Flowcodes, 2 páginas de destino, estatísticas para 500 leituras, 1 assento",
+      ],
       [
         "Pro Plus",
-        "$25 a month, billed annually",
-        "50 Flowcodes and landing pages, analytics for 6,000 scans, logo and HEX color control",
+        "$25 por mês, cobrado anualmente",
+        "50 Flowcodes e páginas de destino, estatísticas para 6.000 leituras, controle de logotipo e cor HEX",
       ],
       [
         "Growth",
-        "$250, annual only",
-        "From 150 Flowcodes and landing pages, analytics for the first 10,000 scans, CRM integrations and API access",
+        "$250, só anual",
+        "A partir de 150 Flowcodes e páginas de destino, estatísticas para as primeiras 10.000 leituras, integrações de CRM e acesso à API",
       ],
       [
         "Growth Plus",
-        "Usage based",
-        "Real-time dashboards, audience builder, CRM and CDP integrations",
+        "Baseado em uso",
+        "Painéis em tempo real, construtor de público, integrações de CRM e CDP",
       ],
       [
         "Enterprise",
-        "Custom",
-        "Unlimited codes and landing pages (rate card applies), design studio, custom API integrations",
+        "Personalizado",
+        "Códigos e páginas de destino ilimitados (tabela de preços se aplica), estúdio de design, integrações de API personalizadas",
       ],
     ],
     planNote:
-      "Flowcode's page does not say what happens to your codes if you stop paying, and shows no monthly price for Pro Plus. It lists 3 seats for Pro Plus in one place and 5 in another, so confirm there.",
+      "A página do Flowcode não diz o que acontece com seus códigos se você parar de pagar, e não mostra preço mensal para o Pro Plus. Ela lista 3 assentos para o Pro Plus em um lugar e 5 em outro, então confirme lá.",
     faq: [
       [
-        "Is Flowcode free?",
-        "It has a free plan with 2 codes and analytics for up to 500 scans. Its pricing page does not say what happens when you pass that number.",
+        "O Flowcode é grátis?",
+        "Ele tem um plano gratuito com 2 códigos e estatísticas para até 500 leituras. A página de preços dele não diz o que acontece quando você passa desse número.",
       ],
       [
-        "What happens to my Flowcode codes if I stop paying?",
-        "Not stated on the pricing page. Ask Flowcode before you print. With EliLink, a code points at a short link you own, and links keep redirecting on every plan.",
+        "O que acontece com meus códigos do Flowcode se eu parar de pagar?",
+        "Não informado na página de preços. Pergunte ao Flowcode antes de imprimir. Com o EliLink, um código aponta para um link curto seu, e os links continuam redirecionando em todos os planos.",
       ],
       [
-        "Which is better for a small team or a single campaign?",
-        `If you want a code, a custom domain and scan counts for a low fixed price, EliLink from ${PLAN_PRICES.hobby} a month. If you need landing pages and CRM links, Flowcode.`,
+        "Qual é melhor para uma equipe pequena ou uma única campanha?",
+        `Se você quer um código, um domínio personalizado e contagens de leituras por um preço fixo baixo, EliLink a partir de ${PLAN_PRICES.hobby} por mês. Se precisa de páginas de destino e links de CRM, Flowcode.`,
       ],
     ],
-    blog: { href: "/blog/flowcode-alternatives", label: "More on Flowcode alternatives" },
+    blog: { href: "/blog/flowcode-alternatives", label: "Mais sobre alternativas ao Flowcode" },
   },
 } satisfies Record<string, Alternative>;
 
@@ -461,7 +475,7 @@ function PlansSection({
                   className={
                     i === 0
                       ? "font-bold"
-                      : headers[i] === "Price"
+                      : headers[i] === "Preço"
                         ? "tnum whitespace-nowrap"
                         : i === row.length - 1
                           ? "text-muted"
@@ -482,7 +496,7 @@ function PlansSection({
 
 function Questions({ faq, blog }: Pick<Alternative, "faq" | "blog">) {
   return (
-    <FrameSection title="Questions">
+    <FrameSection title="Perguntas">
       <FaqList faqs={faq.map(([q, a]) => ({ q, a }))} />
       {blog && (
         <p className="text-sm">
@@ -498,12 +512,12 @@ function Questions({ faq, blog }: Pick<Alternative, "faq" | "blog">) {
 function SignupBand({ children }: { children?: ReactNode }) {
   return (
     <EndBand
-      title="Try it free. Move over when you are ready."
+      title="Teste grátis. Mude quando estiver pronto."
       note={
         <>
-          No credit card. Every plan is on our{" "}
+          Sem cartão de crédito. Todos os planos estão na nossa{" "}
           <Link to="/pricing" className="text-accent underline underline-offset-4">
-            pricing page
+            página de preços
           </Link>
           .
         </>
@@ -514,7 +528,7 @@ function SignupBand({ children }: { children?: ReactNode }) {
         onClick={() => trackCta("alternative_page_signup")}
         className={buttonClass({ variant: "primary", className: "h-11 px-6 text-base" })}
       >
-        Sign up free
+        Cadastre-se grátis
       </Link>
       {children}
     </EndBand>
@@ -523,20 +537,20 @@ function SignupBand({ children }: { children?: ReactNode }) {
 
 function AlternativePage({ data }: { data: Alternative }) {
   const glance = [
-    ["Cheapest plan with a custom domain", "entry"],
+    ["Plano mais barato com domínio personalizado", "entry"],
     ["Links", "links"],
-    ["Custom domains", "domains"],
-    ["Analytics history", "history"],
-    ["Free plan", "free"],
+    ["Domínios personalizados", "domains"],
+    ["Histórico de estatísticas", "history"],
+    ["Plano gratuito", "free"],
   ] as const;
   return (
     <MarketingPage path={data.path} title={data.title} intro={data.intro}>
       <FramedSections>
-        <FrameSection title="The short answer">
+        <FrameSection title="A resposta curta">
           <p className="max-w-3xl text-pretty text-muted">{data.answer}</p>
         </FrameSection>
 
-        <FrameSection title={`EliLink and ${data.name}`}>
+        <FrameSection title={`EliLink e ${data.name}`}>
           <Table minWidth="sm:min-w-xl" className={LIT_TABLE}>
             <thead>
               <tr>
@@ -556,28 +570,28 @@ function AlternativePage({ data }: { data: Alternative }) {
             </tbody>
           </Table>
           <p className="text-xs text-muted">
-            {data.name} figures from {data.pricingUrl}, {data.checked ?? CHECKED}. EliLink figures
-            from our pricing page. Every EliLink plan includes {PLAN_LIMITS.pro.orgs} organization;
-            several is Enterprise.
+            Números do {data.name} de {data.pricingUrl}, {data.checked ?? CHECKED}. Números do
+            EliLink da nossa página de preços. Todo plano do EliLink inclui {PLAN_LIMITS.pro.orgs}{" "}
+            organização; várias é Enterprise.
           </p>
         </FrameSection>
 
         <FrameSection className="grid gap-10 sm:grid-cols-2">
           <div className="flex flex-col gap-3">
             <h2 className="text-xl font-bold tracking-tight">
-              Where {data.name} is the better choice
+              Onde o {data.name} é a melhor escolha
             </h2>
             <BulletList items={data.theyWin} />
           </div>
           <div className="flex flex-col gap-3">
-            <h2 className="text-xl font-bold tracking-tight">Where EliLink is the better choice</h2>
+            <h2 className="text-xl font-bold tracking-tight">Onde o EliLink é a melhor escolha</h2>
             <BulletList items={data.weWin} />
           </div>
         </FrameSection>
 
         <PlansSection
-          heading={`${data.name} plans`}
-          headers={["Plan", "Price", "What it includes"]}
+          heading={`Planos do ${data.name}`}
+          headers={["Plano", "Preço", "O que inclui"]}
           rows={data.plans}
           note={data.planNote}
         />
@@ -593,74 +607,96 @@ const QR_TOOLS = ["QR Code Monkey", "QR.io", "QR Code Generator Pro"] as const;
 
 const QR_ROWS: [label: string, EliLink: string, theirs: [string, string, string]][] = [
   [
-    "Price",
-    `Generator free; links you can track from free, logo codes from ${PLAN_PRICES.hobby} a month`,
-    ["Free", "$39.99 a month, or $350 a year", "Not shown to our reader (prices load by region)"],
-  ],
-  [
-    "Account to make a code",
-    "None",
-    ["None", "Yes, after a 7-day free trial", "Yes, after a 14-day free trial"],
-  ],
-  ["Logo and colors", "Free", ["Free, with gradients", "Yes", "Yes"]],
-  ["Downloads", "PNG, SVG", ["PNG, SVG, PDF, EPS", "PNG, SVG", "Not stated on its pricing page"]],
-  [
-    "Codes you can edit and track",
-    `A code for a short link: ${PLAN_LIMITS.free.links} on Free, ${formatNumber(PLAN_LIMITS.hobby.links)} on Hobby`,
+    "Preço",
+    `Gerador grátis; links que você pode rastrear a partir do gratuito, códigos com logotipo a partir de ${PLAN_PRICES.hobby} por mês`,
     [
-      "None: static codes only",
-      "Unlimited codes and scans",
-      "2 on Starter, 50 on Advanced, 250 on Professional",
+      "Grátis",
+      "$39,99 por mês, ou $350 por ano",
+      "Não mostrado ao nosso leitor (preços carregam por região)",
     ],
   ],
   [
-    "People on one account",
-    `${PLAN_LIMITS.free.members} on Free, ${PLAN_LIMITS.pro.members} on Pro`,
-    ["No accounts", "5", "1, 2 or 5"],
+    "Conta para criar um código",
+    "Nenhuma",
+    [
+      "Nenhuma",
+      "Sim, depois de um teste grátis de 7 dias",
+      "Sim, depois de um teste grátis de 14 dias",
+    ],
+  ],
+  ["Logotipo e cores", "Grátis", ["Grátis, com gradientes", "Sim", "Sim"]],
+  [
+    "Downloads",
+    "PNG, SVG",
+    ["PNG, SVG, PDF, EPS", "PNG, SVG", "Não informado na página de preços dele"],
+  ],
+  [
+    "Códigos que você pode editar e rastrear",
+    `Um código para um link curto: ${PLAN_LIMITS.free.links} no Free, ${formatNumber(PLAN_LIMITS.hobby.links)} no Hobby`,
+    [
+      "Nenhum: só códigos estáticos",
+      "Códigos e leituras ilimitados",
+      "2 no Starter, 50 no Advanced, 250 no Professional",
+    ],
+  ],
+  [
+    "Pessoas em uma conta",
+    `${PLAN_LIMITS.free.members} no Free, ${PLAN_LIMITS.pro.members} no Pro`,
+    ["Sem contas", "5", "1, 2 ou 5"],
   ],
 ];
 
 const QR_PLANS: [tool: string, plan: string, price: string, includes: string][] = [
-  ["QR Code Monkey", "Free", "$0", "Static codes with logo, colors and gradients, ads on the page"],
+  [
+    "QR Code Monkey",
+    "Free",
+    "$0",
+    "Códigos estáticos com logotipo, cores e gradientes, anúncios na página",
+  ],
   [
     "QR.io",
-    "Monthly",
-    "$39.99 a month",
-    "Unlimited dynamic and static codes and scans, landing pages, API, bulk, 5 team members",
+    "Mensal",
+    "$39,99 por mês",
+    "Códigos dinâmicos e estáticos e leituras ilimitados, páginas de destino, API, em massa, 5 membros da equipe",
   ],
-  ["QR.io", "Yearly", "$350 a year", "The same"],
-  ["QR Code Generator Pro", "Starter", "Not shown", "2 dynamic codes, 10,000 scans, 1 user"],
+  ["QR.io", "Anual", "$350 por ano", "O mesmo"],
+  [
+    "QR Code Generator Pro",
+    "Starter",
+    "Não mostrado",
+    "2 códigos dinâmicos, 10.000 leituras, 1 usuário",
+  ],
   [
     "QR Code Generator Pro",
     "Advanced",
-    "Not shown, annual",
-    "50 dynamic codes, unlimited scans, 100 at once from a CSV, 2 users",
+    "Não mostrado, anual",
+    "50 códigos dinâmicos, leituras ilimitadas, 100 de uma vez de um CSV, 2 usuários",
   ],
   [
     "QR Code Generator Pro",
     "Professional",
-    "Not shown, annual",
-    "250 dynamic codes, unlimited scans, 500 at once from a CSV, 5 users",
+    "Não mostrado, anual",
+    "250 códigos dinâmicos, leituras ilimitadas, 500 de uma vez de um CSV, 5 usuários",
   ],
-  ["QR Code Generator Pro", "Enterprise", "Custom", "White labeling and more codes"],
+  ["QR Code Generator Pro", "Enterprise", "Personalizado", "Marca branca e mais códigos"],
 ];
 
 const QR_FAQ: Alternative["faq"] = [
   [
-    "Is QR Code Monkey free?",
-    "Yes. It makes static codes with no account. Its page carries ads for QR Code Generator Pro, which is where it sells scan counts and codes you can edit.",
+    "O QR Code Monkey é grátis?",
+    "Sim. Ele cria códigos estáticos sem conta. A página dele traz anúncios do QR Code Generator Pro, que é onde ele vende contagens de leituras e códigos que você pode editar.",
   ],
   [
-    "What happens to a QR.io code after the trial?",
-    "QR.io says static codes keep working after its 7-day trial. Everything else needs its one plan, at $39.99 a month or $350 a year.",
+    "O que acontece com um código do QR.io depois do teste?",
+    "O QR.io diz que códigos estáticos continuam funcionando depois do teste de 7 dias. Todo o resto precisa do único plano dele, a $39,99 por mês ou $350 por ano.",
   ],
   [
-    "Can I change where a printed code points?",
-    "Only if the code holds a short link you control. In EliLink, make the code for one of your links, then change the link's destination whenever you like. The printed code stays the same.",
+    "Posso mudar para onde um código impresso aponta?",
+    "Só se o código guardar um link curto que você controla. No EliLink, crie o código para um dos seus links, depois mude o destino do link quando quiser. O código impresso fica o mesmo.",
   ],
   [
-    "Does EliLink put a watermark on QR codes?",
-    "No, not in the free generator and not on any plan.",
+    "O EliLink coloca marca d’água nos códigos QR?",
+    "Não, nem no gerador grátis nem em nenhum plano.",
   ],
 ];
 
@@ -668,25 +704,25 @@ function QrAlternativePage() {
   return (
     <MarketingPage
       path="/qr-code-monkey-alternative"
-      title="QR Code Monkey alternative"
-      intro="QR Code Monkey, QR.io and QR Code Generator Pro against EliLink: what a code costs, what you can download, and what it takes to count scans."
+      title="Alternativa ao QR Code Monkey"
+      intro="QR Code Monkey, QR.io e QR Code Generator Pro contra o EliLink: quanto custa um código, o que você pode baixar e o que é preciso para contar leituras."
     >
       <FramedSections>
-        <FrameSection title="The short answer">
+        <FrameSection title="A resposta curta">
           <p className="max-w-3xl text-pretty text-muted">
-            For a static code with your logo, QR Code Monkey and our{" "}
+            Para um código estático com seu logotipo, o QR Code Monkey e nosso{" "}
             <MarketingLink to="/qr-code-generator" className="text-accent hover:underline">
-              QR code generator
+              gerador de código QR
             </MarketingLink>{" "}
-            are both free and need no account. Ours has no ads and sends nothing you type to a
-            server. QR Code Monkey has more download formats. To count scans or change a code after
-            printing, QR.io charges $39.99 a month for one plan. EliLink does it with a short link,
-            free for {PLAN_LIMITS.free.links} links, with logo codes from {PLAN_PRICES.hobby} a
-            month.
+            são grátis e não precisam de conta. O nosso não tem anúncios e não envia nada que você
+            digita para um servidor. O QR Code Monkey tem mais formatos de download. Para contar
+            leituras ou mudar um código depois de imprimir, o QR.io cobra $39,99 por mês por um
+            plano. O EliLink faz isso com um link curto, grátis para {PLAN_LIMITS.free.links} links,
+            com códigos com logotipo a partir de {PLAN_PRICES.hobby} por mês.
           </p>
         </FrameSection>
 
-        <FrameSection title="EliLink and three QR generators">
+        <FrameSection title="EliLink e três geradores de QR">
           <Table minWidth="min-w-3xl" className={LIT_TABLE}>
             <thead>
               <tr>
@@ -712,42 +748,42 @@ function QrAlternativePage() {
             </tbody>
           </Table>
           <p className="text-xs text-muted">
-            Figures from qrcode-monkey.com, qr.io/pricing and qr-code-generator.com/pricing,{" "}
-            {CHECKED}. EliLink figures from our pricing page.
+            Números de qrcode-monkey.com, qr.io/pricing e qr-code-generator.com/pricing, {CHECKED}.
+            Números do EliLink da nossa página de preços.
           </p>
         </FrameSection>
 
         <FrameSection className="grid gap-10 sm:grid-cols-2">
           <div className="flex flex-col gap-3">
             <h2 className="text-xl font-bold tracking-tight">
-              Where the others are the better choice
+              Onde os outros são a melhor escolha
             </h2>
             <BulletList
               items={[
-                "QR Code Monkey downloads PDF and EPS as well as PNG and SVG, and has color gradients, templates and a logo gallery.",
-                "QR.io has unlimited dynamic codes and scans on one plan, plus landing pages and bulk creation.",
-                "QR Code Generator Pro has 22 types of QR code, landing pages, and bulk creation from a CSV file.",
+                "O QR Code Monkey baixa PDF e EPS além de PNG e SVG, e tem gradientes de cor, modelos e uma galeria de logotipos.",
+                "O QR.io tem códigos dinâmicos e leituras ilimitados em um plano, mais páginas de destino e criação em massa.",
+                "O QR Code Generator Pro tem 22 tipos de código QR, páginas de destino e criação em massa a partir de um arquivo CSV.",
               ]}
             />
           </div>
           <div className="flex flex-col gap-3">
-            <h2 className="text-xl font-bold tracking-tight">Where EliLink is the better choice</h2>
+            <h2 className="text-xl font-bold tracking-tight">Onde o EliLink é a melhor escolha</h2>
             <BulletList
               items={[
-                "The free generator has no ads, no account and no watermark, and the code is made in your browser.",
-                `Codes you can repoint and count from free, and logo codes for tracked links from ${PLAN_PRICES.hobby} a month, against $39.99 at QR.io.`,
-                "Scans counted by country, device and time, never with an IP address.",
-                "Short links, QR codes and your own domain in one account, with teammates on every plan.",
+                "O gerador grátis não tem anúncios, conta nem marca d’água, e o código é criado no seu navegador.",
+                `Códigos que você pode reapontar e contar a partir do gratuito, e códigos com logotipo para links rastreados a partir de ${PLAN_PRICES.hobby} por mês, contra $39,99 no QR.io.`,
+                "Leituras contadas por país, dispositivo e hora, nunca com um endereço IP.",
+                "Links curtos, códigos QR e seu próprio domínio em uma conta, com colegas de equipe em todos os planos.",
               ]}
             />
           </div>
         </FrameSection>
 
         <PlansSection
-          heading="Their plans"
-          headers={["Tool", "Plan", "Price", "What it includes"]}
+          heading="Planos deles"
+          headers={["Ferramenta", "Plano", "Preço", "O que inclui"]}
           rows={QR_PLANS}
-          note="QR Code Generator Pro's page loads its prices for your region in the browser and showed none to our reader, so check them there. It quotes them before VAT. QR.io offers a 7-day money-back guarantee."
+          note="A página do QR Code Generator Pro carrega os preços para sua região no navegador e não mostrou nenhum ao nosso leitor, então confira lá. Ela os cota antes do VAT. O QR.io oferece uma garantia de devolução de 7 dias."
         />
 
         <Questions faq={QR_FAQ} />
@@ -756,7 +792,7 @@ function QrAlternativePage() {
             to="/qr-code-generator"
             className={buttonClass({ variant: "outline", className: "h-11 px-6 text-base" })}
           >
-            Make a QR code now
+            Crie um código QR agora
           </MarketingLink>
         </SignupBand>
       </FramedSections>
@@ -775,9 +811,9 @@ const COMPARE_CARDS = [
   {
     name: "QR Code Monkey",
     path: "/qr-code-monkey-alternative",
-    blurb: "Free QR generators, with QR.io and QR Code Generator Pro",
-    theirPrice: "Free static codes; QR.io $39.99 a month",
-    ourPrice: "Free generator, no account; tracked codes free",
+    blurb: "Geradores de QR grátis, com QR.io e QR Code Generator Pro",
+    theirPrice: "Códigos estáticos grátis; QR.io $39,99 por mês",
+    ourPrice: "Gerador grátis, sem conta; códigos rastreados grátis",
   },
 ];
 
@@ -785,8 +821,8 @@ function CompareIndex() {
   return (
     <MarketingPage
       path="/compare"
-      title="Compare EliLink with other link shorteners"
-      intro="What each costs once you want links on your own domain, and when the other tool is the better pick."
+      title="Compare o EliLink com outros encurtadores de links"
+      intro="Quanto cada um custa quando você quer links no seu próprio domínio, e quando a outra ferramenta é a melhor escolha."
     >
       <FramedSections>
         <FrameSection className="grid gap-4 sm:grid-cols-2">
@@ -811,7 +847,7 @@ function CompareIndex() {
                 </div>
               </dl>
               <span className="mt-auto inline-flex items-center gap-1.5 font-medium text-accent">
-                View comparison
+                Ver comparação
                 <ArrowRight
                   size={16}
                   className="transition-transform group-hover:translate-x-0.5"
@@ -821,11 +857,11 @@ function CompareIndex() {
           ))}
         </FrameSection>
         <FrameSection className="items-start gap-3">
-          <h2 className="text-xl font-bold tracking-tight">Not on the list?</h2>
+          <h2 className="text-xl font-bold tracking-tight">Não está na lista?</h2>
           <p className="text-muted">
-            Tell us which tool you are leaving and we will add it.{" "}
+            Conte qual ferramenta você está deixando e vamos adicioná-la.{" "}
             <a href={`mailto:${SUPPORT_EMAIL}`} className="text-accent hover:underline">
-              Write to support
+              Escreva para o suporte
             </a>
             .
           </p>

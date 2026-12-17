@@ -481,9 +481,9 @@ function SettingsPageSkeleton({
   children?: ReactNode;
 }) {
   return (
-    <SkeletonStatus testId={testId} className="mx-auto w-full max-w-[760px]">
+    <SkeletonStatus testId={testId} className="w-full">
       {header}
-      {children && <div className="flex max-w-[760px] flex-col gap-8">{children}</div>}
+      {children && <div className="flex flex-col gap-8">{children}</div>}
     </SkeletonStatus>
   );
 }
@@ -852,7 +852,7 @@ export function MembersSkeleton() {
 export function DomainsPageSkeleton() {
   // A plain box, not a status: the rows below announce the loading once.
   return (
-    <div data-testid="domains-page-skeleton" className="mx-auto w-full max-w-[760px]">
+    <div data-testid="domains-page-skeleton" className="w-full">
       <HeaderSkeleton sub action={<ButtonSkeleton className="w-32" />} />
       <DomainsSkeleton />
     </div>

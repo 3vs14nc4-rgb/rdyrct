@@ -1,4 +1,14 @@
 import { useState, type ReactNode } from "react";
+import {
+  IconAlertTriangle,
+  IconBuilding,
+  IconChartPie,
+  IconLink,
+  IconShield,
+  IconTable,
+  IconUserPlus,
+  IconUsers,
+} from "@tabler/icons-react";
 import { settle } from "../../lib/route-preload";
 import { ArrowUp } from "@/app/ui/icons";
 import { AreaChart, BarList } from "../../components/charts";
@@ -48,7 +58,7 @@ function Added({ n, days }: { n: number; days: number }) {
     <span className="inline-flex items-center gap-0.5 text-xs font-medium text-accent-2">
       <ArrowUp size={12} aria-hidden />
       {fullNumber(n)}
-      <span className="sr-only"> in the last {days} days</span>
+      <span className="sr-only"> nos últimos {days} dias</span>
     </span>
   );
 }
@@ -62,27 +72,27 @@ function kpis(s: AdminUsageData, days: number): Kpi[] {
   return [
     {
       id: "users",
-      label: "Users",
+      label: "Usuários",
       value: s.users,
       note: <Added n={total(signups)} days={signups.length} />,
       series: signups,
-      per: "Sign-ups per day",
+      per: "Cadastros por dia",
     },
     {
       id: "paid",
-      label: "Paid",
+      label: "Pagos",
       value: s.payingUsers,
-      note: <span className="text-xs font-medium text-muted">{paidShare}% of users</span>,
+      note: <span className="text-xs font-medium text-muted">{paidShare}% dos usuários</span>,
       series: s.paidSeries?.slice(-days) ?? null,
-      per: "People paying, per day",
+      per: "Pessoas pagando, por dia",
     },
     {
       id: "orgs",
-      label: "Organizations",
+      label: "Organizações",
       value: s.orgs,
       note: <Added n={total(orgs)} days={orgs.length} />,
       series: orgs,
-      per: "New organizations per day",
+      per: "Novas organizações por dia",
     },
     {
       id: "links",
@@ -90,15 +100,15 @@ function kpis(s: AdminUsageData, days: number): Kpi[] {
       value: s.links,
       note: <Added n={total(links)} days={links.length} />,
       series: links,
-      per: "New links per day",
+      per: "Novos links por dia",
     },
     {
       id: "clicks",
-      label: "Clicks",
+      label: "Cliques",
       value: s.clicks,
       note: <Added n={total(clicks)} days={clicks.length} />,
       series: clicks,
-      per: "Clicks per day",
+      per: "Cliques por dia",
     },
   ];
 }
@@ -114,7 +124,7 @@ function KpiChart({ s, days }: { s: AdminUsageData; days: number }) {
     <div className="rounded-xl bg-surface smooth-shadow-ring-xs">
       <div
         role="group"
-        aria-label="Figure to chart"
+        aria-label="Número para o gráfico"
         className="grid grid-cols-2 gap-1 p-1.5 sm:grid-cols-3 lg:grid-cols-5"
       >
         {figures.map((f) => {
@@ -144,7 +154,7 @@ function KpiChart({ s, days }: { s: AdminUsageData; days: number }) {
       <div className="px-4 pt-1 pb-3">
         <p className="mb-1 text-xs text-muted">
           {current?.per}
-          {short && current?.series && `, last ${current.series.length} days only`}
+          {short && current?.series && `, só os últimos ${current.series.length} dias`}
         </p>
         {current?.series && current.series.length > 0 ? (
           <Chart data={current.series} height={CHART_HEIGHT} />
@@ -153,7 +163,7 @@ function KpiChart({ s, days }: { s: AdminUsageData; days: number }) {
             className="grid place-items-center rounded-lg bg-surface-2/50 px-6 text-center text-sm text-pretty text-muted"
             style={{ height: CHART_HEIGHT }}
           >
-            No daily history for this figure yet. The total above is current.
+            Ainda não há histórico diário para este número. O total acima está atualizado.
           </div>
         )}
       </div>
@@ -168,11 +178,12 @@ function PlanMix({ s }: { s: AdminUsageData }) {
       tabs={[
         {
           value: "plans",
-          label: "Plan mix",
+          label: "Mix de planos",
+          icon: IconChartPie,
           panel: (
             <>
               <BarList
-                head={["Plan", "Users"]}
+                head={["Plano", "Usuários"]}
                 items={[
                   { key: "Free", clicks: s.planCounts.free },
                   { key: "Hobby", clicks: s.planCounts.hobby },
@@ -182,24 +193,25 @@ function PlanMix({ s }: { s: AdminUsageData }) {
               />
               {/* A comp is how some Hobby and Pro rows were paid for, so a bar of its own would count those people twice. */}
               <p className="mt-3 text-xs text-muted">
-                <span className="tnum">{fullNumber(s.compedUsers)}</span> comped.{" "}
+                <span className="tnum">{fullNumber(s.compedUsers)}</span> com cortesia.{" "}
                 {s.paidConversionRate !== null && (
                   <>
-                    <span className="tnum">{s.paidConversionRate}%</span> pay.{" "}
+                    <span className="tnum">{s.paidConversionRate}%</span> pagam.{" "}
                   </>
                 )}
                 <span className="tnum">{fullNumber(s.payingSubscribers)}</span>{" "}
-                {s.payingSubscribers === 1 ? "subscription" : "subscriptions"}.
+                {s.payingSubscribers === 1 ? "assinatura" : "assinaturas"}.
               </p>
             </>
           ),
         },
         {
           value: "signups",
-          label: "Sign-ups",
+          label: "Cadastros",
+          icon: IconUserPlus,
           panel: (
             <BarList
-              head={["Plan", "Sign-ups"]}
+              head={["Plano", "Cadastros"]}
               items={[
                 { key: "Free", clicks: s.signupsByPlan.free },
                 { key: "Hobby", clicks: s.signupsByPlan.hobby },
@@ -222,7 +234,7 @@ function Meter({ label, value, max }: { label: string; value: number; max: numbe
         <span className="block h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
       </span>
       <span className="tnum text-right whitespace-nowrap">
-        {fullNumber(value)} <span className="text-muted">of {fullNumber(max)}</span>
+        {fullNumber(value)} <span className="text-muted">de {fullNumber(max)}</span>
       </span>
     </div>
   );
@@ -235,14 +247,15 @@ function WebRisk({ s }: { s: AdminUsageData }) {
         {
           value: "web-risk",
           label: "Google Web Risk",
+          icon: IconShield,
           panel: (
             <div>
-              <Meter label="Lookups today" value={s.webRisk.today} max={s.webRisk.perDay} />
-              <Meter label="Lookups this month" value={s.webRisk.month} max={100_000} />
+              <Meter label="Consultas hoje" value={s.webRisk.today} max={s.webRisk.perDay} />
+              <Meter label="Consultas neste mês" value={s.webRisk.month} max={100_000} />
               <p className="mt-3 text-xs text-pretty text-muted">
-                {fullNumber(s.webRisk.perDay)} lookups a day in all. Each free organization gets 50
-                of those; paid ones have no cap of their own. A link made past the limit is not
-                checked then; the daily rescan gets to it, free links first.
+                {fullNumber(s.webRisk.perDay)} consultas por dia no total. Cada organização gratuita
+                recebe 50 delas; as pagas não têm limite próprio. Um link criado além do limite não
+                é conferido na hora; a nova varredura diária chega nele, links gratuitos primeiro.
               </p>
             </div>
           ),
@@ -255,10 +268,20 @@ function WebRisk({ s }: { s: AdminUsageData }) {
 function Growth({ s }: { s: AdminUsageData }) {
   return (
     <PanelTabs
-      end="90 days"
+      end="90 dias"
       tabs={[
-        { value: "users", label: "Total users", panel: <Chart data={s.cumulativeUsers} /> },
-        { value: "orgs", label: "Total orgs", panel: <Chart data={s.cumulativeOrgs} /> },
+        {
+          value: "users",
+          label: "Total de usuários",
+          icon: IconUsers,
+          panel: <Chart data={s.cumulativeUsers} />,
+        },
+        {
+          value: "orgs",
+          label: "Total de organizações",
+          icon: IconBuilding,
+          panel: <Chart data={s.cumulativeOrgs} />,
+        },
       ]}
     />
   );
@@ -272,13 +295,13 @@ function TableSize({ s }: { s: AdminUsageData }) {
   return (
     <>
       <p className="mb-1 text-xs text-muted">
-        <span className="tnum">{fullNumber(s.tableSize)}</span> rows
+        <span className="tnum">{fullNumber(s.tableSize)}</span> linhas
       </p>
       <Chart data={s.tableGrowth} />
       {projectedDate && s.tableProjectedDays !== null && (
         <p className="mt-3 text-xs text-muted">
-          About <span className="tnum">{fullNumber(s.tableProjectedDays)}</span> days until the 10
-          GB cap, around {shortDate(projectedDate)}.
+          Cerca de <span className="tnum">{fullNumber(s.tableProjectedDays)}</span> dias até o
+          limite de 10 GB, por volta de {shortDate(projectedDate)}.
         </p>
       )}
     </>
@@ -289,8 +312,12 @@ function Health({ s }: { s: AdminUsageData }) {
   return (
     <PanelTabs
       tabs={[
-        { value: "bots", label: `Bot clicks · ${s.days}d`, panel: <Chart data={s.botSeries} /> },
-        { value: "table", label: "Clicks table", panel: <TableSize s={s} /> },
+        {
+          value: "bots",
+          label: `Cliques de robôs · ${s.days}d`,
+          panel: <Chart data={s.botSeries} />,
+        },
+        { value: "table", label: "Tabela de cliques", icon: IconTable, panel: <TableSize s={s} /> },
       ]}
     />
   );
@@ -299,11 +326,12 @@ function Health({ s }: { s: AdminUsageData }) {
 function TopLists({ s }: { s: AdminUsageData }) {
   return (
     <PanelTabs
-      end={`${s.days} days`}
+      end={`${s.days} dias`}
       tabs={[
         {
           value: "orgs",
-          label: "Top organizations",
+          label: "Organizações principais",
+          icon: IconBuilding,
           panel: (
             <BarList
               items={s.topOrgs.map((o) => ({ key: o.id, clicks: o.clicks }))}
@@ -321,7 +349,8 @@ function TopLists({ s }: { s: AdminUsageData }) {
         },
         {
           value: "links",
-          label: "Top links",
+          label: "Links principais",
+          icon: IconLink,
           panel: (
             <BarList
               items={s.topLinks.map((l) => ({ key: l.id, clicks: l.clicks }))}
@@ -352,7 +381,7 @@ function CapCell({ pct, label }: { pct: number; label: string }) {
     >
       <span className="flex items-center justify-end gap-2">
         <span className={cn("tnum text-sm", over ? "font-semibold text-danger" : "text-muted")}>
-          {fullNumber(pct)}%{over && " · over"}
+          {fullNumber(pct)}%{over && " · acima"}
         </span>
         <span
           aria-hidden
@@ -397,23 +426,24 @@ function CapPressure({ s }: { s: AdminUsageData }) {
     <PanelTabs
       end={
         <span className="tnum">
-          Showing {fullNumber(shown.length)} of {fullNumber(count)}
+          Mostrando {fullNumber(shown.length)} de {fullNumber(count)}
         </span>
       }
       tabs={[
         {
           value: "caps",
-          label: "Over or near their plan",
+          label: "Acima ou perto do plano",
+          icon: IconAlertTriangle,
           panel: (
             <>
               <PanelTable
                 head={
                   <>
-                    <th className="text-left">Organization</th>
-                    <th className="text-left">Plan</th>
+                    <th className="text-left">Organização</th>
+                    <th className="text-left">Plano</th>
                     <th className="text-right">Links</th>
-                    <th className="text-right">Members</th>
-                    <th className="text-right">Domains</th>
+                    <th className="text-right">Membros</th>
+                    <th className="text-right">Domínios</th>
                   </>
                 }
               >
@@ -426,8 +456,8 @@ function CapPressure({ s }: { s: AdminUsageData }) {
                       {c.plan}
                     </td>
                     <CapCell pct={c.linksPct} label="Links" />
-                    <CapCell pct={c.membersPct} label="Members" />
-                    <CapCell pct={c.domainsPct} label="Domains" />
+                    <CapCell pct={c.membersPct} label="Membros" />
+                    <CapCell pct={c.domainsPct} label="Domínios" />
                   </tr>
                 ))}
               </PanelTable>
@@ -438,7 +468,7 @@ function CapPressure({ s }: { s: AdminUsageData }) {
                   onClick={() => setAll((v) => !v)}
                   className="mt-2 inline-flex h-8 cursor-pointer items-center rounded-lg px-2 text-sm font-medium text-accent transition-[background-color,scale] duration-150 ease-out active:scale-[0.97] [@media(hover:hover)]:hover:bg-surface-2"
                 >
-                  {all ? "Show the worst 5" : `Show all ${fullNumber(sorted.length)}`}
+                  {all ? "Mostrar os 5 piores" : `Mostrar todos os ${fullNumber(sorted.length)}`}
                 </button>
               )}
             </>
@@ -455,15 +485,16 @@ function Anomalies({ s }: { s: AdminUsageData }) {
       tabs={[
         {
           value: "anomalies",
-          label: "Unusual traffic",
+          label: "Tráfego incomum",
+          icon: IconAlertTriangle,
           panel: (
             <PanelTable
               head={
                 <>
-                  <th className="text-left">Organization</th>
-                  <th className="text-right">Clicks · 24h</th>
-                  <th className="text-right">Daily average · 14d</th>
-                  <th className="text-right">Ratio</th>
+                  <th className="text-left">Organização</th>
+                  <th className="text-right">Cliques · 24h</th>
+                  <th className="text-right">Média diária · 14d</th>
+                  <th className="text-right">Proporção</th>
                 </>
               }
             >
@@ -477,7 +508,7 @@ function Anomalies({ s }: { s: AdminUsageData }) {
                     {fullNumber(a.clicks24h)}
                   </td>
                   <td className="tnum py-2 text-right text-muted max-sm:p-0 max-sm:text-xs">
-                    <span className="sm:hidden">Average </span>
+                    <span className="sm:hidden">Média </span>
                     {a.avg14d}
                   </td>
                   <td className="tnum py-2 text-right font-semibold text-danger max-sm:p-0 max-sm:text-xs">
@@ -501,12 +532,12 @@ export function AdminUsagePage() {
   const days = rangeDays(range);
   const usage = useAdminUsageRange(days);
   if (usage.isLoading) return <AdminUsageSkeleton />;
-  if (!usage.data) return <p className="text-sm text-danger">Could not load usage.</p>;
+  if (!usage.data) return <p className="text-sm text-danger">Não deu para carregar o uso.</p>;
   const s = usage.data;
 
   return (
     <div className="flex flex-col gap-6">
-      <SectionHeading>Usage</SectionHeading>
+      <SectionHeading>Uso</SectionHeading>
       <KpiChart s={s} days={days} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <PlanMix s={s} />

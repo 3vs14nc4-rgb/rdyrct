@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.1 (2026-12-17)
+
+- Cores novas do painel: sálvia e verde-floresta, terracota mais forte, contraste AA no claro e no escuro.
+- Gráficos em Apache ECharts (linha, mapa, rosca); biblioteca de gráficos antiga e dependências não usadas removidas.
+- Português em todas as telas, e-mails e mensagens de erro.
+- Ícones em todas as abas/menus, celular estilo app com barra inferior, data e hora completas no cabeçalho.
+- Mesma largura em todas as telas, quadro de links por status, paginação nas listas que crescem.
+- Link com senha, validade e limite de cliques; aviso de destino quebrado.
+- Modelos WhatsApp/Instagram/orçamento/agendamento, prévia social, criar em lote e imprimir QR em lote.
+- Página link-na-bio, destino por aparelho/país, teste A/B, pixel Meta/Google e webhook assinado.
+- Histórico da organização, logs do admin, telemetria por cidade e metadados do link.
+- Categorias com cor/ícone, filtro e contagem em links/QR, domínios, modelos, página, equipe, pixel e webhook; multi-domínios com padrão/status e multilinks agrupados por destino.
+- Dependências atualizadas para as últimas estáveis e limpas.
+- Auditoria de recursos/stack: cobrança Polar e newsletter Resend ficam desligadas e escondidas sem configuração; R2 continua opcional, logo de QR no KV.
+
 ## 1.0.0 (2026-12-17)
 
 ### Lançamento

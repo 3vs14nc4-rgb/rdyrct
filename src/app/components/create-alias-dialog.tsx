@@ -31,7 +31,7 @@ function CreateAliasForm({
       {
         onSuccess: () => {
           posthog.capture("link_alias_created", { has_custom_slug: Boolean(slug.trim()) });
-          toast("Alias added");
+          toast("Alias adicionado");
           onClose();
         },
         onError: withErrorToast(toast),
@@ -43,23 +43,23 @@ function CreateAliasForm({
     <>
       <div className="flex flex-col gap-4">
         <p className="text-sm text-muted">
-          Add another address on{" "}
-          <span className="font-mono text-text">{new URL(link.url).host}</span> that redirects to
-          the same destination as <span className="font-mono text-text">/{link.slug}</span>.
+          Adicionar outro endereço em{" "}
+          <span className="font-mono text-text">{new URL(link.url).host}</span> que redireciona para
+          o mesmo destino de <span className="font-mono text-text">/{link.slug}</span>.
         </p>
 
         <Field
-          label="Slug"
+          label="Final do link"
           hint={
             slugLocked
-              ? "Links on the shared domain get a random slug."
-              : "Leave empty for a random one"
+              ? "Links no domínio compartilhado ganham um final aleatório."
+              : "Deixe vazio para um aleatório"
           }
         >
           <Input
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
-            placeholder={slugLocked ? "random" : "promo-2026"}
+            placeholder={slugLocked ? "aleatorio" : "promo-2026"}
             disabled={slugLocked}
             autoComplete="off"
             autoCapitalize="none"
@@ -70,10 +70,10 @@ function CreateAliasForm({
 
       <div className="mt-6 flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose} disabled={create.isPending}>
-          Cancel
+          Cancelar
         </Button>
         <Button variant="primary" onClick={onSubmit} disabled={create.isPending}>
-          <BusyContent busy={create.isPending}>Create alias</BusyContent>
+          <BusyContent busy={create.isPending}>Criar alias</BusyContent>
         </Button>
       </div>
     </>
@@ -90,7 +90,7 @@ export function CreateAliasDialog({
   onClose: () => void;
 }) {
   return (
-    <Dialog open={!!link} onOpenChange={(o) => !o && onClose()} title="Create alias">
+    <Dialog open={!!link} onOpenChange={(o) => !o && onClose()} title="Criar alias">
       {link && <CreateAliasForm key={link.id} orgId={orgId} link={link} onClose={onClose} />}
     </Dialog>
   );

@@ -41,7 +41,7 @@ export function useNewLink() {
 export function NewLinkButton({ onClick }: { onClick: () => void }) {
   return (
     <Button variant="primary" onClick={onClick}>
-      <Plus size={15} aria-hidden /> New link
+      <Plus size={15} aria-hidden /> Novo link
       <Kbd tone="primary" className="ml-0.5 max-sm:hidden">
         C
       </Kbd>
@@ -92,7 +92,7 @@ export function NewLinkHost({ children }: { children: ReactNode }) {
   const openNewLink = useCallback(() => {
     if (!canCreate) return;
     if (atLimit) {
-      toast("Link limit reached: delete a link or upgrade for more", "error");
+      toast("Limite de links atingido: apague um link ou faça upgrade para ter mais", "error");
       return;
     }
     setSaveError(null);
@@ -166,7 +166,7 @@ export function NewLinkHost({ children }: { children: ReactNode }) {
             onCreateSeparate={() => resolve({ forceSeparateLink: true })}
           />
           <LinkPreviewDialog
-            title={created?.merged ? "Address added" : "Link created"}
+            title={created?.merged ? "Endereço adicionado" : "Link criado"}
             link={created?.link ?? null}
             onClose={() => setCreated(null)}
             orgQr={orgQr}

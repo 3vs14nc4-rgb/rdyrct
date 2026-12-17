@@ -17,6 +17,7 @@ const PENDING_HOST = "pending.workers.dev";
 /** A copy that kept ours would send its mail as us and bill against our Polar products. */
 const RDYRCT_ONLY_VARS = [
   "MAIL_FROM",
+  "SITE_NAME",
   "WELCOME_FROM",
   "NEWSLETTER_FROM",
   "NEWSLETTER_REPLY_TO",

@@ -86,6 +86,6 @@ export async function fetchClientMetadataResource(
   const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
   const res = await fetch(input, { ...init, redirect: "manual", signal });
   if (res.status >= 300 && res.status < 400)
-    throw new Error("Client metadata fetch refused a redirect.");
+    throw new Error("A busca de metadados do cliente recusou um redirecionamento.");
   return res;
 }

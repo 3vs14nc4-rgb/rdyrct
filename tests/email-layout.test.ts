@@ -107,16 +107,16 @@ describe("renderEmail (#73)", () => {
 
   test("carries a sender footer in both parts", () => {
     const { html, text } = renderEmail(base, APP_URL, TO);
-    expect(html.html).toContain("EliLink, link shortening and QR codes");
-    expect(text).toContain("EliLink, link shortening and QR codes.");
+    expect(html.html).toContain("EliLink, encurtador de links e QR codes");
+    expect(text).toContain("EliLink, encurtador de links e QR codes.");
   });
 
   test("leaves the footer out of both parts when asked, and nothing else", () => {
     const { html, text } = renderEmail({ ...base, footer: false }, APP_URL, TO);
     for (const part of [html.html, text]) {
-      expect(part).not.toContain("EliLink, link shortening and QR codes");
-      expect(part).not.toContain("Not you?");
-      expect(part).not.toContain(`Sent to ${TO}`);
+      expect(part).not.toContain("EliLink, encurtador de links e QR codes");
+      expect(part).not.toContain("Não foi você?");
+      expect(part).not.toContain(`Enviado para ${TO}`);
     }
     expect(text).toContain(base.heading);
     expect(text.endsWith("\n")).toBe(false);
@@ -156,28 +156,28 @@ describe("renderEmail (#73)", () => {
     const { html, text } = renderEmail({ ...base, footerLine: NOTICE_FOOTER }, APP_URL, TO);
     for (const part of [html.html, text]) {
       expect(part).toContain(NOTICE_FOOTER);
-      expect(part).not.toContain("Not you?");
-      expect(part).toContain(`Sent to ${TO}`);
+      expect(part).not.toContain("Não foi você?");
+      expect(part).toContain(`Enviado para ${TO}`);
     }
   });
 
   test("states the recipient as a plain fact, not a guessed reason", () => {
     const { html, text } = renderEmail(base, APP_URL, TO);
-    expect(html.html).toContain(`Sent to ${TO}.`);
-    expect(text).toContain(`Sent to ${TO}.`);
+    expect(html.html).toContain(`Enviado para ${TO}.`);
+    expect(text).toContain(`Enviado para ${TO}.`);
   });
 
   test("says where to go when the mail was not expected, in both parts", () => {
     const { html, text } = renderEmail(base, APP_URL, TO);
-    expect(html.html).toContain("Not you? Ignore it, or write to suporte@primire.com.br.");
-    expect(text).toContain("Not you? Ignore it, or write to suporte@primire.com.br.");
+    expect(html.html).toContain("Não foi você? Ignore, ou escreva para suporte@primire.com.br.");
+    expect(text).toContain("Não foi você? Ignore, ou escreva para suporte@primire.com.br.");
   });
 
   test("keeps a dark-mode block but styles light without it", () => {
     const { html } = renderEmail(base, APP_URL, TO);
     expect(html.html).toContain("prefers-color-scheme: dark");
     // Inline, so a client that drops <style> still reads.
-    expect(html.html).toContain("background:#f7f4ef");
+    expect(html.html).toContain("background:#eef2ec");
   });
 
   test("omits the code, CTA, and note blocks when unused", () => {
@@ -195,14 +195,14 @@ describe("renderEmail unsubscribe slot", () => {
   test("puts the reader's unsubscribe link in the footer of both parts", () => {
     const { html, text } = renderEmail({ ...base, unsubscribeUrl: link }, APP_URL, TO);
     expect(html.html).toContain(`href="${link}"`);
-    expect(html.html).toContain("Unsubscribe</a>");
-    expect(text).toContain(`Unsubscribe: ${link}`);
+    expect(html.html).toContain("Cancelar a inscrição</a>");
+    expect(text).toContain(`Cancelar a inscrição: ${link}`);
   });
 
   test("adds nothing to mail that has no such link", () => {
     const { html, text } = renderEmail(base, APP_URL, TO);
-    expect(html.html).not.toContain("Unsubscribe");
-    expect(text).not.toContain("Unsubscribe");
+    expect(html.html).not.toContain("Cancelar a inscrição");
+    expect(text).not.toContain("Cancelar a inscrição");
   });
 
   test("refuses a link that is not http(s)", () => {
@@ -219,9 +219,9 @@ describe("renderEmail unsubscribe slot", () => {
     );
     expect(html.html).toContain("EliLink, 1 Example &lt;Street&gt;, Rome");
     expect(html.html.indexOf("Example &lt;Street")).toBeGreaterThan(
-      html.html.indexOf("Unsubscribe</a>"),
+      html.html.indexOf("Cancelar a inscrição</a>"),
     );
-    expect(text).toContain(`Unsubscribe: ${link}\n${postalAddress}`);
+    expect(text).toContain(`Cancelar a inscrição: ${link}\n${postalAddress}`);
   });
 
   test("leaves the postal address out of mail with no unsubscribe link", () => {

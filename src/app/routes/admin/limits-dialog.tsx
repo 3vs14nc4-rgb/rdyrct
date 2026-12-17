@@ -9,12 +9,12 @@ import { Field, Input } from "../../ui/field";
 import { BusyContent } from "../../ui/spinner";
 
 const NUMBER_FIELDS = [
-  ["orgs", "Organizations owned"],
+  ["orgs", "Organizações próprias"],
   ["links", "Links"],
-  ["members", "Members"],
-  ["domains", "Custom domains"],
-  ["analyticsDays", "Analytics days"],
-  ["trackedClicks", "Clicks counted a month"],
+  ["members", "Membros"],
+  ["domains", "Domínios personalizados"],
+  ["analyticsDays", "Dias de estatísticas"],
+  ["trackedClicks", "Cliques contados por mês"],
 ] as const;
 
 type NumberKey = (typeof NUMBER_FIELDS)[number][0];
@@ -24,7 +24,7 @@ type Errors = Partial<Record<NumberKey, string>>;
 function draftError(key: NumberKey, text: string): string | undefined {
   if (!text.trim()) return undefined;
   const parsed = v.safeParse(limitOverridesSchema.entries[key], Number(text));
-  return parsed.success ? undefined : "Whole number, too low or high";
+  return parsed.success ? undefined : "Número inteiro, baixo ou alto demais";
 }
 
 function NoteField({
@@ -37,11 +37,14 @@ function NoteField({
   onChange: (note: string) => void;
 }) {
   return (
-    <Field label="Note" hint={setBy ? `Last set by ${setBy}.` : "Saved with these limits."}>
+    <Field
+      label="Observação"
+      hint={setBy ? `Definido por último por ${setBy}.` : "Salva com estes limites."}
+    >
       <Input
         value={value}
         maxLength={200}
-        placeholder="Acme, $199/mo yearly"
+        placeholder="Acme, US$ 199/mês, anual"
         onChange={(e) => onChange(e.target.value)}
       />
     </Field>
@@ -92,7 +95,7 @@ export function LimitsDialog({
     <Dialog
       open
       onOpenChange={(open) => !open && onClose()}
-      title={`Custom limits for ${user.name}`}
+      title={`Limites personalizados para ${user.name}`}
     >
       <form
         className="flex flex-col gap-4"
@@ -102,9 +105,9 @@ export function LimitsDialog({
         }}
       >
         <p className="text-sm text-muted">
-          Empty fields keep the plan's value, and a custom value can only raise it. On a paid or
-          comped plan these limits make the account Enterprise. On Free they are kept but do not
-          count.
+          Campos vazios mantêm o valor do plano, e um valor personalizado só pode aumentá-lo. Em um
+          plano pago ou de cortesia, estes limites tornam a conta Enterprise. No Free, eles são
+          mantidos, mas não contam.
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           {NUMBER_FIELDS.map(([key, label]) => (
@@ -125,16 +128,20 @@ export function LimitsDialog({
           ))}
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-sm">Logo and colors on QR codes, whatever the plan</span>
-          <Switch label="Custom QR codes" checked={qrCustom} onCheckedChange={setQrCustom} />
+          <span className="text-sm">Logotipo e cores nos códigos QR, seja qual for o plano</span>
+          <Switch
+            label="Códigos QR personalizados"
+            checked={qrCustom}
+            onCheckedChange={setQrCustom}
+          />
         </div>
         <NoteField value={note} setBy={user.limitSetBy} onChange={setNote} />
         <div className="flex justify-end gap-2">
           <Button variant="ghost" type="button" onClick={onClose}>
-            Cancel
+            Cancelar
           </Button>
           <Button variant="primary" type="submit" disabled={pending}>
-            <BusyContent busy={pending}>Save</BusyContent>
+            <BusyContent busy={pending}>Salvar</BusyContent>
           </Button>
         </div>
       </form>

@@ -29,8 +29,8 @@ import {
 export const unsubscribeRoutes = new Hono<AppEnv>();
 
 const STYLE = `
-:root{color-scheme:light dark;--bg:#f7f4ef;--surface:#fff;--surface-2:#efeae2;--border:#ddd5c8;--text:#2a2733;--muted:#544f61;--accent:#745ab8;--on-accent:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#17151f;--surface:#1f1c2b;--surface-2:#262336;--border:#34304a;--text:#eae7f2;--muted:#c6c2d3;--accent:#cdb9f5;--on-accent:#17151f}}
+:root{color-scheme:light dark;--bg:#eef2ec;--surface:#fff;--surface-2:#e2eae0;--border:#c9d4c6;--text:#1a2b22;--muted:#43584b;--accent:#a63d22;--on-accent:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1713;--surface:#17211b;--surface-2:#1f2c23;--border:#33463a;--text:#edf4ee;--muted:#bccabd;--accent:#f0916a;--on-accent:#0f1713}}
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--text);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 main{width:100%;max-width:440px;padding:28px 24px 24px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
@@ -69,7 +69,7 @@ p.change{display:flex;align-items:center;min-height:44px;margin:4px 0 0}
 `;
 
 function page(status: 200 | 400 | 413 | 429, title: string, body: string): Response {
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(title)}</title><style>${STYLE}</style></head><body data-page="unsubscribe"><main><p class="brand">EliLink</p>${body}</main></body></html>`;
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(title)}</title><style>${STYLE}</style></head><body data-page="unsubscribe"><main><p class="brand">EliLink</p>${body}</main></body></html>`;
   return new Response(html, {
     status,
     headers: {
@@ -84,8 +84,8 @@ function page(status: 200 | 400 | 413 | 429, title: string, body: string): Respo
 const invalid = () =>
   page(
     400,
-    "Link not valid",
-    `<h1>This link is not valid</h1><p>Copy the whole link from the email, or turn these emails off in Settings after you sign in.</p>`,
+    "Link inválido",
+    `<h1>Este link não é válido</h1><p>Copie o link inteiro do e-mail, ou desligue estes e-mails em Configurações depois de entrar.</p>`,
   );
 
 // Per token, before the token is checked: the page is public, so this bounds how often a link can make us verify it or touch D1. Not per caller:
@@ -105,8 +105,8 @@ unsubscribeRoutes.use("*", async (c, next) => {
   c.get("log")?.set({ unsubscribe: { rateLimited: true } });
   const res = page(
     429,
-    "Try again shortly",
-    `<h1>Too many tries</h1><p>Wait a minute, then open the link from the email again.</p>`,
+    "Tente de novo em instantes",
+    `<h1>Tentativas demais</h1><p>Espere um minuto e abra o link do e-mail de novo.</p>`,
   );
   res.headers.set("retry-after", "60");
   return res;
@@ -122,18 +122,18 @@ unsubscribeRoutes.use(
     onError: () =>
       page(
         413,
-        "Not saved",
-        `<h1>That did not save</h1><p>Open the link from the email again.</p>`,
+        "Não salvo",
+        `<h1>Não foi possível salvar</h1><p>Abra o link do e-mail de novo.</p>`,
       ),
   }),
 );
 
 const LIST_HINTS = {
-  news: "New features and tips",
-  offers: "Deals on paid plans",
+  news: "Recursos novos e dicas",
+  offers: "Promoções nos planos pagos",
 } satisfies Record<MarketingList, string>;
 
-const ACCOUNT_MAIL = "Account email, such as sign-in codes, still arrives.";
+const ACCOUNT_MAIL = "Os e-mails da conta, como os códigos de acesso, continuam chegando.";
 
 const selfUrl = (token: string) => `${UNSUBSCRIBE_PATH}?t=${encodeURIComponent(token)}`;
 
@@ -147,23 +147,23 @@ function listRow(list: MarketingList): string {
 }
 
 function offRow(list: MarketingList): string {
-  return `<div class="off"><span><b>${MARKETING_LIST_LABELS[list]}</b><small>${LIST_HINTS[list]}</small></span><em>Off</em></div>`;
+  return `<div class="off"><span><b>${MARKETING_LIST_LABELS[list]}</b><small>${LIST_HINTS[list]}</small></span><em>Desligado</em></div>`;
 }
 
 function offSection(lists: MarketingList[]): string {
   if (lists.length === 0) return "";
   const how =
     lists.length === 1
-      ? `To get it, turn it on in <a href="/settings">Settings</a> after signing in.`
-      : `To get these, turn them on in <a href="/settings">Settings</a> after signing in.`;
-  return `<section class="offs" aria-labelledby="offs-heading"><h2 id="offs-heading">Not getting</h2><div class="rows">${lists.map(offRow).join("")}</div><p>${how}</p></section>`;
+      ? `Para receber, ligue em <a href="/settings">Configurações</a> depois de entrar.`
+      : `Para receber, ligue em <a href="/settings">Configurações</a> depois de entrar.`;
+  return `<section class="offs" aria-labelledby="offs-heading"><h2 id="offs-heading">Você não recebe</h2><div class="rows">${lists.map(offRow).join("")}</div><p>${how}</p></section>`;
 }
 
 function nowGets(state: MarketingState): string {
-  if (state.news && state.offers) return "You get product news and offers.";
-  if (state.news) return "You get product news only.";
-  if (state.offers) return "You get offers only.";
-  return `You will not get any EliLink email. ${ACCOUNT_MAIL}`;
+  if (state.news && state.offers) return "Você recebe as novidades e as ofertas.";
+  if (state.news) return "Você recebe só as novidades.";
+  if (state.offers) return "Você recebe só as ofertas.";
+  return `Você não vai receber nenhum e-mail do EliLink. ${ACCOUNT_MAIL}`;
 }
 
 unsubscribeRoutes.get("/", async (c) => {
@@ -175,14 +175,14 @@ unsubscribeRoutes.get("/", async (c) => {
   const on = lists.filter((list) => state[list]);
   const off = lists.filter((list) => !state[list]);
   if (on.length === 0) {
-    const title = "You get no EliLink email";
+    const title = "Você não recebe e-mails do EliLink";
     return page(200, title, `<h1>${title}</h1><p>${ACCOUNT_MAIL}</p>${offSection(off)}`);
   }
-  const title = "Stop EliLink emails";
+  const title = "Parar os e-mails do EliLink";
   return page(
     200,
     title,
-    `<h1>${title}</h1><p>Untick a list to stop it. ${ACCOUNT_MAIL}</p><form method="post" action="${escapeHtml(selfUrl(token))}"><fieldset><legend>Lists you get</legend>${on.map(listRow).join("")}</fieldset><div class="actions"><button type="submit" name="action" value="save">Save</button><button type="submit" name="action" value="all" class="quiet">Unsubscribe from all</button></div></form>${offSection(off)}`,
+    `<h1>${title}</h1><p>Desmarque uma lista para parar de recebê-la. ${ACCOUNT_MAIL}</p><form method="post" action="${escapeHtml(selfUrl(token))}"><fieldset><legend>Listas que você recebe</legend>${on.map(listRow).join("")}</fieldset><div class="actions"><button type="submit" name="action" value="save">Salvar</button><button type="submit" name="action" value="all" class="quiet">Cancelar todas</button></div></form>${offSection(off)}`,
   );
 });
 
@@ -244,8 +244,8 @@ unsubscribeRoutes.post("/", async (c) => {
     log?.set({ unsubscribe: { valid: true, form: "invalid" } });
     return page(
       400,
-      "Not saved",
-      `<h1>That did not save</h1><p><a href="${escapeHtml(selfUrl(token))}">Open the page again</a> and choose your lists.</p>`,
+      "Não salvo",
+      `<h1>Não foi possível salvar</h1><p><a href="${escapeHtml(selfUrl(token))}">Abra a página de novo</a> e escolha suas listas.</p>`,
     );
   }
   const wanted = wantedOf(parsed.output, named.list, c.req.query("scope"));
@@ -261,9 +261,9 @@ unsubscribeRoutes.post("/", async (c) => {
       outcome: "success",
     });
   const stillGets = state.news || state.offers;
-  const heading = wanted.kind === "save" && stillGets ? "Saved" : "You are unsubscribed";
+  const heading = wanted.kind === "save" && stillGets ? "Salvo" : "Inscrição cancelada";
   const next = stillGets
-    ? `<p class="change"><a href="${escapeHtml(selfUrl(token))}">Stop more emails</a></p>`
-    : `<p>To get them again, turn them on in <a href="/settings">Settings</a> after signing in.</p>`;
+    ? `<p class="change"><a href="${escapeHtml(selfUrl(token))}">Parar mais e-mails</a></p>`
+    : `<p>Para voltar a receber, ligue em <a href="/settings">Configurações</a> depois de entrar.</p>`;
   return page(200, heading, `<h1>${heading}</h1><p>${nowGets(state)}</p>${next}`);
 });

@@ -15,12 +15,12 @@ export const linkExportRoutes = new Hono<AppEnv>();
 export const EXPORT_BATCH = 500;
 
 export const EXPORT_HEADER = [
-  "Short link",
-  "Destination URL",
-  "Title",
-  "Other short links",
-  "Created at",
-  "Clicks",
+  "Link curto",
+  "URL de destino",
+  "Título",
+  "Outros links curtos",
+  "Criado em",
+  "Cliques",
 ];
 
 // Literal `links.id`, as in links.ts: an interpolated column renders unqualified.

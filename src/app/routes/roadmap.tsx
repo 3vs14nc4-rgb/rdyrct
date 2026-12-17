@@ -16,51 +16,51 @@ const NEXT: Item[] = [
   {
     issue: 77,
     area: "Links",
-    title: "Password-protected and targeted links",
-    body: "Gate a link with a password, or send visitors to different destinations by country or device.",
+    title: "Links protegidos por senha e direcionados",
+    body: "Proteja um link com senha, ou envie visitantes para destinos diferentes por país ou dispositivo.",
   },
   {
     issue: 458,
     area: "Links",
-    title: "Deep links",
-    body: "On a phone, open the YouTube, Instagram or Amazon app instead of the website, or your own app.",
+    title: "Links profundos",
+    body: "No celular, abra o aplicativo do YouTube, Instagram ou Amazon em vez do site, ou seu próprio aplicativo.",
   },
   {
     issue: 133,
     area: "API",
-    title: "An OpenAPI document",
+    title: "Um documento OpenAPI",
     body: (
       <>
-        Served at <span className="font-mono">/openapi.json</span>, so a client generates itself
-        instead of being written by hand.
+        Servido em <span className="font-mono">/openapi.json</span>, para um cliente se gerar
+        sozinho em vez de ser escrito à mão.
       </>
     ),
   },
   {
     issue: 135,
     area: "API",
-    title: "Rate limits and quotas per key",
-    body: "The same caps your plan has today, counted per key, so one runaway script cannot spend the whole organization's budget.",
+    title: "Limites de taxa e cotas por chave",
+    body: "Os mesmos limites que seu plano tem hoje, contados por chave, para um script descontrolado não gastar o orçamento inteiro da organização.",
   },
   {
     issue: 136,
-    area: "Agents",
-    title: "A machine-readable API catalog",
+    area: "Agentes",
+    title: "Um catálogo de API legível por máquina",
     body: (
       <>
-        Served at <span className="font-mono">/.well-known/api-catalog</span>, so an agent finds the
-        API without being told where to look.
+        Servido em <span className="font-mono">/.well-known/api-catalog</span>, para um agente
+        encontrar a API sem ninguém dizer onde procurar.
       </>
     ),
   },
   {
     issue: 138,
-    area: "Agents",
-    title: "A registration doc for agents",
+    area: "Agentes",
+    title: "Um documento de registro para agentes",
     body: (
       <>
-        <span className="font-mono">/auth.md</span> spells out how an agent signs itself up for API
-        access, in the format agents are starting to expect.
+        <span className="font-mono">/auth.md</span> explica como um agente se cadastra sozinho para
+        acesso à API, no formato que os agentes estão começando a esperar.
       </>
     ),
   },
@@ -69,51 +69,58 @@ const NEXT: Item[] = [
 const LATER: Item[] = [
   {
     issue: 254,
-    area: "Analytics",
-    title: "The period before, on the chart",
-    body: "The last 30 days drawn over the 30 before them, so a change shows without arithmetic.",
+    area: "Estatísticas",
+    title: "O período anterior, no gráfico",
+    body: "Os últimos 30 dias desenhados sobre os 30 anteriores, para uma mudança aparecer sem conta.",
   },
   {
     issue: 256,
-    area: "Analytics",
-    title: "Your first click, live",
-    body: "Scan your new link's QR code and watch the click arrive.",
+    area: "Estatísticas",
+    title: "Seu primeiro clique, ao vivo",
+    body: "Escaneie o código QR do seu novo link e veja o clique chegar.",
   },
   {
     issue: 259,
-    area: "Email",
-    title: "A first-click email and a monthly summary",
-    body: "Only for people who ask for them.",
+    area: "E-mail",
+    title: "Um e-mail de primeiro clique e um resumo mensal",
+    body: "Só para quem pedir.",
   },
   {
     issue: 326,
-    area: "Tools",
-    title: "A free redirect checker",
-    body: "Another tool that needs no account, like the QR generator and the UTM builder.",
+    area: "Ferramentas",
+    title: "Um verificador de redirecionamento grátis",
+    body: "Outra ferramenta que não precisa de conta, como o gerador de QR e o montador de UTM.",
   },
 ];
 
 const SHIPPED: Item[] = [
-  { area: "Links", title: "Short links with a built-in UTM builder, on every plan" },
-  { area: "Links", title: "Custom domains with automatic TLS, and any slug you like (paid)" },
-  { area: "Links", title: "A second short domain, rdyr.cc, for new links" },
-  { area: "Links", title: "Anonymous shortening with no account at all" },
+  { area: "Links", title: "Links curtos com montador de UTM embutido, em todos os planos" },
+  {
+    area: "Links",
+    title: "Domínios personalizados com TLS automático, e qualquer slug que você quiser (pago)",
+  },
+  { area: "Links", title: "Um segundo domínio curto, rdyr.cc, para novos links" },
+  { area: "Links", title: "Encurtamento anônimo sem conta nenhuma" },
   {
     area: "Links",
     title:
-      "Import from Bitly, Short.io, Rebrandly or Dub, keeping each slug, and the whole URL on a domain you own (paid)",
+      "Importar do Bitly, Short.io, Rebrandly ou Dub, mantendo cada slug, e a URL inteira em um domínio seu (pago)",
   },
-  { area: "Links", title: "Export every link as a CSV that the import reads back" },
-  { area: "Links", title: "Clicks on links made without an account, shown once you sign up" },
-  { area: "Tools", title: "A free UTM builder, no account needed" },
-  { area: "QR", title: "QR codes on every plan, with your logo and colors on paid ones" },
-  { area: "Analytics", title: "Country, referrer, device and campaign, never an IP address" },
-  { area: "Teams", title: "Organizations, roles, and single-use email invites" },
-  { area: "API", title: "API keys, a scoped REST API, and an MCP server with OAuth sign-in" },
-  { area: "Self-hosting", title: "The whole thing, MIT, on your own Cloudflare account" },
+  { area: "Links", title: "Exportar todos os links como CSV que a importação lê de volta" },
+  { area: "Links", title: "Cliques em links criados sem conta, mostrados quando você se cadastra" },
+  { area: "Ferramentas", title: "Um montador de UTM grátis, sem precisar de conta" },
+  { area: "QR", title: "Códigos QR em todos os planos, com seu logotipo e cores nos pagos" },
+  { area: "Estatísticas", title: "País, origem, dispositivo e campanha, nunca um endereço IP" },
+  { area: "Equipes", title: "Organizações, funções e convites por e-mail de uso único" },
+  {
+    area: "API",
+    title: "Chaves de API, uma API REST com escopo e um servidor MCP com login OAuth",
+  },
+  { area: "Autohospedagem", title: "Tudo, MIT, na sua própria conta Cloudflare" },
 ];
 
 type Stage = {
+  id: string;
   name: string;
   meaning: string;
   icon: ComponentType<{ size?: number; className?: string }>;
@@ -121,11 +128,24 @@ type Stage = {
 };
 
 const STAGES: Stage[] = [
-  { name: "Next", meaning: "Planned, each an open issue.", icon: Clock, items: NEXT },
-  { name: "Later", meaning: "Written up, not started.", icon: Lightbulb, items: LATER },
   {
-    name: "Shipped",
-    meaning: "Live today, on the free plan unless it says otherwise.",
+    id: "next",
+    name: "A seguir",
+    meaning: "Planejado, cada um uma issue aberta.",
+    icon: Clock,
+    items: NEXT,
+  },
+  {
+    id: "later",
+    name: "Depois",
+    meaning: "Descrito, não iniciado.",
+    icon: Lightbulb,
+    items: LATER,
+  },
+  {
+    id: "shipped",
+    name: "Lançado",
+    meaning: "No ar hoje, no plano gratuito, a menos que diga o contrário.",
     icon: Check,
     items: SHIPPED,
   },
@@ -170,8 +190,8 @@ function ShippedRow({ area, title }: Item) {
   );
 }
 
-function Column({ name, meaning, icon: Icon, items }: Stage) {
-  const id = `stage-${name.toLowerCase()}`;
+function Column({ id: stageId, name, meaning, icon: Icon, items }: Stage) {
+  const id = `stage-${stageId}`;
   return (
     <section
       aria-labelledby={id}
@@ -204,8 +224,8 @@ export function RoadmapPage() {
   return (
     <MarketingPage
       path="/roadmap"
-      title="What we are building"
-      intro="EliLink is built in the open. Every planned item is an issue you can read, argue with, or send a patch to. No dates: one person maintains this, so any date would be a guess."
+      title="O que estamos construindo"
+      intro="O EliLink é construído abertamente. Cada item planejado é uma issue que você pode ler, discutir ou enviar uma correção. Sem datas: uma pessoa mantém isto, então qualquer data seria um chute."
     >
       <div className="-mt-px mb-16 border-x border-border/70">
         <FrameRow className="p-4 sm:p-6">
@@ -219,13 +239,13 @@ export function RoadmapPage() {
           <div>
             <SplitHeading
               className="text-2xl sm:text-3xl"
-              lead="Want something that is not here?"
-              rest="Open an issue. The person who writes the code reads every one."
+              lead="Quer algo que não está aqui?"
+              rest="Abra uma issue. A pessoa que escreve o código lê todas."
             />
             <p className="mt-4 text-sm text-muted">
-              Or start with the{" "}
+              Ou comece pelos{" "}
               <MarketingLink to="/pricing" className="text-accent hover:underline">
-                plans and prices
+                planos e preços
               </MarketingLink>
               .
             </p>
@@ -237,7 +257,7 @@ export function RoadmapPage() {
               rel="noreferrer"
               className={buttonClass({ variant: "outline", className: "rounded-full px-4" })}
             >
-              Open an issue
+              Abrir uma issue
             </a>
             <HrefLink
               href={ctaTo}

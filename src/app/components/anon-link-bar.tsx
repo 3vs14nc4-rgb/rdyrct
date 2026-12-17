@@ -69,7 +69,7 @@ export function AnonLinkBar() {
   return (
     <div
       role="region"
-      aria-label="Your short link"
+      aria-label="Seu link curto"
       className="anon-link-in anon-link-bar fixed left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-xl bg-text py-2 pr-2 pl-4 text-sm text-bg smooth-shadow-ring-2xl"
     >
       <span className="min-w-0 truncate font-mono font-bold">
@@ -77,19 +77,19 @@ export function AnonLinkBar() {
       </span>
       {clicks ? <span className="tnum shrink-0 font-bold">{clicksLabel(clicks)}</span> : null}
       <span className="tnum hidden shrink-0 opacity-80 sm:inline">
-        {timeLeft(link.expiresAt - now)} left
+        {timeLeft(link.expiresAt - now)} restantes
       </span>
       <HrefLink
         href="/signup"
         onClick={() => trackCta("anon_link_bar")}
         className={buttonClass({ variant: "primary", size: "sm", className: "shrink-0" })}
       >
-        Keep it, free
+        Manter, grátis
       </HrefLink>
       <button
         type="button"
         onClick={() => setHidden(true)}
-        aria-label="Hide"
+        aria-label="Ocultar"
         className="shrink-0 cursor-pointer rounded-md p-1 opacity-70 hover:opacity-100"
       >
         <X size={16} />

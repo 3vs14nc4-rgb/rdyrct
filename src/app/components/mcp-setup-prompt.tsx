@@ -8,18 +8,18 @@ import { useToast } from "../ui/toast";
 // OAuth, or a minted API key as a bearer header.
 function agentPrompt(url: string) {
   const apiKeysUrl = `${window.location.origin}/api-keys`;
-  return `Connect the EliLink MCP server to this tool.
+  return `Conecte o servidor MCP do EliLink a esta ferramenta.
 
-Server URL: ${url}
+URL do servidor: ${url}
 
-It's a remote MCP server over streamable HTTP that supports OAuth 2.1, so most current MCP clients can add it with just the URL and handle sign-in themselves.
+É um servidor MCP remoto via HTTP streamable com suporte a OAuth 2.1, então a maioria dos clientes MCP atuais consegue adicioná-lo só com a URL e cuida do login sozinha.
 
-1. Find where this tool manages MCP (or "connector") servers.
-2. If it supports a remote server with its own sign-in, add one with the URL above. For example, in Claude Code: \`claude mcp add --transport http EliLink ${url}\`.
-3. If it only takes a static bearer token, ask me to mint an API key at ${apiKeysUrl}, then configure the server with the URL above and header \`Authorization: Bearer <the key>\`.
-4. If you can't find the setting, tell me exactly which menu or file to edit instead of guessing.
+1. Encontre onde esta ferramenta gerencia servidores MCP (ou "conectores").
+2. Se ela aceita um servidor remoto com login próprio, adicione um com a URL acima. Por exemplo, no Claude Code: \`claude mcp add --transport http EliLink ${url}\`.
+3. Se ela só aceita um token bearer fixo, peça para eu criar uma chave de API em ${apiKeysUrl} e configure o servidor com a URL acima e o cabeçalho \`Authorization: Bearer <a chave>\`.
+4. Se você não encontrar a configuração, me diga exatamente qual menu ou arquivo editar, em vez de adivinhar.
 
-Confirm once it's connected.`;
+Confirme quando estiver conectado.`;
 }
 
 export function McpAgentPromptButton() {
@@ -32,7 +32,7 @@ export function McpAgentPromptButton() {
       onClick={() => void copyToClipboard(agentPrompt(url), toast).catch(() => {})}
       className="shrink-0"
     >
-      <Copy size={14} /> Copy prompt
+      <Copy size={14} /> Copiar prompt
     </Button>
   );
 }

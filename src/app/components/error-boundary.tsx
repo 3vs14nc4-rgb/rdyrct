@@ -90,17 +90,17 @@ function FullPageError({ chunk }: { chunk?: boolean }) {
     <div className="grid min-h-screen place-items-center bg-bg px-6 text-center">
       <div className="flex max-w-md flex-col items-center gap-4">
         <h1 className="text-lg font-bold">
-          {chunk ? "A new version is available." : "Something broke on this page."}
+          {chunk ? "Uma nova versão está disponível." : "Algo quebrou nesta página."}
         </h1>
         <p className="text-sm text-muted">
-          {chunk ? "Reload to get the latest version." : "Reload to try again."}
+          {chunk ? "Recarregue para pegar a versão mais nova." : "Recarregue para tentar de novo."}
         </p>
         <button
           type="button"
           onClick={() => window.location.reload()}
           className="inline-flex h-9 cursor-pointer items-center justify-center rounded-md bg-accent px-3.5 text-sm font-bold text-bg transition duration-150 hover:brightness-110 active:brightness-95"
         >
-          Reload
+          Recarregar
         </button>
       </div>
     </div>

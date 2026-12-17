@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { IconMoon, IconSun } from "@tabler/icons-react";
 import { settle } from "../lib/route-preload";
 import { dataUrlOf } from "@/app/lib/data-url";
 import { errorMessage } from "@/app/lib/error-message";
@@ -84,7 +85,7 @@ async function persistAccount(
 ): Promise<SaveOutcome> {
   if (name !== (user?.name ?? "")) {
     const { error } = await authClient.updateUser({ name });
-    if (error) throw new Error(error.message ?? "Could not save your name");
+    if (error) throw new Error(error.message ?? "Não foi possível salvar seu nome");
   }
   if (pic.blob) {
     await uploadUserAvatar(pic.blob);
@@ -98,9 +99,9 @@ async function persistAccount(
 }
 
 const SAVE_TOAST = {
-  name: "Name saved",
-  "picture-set": "Picture updated",
-  "picture-clear": "Picture removed",
+  name: "Nome salvo",
+  "picture-set": "Foto atualizada",
+  "picture-clear": "Foto removida",
 } satisfies Record<SaveOutcome, string>;
 
 function useAccountForm(user: User | undefined) {
@@ -133,7 +134,7 @@ function useAccountForm(user: User | undefined) {
         toast(errorMessage(e), "error");
       }
     },
-    (errors) => toast(errors.name?.message ?? "Enter your name", "error"),
+    (errors) => toast(errors.name?.message ?? "Digite seu nome", "error"),
   );
 
   return {
@@ -147,8 +148,8 @@ function useAccountForm(user: User | undefined) {
 }
 
 const THEMES = [
-  { id: "light", label: "Light" },
-  { id: "dark", label: "Dark" },
+  { id: "light", label: "Claro", icon: IconSun },
+  { id: "dark", label: "Escuro", icon: IconMoon },
 ] as const;
 
 function AccountGroup({ user }: { user: User | undefined }) {
@@ -182,7 +183,7 @@ function AccountGroup({ user }: { user: User | undefined }) {
             className="min-w-0 flex-1 sm:w-56 sm:flex-none"
           />
           <Button type="submit" disabled={!dirty || isSubmitting}>
-            <BusyContent busy={isSubmitting}>Save</BusyContent>
+            <BusyContent busy={isSubmitting}>Salvar</BusyContent>
           </Button>
         </form>
       </SettingsRow>
@@ -203,11 +204,11 @@ function AccountGroup({ user }: { user: User | undefined }) {
 
 const LIST_ROWS = {
   news: {
-    hint: "New features and tips, now and then.",
-    on: "Product news is on",
-    off: "Product news is off",
+    hint: "Novidades e dicas, de vez em quando.",
+    on: "Novidades do produto ligadas",
+    off: "Novidades do produto desligadas",
   },
-  offers: { hint: "Deals on paid plans.", on: "Offers are on", off: "Offers are off" },
+  offers: { hint: "Ofertas nos planos pagos.", on: "Ofertas ligadas", off: "Ofertas desligadas" },
 } satisfies Record<MarketingList, { hint: string; on: string; off: string }>;
 
 function ListRow({ list, user }: { list: MarketingList; user: User | undefined }) {
@@ -253,7 +254,7 @@ function useDeleteAccountFlow() {
     try {
       const { error } = await authClient.deleteUser({ callbackURL: "/" });
       if (error) {
-        toast(error.message ?? "Failed to delete account", "error");
+        toast(error.message ?? "Falha ao apagar a conta", "error");
         return;
       }
       posthog.capture("account_deleted");
@@ -269,11 +270,11 @@ function useDeleteAccountFlow() {
 }
 
 function deleteAccountHint(owned: UserOrg[]): string {
-  if (owned.length === 0) return "Organizations you only belong to are left alone.";
-  if (owned.length === 1) return `Also deletes ${owned[0].name}, which you own.`;
+  if (owned.length === 0) return "Organizações das quais você só é membro ficam intactas.";
+  if (owned.length === 1) return `Também apaga ${owned[0].name}, da qual você é dono.`;
   if (owned.length === 2)
-    return `Also deletes ${owned[0].name} and ${owned[1].name}, which you own.`;
-  return `Also deletes the ${owned.length} organizations you own.`;
+    return `Também apaga ${owned[0].name} e ${owned[1].name}, das quais você é dono.`;
+  return `Também apaga as ${owned.length} organizações das quais você é dono.`;
 }
 
 function DeleteAccountGroup({
@@ -289,7 +290,7 @@ function DeleteAccountGroup({
     <SettingsGroup danger>
       <SettingsRow label="Apagar conta" hint={deleteAccountHint(owned)}>
         <Button variant="danger" onClick={onDelete} disabled={disabled} aria-label="Apagar conta">
-          Delete
+          Apagar
         </Button>
       </SettingsRow>
     </SettingsGroup>
@@ -299,12 +300,15 @@ function DeleteAccountGroup({
 /** An org has no plan of its own, so one kept without its owner would have nobody to bill or delete it (#119). */
 function DeleteAccountWarning({ orgs }: { orgs: UserOrg[] }) {
   if (orgs.length === 0)
-    return <p className="text-sm">This permanently deletes your account. This cannot be undone.</p>;
+    return <p className="text-sm">Isso apaga permanentemente sua conta. Não pode ser desfeito.</p>;
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm">
-        This permanently deletes your account and the{" "}
-        {orgs.length === 1 ? "organization" : `${orgs.length} organizations`} you own:
+        Isso apaga permanentemente sua conta e{" "}
+        {orgs.length === 1
+          ? "a organização da qual você é dono"
+          : `as ${orgs.length} organizações das quais você é dono`}
+        :
       </p>
       <ul className="flex flex-col gap-1 rounded-xl bg-surface-2 px-4 py-3">
         {orgs.map((org) => (
@@ -314,8 +318,9 @@ function DeleteAccountWarning({ orgs }: { orgs: UserOrg[] }) {
         ))}
       </ul>
       <p className="text-sm text-muted">
-        Every link, custom domain and all click history goes with them, for everyone in them. Short
-        links stop working immediately. None of it can be recovered.
+        Todos os links, domínios personalizados e todo o histórico de cliques vão junto, para todo
+        mundo nelas. Os links curtos param de funcionar imediatamente. Nada disso pode ser
+        recuperado.
       </p>
     </div>
   );
@@ -337,9 +342,9 @@ export function SettingsPage() {
   if (currentUser.isLoading) return <SettingsSkeleton />;
 
   return (
-    <div className="mx-auto w-full max-w-[760px]">
-      <PageHeader title="Ajustes" />
-      <div className="flex max-w-[760px] flex-col gap-8">
+    <div className="w-full">
+      <PageHeader title="Ajustes" help="Sua conta, tema, senha e a versão do EliLink em Sobre." />
+      <div className="flex flex-col gap-8">
         <AccountGroup user={currentUser.data?.user} />
         <SigningInGroup />
         {currentUser.data?.user.marketingOffered && <EmailGroup user={currentUser.data.user} />}

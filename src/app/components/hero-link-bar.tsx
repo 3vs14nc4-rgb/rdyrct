@@ -157,7 +157,7 @@ export function MadeLinkPanel({
             href={url}
             target="_blank"
             rel="noreferrer"
-            aria-label="Your short link"
+            aria-label="Seu link curto"
             className="flex min-w-0 flex-1 font-mono text-xs hover:text-accent sm:text-sm"
           >
             <span className="truncate text-muted">{host}</span>

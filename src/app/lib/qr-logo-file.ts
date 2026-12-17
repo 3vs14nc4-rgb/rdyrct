@@ -9,7 +9,7 @@ async function rasterize(file: File): Promise<File> {
     canvas.width = QR_LOGO_MAX_DIMENSION;
     canvas.height = QR_LOGO_MAX_DIMENSION;
     const context = canvas.getContext("2d");
-    if (!context) throw new Error("Could not prepare this image");
+    if (!context) throw new Error("Não deu para preparar esta imagem");
     const scale = Math.min(
       QR_LOGO_MAX_DIMENSION / image.width,
       QR_LOGO_MAX_DIMENSION / image.height,
@@ -25,7 +25,8 @@ async function rasterize(file: File): Promise<File> {
     );
     const blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob(
-        (result) => (result ? resolve(result) : reject(new Error("Could not encode this image"))),
+        (result) =>
+          result ? resolve(result) : reject(new Error("Não deu para codificar esta imagem")),
         "image/webp",
         0.92,
       ),
@@ -55,7 +56,7 @@ async function optimizeSvg(file: File): Promise<File> {
   });
   const doc = new DOMParser().parseFromString(optimized.data, "image/svg+xml");
   if (doc.querySelector("parsererror") || doc.documentElement.localName !== "svg") {
-    throw new Error("Could not read this SVG file");
+    throw new Error("Não deu para ler este arquivo SVG");
   }
   doc.querySelectorAll("foreignObject").forEach((element) => element.remove());
   const result = new File([new XMLSerializer().serializeToString(doc)], "qr-logo.svg", {
@@ -85,12 +86,14 @@ async function prepare(file: File): Promise<File> {
 
 export async function uploadPreparedQrLogo(orgId: string, file: File): Promise<string> {
   // Dragged files bypass an input's accept filter, so check the type here.
-  if (!file.type.startsWith("image/")) throw new Error("Logo must be an image file");
+  if (!file.type.startsWith("image/"))
+    throw new Error("O logotipo precisa ser um arquivo de imagem");
   return uploadQrLogo(orgId, await prepare(file));
 }
 
 export async function readPreparedQrLogo(file: File): Promise<string> {
-  if (!file.type.startsWith("image/")) throw new Error("Logo must be an image file");
+  if (!file.type.startsWith("image/"))
+    throw new Error("O logotipo precisa ser um arquivo de imagem");
   const prepared = await prepare(file);
   const bytes = new Uint8Array(await prepared.arrayBuffer());
   let binary = "";

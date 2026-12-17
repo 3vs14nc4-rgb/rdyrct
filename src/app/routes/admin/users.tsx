@@ -51,49 +51,51 @@ interface UserActionMeta {
 
 const userActionMeta = {
   delete: {
-    title: "Delete user",
-    confirmLabel: "Delete user",
+    title: "Excluir usuário",
+    confirmLabel: "Excluir usuário",
     danger: true,
     body: (u) => (
       <>
-        Delete <span className="font-semibold text-text">{u.name}</span>? Their account, sessions
-        and memberships are removed, and so is every organization they own, with its links, members
-        and click history. Those short links stop working. Links they made in organizations owned by
-        others stay, unattributed. This cannot be undone.
+        Excluir <span className="font-semibold text-text">{u.name}</span>? A conta, as sessões e as
+        participações dele são removidas, assim como todas as organizações dele, com links, membros
+        e histórico de cliques. Esses links curtos param de funcionar. Links que ele criou em
+        organizações de outras pessoas ficam, sem atribuição. Isso não pode ser desfeito.
       </>
     ),
   },
   unban: {
-    title: "Unban user",
-    confirmLabel: "Unban user",
+    title: "Desbanir usuário",
+    confirmLabel: "Desbanir usuário",
     danger: false,
     body: (u) => (
       <>
-        Unban <span className="font-semibold text-text">{u.name}</span>? They can sign in again
-        right away, and the organizations they own that are not deleted yet work again. Hosts
-        blocked with the ban stay blocked.
+        Desbanir <span className="font-semibold text-text">{u.name}</span>? Ele pode entrar de novo
+        na hora, e as organizações dele que ainda não foram excluídas voltam a funcionar. Os hosts
+        bloqueados com o banimento continuam bloqueados.
       </>
     ),
   },
   makeAdmin: {
-    title: "Make platform admin",
-    confirmLabel: "Make platform admin",
+    title: "Tornar administrador da plataforma",
+    confirmLabel: "Tornar administrador da plataforma",
     danger: false,
     body: (u) => (
       <>
-        Make <span className="font-semibold text-text">{u.name}</span> a platform admin? They get
-        full access to this admin area: every user, organization, and link on the instance.
+        Tornar <span className="font-semibold text-text">{u.name}</span> administrador da
+        plataforma? Ele ganha acesso total a esta área de administração: todos os usuários,
+        organizações e links da instância.
       </>
     ),
   },
   removeAdmin: {
-    title: "Remove platform admin",
-    confirmLabel: "Remove platform admin",
+    title: "Remover administrador da plataforma",
+    confirmLabel: "Remover administrador da plataforma",
     danger: true,
     body: (u) => (
       <>
-        Remove <span className="font-semibold text-text">{u.name}</span>'s platform admin? They keep
-        their organizations and links but lose access to this admin area.
+        Remover <span className="font-semibold text-text">{u.name}</span> como administrador da
+        plataforma? Ele mantém as organizações e os links, mas perde o acesso a esta área de
+        administração.
       </>
     ),
   },
@@ -101,13 +103,13 @@ const userActionMeta = {
 
 function PlanNote({ user }: { user: AdminUserRow }) {
   if (user.compPlan) {
-    const detail = [user.compReason ?? "No reason recorded.", user.compGrantedBy]
+    const detail = [user.compReason ?? "Nenhum motivo registrado.", user.compGrantedBy]
       .filter(Boolean)
       .join(" · ");
     return (
       <Tooltip content={detail}>
         <span className="inline-flex">
-          <Badge color="butter">comped</Badge>
+          <Badge color="butter">cortesia</Badge>
         </span>
       </Tooltip>
     );
@@ -115,13 +117,13 @@ function PlanNote({ user }: { user: AdminUserRow }) {
   if (user.subscriptionStatus === "past_due")
     return (
       <Badge color="pink" className="whitespace-nowrap">
-        past due
+        vencido
       </Badge>
     );
   if (user.cancelAtPeriodEnd && user.plan !== "free")
     return (
       <Badge color="butter" className="whitespace-nowrap">
-        {user.currentPeriodEnd ? `cancels ${shortDate(user.currentPeriodEnd)}` : "cancels"}
+        {user.currentPeriodEnd ? `cancela em ${shortDate(user.currentPeriodEnd)}` : "cancela"}
       </Badge>
     );
   return null;
@@ -142,12 +144,12 @@ function CompMenuItems({
         <span className="w-3.5">
           {user.compPlan && <Check size={13} className="text-accent" />}
         </span>
-        {user.compPlan ? `Change comp (${user.compPlan})` : "Comp a paid plan…"}
+        {user.compPlan ? `Alterar cortesia (${user.compPlan})` : "Dar cortesia de um plano pago…"}
       </MenuItem>
       {user.compPlan && (
         <MenuItem onClick={onRevoke}>
           <span className="w-3.5" />
-          Revoke comp
+          Revogar cortesia
         </MenuItem>
       )}
     </>
@@ -156,7 +158,7 @@ function CompMenuItems({
 
 function LimitsKeptBadge({ user }: { user: AdminUserRow }) {
   if (!user.limitOverrides || user.tier === "enterprise") return null;
-  return <Badge color="muted">limits kept</Badge>;
+  return <Badge color="muted">limites mantidos</Badge>;
 }
 
 function LimitsMenuItem({ user, onClick }: { user: AdminUserRow; onClick: () => void }) {
@@ -165,7 +167,7 @@ function LimitsMenuItem({ user, onClick }: { user: AdminUserRow; onClick: () => 
       <span className="w-3.5">
         {user.limitOverrides && <Check size={13} className="text-accent" />}
       </span>
-      {user.limitOverrides ? "Custom limits" : "Set custom limits…"}
+      {user.limitOverrides ? "Limites personalizados" : "Definir limites personalizados…"}
     </MenuItem>
   );
 }
@@ -183,7 +185,7 @@ function AdminToggleMenuItem({
   return (
     <MenuItem onClick={() => onConfirm(user.isAdmin ? "removeAdmin" : "makeAdmin")}>
       <MorphIcon icon={user.isAdmin ? shieldMinus : shieldPlus} size={14} spring="snappy" />
-      {user.isAdmin ? "Remove platform admin" : "Make platform admin"}
+      {user.isAdmin ? "Remover administrador da plataforma" : "Tornar administrador da plataforma"}
     </MenuItem>
   );
 }
@@ -204,11 +206,11 @@ function DangerMenuItems({
       {!user.isAdmin && (
         <MenuItem className="text-danger" onClick={() => onConfirm(user.banned ? "unban" : "ban")}>
           <Ban size={14} />
-          {user.banned ? "Unban user" : "Ban user"}
+          {user.banned ? "Desbanir usuário" : "Banir usuário"}
         </MenuItem>
       )}
       <MenuItem className="text-danger" onClick={() => onConfirm("delete")}>
-        <Trash2 size={14} /> Delete user
+        <Trash2 size={14} /> Excluir usuário
       </MenuItem>
     </>
   );
@@ -217,9 +219,9 @@ function DangerMenuItems({
 function PersonMarks({ user }: { user: AdminUserRow }) {
   return (
     <>
-      {user.isAdmin && <Badge color="butter">admin</Badge>}
-      {!user.emailVerified && <Badge color="muted">unverified</Badge>}
-      {user.disposable && <Badge color="accent">disposable</Badge>}
+      {user.isAdmin && <Badge color="butter">administrador</Badge>}
+      {!user.emailVerified && <Badge color="muted">não verificado</Badge>}
+      {user.disposable && <Badge color="accent">descartável</Badge>}
     </>
   );
 }
@@ -262,35 +264,38 @@ function UserRow({
           </span>
         </span>
       </Td>
-      <Td className={PHONE.meta} data-label="Plan">
+      <Td className={PHONE.meta} data-label="Plano">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className={user.tier === "free" ? "text-muted capitalize" : "capitalize"}>
-            {user.tier}
+            {user.tier === "unlimited" ? "ilimitado" : user.tier}
           </span>
           <PlanNote user={user} />
           <LimitsKeptBadge user={user} />
         </span>
       </Td>
-      <Td className={`tnum text-right ${PHONE.meta}`} data-label="Orgs">
+      <Td className={`tnum text-right ${PHONE.meta}`} data-label="Organizações">
         {fullNumber(user.orgCount)}
       </Td>
       <Td className={`tnum text-right ${PHONE.meta}`} data-label="Links">
         {fullNumber(user.links)}
       </Td>
-      <Td className={`whitespace-nowrap ${PHONE.meta}`} data-label="Seen">
+      <Td className={`whitespace-nowrap ${PHONE.meta}`} data-label="Visto">
         {user.banned ? (
-          <StateLabel tone="bad">banned</StateLabel>
+          <StateLabel tone="bad">banido</StateLabel>
         ) : (
           <span className="inline-block text-sm text-muted first-letter:uppercase">
             {lastSeenLabel(user.lastSeen)}
           </span>
         )}
       </Td>
-      <Td className={`tnum text-sm whitespace-nowrap text-muted ${PHONE.meta}`} data-label="Joined">
+      <Td
+        className={`tnum text-sm whitespace-nowrap text-muted ${PHONE.meta}`}
+        data-label="Entrou em"
+      >
         {shortDate(user.createdAt)}
       </Td>
       <Td className={`px-2 ${PHONE.menu}`}>
-        <Menu align="end" label={`Actions for ${user.name}`} trigger={<RowMenuTrigger />}>
+        <Menu align="end" label={`Ações para ${user.name}`} trigger={<RowMenuTrigger />}>
           <AdminToggleMenuItem user={user} isSelf={isSelf} onConfirm={onConfirm} />
           <CompMenuItems user={user} onGrant={onGrantComp} onRevoke={onRevokeComp} />
           <LimitsMenuItem user={user} onClick={onSetLimits} />
@@ -334,10 +339,10 @@ function UsersTable({
     <Table fixed minWidth={`sm:min-w-[52rem] ${PHONE.table}`}>
       <thead className={PHONE.head}>
         <tr>
-          <SortTh label="Person" sortKey="name" sort={sort} onSort={setSort} />
-          <Th className="w-[18%]">Plan</Th>
+          <SortTh label="Pessoa" sortKey="name" sort={sort} onSort={setSort} />
+          <Th className="w-[18%]">Plano</Th>
           <SortTh
-            label="Orgs"
+            label="Organizações"
             sortKey="orgs"
             sort={sort}
             onSort={setSort}
@@ -351,15 +356,21 @@ function UsersTable({
             className="w-20 text-right"
           />
           <SortTh
-            label="Last active"
+            label="Última atividade"
             sortKey="lastSeen"
             sort={sort}
             onSort={setSort}
             className="w-32"
           />
-          <SortTh label="Joined" sortKey="joined" sort={sort} onSort={setSort} className="w-32" />
+          <SortTh
+            label="Entrou em"
+            sortKey="joined"
+            sort={sort}
+            onSort={setSort}
+            className="w-32"
+          />
           <Th className="w-12 px-2">
-            <span className="sr-only">Actions</span>
+            <span className="sr-only">Ações</span>
           </Th>
         </tr>
       </thead>
@@ -417,24 +428,24 @@ function UserActionConfirmDialog({
 }
 
 const FILTERS = [
-  { id: "all", label: "All", test: () => true },
-  { id: "paid", label: "Paid", test: (u) => u.plan !== "free" && !u.compPlan },
-  { id: "comped", label: "Comped", test: (u) => !!u.compPlan },
-  { id: "banned", label: "Banned", test: (u) => u.banned },
-  { id: "admins", label: "Admins", test: (u) => u.isAdmin },
-  { id: "news", label: "Product news", test: (u) => u.news === "on" },
-  { id: "offers", label: "Offers", test: (u) => u.offers === "on" },
+  { id: "all", label: "Todos", test: () => true },
+  { id: "paid", label: "Pagos", test: (u) => u.plan !== "free" && !u.compPlan },
+  { id: "comped", label: "Com cortesia", test: (u) => !!u.compPlan },
+  { id: "banned", label: "Banidos", test: (u) => u.banned },
+  { id: "admins", label: "Administradores", test: (u) => u.isAdmin },
+  { id: "news", label: "Novidades do produto", test: (u) => u.news === "on" },
+  { id: "offers", label: "Ofertas", test: (u) => u.offers === "on" },
 ] as const satisfies readonly { id: string; label: string; test: (u: AdminUserRow) => boolean }[];
 type UserFilter = (typeof FILTERS)[number]["id"];
 
 const filterTest = (id: UserFilter) => FILTERS.find((f) => f.id === id)?.test ?? (() => true);
 
 function emptyMessage(filter: UserFilter, term: string): string {
-  if (term) return `No users match “${term}”.`;
-  if (filter === "news") return "Nobody has opted in to product news yet.";
-  if (filter === "offers") return "Nobody has opted in to offers yet.";
+  if (term) return `Nenhum usuário corresponde a “${term}”.`;
+  if (filter === "news") return "Ninguém aceitou receber novidades do produto ainda.";
+  if (filter === "offers") return "Ninguém aceitou receber ofertas ainda.";
   const label = FILTERS.find((f) => f.id === filter)?.label.toLowerCase();
-  return filter === "all" ? "No users yet." : `No ${label} users.`;
+  return filter === "all" ? "Nenhum usuário ainda." : `Nenhum usuário: ${label}.`;
 }
 
 function useAdminUserActions() {
@@ -474,7 +485,7 @@ function useAdminUserActions() {
     onSuccess: () => {
       compChanged();
       setCompFor(null);
-      toast("Comp granted");
+      toast("Cortesia concedida");
     },
     onError: withErrorToast(toast),
   });
@@ -483,7 +494,7 @@ function useAdminUserActions() {
     mutationFn: (userId: string) => api(`/admin/users/${userId}/comp`, { method: "DELETE" }),
     onSuccess: () => {
       compChanged();
-      toast("Comp revoked");
+      toast("Cortesia revogada");
     },
     onError: withErrorToast(toast),
   });
@@ -501,7 +512,9 @@ function useAdminUserActions() {
     onSuccess: (_data, { overrides }) => {
       compChanged();
       setLimitsFor(null);
-      toast(overrides === null ? "Custom limits cleared" : "Custom limits set");
+      toast(
+        overrides === null ? "Limites personalizados limpos" : "Limites personalizados definidos",
+      );
     },
     onError: withErrorToast(toast),
   });
@@ -520,7 +533,7 @@ function useAdminUserActions() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["admin"] });
       setConfirm(null);
-      toast("User deleted");
+      toast("Usuário excluído");
     },
     onError: withErrorToast(toast),
   });
@@ -533,17 +546,17 @@ function useAdminUserActions() {
       unban: () =>
         patchUser.mutate(
           { userId: user.id, body: { banned: false } },
-          { onSuccess: () => toast("User unbanned") },
+          { onSuccess: () => toast("Usuário desbanido") },
         ),
       makeAdmin: () =>
         patchUser.mutate(
           { userId: user.id, body: { isAdmin: true } },
-          { onSuccess: () => toast(`${user.name} is now a platform admin`) },
+          { onSuccess: () => toast(`${user.name} agora é administrador da plataforma`) },
         ),
       removeAdmin: () =>
         patchUser.mutate(
           { userId: user.id, body: { isAdmin: false } },
-          { onSuccess: () => toast("Platform admin removed") },
+          { onSuccess: () => toast("Administrador da plataforma removido") },
         ),
     } satisfies Record<ConfirmedAction, () => void>;
     if (kind !== "ban") actions[kind]();
@@ -686,11 +699,11 @@ export function AdminUsersPage() {
 
   return (
     <div>
-      <SectionHeading>Users</SectionHeading>
+      <SectionHeading>Usuários</SectionHeading>
       <div className="mb-4">
         <FilterBar>
           <FilterRow
-            label="Filter users"
+            label="Filtrar usuários"
             items={counts}
             value={filter}
             onChange={(next) => {
@@ -704,8 +717,8 @@ export function AdminUsersPage() {
               setQ(v);
               setPage(0);
             }}
-            placeholder="Search email or name"
-            label="Search users"
+            placeholder="Buscar e-mail ou nome"
+            label="Buscar usuários"
           />
         </FilterBar>
       </div>

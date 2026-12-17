@@ -129,6 +129,6 @@ export const PLAN_NAME = { hobby: "Hobby", pro: "Pro" } as const;
 
 export function priceLine(intent: PlanIntent): string {
   return intent.interval === "year"
-    ? `${PLAN_PRICES_YEARLY[intent.target]} a month, billed yearly`
-    : `${PLAN_PRICES[intent.target]} a month`;
+    ? `${PLAN_PRICES_YEARLY[intent.target]} por mês, cobrado por ano`
+    : `${PLAN_PRICES[intent.target]} por mês`;
 }

@@ -251,23 +251,23 @@ function AuthActions() {
         href={GITHUB_URL}
         target="_blank"
         rel="noreferrer"
-        aria-label="Star EliLink on GitHub"
+        aria-label="Dar estrela ao EliLink no GitHub"
         className="mr-1 inline-flex size-9 shrink-0 items-center justify-center gap-2 rounded-full text-muted transition-colors hover:text-text lg:h-9 lg:w-auto lg:border lg:border-border lg:bg-surface lg:px-3.5 lg:text-text lg:hover:border-muted"
       >
         <Github size={18} className="lg:size-4" />
-        <span className="hidden whitespace-nowrap lg:inline">Star on GitHub</span>
+        <span className="hidden whitespace-nowrap lg:inline">Estrela no GitHub</span>
       </a>
       <span data-auth-control="in">
-        <PillCta to="/dashboard">Dashboard</PillCta>
+        <PillCta to="/dashboard">Painel</PillCta>
       </span>
       <span data-auth-control="out" className="flex items-center gap-1">
         <Link
           to="/login"
           className="hidden rounded-full px-3 py-2 whitespace-nowrap text-muted transition-colors hover:text-text sm:block"
         >
-          Log in
+          Entrar
         </Link>
-        <PillCta to="/signup">Sign up</PillCta>
+        <PillCta to="/signup">Criar conta</PillCta>
       </span>
     </div>
   );

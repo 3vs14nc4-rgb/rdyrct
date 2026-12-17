@@ -58,10 +58,10 @@ async function sendRow(db: DB, id: string): Promise<SendRow | undefined> {
 function checkRepeat(earlier: SendRow, send: NewSend) {
   if (earlier.list !== send.list || !sameAudience(earlier.audience, send.audience)) {
     throw createError({
-      message: "This send already went to another audience",
+      message: "Este envio já foi para outro público",
       status: 409,
-      why: `Send ${send.id} started on ${earlier.list} ${JSON.stringify(earlier.audience)}`,
-      fix: "Reload the page to start a new send",
+      why: `O envio ${send.id} começou em ${earlier.list} ${JSON.stringify(earlier.audience)}`,
+      fix: "Recarregue a página para começar um envio novo",
     });
   }
   const sameContent =
@@ -70,20 +70,20 @@ function checkRepeat(earlier: SendRow, send: NewSend) {
     (earlier.scheduledFor?.getTime() ?? null) === (send.scheduledFor?.getTime() ?? null);
   if (sameContent) return;
   throw createError({
-    message: "This send already went with different content; start a new one",
+    message: "Este envio já foi com outro conteúdo; comece um novo",
     status: 409,
-    why: `Send ${send.id} was stored with another subject, body or time`,
-    fix: "Reload the page to start a new send",
+    why: `O envio ${send.id} foi guardado com outro assunto, corpo ou horário`,
+    fix: "Recarregue a página para começar um envio novo",
   });
 }
 
 function checkSize(count: number) {
   if (count <= MAX_RECIPIENTS) return;
   throw createError({
-    message: `This audience is too big for one send: at most ${MAX_RECIPIENTS.toLocaleString("en-US")} people`,
+    message: `Este público é grande demais para um envio: no máximo ${MAX_RECIPIENTS.toLocaleString("pt-BR")} pessoas`,
     status: 409,
-    why: `${count} people match, and Cloudflare Workflows allows ${STEP_LIMIT} steps per send`,
-    fix: "Narrow the filters, or split the send",
+    why: `${count} pessoas correspondem, e o Cloudflare Workflows permite ${STEP_LIMIT} passos por envio`,
+    fix: "Estreite os filtros, ou divida o envio",
   });
 }
 
@@ -104,10 +104,10 @@ async function ensureWorkflow(env: Env, db: DB, id: string, repeat: boolean) {
       .set({ status: "failed", finishedAt: new Date() })
       .where(eq(schema.newsletterSends.id, id));
     throw createError({
-      message: "The send could not start",
+      message: "O envio não conseguiu começar",
       status: 502,
-      why: "Cloudflare Workflows refused to start the send",
-      fix: "Try again in a minute",
+      why: "O Cloudflare Workflows recusou iniciar o envio",
+      fix: "Tente de novo em um minuto",
       cause: error instanceof Error ? error : undefined,
     });
   }
@@ -128,10 +128,10 @@ export async function startSend(env: Env, send: NewSend): Promise<NewsletterSend
   checkSize(reach);
   if (!send.scheduledFor && !reach) {
     throw createError({
-      message: "Nobody on this list matches, so there is nobody to send to",
+      message: "Ninguém nesta lista corresponde, então não há para quem enviar",
       status: 409,
-      why: `No verified, unbanned account on ${send.list} matches ${JSON.stringify(send.audience)}`,
-      fix: "Loosen the filters, or wait for more people to opt in",
+      why: `Nenhuma conta verificada e não banida em ${send.list} corresponde a ${JSON.stringify(send.audience)}`,
+      fix: "Afrouxe os filtros, ou espere mais pessoas aceitarem",
     });
   }
   const [row] = await db
@@ -252,10 +252,10 @@ export async function cancelSend(env: Env, id: string): Promise<SendRow> {
     .returning();
   if (!row) {
     throw createError({
-      message: "Only a scheduled send can be cancelled",
+      message: "Só um envio agendado pode ser cancelado",
       status: 409,
-      why: `Send ${id} is not waiting to go`,
-      fix: "Reload the page to see where it stands",
+      why: `O envio ${id} não está esperando para sair`,
+      fix: "Recarregue a página para ver como ele está",
     });
   }
   await env.NEWSLETTER_SEND.get(id)

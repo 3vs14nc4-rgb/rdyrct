@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>EliLink — encurtador de links e QR codes</title>
-    <meta name="theme-color" content="#f4f0e8" />
+    <meta name="theme-color" content="#eef2ec" />
     <meta
       name="description"
       content="Encurtador de links e gerador de QR codes da Primire: links curtos no seu domínio, QR codes e estatísticas de cliques sem guardar IP."
@@ -67,7 +67,7 @@
             "@id": "https://links.primire.com.br/#website",
             "name": "EliLink",
             "url": "https://links.primire.com.br",
-            "description": "URL shortener and QR code generator for teams: branded short links on your own domain, custom QR codes, and privacy-friendly click analytics.",
+            "description": "Encurtador de links e gerador de QR codes para equipes: links curtos com a sua marca no seu domínio, QR codes personalizados e estatísticas de cliques que respeitam a privacidade.",
             "publisher": { "@id": "https://links.primire.com.br/#organization" }
           }
         ]
@@ -131,11 +131,11 @@
     -->
     <style>
       html {
-        background: #f7f4ef;
+        background: #eef2ec;
         color-scheme: light;
       }
       html[data-theme="dark"] {
-        background: #17151f;
+        background: #0f1713;
         color-scheme: dark;
       }
     </style>
@@ -160,166 +160,170 @@
       <div
         style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)"
       >
-        <a href="#main">Skip to content</a>
+        <a href="#main">Pular para o conteúdo</a>
         <main id="main">
-          <h1>The link shortener that answers to you.</h1>
+          <h1>O encurtador de links que responde a você.</h1>
           <p>
-            EliLink is an organization-based URL shortener and QR code generator that runs entirely
-            on Cloudflare. Create branded short links on your own domain, generate custom QR codes,
-            and see click analytics that never store an IP address.
+            O EliLink é um encurtador de links e gerador de QR codes baseado em organizações, que
+            roda inteiro na Cloudflare. Crie links curtos com a sua marca no seu domínio, gere QR
+            codes personalizados e veja estatísticas de cliques que nunca guardam um endereço IP.
           </p>
 
-          <h2>Branded short links</h2>
+          <h2>Links curtos com a sua marca</h2>
           <p>
-            Point a custom domain at EliLink and every short link carries your brand instead of a
-            generic host. Choose your own slugs on a custom domain; on the shared rdyr.cc domain,
-            slugs are always random so nobody can squat a name that isn't theirs. Hobby includes 1
-            custom domain and Pro includes 5, each with automatic TLS.
+            Aponte um domínio próprio para o EliLink e todo link curto carrega a sua marca em vez de
+            um host genérico. Escolha suas próprias palavras finais num domínio próprio; no domínio
+            compartilhado rdyr.cc, elas são sempre aleatórias, para ninguém ocupar um nome que não é
+            seu. O Hobby inclui 1 domínio próprio e o Pro inclui 5, cada um com TLS automático.
           </p>
 
-          <h2>QR codes with your logo</h2>
+          <h2>QR codes com o seu logo</h2>
           <p>
-            Generate a QR code for any link, styled with your own colors, dot shapes, and a logo in
-            the middle. Download it as a PNG or SVG. Plain QR codes are free; a logo comes with a
-            paid plan from $4/mo, up to 256 KB and 512 px on a side.
+            Gere um QR code para qualquer link, com suas cores, formatos de ponto e um logo no meio.
+            Baixe em PNG ou SVG. QR codes simples são grátis; o logo vem num plano pago a partir de
+            $4/mês, até 256 KB e 512 px de lado.
           </p>
 
-          <h2>Privacy-friendly click analytics</h2>
-          <p>Every click records 4 things and nothing else:</p>
+          <h2>Estatísticas de cliques que respeitam a privacidade</h2>
+          <p>Cada clique registra 4 coisas e nada mais:</p>
           <ul>
-            <li>country</li>
-            <li>referrer</li>
-            <li>device</li>
-            <li>time</li>
+            <li>país</li>
+            <li>origem</li>
+            <li>aparelho</li>
+            <li>horário</li>
           </ul>
           <p>
-            EliLink never stores an IP address or a precise location, so you see where clicks come
-            from without tracking the people who click. History runs 7 days on Free, 30 days on
-            Hobby, and 365 days on Pro.
+            O EliLink nunca guarda um endereço IP nem uma localização precisa, então você vê de onde
+            os cliques vêm sem rastrear quem clica. O histórico dura 7 dias no Grátis, 30 dias no
+            Hobby e 365 dias no Pro.
           </p>
 
-          <h2>Campaign tracking with UTM tags</h2>
+          <h2>Rastreamento de campanhas com marcações UTM</h2>
           <p>
-            Tag a link with the built-in UTM builder, or paste a URL that already carries UTM
-            parameters and EliLink reads them back out rather than making you retype them.
-            Campaigns, sources, and mediums are then ranked by clicks. The analytics page compares
-            any period with the one before it, shows an activity heatmap of your busiest hours, and
-            flags links that have gone quiet: no clicks in 30 days, or a drop of more than half week
-            over week.
+            Marque um link com o gerador de UTM embutido, ou cole uma URL que já traz parâmetros UTM
+            e o EliLink os lê de volta, em vez de fazer você digitá-los de novo. Campanhas, origens
+            e mídias são então ordenadas por cliques. A página de estatísticas compara qualquer
+            período com o anterior, mostra um mapa de calor dos seus horários de pico e sinaliza
+            links que silenciaram: nenhum clique em 30 dias, ou uma queda de mais da metade de uma
+            semana para a outra.
           </p>
 
-          <h2>Built for teams</h2>
+          <h2>Feito para equipes</h2>
           <p>
-            An organization holds the links, the domains, and the people. Owner, admin, member, and
-            viewer roles decide who can edit links, connect a domain, and invite others; invites go
-            out by email, are single-use, and expire after 7 days. Only the organization's owner
-            needs a paid plan, and it covers the organization's members, so a team does not pay per
-            seat to read its own numbers. Every plan covers one organization, and it holds up to 3
-            members on Free, 5 on Hobby, and 25 on Pro.
+            Uma organização guarda os links, os domínios e as pessoas. Os papéis de dono,
+            administrador, membro e visualizador decidem quem pode editar links, conectar um domínio
+            e convidar outras pessoas; os convites saem por e-mail, são de uso único e vencem em 7
+            dias. Só o dono da organização precisa de um plano pago, e ele cobre os membros da
+            organização, então uma equipe não paga por assento para ler os próprios números. Todo
+            plano cobre uma organização, que guarda até 3 membros no Grátis, 5 no Hobby e 25 no Pro.
           </p>
 
-          <h2>Links that do not break</h2>
+          <h2>Links que não quebram</h2>
           <p>
-            Rename a slug and the old one keeps redirecting for 48 hours, so a link already printed
-            on a flyer or sent to a list does not stop working the moment somebody renames it. Extra
-            aliases can point at the same link on purpose. Shorten a URL you have already shortened
-            and EliLink offers to add it as an alias on the existing link instead of quietly
-            creating a second one, which keeps that link's statistics in one place. Downgrade and
-            nothing is deleted: links on rdyr.cc and links.primire.com.br keep working on every
-            plan, and links on your own domain pause after 30 days, with two emails first, until you
-            upgrade again.
+            Renomeie uma palavra final e a antiga continua redirecionando por 48 horas, para um link
+            já impresso num folheto ou enviado a uma lista não parar de funcionar no momento em que
+            alguém o renomeia. Apelidos extras podem apontar para o mesmo link de propósito. Encurte
+            uma URL que você já encurtou e o EliLink oferece adicioná-la como apelido do link
+            existente, em vez de criar um segundo em silêncio, o que mantém as estatísticas desse
+            link num lugar só. Faça downgrade e nada é apagado: links em rdyr.cc e
+            links.primire.com.br continuam funcionando em todo plano, e links no seu domínio pausam
+            depois de 30 dias, com dois e-mails antes, até você subir de plano de novo.
           </p>
 
-          <h2>Try it without an account</h2>
+          <h2>Experimente sem conta</h2>
           <p>
-            The homepage shortener works with no sign-up and no email: paste a URL, get a short link
-            and a QR code back. Those links last 24 hours and show how many times they have been
-            clicked; signing up keeps them and shows where the clicks came from. The QR code
-            generator is a page of its own and asks for nothing at all, because the code is built in
-            your browser rather than on a server.
+            O encurtador da página inicial funciona sem cadastro e sem e-mail: cole uma URL e receba
+            um link curto e um QR code. Esses links duram 24 horas e mostram quantas vezes foram
+            clicados; criar uma conta os mantém e mostra de onde os cliques vieram. O gerador de QR
+            codes tem página própria e não pede nada, porque o código é montado no seu navegador, e
+            não num servidor.
           </p>
 
-          <h2>Plans</h2>
+          <h2>Planos</h2>
           <table>
             <thead>
               <tr>
-                <th>Plan</th>
-                <th>Price</th>
-                <th>Organizations</th>
+                <th>Plano</th>
+                <th>Preço</th>
+                <th>Organizações</th>
                 <th>Links</th>
-                <th>Custom domains</th>
-                <th>Team members</th>
-                <th>Analytics</th>
+                <th>Domínios próprios</th>
+                <th>Membros da equipe</th>
+                <th>Estatísticas</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Free</td>
+                <td>Grátis</td>
                 <td>$0</td>
                 <td>1</td>
                 <td>30</td>
                 <td>0</td>
                 <td>3</td>
-                <td>7 days</td>
+                <td>7 dias</td>
               </tr>
               <tr>
                 <td>Hobby</td>
-                <td>$4/mo</td>
+                <td>$4/mês</td>
                 <td>1</td>
                 <td>500</td>
                 <td>1</td>
                 <td>5</td>
-                <td>30 days</td>
+                <td>30 dias</td>
               </tr>
               <tr>
                 <td>Pro</td>
-                <td>$9/mo</td>
+                <td>$9/mês</td>
                 <td>1</td>
-                <td>3,000</td>
+                <td>3.000</td>
                 <td>5</td>
                 <td>25</td>
-                <td>365 days</td>
+                <td>365 dias</td>
               </tr>
             </tbody>
           </table>
           <p>
-            Hobby and Pro add QR codes with your logo. Several organizations or higher limits are
-            Enterprise, set up by hand: email suporte@primire.com.br. EliLink is also open source
-            and can be self-hosted on your own Cloudflare account for free.
+            Hobby e Pro adicionam QR codes com o seu logo. Várias organizações ou limites maiores
+            são o Enterprise, configurado à mão: escreva para suporte@primire.com.br. O EliLink
+            também é de código aberto e pode ser hospedado na sua conta Cloudflare de graça.
           </p>
 
-          <h2>Frequently asked questions</h2>
-          <h3>Does EliLink track IP addresses?</h3>
-          <p>No. Click analytics store only country, referrer, device, and timestamp.</p>
-          <h3>Can I use my own domain?</h3>
+          <h2>Perguntas frequentes</h2>
+          <h3>O EliLink rastreia endereços IP?</h3>
+          <p>Não. As estatísticas de cliques guardam só país, origem, aparelho e horário.</p>
+          <h3>Posso usar meu próprio domínio?</h3>
           <p>
-            Yes, on the Hobby and Pro plans: 1 custom domain on Hobby, 5 on Pro. Custom domains let
-            you choose your own slugs.
+            Sim, nos planos Hobby e Pro: 1 domínio próprio no Hobby, 5 no Pro. Domínios próprios
+            deixam você escolher suas palavras finais.
           </p>
-          <h3>Can I self-host EliLink?</h3>
+          <h3>Posso hospedar o EliLink por conta própria?</h3>
           <p>
-            Yes. EliLink is open source and runs entirely on Cloudflare Workers, D1, and KV; see
-            <a href="https://github.com/baronunread/rdyrct">the GitHub repository</a> for deploy
-            instructions. There is no enterprise edition held back: deploy it to your own Cloudflare
-            account and you are the platform admin, which means you set your own limits.
+            Sim. O EliLink é de código aberto e roda inteiro em Cloudflare Workers, D1 e KV; veja
+            <a href="https://github.com/baronunread/rdyrct">o repositório no GitHub</a> para as
+            instruções de implantação. Não há uma edição empresarial guardada: implante na sua conta
+            Cloudflare e você é o administrador da plataforma, ou seja, define seus próprios
+            limites.
           </p>
-          <h3>Why are slugs random on the free plan?</h3>
+          <h3>Por que as palavras finais são aleatórias no plano grátis?</h3>
           <p>
-            Short links on the shared rdyr.cc domain always get a random slug, on every plan. One
-            shared namespace means chosen names would be a land grab, so nobody gets to squat one.
-            Picking your own slug comes with a custom domain, where the namespace is yours.
+            Links curtos no domínio compartilhado rdyr.cc sempre ganham uma palavra final aleatória,
+            em todo plano. Um espaço de nomes compartilhado significa que nomes escolhidos virariam
+            uma corrida por território, então ninguém ocupa um. Escolher sua palavra final vem com
+            um domínio próprio, onde o espaço de nomes é seu.
           </p>
-          <h3>Is the free plan a trial?</h3>
+          <h3>O plano grátis é um teste?</h3>
           <p>
-            No. It is 30 links, 3 members, QR codes, and 7 days of click analytics, with no card and
-            no clock running. Paid plans add branded links on your own domain, chosen slugs, QR
-            codes carrying your logo, and a longer analytics history.
+            Não. São 30 links, 3 membros, QR codes e 7 dias de estatísticas de cliques, sem cartão e
+            sem relógio correndo. Os planos pagos adicionam links com a sua marca no seu domínio,
+            palavras finais escolhidas, QR codes com o seu logo e um histórico de estatísticas mais
+            longo.
           </p>
-          <h3>Does EliLink have an API?</h3>
+          <h3>O EliLink tem uma API?</h3>
           <p>
-            Yes. A REST API that answers to an organization-scoped API key, and a hosted MCP server
-            for AI agents, both free on every plan. The <a href="/docs">developer docs</a> list the
-            endpoints and every MCP tool.
+            Sim. Uma API REST que responde a uma chave de API com escopo de organização, e um
+            servidor MCP hospedado para agentes de IA, os dois grátis em todos os planos. A
+            <a href="/docs">documentação para desenvolvedores</a> lista os endpoints e todas as
+            ferramentas MCP.
           </p>
         </main>
         <!-- The questions above, as FAQPage. Down here rather than in the head
@@ -333,71 +337,71 @@
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "Does EliLink track IP addresses?",
+                "name": "O EliLink rastreia endereços IP?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. Click analytics store only country, referrer, device, and timestamp."
+                  "text": "Não. As estatísticas de cliques guardam só país, origem, aparelho e horário."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Can I use my own domain?",
+                "name": "Posso usar meu próprio domínio?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes, on the Hobby and Pro plans: 1 custom domain on Hobby, 5 on Pro. Custom domains let you choose your own slugs."
+                  "text": "Sim, nos planos Hobby e Pro: 1 domínio próprio no Hobby, 5 no Pro. Domínios próprios deixam você escolher suas palavras finais."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Can I self-host EliLink?",
+                "name": "Posso hospedar o EliLink por conta própria?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. EliLink is open source and runs entirely on Cloudflare Workers, D1, and KV; see the GitHub repository for deploy instructions. There is no enterprise edition held back: deploy it to your own Cloudflare account and you are the platform admin, which means you set your own limits."
+                  "text": "Sim. O EliLink é de código aberto e roda inteiro em Cloudflare Workers, D1 e KV; veja o repositório no GitHub para as instruções de implantação. Não há uma edição empresarial guardada: implante na sua conta Cloudflare e você é o administrador da plataforma, ou seja, define seus próprios limites."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Why are slugs random on the free plan?",
+                "name": "Por que as palavras finais são aleatórias no plano grátis?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Short links on the shared rdyr.cc domain always get a random slug, on every plan. One shared namespace means chosen names would be a land grab, so nobody gets to squat one. Picking your own slug comes with a custom domain, where the namespace is yours."
+                  "text": "Links curtos no domínio compartilhado rdyr.cc sempre ganham uma palavra final aleatória, em todo plano. Um espaço de nomes compartilhado significa que nomes escolhidos virariam uma corrida por território, então ninguém ocupa um. Escolher sua palavra final vem com um domínio próprio, onde o espaço de nomes é seu."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Is the free plan a trial?",
+                "name": "O plano grátis é um teste?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. It is 30 links, 3 members, QR codes, and 7 days of click analytics, with no card and no clock running. Paid plans add branded links on your own domain, chosen slugs, QR codes carrying your logo, and a longer analytics history."
+                  "text": "Não. São 30 links, 3 membros, QR codes e 7 dias de estatísticas de cliques, sem cartão e sem relógio correndo. Os planos pagos adicionam links com a sua marca no seu domínio, palavras finais escolhidas, QR codes com o seu logo e um histórico de estatísticas mais longo."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Does EliLink have an API?",
+                "name": "O EliLink tem uma API?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. A REST API that answers to an organization-scoped API key, and a hosted MCP server for AI agents, both free on every plan. The developer docs list the endpoints and every MCP tool."
+                  "text": "Sim. Uma API REST que responde a uma chave de API com escopo de organização, e um servidor MCP hospedado para agentes de IA, os dois grátis em todos os planos. A documentação para desenvolvedores lista os endpoints e todas as ferramentas MCP."
                 }
               }
             ]
           }
         </script>
 
-        <nav aria-label="Footer">
-          <a href="/pricing">Pricing</a>
-          <a href="/docs">API and MCP docs</a>
-          <a href="/qr-code-generator">QR code generator</a>
-          <a href="/wifi-qr-code">WiFi QR code generator</a>
-          <a href="/vcard-qr-code">vCard QR code generator</a>
-          <a href="/whatsapp-qr-code">WhatsApp QR code generator</a>
-          <a href="/utm-builder">UTM builder</a>
-          <a href="/branded-link-shortener">Custom URL shortener</a>
-          <a href="/google-url-shortener">Google URL shortener (goo.gl)</a>
-          <a href="/roadmap">Roadmap</a>
-          <a href="/privacy">Privacy policy and cookie policy</a>
-          <a href="/terms">Terms of service</a>
-          <a href="/signup">Sign up</a>
-          <a href="mailto:suporte@primire.com.br">Support</a>
+        <nav aria-label="Rodapé">
+          <a href="/pricing">Preços</a>
+          <a href="/docs">Documentação da API e do MCP</a>
+          <a href="/qr-code-generator">Gerador de QR codes</a>
+          <a href="/wifi-qr-code">Gerador de QR code Wi-Fi</a>
+          <a href="/vcard-qr-code">Gerador de QR code vCard</a>
+          <a href="/whatsapp-qr-code">Gerador de QR code do WhatsApp</a>
+          <a href="/utm-builder">Gerador de UTM</a>
+          <a href="/branded-link-shortener">Encurtador de URL personalizado</a>
+          <a href="/google-url-shortener">Encurtador de URL do Google (goo.gl)</a>
+          <a href="/roadmap">Roteiro</a>
+          <a href="/privacy">Política de privacidade e de cookies</a>
+          <a href="/terms">Termos de uso</a>
+          <a href="/signup">Criar conta</a>
+          <a href="mailto:suporte@primire.com.br">Suporte</a>
         </nav>
       </div>
       <!-- /links.primire.com.br only -->

@@ -27,40 +27,40 @@ const PRICE = { free: "$0", hobby: PLAN_PRICES.hobby, pro: PLAN_PRICES.pro } sat
 const CARDS = [
   {
     plan: "free",
-    who: "For trying it and side projects",
+    who: "Para experimentar e para projetos paralelos",
     points: [
       `${PLAN_LIMITS.free.links} links`,
-      `${PLAN_LIMITS.free.members} members`,
-      `${PLAN_LIMITS.free.analyticsDays} days of analytics`,
-      `${formatNumber(PLAN_LIMITS.free.trackedClicks)} clicks counted a month`,
-      "A QR code for every link",
+      `${PLAN_LIMITS.free.members} membros`,
+      `${PLAN_LIMITS.free.analyticsDays} dias de estatísticas`,
+      `${formatNumber(PLAN_LIMITS.free.trackedClicks)} cliques contados por mês`,
+      "Um código QR para cada link",
       "API and MCP",
     ],
   },
   {
     plan: "hobby",
-    who: "For creators and small shops",
-    plus: "Everything in Free, plus",
+    who: "Para criadores e lojas pequenas",
+    plus: "Tudo do Free, mais",
     points: [
       `${PLAN_LIMITS.hobby.links} links`,
-      `${PLAN_LIMITS.hobby.members} members`,
-      "1 custom domain, your own slugs",
-      `${PLAN_LIMITS.hobby.analyticsDays} days of analytics`,
-      `${formatNumber(PLAN_LIMITS.hobby.trackedClicks)} clicks counted a month`,
-      "QR codes with your logo and colors",
+      `${PLAN_LIMITS.hobby.members} membros`,
+      "1 domínio personalizado, seus próprios slugs",
+      `${PLAN_LIMITS.hobby.analyticsDays} dias de estatísticas`,
+      `${formatNumber(PLAN_LIMITS.hobby.trackedClicks)} cliques contados por mês`,
+      "Códigos QR com seu logotipo e suas cores",
     ],
   },
   {
     plan: "pro",
-    who: "For brands and growing teams",
-    plus: "Everything in Hobby, plus",
+    who: "Para marcas e equipes em crescimento",
+    plus: "Tudo do Hobby, mais",
     points: [
       `${formatNumber(PLAN_LIMITS.pro.links)} links`,
-      `${PLAN_LIMITS.pro.members} members`,
-      `${PLAN_LIMITS.pro.domains} custom domains`,
-      "A year of analytics",
-      `${formatNumber(PLAN_LIMITS.pro.trackedClicks)} clicks counted a month`,
-      "Direct email support",
+      `${PLAN_LIMITS.pro.members} membros`,
+      `${PLAN_LIMITS.pro.domains} domínios personalizados`,
+      "Um ano de estatísticas",
+      `${formatNumber(PLAN_LIMITS.pro.trackedClicks)} cliques contados por mês`,
+      "Suporte direto por e-mail",
     ],
   },
 ] as const;
@@ -80,9 +80,9 @@ function PlanCards({ match }: { match: StoredPlan | null }) {
       </div>
       <EnterpriseNote />
       <p className="max-w-prose text-sm text-muted">
-        Free, Hobby and Pro each include {PLAN_LIMITS.pro.orgs} organization. Clicks are counted for
-        each organization over the calendar month. Past your plan's count, links keep redirecting
-        every visitor; only the counting stops, until the 1st.
+        Free, Hobby e Pro incluem {PLAN_LIMITS.pro.orgs} organização cada. Os cliques são contados
+        para cada organização ao longo do mês civil. Passando da contagem do seu plano, os links
+        continuam redirecionando todos os visitantes; só a contagem para, até o dia 1º.
       </p>
     </div>
   );
@@ -132,7 +132,7 @@ function PlanHead({ plan, match }: { plan: StoredPlan; match: boolean }) {
   return (
     <div className="flex items-center justify-between gap-2">
       <p className="font-bold">{PLAN_NAMES[plan]}</p>
-      {match && <span className="text-xs font-bold text-accent">Fits what you need</span>}
+      {match && <span className="text-xs font-bold text-accent">Cabe no que você precisa</span>}
     </div>
   );
 }
@@ -141,7 +141,7 @@ function PlanPrice({ plan }: { plan: StoredPlan }) {
   return (
     <p className="tnum text-4xl font-bold tracking-tight">
       {PRICE[plan]}
-      {plan !== "free" && <span className="text-base font-normal text-muted"> a month</span>}
+      {plan !== "free" && <span className="text-base font-normal text-muted"> por mês</span>}
     </p>
   );
 }
@@ -158,7 +158,7 @@ function PlanCta({ plan, primary }: { plan: StoredPlan; primary: boolean }) {
           className: "mt-auto w-full",
         })}
       >
-        Sign up free
+        Cadastre-se grátis
       </Link>
     );
   const pro = plan === "pro";
@@ -171,17 +171,17 @@ function PlanCta({ plan, primary }: { plan: StoredPlan; primary: boolean }) {
         className: "mt-auto w-full",
       })}
     >
-      Start {PLAN_NAMES[plan]}
+      Começar com {PLAN_NAMES[plan]}
     </HrefLink>
   );
 }
 
 const RANGES = {
   links: { label: "Links", min: 0, max: 5000, log: true },
-  members: { label: "Team members", min: 1, max: 40, log: false },
-  domains: { label: "Custom domains", min: 0, max: 10, log: false },
-  analyticsDays: { label: "Days of analytics history", min: 1, max: 730, log: true },
-  trackedClicks: { label: "Clicks a month", min: 0, max: 1_000_000, log: true },
+  members: { label: "Membros da equipe", min: 1, max: 40, log: false },
+  domains: { label: "Domínios personalizados", min: 0, max: 10, log: false },
+  analyticsDays: { label: "Dias de histórico de estatísticas", min: 1, max: 730, log: true },
+  trackedClicks: { label: "Cliques por mês", min: 0, max: 1_000_000, log: true },
 } satisfies Record<NeedKey, { label: string; min: number; max: number; log: boolean }>;
 const STEPS = 1000;
 
@@ -218,7 +218,7 @@ function NeedSlider({
       <input
         type="number"
         inputMode="numeric"
-        aria-label={`${RANGES[id].label}, exact number`}
+        aria-label={`${RANGES[id].label}, número exato`}
         min={RANGES[id].min}
         max={RANGES[id].max}
         value={value}
@@ -243,21 +243,21 @@ function NeedSlider({
 
 const NEED_WORDS = {
   links: (n) => `${formatNumber(n)} links`,
-  members: (n) => `${n} members`,
-  domains: (n) => (n === 1 ? "a custom domain" : `${n} custom domains`),
-  analyticsDays: (n) => `${formatNumber(n)} days of history`,
-  trackedClicks: (n) => `${formatNumber(n)} clicks a month`,
+  members: (n) => `${n} membros`,
+  domains: (n) => (n === 1 ? "um domínio personalizado" : `${n} domínios personalizados`),
+  analyticsDays: (n) => `${formatNumber(n)} dias de histórico`,
+  trackedClicks: (n) => `${formatNumber(n)} cliques por mês`,
 } satisfies Record<NeedKey, (n: number) => string>;
 
 function fitReason(fit: PlanFit): string {
-  if (fit.over.length === 0) return "Everything you picked fits the free plan.";
-  const who = fit.below === "free" ? "the free plan" : PLAN_NAMES[fit.below ?? "pro"];
+  if (fit.over.length === 0) return "Tudo o que você escolheu cabe no plano gratuito.";
+  const who = fit.below === "free" ? "o plano gratuito" : PLAN_NAMES[fit.below ?? "pro"];
   const parts = fit.over.map(({ key, need, limit }) =>
     key === "domains" && limit === 0
-      ? `${NEED_WORDS.domains(need)} needs a paid plan`
-      : `${NEED_WORDS[key](need)} is past ${who}'s ${formatNumber(limit)}`,
+      ? `${NEED_WORDS.domains(need)} precisa de um plano pago`
+      : `${NEED_WORDS[key](need)} passa dos ${formatNumber(limit)} de ${who}`,
   );
-  const text = parts.join(", and ");
+  const text = parts.join(", e ");
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }
 
@@ -274,8 +274,8 @@ function PlanFinder({
     <section className="flex flex-col gap-6 py-16">
       <div className="max-w-xl">
         <SplitHeading
-          lead="Which plan fits?"
-          rest="Move the sliders to what you need. The plan that covers it lights up above."
+          lead="Qual plano cabe?"
+          rest="Mova os controles para o que você precisa. O plano que cobre acende acima."
         />
       </div>
       <div className="lit grid items-center gap-8 rounded-3xl border border-border bg-surface p-6 md:grid-cols-2">
@@ -290,16 +290,16 @@ function PlanFinder({
           ))}
         </div>
         <div aria-live="polite" className="flex flex-col gap-2 rounded-2xl bg-surface-2 p-5">
-          <p className="text-xs text-muted">You need</p>
+          <p className="text-xs text-muted">Você precisa de</p>
           <p className="text-2xl font-bold tracking-tight">
             {fit.plan
-              ? `${PLAN_NAMES[fit.plan]}, ${PRICE[fit.plan]}${fit.plan === "free" ? "" : " a month"}`
-              : "More than Pro"}
+              ? `${PLAN_NAMES[fit.plan]}, ${PRICE[fit.plan]}${fit.plan === "free" ? "" : " por mês"}`
+              : "Mais que o Pro"}
           </p>
           <p className="text-sm text-muted">
             {fit.plan
               ? fitReason(fit)
-              : "That is past what Pro covers. Self-host EliLink on your own Cloudflare account, or write to suporte@primire.com.br."}
+              : "Isso passa do que o Pro cobre. Hospede o EliLink por conta própria na sua conta Cloudflare, ou escreva para suporte@primire.com.br."}
           </p>
         </div>
       </div>
@@ -319,36 +319,39 @@ export function PricingPage() {
   return (
     <MarketingPage
       path="/pricing"
-      title={`URL shortener pricing: free, ${PLAN_PRICES.hobby} or ${PLAN_PRICES.pro} a month`}
-      intro={`Every plan includes ${PLAN_LIMITS.pro.orgs} organization. Only its owner pays, and everyone they invite works under the owner's plan.`}
+      title={`Preços do encurtador de URL: grátis, ${PLAN_PRICES.hobby} ou ${PLAN_PRICES.pro} por mês`}
+      intro={`Todo plano inclui ${PLAN_LIMITS.pro.orgs} organização. Só o dono paga, e todos que ele convidar trabalham no plano do dono.`}
     >
       <PlanCards match={fit.plan} />
       <PlanFinder needs={needs} fit={fit} onChange={setNeeds} />
       <div className="flex flex-col gap-2 pt-8">
-        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Every limit, side by side</h2>
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          Todos os limites, lado a lado
+        </h2>
       </div>
       <PricingSection phoneCards={false} />
       <PlanChangeSection />
       <section className="flex flex-col items-start gap-4 border-t border-border py-16">
         <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          Start free. Upgrade when you need your domain.
+          Comece grátis. Faça upgrade quando precisar do seu domínio.
         </h2>
         <Link
           to="/signup"
           onClick={() => trackCta("pricing_free")}
           className={buttonClass({ variant: "primary", className: "h-11 px-6 text-base" })}
         >
-          Sign up free
+          Cadastre-se grátis
         </Link>
         <p className="text-xs text-muted">
-          No credit card. Picking a paid plan goes straight to checkout after sign-up.
+          Sem cartão de crédito. Escolher um plano pago vai direto para a finalização depois do
+          cadastro.
         </p>
         <p className="text-sm text-muted">
-          Comparing tools?{" "}
+          Comparando ferramentas?{" "}
           <Link to="/compare" className="text-accent hover:underline">
-            See how EliLink compares
+            Veja como o EliLink se compara
           </Link>{" "}
-          with Bitly, Rebrandly, Dub and Short.io.
+          com Bitly, Rebrandly, Dub e Short.io.
         </p>
       </section>
     </MarketingPage>

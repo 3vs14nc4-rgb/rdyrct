@@ -5,6 +5,9 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import {
   IconDots,
   IconDownload,
+  IconLayoutKanban,
+  IconList,
+  IconArrowsSplit,
   IconLink,
   IconPlus,
   IconSearch,
@@ -44,7 +47,13 @@ import { useToast } from "../ui/toast";
 import { NoOrgState } from "../components/no-org";
 import { LinkEditor } from "../components/link-editor";
 import { LinksTable } from "../components/links-table";
+import { LinksBoard, LinksByDestination } from "../components/links-board";
+import { Segmented } from "../ui/segmented";
+import { CursorPager } from "../ui/pagination";
 import { BulkBar } from "../components/bulk-bar";
+import { BulkCreateDialog } from "../components/bulk-create-dialog";
+import { useCategories } from "../components/categories";
+import { IconLinkPlus } from "@tabler/icons-react";
 import { DeleteLinkDialog } from "../components/delete-link-dialog";
 import { CreateAliasDialog } from "../components/create-alias-dialog";
 import { LinkPreviewDialog } from "../components/link-preview-dialog";
@@ -52,7 +61,7 @@ import { NewLinkButton, useNewLink } from "../components/new-link-host";
 import { linkFeatures } from "../lib/links-data";
 import { displayHost } from "../lib/display-url";
 import { useDebounced } from "../lib/use-debounced";
-import { downloadQrCodes } from "../lib/bulk-qr";
+import { downloadQrCodes, printQrCodes } from "../lib/bulk-qr";
 import {
   linkFacetsQuery,
   linkRowsQuery,
@@ -77,7 +86,7 @@ const FACET_OF = {
   custom: "customDomain",
 } satisfies Record<LinkFilter, keyof LinkFacets>;
 
-const READ_ONLY = "This organization is read-only";
+const READ_ONLY = "Esta organização é somente leitura";
 
 const DEFAULT_SORT: Sort = { key: "createdAt", dir: -1 };
 
@@ -85,6 +94,7 @@ function rowsQuery(
   q: string,
   domain: string,
   filter: LinkFilter,
+  category: string,
   sort: Sort,
   cursor: string | null,
 ): LinkPageQuery {
@@ -92,6 +102,7 @@ function rowsQuery(
     q,
     domain,
     filter,
+    category,
     sort: lookup(API_SORT, sort.key) ?? "created",
     dir: sort.dir === 1 ? "asc" : "desc",
     limit: PAGE_SIZE,
@@ -101,7 +112,9 @@ function rowsQuery(
 
 export function preload(qc: QueryClient, orgId: string, { org, user }: PageContext) {
   return settle([
-    qc.ensureQueryData(linkRowsQuery(orgId, rowsQuery("", "all", "all", DEFAULT_SORT, null))),
+    qc.ensureQueryData(
+      linkRowsQuery(orgId, rowsQuery("", "all", "all", "all", DEFAULT_SORT, null)),
+    ),
     qc.ensureQueryData(linkFacetsQuery(orgId)),
     qc.ensureQueryData(linkQuotaUsageQuery(orgId)),
     qc.ensureQueryData(membersQuery(orgId)),
@@ -113,6 +126,7 @@ function useLinkPage(orgId: string) {
   const [search, setSearch] = useState("");
   const [domainFilter, setDomainFilter] = useState<string>("all");
   const [filter, setFilter] = useState<LinkFilter>("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [sort, setSort] = useState<Sort>(DEFAULT_SORT);
   const [cursors, setCursors] = useState<(string | null)[]>([null]);
   // Ticked rows belong to the page on screen: a selection outliving a page change would act on rows nobody can see.
@@ -121,7 +135,10 @@ function useLinkPage(orgId: string) {
   const q = useDebounced(search);
   const page = cursors.length - 1;
 
-  const links = useLinkRows(orgId, rowsQuery(q, domainFilter, filter, sort, cursors[page]));
+  const links = useLinkRows(
+    orgId,
+    rowsQuery(q, domainFilter, filter, categoryFilter, sort, cursors[page]),
+  );
 
   // A cursor belongs to one ordering and one filter, so any change restarts the walk.
   const restart =
@@ -139,12 +156,14 @@ function useLinkPage(orgId: string) {
     onDomainFilterChange: restart(setDomainFilter),
     filter,
     onFilterChange: restart(setFilter),
+    categoryFilter,
+    onCategoryFilterChange: restart(setCategoryFilter),
     sort,
     setSort: restart<Sort>(setSort),
     links,
     rows: links.data?.items ?? [],
     page,
-    narrowed: !!q || domainFilter !== "all",
+    narrowed: !!q || domainFilter !== "all" || categoryFilter !== "all",
     selection,
     setSelection,
     // While the next page is in flight the query still holds the previous one, so offering Next again would push its cursor twice.
@@ -216,12 +235,12 @@ function LinkCountLabel({
   unlimited: boolean;
 }) {
   const n = (v: number) => v.toLocaleString("pt-BR");
-  const what = count === 1 ? "short link" : "short links";
+  const what = count === 1 ? "link curto" : "links curtos";
   if (unlimited) return <>{`${n(count)} ${what}`}</>;
   return (
     <>
-      {n(count)} {what} of {n(limit)}
-      <span className="max-sm:hidden"> on your plan</span>
+      {n(count)} {what} de {n(limit)}
+      <span className="max-sm:hidden"> no seu plano</span>
       {count > limit ? " (acima do limite)" : ""}
     </>
   );
@@ -283,6 +302,7 @@ export function LinksPage() {
 
   const dialogs = useLinkDialogs();
   const list = useLinkPage(orgId);
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   // The cached shell may know the org before /user confirms role and plan: do not offer a stale create control.
   if (currentUser.isLoading) return <LinksSkeleton />;
@@ -303,6 +323,7 @@ export function LinksPage() {
     <div>
       <PageHeader
         title="Links"
+        help="Todos os links curtos da organização. Lista ou Quadro por status: ativos, sem cliques e suspensos."
         sub={
           <Tooltip content={limitHint}>
             <span className="tnum">
@@ -321,12 +342,13 @@ export function LinksPage() {
             readOnly={readOnly}
             empty={quotaUsage.data?.count === 0}
             onNewLink={openNewLink}
+            onBulk={() => setBulkOpen(true)}
           />
         }
       />
       {readOnly && (
         <p className="-mt-3 mb-5 text-xs text-muted">
-          You can still export: it is how you take your links with you.
+          Você ainda pode exportar: é assim que leva seus links com você.
         </p>
       )}
 
@@ -339,8 +361,10 @@ export function LinksPage() {
         onCreate={canWrite ? openNewLink : undefined}
         canWrite={canWrite}
         onDownloadQr={(links) => downloadQrCodes(links, orgQr)}
+        onPrintQr={(links) => printQrCodes(links, orgQr)}
       />
 
+      <BulkCreateDialog orgId={orgId} open={bulkOpen} onOpenChange={setBulkOpen} />
       <LinkDialogStack
         dialogs={dialogs}
         orgId={orgId}
@@ -389,12 +413,14 @@ function LinksActions({
   readOnly,
   empty,
   onNewLink,
+  onBulk,
 }: {
   orgId: string;
   canWrite: boolean;
   readOnly: boolean;
   empty: boolean;
   onNewLink: () => void;
+  onBulk: () => void;
 }) {
   const navigate = useNavigate();
   const { busy, exportLinks } = useExportLinks(orgId);
@@ -408,25 +434,30 @@ function LinksActions({
       {!empty && (
         <div className="hidden items-center gap-1 sm:flex">
           {canWrite && (
-            <Link to="/import" className={buttonClass({ variant: "ghost" })}>
-              <IconUpload size={15} stroke={1.75} aria-hidden /> Import
-            </Link>
+            <>
+              <Button variant="ghost" onClick={onBulk}>
+                <IconLinkPlus size={15} stroke={1.75} aria-hidden /> Em lote
+              </Button>
+              <Link to="/import" className={buttonClass({ variant: "ghost" })}>
+                <IconUpload size={15} stroke={1.75} aria-hidden /> Importar
+              </Link>
+            </>
           )}
           {readOnly && (
             <ReadOnlyButton variant="ghost">
-              <IconUpload size={15} stroke={1.75} aria-hidden /> Import
+              <IconUpload size={15} stroke={1.75} aria-hidden /> Importar
             </ReadOnlyButton>
           )}
           <Button variant="ghost" onClick={exportLinks} disabled={busy}>
             {exportIcon}
-            Export
+            Exportar
           </Button>
         </div>
       )}
       {!empty && (
         <div className="sm:hidden">
           <Menu
-            label="More actions"
+            label="Mais ações"
             align="end"
             trigger={
               <span className={buttonClass({ variant: "outline", className: "w-10 px-0" })}>
@@ -436,11 +467,16 @@ function LinksActions({
           >
             {(canWrite || readOnly) && (
               <MenuItem disabled={readOnly} onClick={() => void navigate({ to: "/import" })}>
-                <IconUpload size={15} stroke={1.75} aria-hidden /> Import links
+                <IconUpload size={15} stroke={1.75} aria-hidden /> Importar links
+              </MenuItem>
+            )}
+            {canWrite && (
+              <MenuItem onClick={onBulk}>
+                <IconLinkPlus size={15} stroke={1.75} aria-hidden /> Criar em lote
               </MenuItem>
             )}
             <MenuItem onClick={exportLinks} disabled={busy}>
-              {exportIcon} Export as CSV
+              {exportIcon} Exportar como CSV
             </MenuItem>
           </Menu>
         </div>
@@ -448,7 +484,7 @@ function LinksActions({
       {canWrite && <NewLinkButton onClick={onNewLink} />}
       {readOnly && (
         <ReadOnlyButton variant="primary">
-          <IconPlus size={15} aria-hidden /> New link
+          <IconPlus size={15} aria-hidden /> Novo link
           <Kbd tone="primary" className="ml-0.5 max-sm:hidden">
             C
           </Kbd>
@@ -467,6 +503,7 @@ function LinksBrowser({
   onCreate,
   canWrite,
   onDownloadQr,
+  onPrintQr,
 }: {
   list: ReturnType<typeof useLinkPage>;
   orgId: string;
@@ -476,14 +513,20 @@ function LinksBrowser({
   onCreate?: () => void;
   canWrite: boolean;
   onDownloadQr: (links: LinkDTO[]) => Promise<void>;
+  onPrintQr: (links: LinkDTO[]) => Promise<void>;
 }) {
   const facets = useLinkFacets(orgId);
   const creators = useCreatorNames(orgId);
   const toast = useToast();
   const [downloading, setDownloading] = useState(false);
+  const [view, setView] = useState<"lista" | "quadro" | "destinos">("lista");
 
   const filtered =
-    !!list.search || list.domainFilter !== "all" || list.filter !== "all" || list.page > 0;
+    !!list.search ||
+    list.domainFilter !== "all" ||
+    list.filter !== "all" ||
+    list.categoryFilter !== "all" ||
+    list.page > 0;
   // An empty first page with nothing typed is an org with no links; with a search behind it, a search that found nothing.
   // A failed list is neither.
   const failed = list.links.isError && !list.links.data;
@@ -493,6 +536,17 @@ function LinksBrowser({
 
   const ticked = list.rows.filter((row) => list.selection.has(row.id));
   const total = facets.data && !list.narrowed ? facets.data[FACET_OF[list.filter]] : undefined;
+
+  const printQr = async () => {
+    setDownloading(true);
+    try {
+      await onPrintQr(ticked);
+    } catch {
+      toast("Não deu para abrir a folha de impressão. Libere pop-ups e tente de novo.", "error");
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const downloadQr = async () => {
     setDownloading(true);
@@ -512,37 +566,72 @@ function LinksBrowser({
         <BulkBar
           count={ticked.length}
           onDownloadQr={() => void downloadQr()}
+          onPrintQr={() => void printQr()}
           downloading={downloading}
           onDelete={canWrite ? () => dialogs.setDeleting(ticked) : undefined}
           onClear={() => list.setSelection(new Set())}
         />
       ) : (
-        <LinksToolbar list={list} facets={facets.data} domains={domains} />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <LinksToolbar list={list} facets={facets.data} domains={domains} orgId={orgId} />
+          </div>
+          <Segmented
+            label="Ver como"
+            value={view}
+            onChange={setView}
+            items={[
+              { id: "lista", label: "Lista", icon: IconList },
+              { id: "quadro", label: "Quadro", icon: IconLayoutKanban },
+              { id: "destinos", label: "Destinos", icon: IconArrowsSplit },
+            ]}
+          />
+        </div>
       )}
       <LinkRowsState list={list} failed={failed}>
-        <LinksTable
-          orgId={orgId}
-          rows={list.rows}
-          navigate={navigate}
-          onQrClick={dialogs.setQrLink}
-          canWrite={canWrite}
-          onEdit={dialogs.openEdit}
-          onDelete={(link) => dialogs.setDeleting([link])}
-          onCreateAlias={dialogs.setAliasLink}
-          sort={list.sort}
-          onSort={list.setSort}
-          selection={list.selection}
-          onSelectionChange={list.setSelection}
-          creators={creators}
-          paging={{
-            page: list.page,
-            pageSize: PAGE_SIZE,
-            total,
-            hasNext: list.hasNext,
-            onNext: list.onNext,
-            onBack: list.onBack,
-          }}
-        />
+        {view !== "lista" ? (
+          <div className="flex flex-col gap-2">
+            {view === "quadro" ? (
+              <LinksBoard rows={list.rows} navigate={navigate} />
+            ) : (
+              <LinksByDestination rows={list.rows} navigate={navigate} />
+            )}
+            <CursorPager
+              page={list.page}
+              pageSize={PAGE_SIZE}
+              rows={list.rows.length}
+              total={total}
+              hasNext={list.hasNext}
+              onNext={list.onNext}
+              onBack={list.onBack}
+              className="rounded-xl bg-surface smooth-shadow-ring-xs"
+            />
+          </div>
+        ) : (
+          <LinksTable
+            orgId={orgId}
+            rows={list.rows}
+            navigate={navigate}
+            onQrClick={dialogs.setQrLink}
+            canWrite={canWrite}
+            onEdit={dialogs.openEdit}
+            onDelete={(link) => dialogs.setDeleting([link])}
+            onCreateAlias={dialogs.setAliasLink}
+            sort={list.sort}
+            onSort={list.setSort}
+            selection={list.selection}
+            onSelectionChange={list.setSelection}
+            creators={creators}
+            paging={{
+              page: list.page,
+              pageSize: PAGE_SIZE,
+              total,
+              hasNext: list.hasNext,
+              onNext: list.onNext,
+              onBack: list.onBack,
+            }}
+          />
+        )}
       </LinkRowsState>
     </div>
   );
@@ -560,7 +649,7 @@ function LinkRowsState({
   if (failed)
     return (
       <LoadError
-        title="Could not load your links"
+        title="Não foi possível carregar seus links"
         onRetry={() => void list.links.refetch()}
         retrying={list.links.isFetching}
       />
@@ -577,7 +666,7 @@ function LinkRowsSkeleton() {
       data-testid="links-table-skeleton"
       className="overflow-hidden rounded-xl bg-surface smooth-shadow-ring-xs"
     >
-      <span className="sr-only">Loading links</span>
+      <span className="sr-only">Carregando links</span>
       <div className="h-9 border-b border-border" />
       {Array.from({ length: 8 }, (_, i) => (
         <div
@@ -601,7 +690,7 @@ function NothingFound() {
   return (
     <div className="flex flex-col items-center gap-1 rounded-xl py-14 text-center smooth-shadow-ring-xs">
       <p className="font-semibold">Nenhum link encontrado</p>
-      <p className="text-sm text-muted">Try another word, or clear the filters.</p>
+      <p className="text-sm text-muted">Tente outra palavra ou limpe os filtros.</p>
     </div>
   );
 }
@@ -615,8 +704,8 @@ function NoLinksYet({ onCreate }: { onCreate?: () => void }) {
       <h2 className="text-base font-semibold">Nenhum link ainda</h2>
       <p className="max-w-[44ch] text-sm text-pretty text-muted">
         {onCreate
-          ? "Shorten a long URL and it shows up here, with its clicks and its QR code."
-          : "Links this organization creates show up here, with their clicks and QR codes."}
+          ? "Encurte uma URL longa e ela aparece aqui, com os cliques e o código QR dela."
+          : "Os links que esta organização cria aparecem aqui, com os cliques e códigos QR deles."}
       </p>
       {onCreate && (
         <div className="mt-1 flex flex-col items-center gap-2.5">
@@ -625,7 +714,7 @@ function NoLinksYet({ onCreate }: { onCreate?: () => void }) {
             to="/import"
             className="text-xs text-muted underline decoration-border underline-offset-2 [@media(hover:hover)]:hover:text-text"
           >
-            Or import from Bitly, Short.io, Rebrandly or Dub
+            Ou importe do Bitly, Short.io, Rebrandly ou Dub
           </Link>
         </div>
       )}
@@ -637,24 +726,33 @@ function LinksToolbar({
   list,
   facets,
   domains,
+  orgId,
 }: {
   list: ReturnType<typeof useLinkPage>;
   facets: LinkFacets | undefined;
   domains: DomainDTO[];
+  orgId: string;
 }) {
+  const categories = useCategories(orgId, "links");
   return (
     <div className="flex flex-col gap-3 sm:min-h-11 sm:flex-row sm:items-center sm:justify-between">
       {facets ? (
         <FilterChips
-          label="Show"
+          label="Mostrar"
           value={list.filter}
           onChange={list.onFilterChange}
           className="order-2 sm:order-1"
           items={[
-            { id: "all", label: "All", count: facets.all },
-            { id: "attention", label: "Needs attention", count: facets.attention },
+            { id: "all", label: "Todos", count: facets.all },
+            { id: "attention", label: "Precisa de atenção", count: facets.attention },
             ...(domains.length > 0
-              ? [{ id: "custom" as const, label: "Custom domain", count: facets.customDomain }]
+              ? [
+                  {
+                    id: "custom" as const,
+                    label: "Domínio personalizado",
+                    count: facets.customDomain,
+                  },
+                ]
               : []),
           ]}
         />
@@ -675,20 +773,35 @@ function LinksToolbar({
             enterKeyHint="search"
             value={list.search}
             onChange={(e) => list.onSearchChange(e.target.value)}
-            aria-label="Search links"
-            placeholder="Search links"
+            aria-label="Buscar links"
+            placeholder="Buscar links"
             className="h-11 pl-9 sm:h-9"
           />
         </label>
+        <div className="w-44 shrink-0 max-sm:hidden">
+          <MenuSelect
+            label="Filtro de categoria"
+            value={list.categoryFilter}
+            onChange={list.onCategoryFilterChange}
+            options={[
+              { value: "all", label: "Todas as categorias" },
+              { value: "sem", label: "Sem categoria" },
+              ...(categories.data ?? []).map((c) => ({
+                value: c.id,
+                label: `${c.icon} ${c.name} (${c.count})`,
+              })),
+            ]}
+          />
+        </div>
         {domains.length > 0 && (
           <div className="w-44 shrink-0 max-sm:hidden">
             <MenuSelect
-              label="Domain filter"
+              label="Filtro de domínio"
               value={list.domainFilter}
               onChange={list.onDomainFilterChange}
               options={[
-                { value: "all", label: "All domains" },
-                { value: "shared", label: "Shared domain" },
+                { value: "all", label: "Todos os domínios" },
+                { value: "shared", label: "Domínio compartilhado" },
                 ...domains.map((d) => ({ value: d.hostname, label: displayHost(d.hostname) })),
               ]}
             />

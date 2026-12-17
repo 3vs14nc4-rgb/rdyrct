@@ -128,7 +128,7 @@ describe("clickCapNotice", () => {
 });
 
 describe("the hand-written pages agree with PLAN_LIMITS", () => {
-  const exact = (n: number) => n.toLocaleString("en-US");
+  const exact = (n: number) => n.toLocaleString("pt-BR");
 
   test.each(["/pricing", "/terms"] as const)("%s names every plan's click count", (path) => {
     const markdown = PUBLIC_PAGE_META[path].markdown;

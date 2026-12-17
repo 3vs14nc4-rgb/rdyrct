@@ -1,221 +1,167 @@
-import { useMemo, useState } from "react";
-import { geoCentroid, geoNaturalEarth1 } from "d3-geo";
-import type { GeoProjection } from "d3-geo";
+import { useCallback, useMemo, useState } from "react";
 import { feature } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
 import { whereNumeric } from "iso-3166-1";
 import type { TopEntry } from "@/shared/types";
 import worldTopology from "../data/world-110m.json";
-import { defineChart } from "@tanstack/charts";
-// geoShape is TanStack Charts' own export name, not ours; geoMark is what this file uses.
-// oxlint-disable-next-line anti-slop/no-shape-in-symbol-names
-import { geoShape as geoMark } from "@tanstack/charts/geo";
-import type { GeoProjectionContext } from "@tanstack/charts/geo";
-import { motion } from "@tanstack/charts/motion";
-import { chartMotion } from "../lib/chart-motion";
-import { RendererChart } from "@tanstack/react-charts/tooltip";
-import { pointerTooltip } from "./chart-tooltip";
-import { ClicksTip } from "./clicks-tip";
+import { chartTooltip, echarts, EChart, type ChartColors } from "./echart";
 import { formatNumber } from "../lib/numbers";
+import { countryName } from "../lib/places";
 
 const worldJson: unknown = worldTopology;
-// SAFETY: the file is a checked-in TopoJSON world map with a "countries"
-// object; feature() below reads exactly that and nothing else.
+// SAFETY: arquivo TopoJSON local com objeto "countries"; feature() lê só isso.
 const world = worldJson as Topology<{ countries: GeometryCollection }>;
-// Antarctica (ISO 010) goes: nobody clicks from there, and it took a fifth of
-// the map's height for a white band.
-const countries = feature(world, world.objects.countries).features.filter(
+// Antártida (ISO 010) fora: ninguém clica de lá e tomava 1/5 da altura.
+const features = feature(world, world.objects.countries).features.filter(
   (f) => String(f.id) !== "010",
 );
 
-type CountryFeature = (typeof countries)[number];
+const alpha2Of = (id: string | number | undefined) =>
+  whereNumeric(String(id).padStart(3, "0"))?.alpha2;
 
-const WORLD = { type: "FeatureCollection" as const, features: countries };
-
-const FRAME_PAD = { x: 0.18, y: 0.14 };
-
-const NOMINAL_WIDTH = 640;
-
-function projectionFor(
-  box: { x: number; y: number; width: number; height: number },
-  frame: CountryFeature[] | null,
-): GeoProjection {
-  const { x, y, width: w, height: h } = box;
-  const whole = geoNaturalEarth1().fitExtent(
-    [
-      [x, y],
-      [x + w, y + h],
-    ],
-    WORLD,
-  );
-  if (!frame) return whole;
-  const near = geoNaturalEarth1().fitExtent(
-    [
-      [x + w * FRAME_PAD.x, y + h * FRAME_PAD.y],
-      [x + w * (1 - FRAME_PAD.x), y + h * (1 - FRAME_PAD.y)],
-    ],
-    { type: "FeatureCollection", features: frame },
-  );
-  return (near.scale() > whole.scale() ? near : whole).clipExtent([
-    [x, y],
-    [x + w, y + h],
-  ]);
+// Mapa mundial registrado uma vez no ECharts, nome = código do país (BR, US...).
+let mapRegistered = false;
+function registerWorld() {
+  if (mapRegistered) return;
+  mapRegistered = true;
+  const geo = {
+    type: "FeatureCollection" as const,
+    features: features.map((f) => ({
+      ...f,
+      properties: { name: alpha2Of(f.id) ?? String(f.id) },
+    })),
+  };
+  // SAFETY: GeoJSON montado do TopoJSON local; registerMap aceita FeatureCollection.
+  echarts.registerMap("mundo", geo as never);
 }
 
-function busiest(features: CountryFeature[], clicksOf: (f: CountryFeature) => number) {
-  const ranked = features.filter((f) => clicksOf(f) > 0).sort((a, b) => clicksOf(b) - clicksOf(a));
-  const total = ranked.reduce((sum, f) => sum + clicksOf(f), 0);
-  let seen = 0;
-  return ranked.filter((f) => {
-    const keep = seen < total * 0.9;
-    seen += clicksOf(f);
-    return keep;
-  });
-}
-
-const mapMotion = motion<CountryFeature, number, number>(chartMotion);
-
-const alpha2ById = new Map(
-  countries.map((f) => {
-    const iso = whereNumeric(String(f.id).padStart(3, "0"));
-    return [f.id, iso?.alpha2] as const;
-  }),
-);
-
-const COUNTRY_NAMES = new Intl.DisplayNames("en", { type: "region" });
-const fmtCountry = (key: string) => {
-  try {
-    return COUNTRY_NAMES.of(key) ?? key;
-  } catch {
-    return key;
+function bboxOf(codes: Set<string>): { center: [number, number]; zoom: number } | null {
+  let minX = 180;
+  let maxX = -180;
+  let minY = 90;
+  let maxY = -90;
+  let found = false;
+  for (const f of features) {
+    const code = alpha2Of(f.id);
+    if (!code || !codes.has(code)) continue;
+    const rings =
+      f.geometry.type === "Polygon"
+        ? f.geometry.coordinates
+        : f.geometry.type === "MultiPolygon"
+          ? f.geometry.coordinates.flat()
+          : [];
+    for (const ring of rings) {
+      for (const [x, y] of ring) {
+        if (x === undefined || y === undefined) continue;
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+        found = true;
+      }
+    }
   }
-};
+  if (!found) return null;
+  const spanX = Math.max(20, maxX - minX);
+  const spanY = Math.max(14, maxY - minY);
+  const zoom = Math.min(6, Math.max(1.15, Math.min(300 / spanX, 130 / spanY)));
+  return { center: [(minX + maxX) / 2, (minY + maxY) / 2], zoom };
+}
 
-/** Square root scale: on a linear one a single big country left every other
- * one indistinguishable from no clicks. */
+/** Tom do mapa/heatmap: raiz quadrada da participação, nas cores do projeto. */
 export const shade = (share: number) =>
   `color-mix(in oklab, var(--accent) ${Math.round(Math.sqrt(share) * 100)}%, color-mix(in oklab, var(--chart) 45%, var(--surface-2)))`;
 
-function outsideLine({ countries, clicks }: { countries: number; clicks: number }): string {
-  const places = countries === 1 ? "country" : "countries";
-  return `+${countries} ${places} outside, ${formatNumber(clicks)} ${clicks === 1 ? "click" : "clicks"}`;
+function outsideLine(countries: number, clicks: number): string {
+  const places = countries === 1 ? "país" : "países";
+  return `+${countries} ${places} fora, ${formatNumber(clicks)} ${clicks === 1 ? "clique" : "cliques"}`;
 }
 
-function offBox(at: [number, number] | null, box: { width: number; height: number }): boolean {
-  if (!at) return true;
-  const [x, y] = at;
-  return x < 0 || x > box.width || y < 0 || y > box.height;
-}
-
-function MapFoot({
-  zoomable,
-  world,
-  onWorld,
-  outside,
-}: {
-  zoomable: boolean;
-  world: boolean;
-  onWorld: (world: boolean) => void;
-  outside: { countries: number; clicks: number };
-}) {
-  if (!zoomable) return null;
-  return (
-    <div className="flex items-center justify-between gap-3 text-xs text-muted">
-      <button
-        type="button"
-        onClick={() => onWorld(!world)}
-        className="cursor-pointer rounded transition-colors duration-150 ease-out [@media(hover:hover)]:hover:text-text"
-      >
-        {world ? "Zoom to the clicks" : "Show the world"}
-      </button>
-      {!world && outside.countries > 0 && <span className="tnum">{outsideLine(outside)}</span>}
-    </div>
-  );
-}
-
-/**
- * Charts' geoShape gives each country one interaction point, at its centroid,
- * so hover picks the nearest centroid, not the shape under the pointer.
- * maxFocusDistance keeps that from reaching across an ocean.
- */
+// Mapa coroplético em Apache ECharts: cor = cliques (raiz quadrada pra país
+// pequeno não sumir), zoom nos países que concentram 90% dos cliques.
 export function CountryMap({ countries: data, height }: { countries: TopEntry[]; height: number }) {
-  const [world, setWorld] = useState(false);
-  const { clicksOf, max, frame, outside } = useMemo(() => {
-    const clicksByAlpha2 = new Map(data.map((d) => [d.key, d.clicks]));
-    const clicksOf = (f: CountryFeature) => {
-      const alpha2 = alpha2ById.get(f.id);
-      return (alpha2 && clicksByAlpha2.get(alpha2)) || 0;
-    };
-    const core = busiest(countries, clicksOf);
-    const box = { x: 0, y: 0, width: NOMINAL_WIDTH, height };
-    const near = projectionFor(box, core);
-    const zooms = near.scale() > projectionFor(box, null).scale();
-    const off = countries.filter(
-      (f) => clicksOf(f) > 0 && !core.includes(f) && offBox(near(geoCentroid(f)), box),
-    );
-    return {
-      clicksOf,
-      max: Math.max(1, ...data.map((d) => d.clicks)),
-      frame: zooms ? core : null,
-      outside: { countries: off.length, clicks: off.reduce((sum, f) => sum + clicksOf(f), 0) },
-    };
-  }, [data, height]);
+  const [worldView, setWorldView] = useState(false);
+  registerWorld();
 
-  const definition = useMemo(() => {
-    const shown = world ? null : frame;
-    return defineChart({
-      marks: [
-        geoMark(countries, {
-          projection: ({ chart }: GeoProjectionContext<CountryFeature>) =>
-            projectionFor(chart, shown),
-          key: (f: CountryFeature) => String(f.id),
-          fill: (f: CountryFeature) => {
-            const clicks = clicksOf(f);
-            return clicks ? shade(clicks / max) : "var(--surface-2)";
-          },
-          stroke: "var(--surface)",
-          strokeWidth: 0.6,
-        }),
-      ],
-      // A map has no axes to draw, and no grid to draw them on. Charts 0.18
-      // requires both Cartesian entries anyway; null says "not used".
-      scales: { x: null, y: null },
-      guides: false,
-      focusRing: false,
-      maxFocusDistance: 60,
-      tooltip: pointerTooltip,
+  const { max, frame, outside } = useMemo(() => {
+    const ranked = [...data].filter((d) => d.clicks > 0).sort((a, b) => b.clicks - a.clicks);
+    const total = ranked.reduce((sum, d) => sum + d.clicks, 0);
+    let seen = 0;
+    const core = ranked.filter((d) => {
+      const keep = seen < total * 0.9;
+      seen += d.clicks;
+      return keep;
     });
-  }, [clicksOf, max, frame, world]);
+    const box = bboxOf(new Set(core.map((d) => d.key)));
+    const coreKeys = new Set(core.map((d) => d.key));
+    const off = ranked.filter((d) => !coreKeys.has(d.key));
+    return {
+      max: Math.max(1, ...data.map((d) => d.clicks)),
+      frame: box && box.zoom > 1.2 ? box : null,
+      outside: { countries: off.length, clicks: off.reduce((sum, d) => sum + d.clicks, 0) },
+    };
+  }, [data]);
 
-  if (!data.length) return <p className="py-4 text-sm text-muted">No data yet</p>;
+  const option = useCallback(
+    (c: ChartColors) => ({
+      animationDuration: 450,
+      tooltip: {
+        ...chartTooltip(c),
+        trigger: "item" as const,
+        formatter: (p: { name: string; value?: number }) => {
+          const clicks = Math.round((p.value ?? 0) ** 2);
+          return `${countryName(p.name)}<br/><strong>${formatNumber(clicks)}</strong> ${clicks === 1 ? "clique" : "cliques"}`;
+        },
+      },
+      visualMap: {
+        show: false,
+        min: 0,
+        max: Math.sqrt(max),
+        inRange: { color: [c.surface2, c.chart, c.accent] },
+      },
+      series: [
+        {
+          name: "Cliques por país",
+          type: "map" as const,
+          map: "mundo",
+          roam: false,
+          selectedMode: false,
+          layoutCenter: ["50%", "50%"] satisfies [string, string],
+          layoutSize: "104%",
+          center: !worldView && frame ? frame.center : undefined,
+          zoom: !worldView && frame ? frame.zoom : 1.18,
+          itemStyle: { areaColor: c.surface2, borderColor: c.surface, borderWidth: 0.6 },
+          emphasis: {
+            label: { show: false },
+            itemStyle: { areaColor: c.accent, borderColor: c.surface },
+          },
+          select: { disabled: true },
+          data: data.map((d) => ({ name: d.key, value: Math.sqrt(d.clicks) })),
+        },
+      ],
+    }),
+    [data, max, frame, worldView],
+  );
+
+  if (!data.length) return <p className="py-4 text-sm text-muted">Ainda sem dados</p>;
 
   return (
-    <div className="flex min-w-0 flex-col gap-2 [&_svg.ts-chart]:[clip-path:inset(0_round_8px)]">
-      <RendererChart
-        definition={definition}
-        renderer={mapMotion}
-        height={height}
-        ariaLabel="Clicks by country"
-        // The map only explains the country ranking beside it. It has no action
-        // of its own, so it must not become a tab stop or draw a focus border.
-        tabIndex={-1}
-        renderTooltipBody={({ points }) => {
-          const f = points[0]?.datum;
-          if (!f) return null;
-          const alpha2 = alpha2ById.get(f.id);
-          // SAFETY: TopoJSON leaves feature properties untyped, and
-          // world-110m.json carries a "name" on each country. The ?? below
-          // covers a feature that does not.
-          const named = f.properties as { name?: string } | null;
-          return (
-            <ClicksTip
-              label={alpha2 ? fmtCountry(alpha2) : String(named?.name ?? "")}
-              clicks={clicksOf(f)}
-            />
-          );
-        }}
-      />
-      <MapFoot zoomable={frame !== null} world={world} onWorld={setWorld} outside={outside} />
+    <div className="flex min-w-0 flex-col gap-2">
+      <EChart option={option} height={height} ariaLabel="Cliques por país" />
+      {frame && (
+        <div className="flex items-center justify-between gap-3 text-xs text-muted">
+          <button
+            type="button"
+            onClick={() => setWorldView(!worldView)}
+            className="cursor-pointer rounded transition-colors duration-150 ease-out [@media(hover:hover)]:hover:text-text"
+          >
+            {worldView ? "Dar zoom nos cliques" : "Mostrar o mundo"}
+          </button>
+          {!worldView && outside.countries > 0 && (
+            <span className="tnum">{outsideLine(outside.countries, outside.clicks)}</span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

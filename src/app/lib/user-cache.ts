@@ -42,6 +42,7 @@ const userSchema = v.object({
   marketing: v.object({ news: v.boolean(), offers: v.boolean(), asked: v.boolean() }),
   // Optional so a cache written before the field existed still paints.
   marketingOffered: v.optional(v.boolean(), false),
+  billingConfigured: v.optional(v.boolean(), false),
 });
 
 const orgSchema = v.object({

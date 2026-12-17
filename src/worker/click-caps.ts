@@ -236,24 +236,24 @@ export function clickUsageEmail(
   const subject =
     kind === "reached"
       ? // The cap, not the count: a downgrade can leave the count far past it.
-        `${org.name} has reached its plan's ${limit} tracked clicks for ${month}`
-      : `${org.name} has used ${Math.round(CLICK_WARN_SHARE * 100)}% of its tracked clicks for ${month}`;
+        `${org.name} atingiu os ${limit} cliques contados do plano em ${month}`
+      : `${org.name} usou ${Math.round(CLICK_WARN_SHARE * 100)}% dos cliques contados em ${month}`;
   const preheader =
     kind === "reached" ? reachedSentence(org.limit, org.now) : nearSentence(org.limit, org.now);
   const paragraphs =
     kind === "reached"
-      ? [preheader, ...(more ? [`${more} Upgrade to count them.`] : [])]
+      ? [preheader, ...(more ? [`${more} Suba de plano para contá-los.`] : [])]
       : [
-          `${org.name} has recorded ${exactCount(org.clicks)} of the ${limit} clicks its plan counts this month.`,
+          `${org.name} registrou ${exactCount(org.clicks)} dos ${limit} cliques que o plano conta neste mês.`,
           preheader,
-          ...(more ? [`${more} Upgrade if you expect more.`] : []),
+          ...(more ? [`${more} Suba de plano se espera mais.`] : []),
         ];
   const body = renderEmail(
     {
       preheader,
       heading: subject,
       paragraphs,
-      cta: { label: "See your plan", url: `${appUrl}/billing` },
+      cta: { label: "Ver seu plano", url: `${appUrl}/billing` },
       footerLine: NOTICE_FOOTER,
     },
     appUrl,

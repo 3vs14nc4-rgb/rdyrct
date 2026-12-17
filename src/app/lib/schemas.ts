@@ -25,7 +25,7 @@ const tryUrl = (val: string) => v.is(v.pipe(v.string(), v.url()), val);
 
 const destinationField = v.pipe(
   v.string(),
-  v.check((val) => tryUrl(val) || tryUrl(`https://${val}`), "Enter a valid URL"),
+  v.check((val) => tryUrl(val) || tryUrl(`https://${val}`), "Digite uma URL válida"),
 );
 
 export const destinationSchema = v.object({

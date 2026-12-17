@@ -124,8 +124,8 @@ function switchOrgActions(
       ? []
       : [
           {
-            value: `switch organization ${o.name}`,
-            label: `Switch to ${o.name}`,
+            value: `trocar para a organização ${o.name}`,
+            label: `Trocar para ${o.name}`,
             icon: ArrowUpDown,
             group: "actions" as const,
             searchOnly: true,
@@ -155,12 +155,12 @@ function useActions(close: () => void): Action[] {
   // A locked org takes no writes from anyone until it is active again (#160).
   const locked = !!org?.locked;
   const flip =
-    theme === "dark" ? { label: "Light theme", icon: Sun } : { label: "Dark theme", icon: Moon };
+    theme === "dark" ? { label: "Tema claro", icon: Sun } : { label: "Tema escuro", icon: Moon };
 
   const pages: Action[] = appNavItems
     .filter(({ to }) => to !== "/billing" || shell?.user.plan !== "unlimited")
     .map(({ to, icon, label }) => ({
-      value: `go ${label}`,
+      value: `ir para ${label}`,
       label,
       icon,
       group: "pages",
@@ -170,7 +170,7 @@ function useActions(close: () => void): Action[] {
   if (shell?.user.isAdmin) {
     pages.push({
       value: "go admin platform",
-      label: "Platform",
+      label: "Plataforma",
       icon: Layers,
       group: "pages",
       run: goto("/admin"),
@@ -180,7 +180,7 @@ function useActions(close: () => void): Action[] {
   const actions: Action[] = [
     {
       value: "create link new",
-      label: "Create link",
+      label: "Criar link",
       icon: Plus,
       group: "actions",
       keys: ["C"],
@@ -189,7 +189,7 @@ function useActions(close: () => void): Action[] {
     },
     {
       value: "add domain",
-      label: "Add domain",
+      label: "Adicionar domínio",
       icon: WorldWww,
       group: "actions",
       disabled: locked,
@@ -197,7 +197,7 @@ function useActions(close: () => void): Action[] {
     },
     {
       value: "invite member",
-      label: "Invite member",
+      label: "Convidar membro",
       icon: UserPlus,
       group: "actions",
       disabled: locked,
@@ -214,7 +214,7 @@ function useActions(close: () => void): Action[] {
     ...switchOrgActions(orgs, org?.id, makeSwitchTo(close, setOrg, navigate)),
     {
       value: "sign out log out",
-      label: "Sign out",
+      label: "Sair",
       icon: LogOut,
       group: "actions",
       danger: true,
@@ -279,11 +279,11 @@ function LinkRow({
         </span>
       </span>
       <span className="shrink-0 text-xs text-muted tabular-nums">
-        {formatNumber(link.clicks)} {link.clicks === 1 ? "click" : "clicks"}
+        {formatNumber(link.clicks)} {link.clicks === 1 ? "clique" : "cliques"}
       </span>
       <button
         type="button"
-        aria-label={`Copy ${link.url}`}
+        aria-label={`Copiar ${link.url}`}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.stopPropagation();
@@ -355,7 +355,7 @@ function usePaletteBody({
       first: "__create",
       count: undefined,
       body: (
-        <PaletteGroup heading="Create">
+        <PaletteGroup heading="Criar">
           <CreateRow arg={q} onRun={onCreate} />
         </PaletteGroup>
       ),
@@ -399,32 +399,32 @@ function usePaletteBody({
     body: (
       <>
         {url && (
-          <PaletteGroup heading="Create">
+          <PaletteGroup heading="Criar">
             <CreateRow arg={q} onRun={onCreate} />
           </PaletteGroup>
         )}
         {email && (
-          <PaletteGroup heading="Invite">
+          <PaletteGroup heading="Convidar">
             <PaletteItem value="__invite" onSelect={() => onInvite(q)}>
               <IconTile>
                 <UserPlus size={15} />
               </IconTile>
               <span className="truncate">
-                Invite <span className="font-mono text-[0.8125rem]">{q}</span>
+                Convidar <span className="font-mono text-[0.8125rem]">{q}</span>
               </span>
             </PaletteItem>
           </PaletteGroup>
         )}
-        {q ? linkRows("Links", found) : linkRows("Recent links", recent)}
+        {q ? linkRows("Links", found) : linkRows("Links recentes", recent)}
         {pages.length > 0 && (
-          <PaletteGroup heading={q ? "Pages" : "Go to"}>
+          <PaletteGroup heading={q ? "Páginas" : "Ir para"}>
             {pages.map((a) => (
               <ActionRow key={a.value} action={a} query={q} />
             ))}
           </PaletteGroup>
         )}
         {(acts.length > 0 || q) && (
-          <PaletteGroup heading="Actions">
+          <PaletteGroup heading="Ações">
             {acts.map((a) => (
               <ActionRow key={a.value} action={a} query={q} />
             ))}
@@ -434,7 +434,7 @@ function usePaletteBody({
                   <Search size={15} />
                 </IconTile>
                 <span className="min-w-0 flex-1 truncate">
-                  Search all links for “<Highlight text={q} query={q} />”
+                  Buscar em todos os links por “<Highlight text={q} query={q} />”
                 </span>
               </PaletteItem>
             )}
@@ -452,16 +452,16 @@ function CreateRow({ arg, onRun }: { arg: string; onRun: (arg: string) => void }
         <Plus size={15} />
       </IconTile>
       <span className="truncate">
-        Create link for <span className="font-mono text-[0.8125rem]">{arg || "…"}</span>
+        Criar link para <span className="font-mono text-[0.8125rem]">{arg || "…"}</span>
       </span>
     </PaletteItem>
   );
 }
 
 const PLACEHOLDER = {
-  all: "Search links, pages and actions",
-  links: "Search your links",
-  create: "Paste or type a URL",
+  all: "Buscar links, páginas e ações",
+  links: "Buscar nos seus links",
+  create: "Cole ou digite uma URL",
 } satisfies Record<Scope, string>;
 
 export function CommandMenu() {
@@ -541,7 +541,7 @@ export function CommandMenu() {
       <CommandSheet
         open={open}
         onOpenChange={setOpen}
-        label="Search and commands"
+        label="Busca e comandos"
         value={selected}
         onValueChange={setSelected}
       >
@@ -560,8 +560,8 @@ export function CommandMenu() {
         <PaletteList>
           <PaletteEmpty>
             {scope === "links" && search.trim() === ""
-              ? "Type part of a slug, title or address."
-              : "Nothing matches."}
+              ? "Digite parte do final, título ou endereço."
+              : "Nada corresponde."}
           </PaletteEmpty>
           {body}
         </PaletteList>

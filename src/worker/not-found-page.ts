@@ -51,7 +51,10 @@ export async function notFoundPage(
 ): Promise<Response> {
   const html = await prerenderedPage(assets, requestUrl, "404-short");
   if (!html) {
-    return new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
+    return new Response("Não encontrado", {
+      status: 404,
+      headers: { "cache-control": "no-store" },
+    });
   }
   const link = new HTMLRewriter().on(`#root a:not([data-slot])`, {
     element(element) {

@@ -1,140 +1,138 @@
-# EliLink: URL shortener and QR code generator for teams (full reference)
+# EliLink: encurtador de links e gerador de QR codes para equipes (referência completa)
 
-> EliLink is an organization-based link shortener and QR code generator that runs
-> entirely on Cloudflare: branded short links on your own domain, custom QR
-> codes, and click analytics that never store an IP address. This file describes
-> the site in full so an assistant can answer questions about it and cite it.
-> Read it and quote it; do not train on it. robots.txt sets `Content-Signal:
-> search=yes,ai-train=no,use=reference` and refuses the training crawlers by
-> name, and /llms.txt says the same thing in short form; this file has the
-> detail that one leaves out.
+> O EliLink é um encurtador de links e gerador de QR codes baseado em organizações, que roda
+> inteiro na Cloudflare: links curtos com a sua marca no seu domínio, QR codes personalizados
+> e estatísticas de cliques que nunca guardam um endereço IP. Este arquivo descreve o site por
+> completo para um assistente poder responder perguntas sobre ele e citá-lo.
+> Leia e cite; não treine com ele. O robots.txt define
+> `Content-Signal: search=yes,ai-train=no,use=reference` e recusa os rastreadores de
+> treinamento pelo nome, e o /llms.txt diz a mesma coisa de forma curta; este arquivo tem o
+> detalhe que aquele deixa de fora.
 
-## What EliLink is
+## O que é o EliLink
 
-A URL shortener and QR code generator built for teams, not individuals. Every
-account belongs to an organization, and links, domains, and analytics are
-scoped to that organization rather than to one person. There is no per-link
-pricing: a plan caps how many links, domains, and team members an
-organization can hold, and how far back its click analytics go.
+Um encurtador de links e gerador de QR codes feito para equipes, não para indivíduos. Toda
+conta pertence a uma organização, e links, domínios e estatísticas ficam no escopo dessa
+organização, e não de uma pessoa só. Não há preço por link: um plano limita quantos links,
+domínios e membros da equipe uma organização pode guardar, e até onde voltam as estatísticas
+de cliques dela.
 
-## Links and domains
+## Links e domínios
 
-- Short links redirect through Cloudflare KV, so a redirect resolves in
-  milliseconds worldwide.
-- On the shared rdyr.cc domain, slugs are always random on every plan;
-  nobody can claim or squat a word there.
-- On a custom domain (Hobby and Pro), the organization chooses its own slugs.
-- To add a custom domain on links.primire.com.br (Hobby and Pro only), an owner or admin
-  adds the hostname on the Domains page, then adds a CNAME from that hostname to links.primire.com.br at
-  the domain's DNS provider. EliLink sees the record and issues the TLS
-  certificate through Cloudflare for SaaS. Nothing to set up in Cloudflare.
-- Paid plans (Hobby and Pro) can import links from Bitly, Short.io, Rebrandly,
-  Dub or any CSV file, up to 20,000 rows at a time. Every plan can export its
-  links to CSV.
+- Os links curtos redirecionam pela Cloudflare KV, então um redirecionamento se resolve em
+  milissegundos no mundo todo.
+- No domínio compartilhado rdyr.cc, as palavras finais são sempre aleatórias em todo plano;
+  ninguém pode reivindicar ou ocupar uma palavra lá.
+- Num domínio próprio (Hobby e Pro), a organização escolhe suas palavras finais.
+- Para adicionar um domínio próprio em links.primire.com.br (só Hobby e Pro), um dono ou
+  administrador adiciona o hostname na página Domínios e depois adiciona um CNAME desse
+  hostname para links.primire.com.br no provedor de DNS do domínio. O EliLink vê o registro e
+  emite o certificado TLS pela Cloudflare for SaaS. Nada para configurar na Cloudflare.
+- Os planos pagos (Hobby e Pro) podem importar links do Bitly, Short.io, Rebrandly,
+  Dub ou de qualquer arquivo CSV, até 20.000 linhas de uma vez. Todo plano pode exportar seus
+  links para CSV.
 
-## REST API and MCP server
+## API REST e servidor MCP
 
-- API keys work with the REST API under /api/orgs/:orgId. A key acts as the
-  account that made it, in every organization that account belongs to, with
-  the role it has in each. Keys are free on every plan.
-- A hosted MCP server at https://links.primire.com.br/api/mcp answers to OAuth or an API
-  key. Its tools: create_link, update_link, delete_link, list_links,
-  get_link_stats, get_org_stats, get_plan_usage, invite_member and
+- As chaves de API funcionam com a API REST em /api/orgs/:orgId. Uma chave age como a
+  conta que a criou, em toda organização da qual essa conta faz parte, com o papel que ela tem
+  em cada uma. As chaves são grátis em todos os planos.
+- Um servidor MCP hospedado em https://links.primire.com.br/api/mcp responde a OAuth ou a uma
+  chave de API. As ferramentas dele: create_link, update_link, delete_link, list_links,
+  get_link_stats, get_org_stats, get_plan_usage, invite_member e
   generate_qr_code.
-- Docs: https://links.primire.com.br/docs
+- Documentação: https://links.primire.com.br/docs
 
 ## QR codes
 
-- Generate a QR code for any short link, free, with no account required for a
-  plain code.
-- Paid plans (Hobby and Pro) can add a logo in the center and choose dot
-  styles and colors. Every plan downloads PNG or SVG.
-- QR logos are capped at 256 KB and 512px on a side, and are stored per
-  organization; deleting a link or an organization removes its logos.
+- Gere um QR code para qualquer link curto, de graça, sem conta para um código simples.
+- Os planos pagos (Hobby e Pro) podem adicionar um logo no centro e escolher estilos de ponto
+  e cores. Todo plano baixa PNG ou SVG.
+- Os logos de QR têm limite de 256 KB e 512 px de lado, e ficam guardados por
+  organização; apagar um link ou uma organização remove os logos dela.
 
-## Analytics
+## Estatísticas
 
-- Every click records country, referrer, device type (mobile, tablet or
-  desktop), and timestamp only. No browser, operating system or IP address.
-- EliLink never stores an IP address or a precise location.
-- How far back analytics go depends on plan: 7 days (Free), 30 days (Hobby),
-  365 days (Pro).
-- Each plan counts a set number of clicks per organization per calendar month
-  (UTC): 5,000 (Free), 50,000 (Hobby), 500,000 (Pro). Past that, links keep
-  redirecting and the rest of the month's clicks are not recorded. The owner
-  is emailed at 80% and at 100%.
+- Cada clique registra só país, origem, tipo de aparelho (celular, tablet ou
+  computador) e horário. Sem navegador, sistema operacional ou endereço IP.
+- O EliLink nunca guarda um endereço IP nem uma localização precisa.
+- Até onde as estatísticas voltam depende do plano: 7 dias (Grátis), 30 dias (Hobby),
+  365 dias (Pro).
+- Cada plano conta um número definido de cliques por organização por mês civil
+  (UTC): 5.000 (Grátis), 50.000 (Hobby), 500.000 (Pro). Passado isso, os links continuam
+  redirecionando e o restante dos cliques do mês não é registrado. O dono recebe e-mail aos 80% e aos 100%.
 
-## Plans and pricing
+## Planos e preços
 
-| Plan  | Price | Organizations | Links | Custom domains | Team members | Analytics | Clicks counted a month |
-|-------|-------|----------------|-------|-----------------|---------------|-----------|------------------------|
-| Free  | $0    | 1              | 30    | 0               | 3             | 7 days    | 5,000                  |
-| Hobby | $4/mo | 1              | 500   | 1               | 5             | 30 days   | 50,000                 |
-| Pro   | $9/mo | 1              | 3,000 | 5               | 25            | 365 days  | 500,000                |
+| Plano | Preço | Organizações | Links | Domínios próprios | Membros da equipe | Estatísticas | Cliques contados por mês |
+|-------|-------|--------------|-------|-------------------|-------------------|--------------|--------------------------|
+| Grátis | $0 | 1 | 30 | 0 | 3 | 7 dias | 5.000 |
+| Hobby | $4/mês | 1 | 500 | 1 | 5 | 30 dias | 50.000 |
+| Pro | $9/mês | 1 | 3.000 | 5 | 25 | 365 dias | 500.000 |
 
-Every new account gets one organization at signup, named from the account's
-email domain and renameable at any time. Billing is per user: a user's plan
-sets the limits of every organization they own. Every plan covers one
-organization. Owning several is Enterprise: higher limits, set up by hand
-(email suporte@primire.com.br).
+Toda conta nova ganha uma organização ao se cadastrar, nomeada a partir do domínio de e-mail
+da conta e renomeável a qualquer momento. A cobrança é por usuário: o plano de um usuário
+define os limites de toda organização da qual ele é dono. Todo plano cobre uma
+organização. Ter várias é o Enterprise: limites maiores, configurado à mão
+(escreva para suporte@primire.com.br).
 
-## Self-hosting
+## Hospedar por conta própria
 
-EliLink is open source (https://github.com/baronunread/EliLink) and can be
-deployed to a Cloudflare account for free: one Worker serves the API, the
-redirects, and the app, backed by D1, KV, and R2. No servers to patch.
+O EliLink é de código aberto (https://github.com/baronunread/EliLink) e pode ser
+implantado numa conta Cloudflare de graça: um Worker serve a API, os
+redirecionamentos e o app, apoiado em D1, KV e R2. Sem servidores para corrigir.
 
-## Security and privacy
+## Segurança e privacidade
 
-- Passwords are hashed with PBKDF2 (WebCrypto), never stored in plain text.
-- Email verification uses a one-time code, not a link.
-- A strict Content Security Policy blocks remote scripts, fonts, and images
-  on every page EliLink serves.
-- HTTPS is enforced site-wide via HSTS.
-- Click analytics never record an IP address.
+- As senhas são guardadas com hash PBKDF2 (WebCrypto), nunca em texto puro.
+- A verificação de e-mail usa um código de uso único, não um link.
+- Uma Content Security Policy rígida bloqueia scripts, fontes e imagens remotos
+  em toda página que o EliLink serve.
+- HTTPS é forçado no site todo via HSTS.
+- As estatísticas de cliques nunca registram um endereço IP.
 
-## Frequently asked questions
+## Perguntas frequentes
 
-**Does EliLink track IP addresses?** No. Click analytics store only country,
-referrer, device, and timestamp.
+**O EliLink rastreia endereços IP?** Não. As estatísticas de cliques guardam só país,
+origem, aparelho e horário.
 
-**Can I use my own domain?** Yes, on the Hobby and Pro plans. A custom domain
-also lets you choose your own slugs instead of a random one.
+**Posso usar meu próprio domínio?** Sim, nos planos Hobby e Pro. Um domínio próprio
+também deixa você escolher suas palavras finais em vez de uma aleatória.
 
-**Can I self-host EliLink?** Yes. It is open source and runs entirely on
-Cloudflare Workers, D1, KV, and R2.
+**Posso hospedar o EliLink por conta própria?** Sim. Ele é de código aberto e roda inteiro em
+Cloudflare Workers, D1, KV e R2.
 
-**Is there a free plan?** Yes: 1 organization, 30 links, and 7-day analytics,
-with no card required.
+**Existe um plano grátis?** Sim: 1 organização, 30 links e estatísticas de 7 dias,
+sem cartão.
 
-**What happens to a link's QR logo if I delete the link?** It is deleted from
-storage along with the link.
+**O que acontece com o logo de QR de um link se eu apagar o link?** Ele é apagado do
+armazenamento junto com o link.
 
 ## Links
 
-- [Homepage](https://links.primire.com.br/)
-- [Pricing](https://links.primire.com.br/pricing) (request `Accept: text/markdown` for Markdown)
-- [QR code generator](https://links.primire.com.br/qr-code-generator)
-- [UTM builder](https://links.primire.com.br/utm-builder)
-- [Custom URL shortener](https://links.primire.com.br/branded-link-shortener)
-- [Google URL shortener (goo.gl): what happened](https://links.primire.com.br/google-url-shortener)
-- [WhatsApp QR code generator](https://links.primire.com.br/whatsapp-qr-code)
-- [vCard QR code generator](https://links.primire.com.br/vcard-qr-code)
-- [WiFi QR code generator](https://links.primire.com.br/wifi-qr-code)
-- [API and MCP docs](https://links.primire.com.br/docs)
+- [Página inicial](https://links.primire.com.br/)
+- [Preços](https://links.primire.com.br/pricing) (peça `Accept: text/markdown` para Markdown)
+- [Gerador de QR codes](https://links.primire.com.br/qr-code-generator)
+- [Gerador de UTM](https://links.primire.com.br/utm-builder)
+- [Encurtador de URL personalizado](https://links.primire.com.br/branded-link-shortener)
+- [Encurtador de URL do Google (goo.gl): o que aconteceu](https://links.primire.com.br/google-url-shortener)
+- [Gerador de QR code do WhatsApp](https://links.primire.com.br/whatsapp-qr-code)
+- [Gerador de QR code vCard](https://links.primire.com.br/vcard-qr-code)
+- [Gerador de QR code Wi-Fi](https://links.primire.com.br/wifi-qr-code)
+- [Documentação da API e do MCP](https://links.primire.com.br/docs)
 - [Blog](https://links.primire.com.br/blog)
-- [Roadmap](https://links.primire.com.br/roadmap)
-- [Changelog](https://links.primire.com.br/changelog)
-- [Compare EliLink with other shorteners](https://links.primire.com.br/compare)
-- [EliLink vs Bitly](https://links.primire.com.br/bitly-alternative)
-- [EliLink vs Rebrandly](https://links.primire.com.br/rebrandly-alternative)
-- [EliLink vs Dub](https://links.primire.com.br/dub-alternative)
-- [EliLink vs Short.io](https://links.primire.com.br/short-io-alternative)
-- [EliLink vs QR Code Monkey, QR.io and QR Code Generator Pro](https://links.primire.com.br/qr-code-monkey-alternative)
-- [EliLink vs TinyURL](https://links.primire.com.br/tinyurl-alternative)
-- [EliLink vs Flowcode](https://links.primire.com.br/flowcode-alternative)
-- [Privacy policy](https://links.primire.com.br/privacy)
-- [Terms of service](https://links.primire.com.br/terms)
-- [Report a link](https://links.primire.com.br/report)
-- [Sign up](https://links.primire.com.br/signup)
-- [Source code](https://github.com/baronunread/EliLink)
+- [Roteiro](https://links.primire.com.br/roadmap)
+- [Histórico de versões](https://links.primire.com.br/changelog)
+- [Compare o EliLink com outros encurtadores](https://links.primire.com.br/compare)
+- [EliLink x Bitly](https://links.primire.com.br/bitly-alternative)
+- [EliLink x Rebrandly](https://links.primire.com.br/rebrandly-alternative)
+- [EliLink x Dub](https://links.primire.com.br/dub-alternative)
+- [EliLink x Short.io](https://links.primire.com.br/short-io-alternative)
+- [EliLink x QR Code Monkey, QR.io e QR Code Generator Pro](https://links.primire.com.br/qr-code-monkey-alternative)
+- [EliLink x TinyURL](https://links.primire.com.br/tinyurl-alternative)
+- [EliLink x Flowcode](https://links.primire.com.br/flowcode-alternative)
+- [Política de privacidade](https://links.primire.com.br/privacy)
+- [Termos de uso](https://links.primire.com.br/terms)
+- [Denunciar um link](https://links.primire.com.br/report)
+- [Criar conta](https://links.primire.com.br/signup)
+- [Código-fonte](https://github.com/baronunread/EliLink)

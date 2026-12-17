@@ -1,6 +1,17 @@
 import { useState } from "react";
 import { settle } from "../lib/route-preload";
-import { IconChartLine } from "@tabler/icons-react";
+import {
+  IconArrowBackUp,
+  IconClick,
+  IconChartLine,
+  IconClock,
+  IconDevices,
+  IconPlayerPause,
+  IconRoute,
+  IconSourceCode,
+  IconSpeakerphone,
+  IconTrendingDown,
+} from "@tabler/icons-react";
 import type { QueryClient } from "@tanstack/react-query";
 import { clickUsageQuery, linksQuery, useCurrentUser, useClickUsage, useLinks } from "../lib/hooks";
 import { canWriteOrg } from "../lib/org-limits";
@@ -11,6 +22,7 @@ import { WhenHeatmap } from "../components/when-heatmap";
 import {
   AreaChart,
   BarList,
+  DonutChart,
   listTab,
   LinkBarLabel,
   PlacesPanel,
@@ -65,16 +77,19 @@ function SourcesPanel({ s, period }: { s: OrgStats; period?: string }) {
     {
       value: "campaigns",
       label: "Campanhas",
+      icon: IconSpeakerphone,
       items: s.campaigns.map((c) => ({ key: c.campaign, clicks: c.clicks })),
     },
     {
       value: "sources",
       label: "Fontes",
+      icon: IconSourceCode,
       items: s.sources.map((x) => ({ key: x.source, clicks: x.clicks })),
     },
     {
       value: "mediums",
       label: "Meios",
+      icon: IconRoute,
       items: s.mediums.map((x) => ({ key: x.medium, clicks: x.clicks })),
     },
   ].filter((g) => g.items.length > 0);
@@ -85,6 +100,7 @@ function SourcesPanel({ s, period }: { s: OrgStats; period?: string }) {
         listTab({
           value: "referrers",
           label: "Origens",
+          icon: IconArrowBackUp,
           items: s.referrers,
           formatKey: sourceLabel,
           lead: (key) => <SourceTile source={key} />,
@@ -95,6 +111,7 @@ function SourcesPanel({ s, period }: { s: OrgStats; period?: string }) {
           listTab({
             value: g.value,
             label: g.label,
+            icon: g.icon,
             items: g.items,
             limit: CARD_ROWS,
           }),
@@ -127,6 +144,7 @@ function LinksPanel({ s }: { s: OrgStats }) {
         listTab({
           value: "top",
           label: "Links mais clicados",
+          icon: IconClick,
           empty: "Seus links mais acessados aparecem aqui quando começarem a receber cliques.",
           items: s.topLinks.map((l) => ({ key: l.id, clicks: l.clicks })),
           limit: CARD_ROWS,
@@ -146,6 +164,7 @@ function LinksPanel({ s }: { s: OrgStats }) {
         {
           value: "decaying",
           label: "Caindo",
+          icon: IconTrendingDown,
           panel: linkList(
             s.decayingLinks.map((l) => ({ ...l, suffix: `${l.drop}% menos cliques` })),
             "Nenhum link perdeu metade dos cliques esta semana.",
@@ -154,6 +173,7 @@ function LinksPanel({ s }: { s: OrgStats }) {
         {
           value: "dead",
           label: "Parados",
+          icon: IconPlayerPause,
           panel: linkList(
             s.deadLinks.map((l) => ({ ...l, suffix: "Sem cliques há 30 dias" })),
             "Todo link teve clique nos últimos 30 dias.",
@@ -240,7 +260,12 @@ function AnalyticsReport({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <LinksPanel s={s} />
           <SourcesPanel s={s} period={period} />
-          <PlacesPanel countries={s.countries} period={period} className="lg:col-span-2" />
+          <PlacesPanel
+            countries={s.countries}
+            cities={s.cities}
+            period={period}
+            className="lg:col-span-2"
+          />
           <PanelTabs
             className={cn(!timing && "lg:col-span-2")}
             end={period}
@@ -248,7 +273,19 @@ function AnalyticsReport({
               {
                 value: "devices",
                 label: "Aparelhos",
-                panel: (
+                icon: IconDevices,
+                panel: s.devices.length ? (
+                  <div className="grid items-center gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                    <DonutChart
+                      items={s.devices.map((d) => ({
+                        key: deviceLabel(d.key),
+                        clicks: d.clicks,
+                      }))}
+                      ariaLabel="Cliques por aparelho"
+                    />
+                    <BarList items={s.devices} formatKey={deviceLabel} />
+                  </div>
+                ) : (
                   <BarList
                     items={s.devices}
                     formatKey={deviceLabel}
@@ -261,7 +298,14 @@ function AnalyticsReport({
           {timing && (
             <PanelTabs
               end="UTC"
-              tabs={[{ value: "when", label: "Quando", panel: <WhenHeatmap data={s.heatmap} /> }]}
+              tabs={[
+                {
+                  value: "when",
+                  label: "Quando",
+                  icon: IconClock,
+                  panel: <WhenHeatmap data={s.heatmap} />,
+                },
+              ]}
             />
           )}
         </div>
@@ -300,11 +344,11 @@ function CopyNewestLink({ orgId }: { orgId: string }) {
       variant="outline"
       onClick={() =>
         void copyToClipboard(newest.url, toast, {
-          success: `Copied ${linkDisplayTitle(newest.url)}`,
+          success: `Copiado ${linkDisplayTitle(newest.url)}`,
         }).catch(() => undefined)
       }
     >
-      Copy your newest link
+      Copie seu link mais novo
     </Button>
   );
 }
@@ -347,8 +391,8 @@ function NoClicksYet({
         </span>
         <h2 className="text-base font-semibold">Nenhum clique ainda</h2>
         <p className="max-w-[44ch] text-sm text-pretty text-muted">
-          Clicks per day, top links, countries, sources and devices appear here once someone follows
-          one of your links.
+          Cliques por dia, links principais, países, fontes e aparelhos aparecem aqui quando alguém
+          abrir um dos seus links.
         </p>
         <div className="mt-1">
           {hasLinks ? (

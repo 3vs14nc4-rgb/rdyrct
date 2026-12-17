@@ -243,6 +243,20 @@ export async function desiredLink(
       suspendedAt: schema.links.suspendedAt,
       warnedAt: schema.links.warnedAt,
       orgDisabledAt: schema.orgs.disabledAt,
+      title: schema.links.title,
+      passwordHash: schema.links.passwordHash,
+      linkExpiresAt: schema.links.linkExpiresAt,
+      clickLimit: schema.links.clickLimit,
+      ogTitle: schema.links.ogTitle,
+      ogDescription: schema.links.ogDescription,
+      ogImage: schema.links.ogImage,
+      androidUrl: schema.links.androidUrl,
+      iosUrl: schema.links.iosUrl,
+      countryRules: schema.links.countryRules,
+      abUrl: schema.links.abUrl,
+      abSplit: schema.links.abSplit,
+      metaPixelId: schema.orgs.metaPixelId,
+      googleTagId: schema.orgs.googleTagId,
     })
     .from(schema.linkAddresses)
     .innerJoin(schema.links, eq(schema.linkAddresses.linkId, schema.links.id))
@@ -275,6 +289,22 @@ export async function desiredLink(
     expiresAt: address.expiresAt,
     // It rides in the value, so an edit cannot drop it and the redirect path needs no D1 read.
     ...(address.warnedAt !== null && { warn: true as const }),
+    ...(address.title && { title: address.title }),
+    ...(address.passwordHash && { passwordHash: address.passwordHash }),
+    ...(address.linkExpiresAt !== null && { linkExpiresAt: address.linkExpiresAt }),
+    ...(address.clickLimit !== null && { clickLimit: address.clickLimit }),
+    ...(address.ogTitle && { ogTitle: address.ogTitle }),
+    ...(address.ogDescription && { ogDescription: address.ogDescription }),
+    ...(address.ogImage && { ogImage: address.ogImage }),
+    ...(address.androidUrl && { androidUrl: buildDestination(address.androidUrl, address) }),
+    ...(address.iosUrl && { iosUrl: buildDestination(address.iosUrl, address) }),
+    ...(address.countryRules && { countryRules: address.countryRules }),
+    ...(address.abUrl && {
+      abUrl: buildDestination(address.abUrl, address),
+      abSplit: address.abSplit,
+    }),
+    ...(address.metaPixelId && { metaPixelId: address.metaPixelId }),
+    ...(address.googleTagId && { googleTagId: address.googleTagId }),
   };
 }
 

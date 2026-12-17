@@ -12,7 +12,7 @@ async function cropToWebp(src: string, area: Area): Promise<Blob> {
   const image = await new Promise<HTMLImageElement>((resolve, reject) => {
     const el = new Image();
     el.onload = () => resolve(el);
-    el.onerror = () => reject(new Error("Could not read this image"));
+    el.onerror = () => reject(new Error("Não foi possível ler esta imagem"));
     el.src = src;
   });
   const side = Math.min(Math.round(area.width), AVATAR_MAX_DIMENSION);
@@ -20,11 +20,11 @@ async function cropToWebp(src: string, area: Area): Promise<Blob> {
   canvas.width = side;
   canvas.height = side;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Could not prepare this image");
+  if (!ctx) throw new Error("Não foi possível preparar esta imagem");
   ctx.drawImage(image, area.x, area.y, area.width, area.height, 0, 0, side, side);
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
-      (b) => (b ? resolve(b) : reject(new Error("Could not encode this image"))),
+      (b) => (b ? resolve(b) : reject(new Error("Não foi possível codificar esta imagem"))),
       "image/webp",
       0.9,
     ),
@@ -61,19 +61,19 @@ function PickView({
         className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-surface-2 px-6 py-10 text-sm text-muted transition-colors hover:border-accent hover:text-text"
       >
         <ImagePlus size={28} />
-        <span className="font-medium text-text">Upload a picture</span>
-        <span>PNG, JPEG or WebP, up to 256 KB</span>
+        <span className="font-medium text-text">Enviar uma foto</span>
+        <span>PNG, JPEG ou WebP, até 256 KB</span>
       </button>
       <div className="flex items-center justify-between gap-2">
         {hasImage ? (
           <Button variant="danger" onClick={onRemove}>
-            <Trash2 size={15} /> Remove picture
+            <Trash2 size={15} /> Remover foto
           </Button>
         ) : (
           <span />
         )}
         <Button variant="ghost" onClick={onClose}>
-          Cancel
+          Cancelar
         </Button>
       </div>
     </>
@@ -125,10 +125,10 @@ function CropView({
       </label>
       <div className="flex justify-between gap-2">
         <Button variant="ghost" onClick={onBack} disabled={busy}>
-          Choose another
+          Escolher outra
         </Button>
         <Button variant="primary" onClick={() => area && onApply(area)} disabled={busy || !area}>
-          Apply
+          Aplicar
         </Button>
       </div>
     </>
@@ -154,7 +154,7 @@ export function AvatarPictureDialog({
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => setSrc(dataUrlOf(reader));
-    reader.onerror = () => toast("Could not read this image", "error");
+    reader.onerror = () => toast("Não foi possível ler esta imagem", "error");
     reader.readAsDataURL(file);
   };
 
@@ -171,7 +171,7 @@ export function AvatarPictureDialog({
   };
 
   return (
-    <Dialog open title="Profile picture" onOpenChange={(o) => !o && onClose()}>
+    <Dialog open title="Foto de perfil" onOpenChange={(o) => !o && onClose()}>
       <div className="flex flex-col gap-4">
         {src ? (
           <CropView src={src} busy={busy} onBack={() => setSrc(null)} onApply={applyCrop} />

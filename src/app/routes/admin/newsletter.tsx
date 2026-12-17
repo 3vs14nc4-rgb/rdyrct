@@ -104,11 +104,11 @@ function useComposer(list: MarketingList, audience: AudienceFilter) {
   const payload = () => ({ list, subject, doc: editorRef.current?.getJSON() });
   const check = () => {
     const found: Problems = {};
-    if (!subject.trim()) found.subject = "Add a subject";
+    if (!subject.trim()) found.subject = "Adicione um assunto";
     const text = editorRef.current?.getText() ?? "";
-    if (!text.trim()) found.body = "Write the email";
-    else if (text.length > MAX_TEXT) found.body = "The email is too long";
-    else if (buttonWithoutLink(editorRef.current)) found.body = "A button needs a link";
+    if (!text.trim()) found.body = "Escreva o e-mail";
+    else if (text.length > MAX_TEXT) found.body = "O e-mail está longo demais";
+    else if (buttonWithoutLink(editorRef.current)) found.body = "Um botão precisa de um link";
     setProblems(found);
     if (found.subject) formRef.current?.querySelector<HTMLElement>('[name="subject"]')?.focus();
     else if (found.body) editorRef.current?.commands.focus();
@@ -135,7 +135,7 @@ function useComposer(list: MarketingList, audience: AudienceFilter) {
     if (!check()) return;
     await run("test", async () => {
       await api("/admin/newsletter/test", { method: "POST", body: payload() });
-      return "Test sent to you";
+      return "Teste enviado para você";
     });
   };
   const showPreview = async () => {
@@ -164,7 +164,7 @@ function useComposer(list: MarketingList, audience: AudienceFilter) {
       editorRef.current?.commands.clearContent();
       sendId.current = null;
       lastTry.current = null;
-      return state.scheduledFor ? `Scheduled for ${whenWords(state.scheduledFor)}` : "Sending";
+      return state.scheduledFor ? `Agendado para ${whenWords(state.scheduledFor)}` : "Enviando";
     });
 
   const load = (draft: NewsletterDraft) => {
@@ -200,9 +200,9 @@ function answersLine(answers: NewsletterAnswers): string {
   const { onboarding, prompt, settings } = answers.yes;
   const yes = onboarding + prompt + settings;
   return [
-    `${fullNumber(yes)} said yes (${fullNumber(onboarding)} in onboarding, ${fullNumber(prompt)} from the dialog, ${fullNumber(settings)} in Settings)`,
-    `${fullNumber(answers.no)} said no`,
-    `${fullNumber(answers.unasked)} not asked yet`,
+    `${fullNumber(yes)} disseram sim (${fullNumber(onboarding)} na introdução, ${fullNumber(prompt)} pela caixa de diálogo, ${fullNumber(settings)} em Ajustes)`,
+    `${fullNumber(answers.no)} disseram não`,
+    `${fullNumber(answers.unasked)} ainda não foram perguntados`,
   ].join(", ");
 }
 
@@ -211,7 +211,7 @@ function Answers({ status }: { status: NewsletterStatus }) {
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-1.5">
       <h3 id={headingId} className="text-sm font-semibold">
-        Answers
+        Respostas
       </h3>
       <dl className="flex flex-col gap-1 text-xs text-muted">
         {MARKETING_LISTS.map((id) => (
@@ -226,11 +226,11 @@ function Answers({ status }: { status: NewsletterStatus }) {
 }
 
 const STATUS = {
-  scheduled: { tone: "warn", label: "Scheduled" },
-  sending: { tone: "warn", label: "Sending" },
-  sent: { tone: "ok", label: "Sent" },
-  cancelled: { tone: "quiet", label: "Cancelled" },
-  failed: { tone: "bad", label: "Failed" },
+  scheduled: { tone: "warn", label: "Agendado" },
+  sending: { tone: "warn", label: "Enviando" },
+  sent: { tone: "ok", label: "Enviado" },
+  cancelled: { tone: "quiet", label: "Cancelado" },
+  failed: { tone: "bad", label: "Falhou" },
 } satisfies Record<NewsletterSendStatus, { tone: StateTone; label: string }>;
 
 function sendLine(send: NewsletterSendRow): string {
@@ -238,14 +238,14 @@ function sendLine(send: NewsletterSendRow): string {
   const when = send.scheduledFor ?? send.createdAt;
   switch (send.status) {
     case "scheduled":
-      return `${who} · goes ${whenWords(when)}`;
+      return `${who} · vai ${whenWords(when)}`;
     case "sending":
-      return `${who} · ${fullNumber(send.sent)} so far`;
+      return `${who} · ${fullNumber(send.sent)} até agora`;
     case "cancelled":
-      return `${who} · was set for ${shortDate(when)}`;
+      return `${who} · estava marcado para ${shortDate(when)}`;
     case "sent":
     case "failed":
-      return `${who} · ${shortDate(send.finishedAt ?? when)} · to ${fullNumber(send.sent)}`;
+      return `${who} · ${shortDate(send.finishedAt ?? when)} · para ${fullNumber(send.sent)}`;
   }
 }
 
@@ -268,17 +268,17 @@ function SendHistory({
       api<NewsletterSendState>(`/admin/newsletter/sends/${id}/cancel`, { method: "POST" }),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["admin", "newsletter"] });
-      toast("Send cancelled");
+      toast("Envio cancelado");
     },
     onError: (error) => toast(errorMessage(error), "error"),
   });
   return (
     <section aria-labelledby="sends-heading" className="flex flex-col gap-2">
       <h3 id="sends-heading" className="text-sm font-semibold">
-        Sends
+        Envios
       </h3>
       {sends.length === 0 ? (
-        <p className="text-sm text-muted">Nothing sent or scheduled yet.</p>
+        <p className="text-sm text-muted">Nada enviado ou agendado ainda.</p>
       ) : (
         <ol className="rounded-xl bg-surface smooth-shadow-ring-xs [&>*+*]:shadow-[inset_0_1px_0_var(--border)]">
           {sends.map((send) => (
@@ -293,7 +293,7 @@ function SendHistory({
                     <>
                       {" · "}
                       <span className="whitespace-nowrap">
-                        by <span className="font-mono">{send.sentBy}</span>
+                        por <span className="font-mono">{send.sentBy}</span>
                       </span>
                     </>
                   )}
@@ -306,11 +306,11 @@ function SendHistory({
                   variant="ghost"
                   className="max-sm:ml-auto"
                   disabled={cancel.isPending}
-                  aria-label={`Cancel ${send.subject}`}
+                  aria-label={`Cancelar ${send.subject}`}
                   onClick={() => cancel.mutate(send.id)}
                 >
                   <BusyContent busy={cancel.isPending && cancel.variables === send.id}>
-                    Cancel
+                    Cancelar
                   </BusyContent>
                 </Button>
               )}
@@ -320,10 +320,10 @@ function SendHistory({
                   variant="ghost"
                   className="max-sm:ml-auto"
                   disabled={duplicating !== null}
-                  aria-label={`Duplicate ${send.subject}`}
+                  aria-label={`Duplicar ${send.subject}`}
                   onClick={() => onDuplicate(send)}
                 >
-                  <BusyContent busy={duplicating === send.id}>Duplicate</BusyContent>
+                  <BusyContent busy={duplicating === send.id}>Duplicar</BusyContent>
                 </Button>
               )}
             </li>
@@ -340,7 +340,7 @@ function IssueFields({ composer }: { composer: ReturnType<typeof useComposer> })
   const reasonId = useId();
   return (
     <>
-      <Field label="Subject" error={problems.subject}>
+      <Field label="Assunto" error={problems.subject}>
         <Input
           name="subject"
           value={subject}
@@ -352,7 +352,7 @@ function IssueFields({ composer }: { composer: ReturnType<typeof useComposer> })
       <div className="min-w-0">
         <span className="mb-1.5 flex min-h-4 items-center gap-1.5 text-xs text-muted">
           <span id={labelId} className="shrink-0">
-            Message
+            Mensagem
           </span>
           {problems.body && <FieldReason id={reasonId} reason={problems.body} />}
         </span>
@@ -364,7 +364,8 @@ function IssueFields({ composer }: { composer: ReturnType<typeof useComposer> })
           onChange={bodyChanged}
         />
         <span className="mt-1 block text-xs text-muted">
-          Select text to format it or add a link. Type / for a heading, list, divider or button.
+          Selecione texto para formatar ou adicionar um link. Digite / para um título, lista,
+          divisor ou botão.
         </span>
       </div>
     </>
@@ -378,7 +379,7 @@ function useDuplicate(load: (draft: NewsletterDraft) => void, isEmpty: () => boo
   const apply = (draft: NewsletterDraft) => {
     load(draft);
     setReplacing(null);
-    toast("Copied into the composer");
+    toast("Copiado para o editor");
   };
   const duplicate = async (row: NewsletterSendRow) => {
     setDuplicating(row.id);
@@ -404,14 +405,14 @@ function useDuplicate(load: (draft: NewsletterDraft) => void, isEmpty: () => boo
 function ReplaceDraftDialog({ copy }: { copy: ReturnType<typeof useDuplicate> }) {
   return (
     <ConfirmDialog
-      title="Replace the draft"
+      title="Substituir o rascunho"
       open={copy.replacing !== null}
       onClose={copy.cancel}
       onConfirm={copy.confirm}
-      confirmLabel="Replace"
+      confirmLabel="Substituir"
     >
       <p>
-        This puts “{copy.replacing?.subject}” in place of the subject and message you have written.
+        Isso coloca “{copy.replacing?.subject}” no lugar do assunto e da mensagem que você escreveu.
       </p>
     </ConfirmDialog>
   );
@@ -420,7 +421,7 @@ function ReplaceDraftDialog({ copy }: { copy: ReturnType<typeof useDuplicate> })
 function SendingOff() {
   return (
     <p className="text-sm text-muted">
-      Sending is off. Set NEWSLETTER_FROM and the email provider key first.
+      O envio está desligado. Defina NEWSLETTER_FROM e a chave do provedor de e-mail primeiro.
     </p>
   );
 }
@@ -478,10 +479,10 @@ export function AdminNewsletterPage() {
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex gap-2 max-sm:w-full max-sm:[&>*]:flex-1 sm:-ml-2.5">
             <Button variant="ghost" disabled={busy !== null} onClick={() => void showPreview()}>
-              <BusyContent busy={busy === "preview"}>Preview</BusyContent>
+              <BusyContent busy={busy === "preview"}>Pré-visualizar</BusyContent>
             </Button>
             <Button variant="ghost" disabled={locked} onClick={() => void sendTest()}>
-              <BusyContent busy={busy === "test"}>Send test to me</BusyContent>
+              <BusyContent busy={busy === "test"}>Enviar teste para mim</BusyContent>
             </Button>
           </div>
           <div className="ml-auto flex gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
@@ -492,23 +493,23 @@ export function AdminNewsletterPage() {
               onSchedule={(at) => send(at)}
             />
             <Button type="submit" variant="primary" disabled={locked || reach === 0}>
-              Send now
+              Enviar agora
             </Button>
           </div>
         </div>
       </form>
 
       <ConfirmDialog
-        title="Send newsletter"
+        title="Enviar newsletter"
         open={confirming}
         onClose={() => busy === null && setConfirming(false)}
         onConfirm={() => void send().then((sent) => sent && setConfirming(false))}
-        confirmLabel={`Send to ${fullNumber(reach)}`}
+        confirmLabel={`Enviar para ${fullNumber(reach)}`}
         pending={busy === "send"}
       >
         <p>
-          This emails {fullNumber(reach)} {audienceTail(reach, list, filter)} now. It cannot be
-          recalled.
+          Isso envia e-mail para {fullNumber(reach)} {audienceTail(reach, list, filter)} agora. Não
+          pode ser recolhido.
         </p>
       </ConfirmDialog>
 

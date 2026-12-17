@@ -19,20 +19,20 @@ type DotStyle = (typeof QR_DOT_STYLES)[number];
 type CornerStyle = (typeof QR_CORNER_STYLES)[number];
 
 const DOT_NAMES = {
-  rounded: "Rounded",
-  square: "Square",
-  dots: "Dots",
-  classy: "Classy",
-  "classy-rounded": "Classy round",
-  "extra-rounded": "Extra round",
+  rounded: "Arredondado",
+  square: "Quadrado",
+  dots: "Pontos",
+  classy: "Clássico",
+  "classy-rounded": "Clássico redondo",
+  "extra-rounded": "Extra redondo",
 } satisfies Record<DotStyle, string>;
 
 const CORNER_NAMES = {
-  "extra-rounded": "Extra round",
-  rounded: "Rounded",
-  dot: "Dot",
-  square: "Square",
-  classy: "Classy",
+  "extra-rounded": "Extra redondo",
+  rounded: "Arredondado",
+  dot: "Ponto",
+  square: "Quadrado",
+  classy: "Clássico",
 } satisfies Record<CornerStyle, string>;
 
 const TEXT_ACTION =
@@ -242,7 +242,7 @@ function LogoRow({
 
   const sub = busy ? (
     <span className="inline-flex items-center gap-1.5">
-      <Spinner /> Preparing the image
+      <Spinner /> Preparando a imagem
     </span>
   ) : logo ? (
     <span className="flex min-w-0 items-baseline gap-1">
@@ -253,7 +253,7 @@ function LogoRow({
         <>
           <span aria-hidden>·</span>
           <button type="button" onClick={pick} className={TEXT_ACTION}>
-            Replace
+            Substituir
           </button>
           {!lockedOn && (
             <>
@@ -263,7 +263,7 @@ function LogoRow({
                 onClick={() => onChange({ qrLogo: "" })}
                 className={TEXT_ACTION}
               >
-                Remove
+                Remover
               </button>
             </>
           )}
@@ -271,7 +271,7 @@ function LogoRow({
       )}
     </span>
   ) : (
-    "None"
+    "Nenhum"
   );
 
   return (
@@ -296,7 +296,7 @@ function LogoRow({
         ref={input}
         type="file"
         accept="image/*"
-        aria-label="Upload a logo image"
+        aria-label="Enviar uma imagem de logo"
         className="hidden"
         disabled={disabled}
         onChange={(e) => {
@@ -308,7 +308,7 @@ function LogoRow({
       {logo ? (
         <fieldset disabled={disabled} className="contents">
           <Segmented
-            label="Logo size"
+            label="Tamanho do logo"
             items={LOGO_SIZES}
             value={logoSizeId(logoSize)}
             onChange={(id) => onChange({ qrLogoSize: Number(id) })}
@@ -317,7 +317,7 @@ function LogoRow({
       ) : (
         !disabled && (
           <Button size="sm" onClick={pick} disabled={busy}>
-            Upload
+            Enviar
           </Button>
         )
       )}
@@ -343,14 +343,14 @@ export function QrEditorRows({
   localLogo?: boolean;
 }) {
   const seeThrough = hasTransparency(look.bg);
-  const named = (name: string, fromOrg?: boolean) => (fromOrg ? `${name} (default)` : name);
+  const named = (name: string, fromOrg?: boolean) => (fromOrg ? `${name} (padrão)` : name);
   return (
     <fieldset className="min-w-0">
-      <legend className="sr-only">QR customization</legend>
+      <legend className="sr-only">Personalização do QR</legend>
       <div className="flex flex-col [&>*+*]:shadow-[inset_0_1px_0_color-mix(in_oklab,var(--text)_8%,transparent)]">
-        <QrRow title="Dots" sub={named(DOT_NAMES[look.dot], inherited.dot)}>
+        <QrRow title="Pontos" sub={named(DOT_NAMES[look.dot], inherited.dot)}>
           <IconPicker
-            label="Dots"
+            label="Pontos"
             value={look.dot}
             disabled={disabled}
             onChange={(v) => onChange({ qrStyle: v })}
@@ -361,9 +361,9 @@ export function QrEditorRows({
             }))}
           />
         </QrRow>
-        <QrRow title="Corners" sub={named(CORNER_NAMES[look.corner], inherited.corner)}>
+        <QrRow title="Cantos" sub={named(CORNER_NAMES[look.corner], inherited.corner)}>
           <IconPicker
-            label="Corners"
+            label="Cantos"
             value={look.corner}
             disabled={disabled}
             onChange={(v) => onChange({ qrCorner: v })}
@@ -375,7 +375,7 @@ export function QrEditorRows({
           />
         </QrRow>
         <QrRow
-          title="Colours"
+          title="Cores"
           sub={
             <TransparentToggle
               on={seeThrough}
@@ -386,21 +386,21 @@ export function QrEditorRows({
             />
           }
         >
-          <ColorChips label="Colours">
+          <ColorChips label="Cores">
             <ColorChip
-              label="Dots"
+              label="Pontos"
               value={look.dotColor}
               disabled={disabled}
               onChange={(v) => onChange({ qrColor: v })}
             />
             <ColorChip
-              label="Corners"
+              label="Cantos"
               value={look.cornerColor}
               disabled={disabled}
               onChange={(v) => onChange({ qrEyeColor: v })}
             />
             <ColorChip
-              label="Background"
+              label="Fundo"
               value={look.bg}
               transparent={seeThrough}
               disabled={disabled}
@@ -411,7 +411,7 @@ export function QrEditorRows({
         <LogoRow
           logo={look.logo}
           logoSize={look.logoSize}
-          name={logoName ?? "Your logo"}
+          name={logoName ?? "Seu logo"}
           lockedOn={logoLockedOn}
           disabled={disabled}
           localOnly={localLogo}
@@ -441,7 +441,7 @@ function TransparentToggle({
         onChange={(e) => onChange(e.target.checked)}
         className="size-3.5 cursor-pointer accent-accent disabled:cursor-default"
       />
-      Transparent background
+      Fundo transparente
     </label>
   );
 }
@@ -459,18 +459,22 @@ export function QrContrastNote({
     background: look.bg,
   });
   const notes = {
-    strong: { icon: "ok", long: "Strong contrast, scans well", brief: "Strong contrast" },
-    fair: { icon: "warn", long: "Fair contrast: test a print first", brief: "Fair contrast" },
-    low: { icon: "bad", long: "Low contrast, may not scan", brief: "Low contrast" },
+    strong: { icon: "ok", long: "Contraste forte, lê bem", brief: "Contraste forte" },
+    fair: {
+      icon: "warn",
+      long: "Contraste razoável: teste uma impressão antes",
+      brief: "Contraste razoável",
+    },
+    low: { icon: "bad", long: "Contraste baixo, pode não ler", brief: "Contraste baixo" },
     inverted: {
       icon: "warn",
-      long: "Light on dark: some scanners miss it",
-      brief: "Light on dark",
+      long: "Claro sobre escuro: alguns leitores não enxergam",
+      brief: "Claro sobre escuro",
     },
     transparent: {
       icon: "warn",
-      long: "Scans on a light surface only",
-      brief: "Needs a light surface",
+      long: "Lê só em superfície clara",
+      brief: "Precisa de uma superfície clara",
     },
   } as const;
   const note = notes[level];

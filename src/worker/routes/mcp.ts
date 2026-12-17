@@ -81,14 +81,14 @@ function ok(result: DispatchResult): JsonValue {
   const parsed = v.safeParse(errorBodySchema, result.json);
   const message = parsed.success
     ? parsed.output.message
-    : `Request failed with status ${result.status}`;
+    : `O pedido falhou com status ${result.status}`;
   // SAFETY: `result.status` always came out of a Response this same Worker
   // built (internal.request), so it is a valid HTTP status code.
   throw createError({
     status: result.status as ContentfulStatusCode,
     message,
-    why: "The underlying API route refused the request.",
-    fix: "Read the message: it is the same one the REST API itself returns.",
+    why: "A rota da API por trás recusou o pedido.",
+    fix: "Leia a mensagem: é a mesma que a própria API REST devolve.",
   });
 }
 
@@ -108,7 +108,15 @@ function parseArgs<T>(
 ): { ok: true; value: T } | { ok: false; result: CallToolResult } {
   const parsed = v.safeParse(schema, raw);
   if (parsed.success) return { ok: true, value: parsed.output };
-  return { ok: false, result: errorResult(parsed.issues[0]?.message ?? "Invalid arguments.") };
+  const message = parsed.issues[0]?.message;
+  return {
+    ok: false,
+    result: errorResult(
+      !message || message.startsWith("Invalid ")
+        ? "Argumentos inválidos. Confira os campos e tente de novo."
+        : message,
+    ),
+  };
 }
 
 async function userOrgs(db: DB, userId: string): Promise<{ id: string; name: string }[]> {
@@ -125,9 +133,9 @@ async function resolveOrg(db: DB, user: SessionUser, orgId: string | undefined):
     if (!(await orgRole(db, user, orgId)))
       throw createError({
         status: 400,
-        message: `You are not a member of organization "${orgId}".`,
-        why: "The org_id argument named an organization you don't belong to.",
-        fix: "Use an org_id you're a member of, or omit it.",
+        message: `Você não é membro da organização "${orgId}".`,
+        why: "O argumento org_id nomeou uma organização da qual você não faz parte.",
+        fix: "Use um org_id do qual você seja membro, ou omita.",
       });
     return orgId;
   }
@@ -136,16 +144,16 @@ async function resolveOrg(db: DB, user: SessionUser, orgId: string | undefined):
   if (orgs.length === 0)
     throw createError({
       status: 400,
-      message: "You have no organization yet.",
-      why: "Every tool needs an organization to act on.",
-      fix: "Create one first.",
+      message: "Você ainda não tem uma organização.",
+      why: "Toda ferramenta precisa de uma organização para agir.",
+      fix: "Crie uma primeiro.",
     });
   const names = orgs.map((o) => `${o.name} (${o.id})`).join(", ");
   throw createError({
     status: 400,
-    message: `You belong to more than one organization: ${names}. Say which one (org_id).`,
-    why: "org_id was omitted and more than one organization matched.",
-    fix: "Call the tool again with an explicit org_id.",
+    message: `Você faz parte de mais de uma organização: ${names}. Diga qual (org_id).`,
+    why: "org_id foi omitido e mais de uma organização correspondeu.",
+    fix: "Chame a ferramenta de novo com um org_id explícito.",
   });
 }
 
@@ -158,16 +166,16 @@ async function resolveDomainId(db: DB, orgId: string, hostname: string): Promise
   if (!row)
     throw createError({
       status: 400,
-      message: `"${hostname}" is not one of this organization's domains.`,
-      why: "The domain argument didn't match a domain on this organization.",
-      fix: "Check the hostname, or omit domain to use the shared domain.",
+      message: `"${hostname}" não é um dos domínios desta organização.`,
+      why: "O argumento domain não correspondeu a um domínio desta organização.",
+      fix: "Confira o hostname, ou omita domain para usar o domínio compartilhado.",
     });
   if (row.status !== "active")
     throw createError({
       status: 400,
-      message: `"${hostname}" is not active yet (still ${row.status}).`,
-      why: "A link can only go on a domain that has finished DNS/TLS setup.",
-      fix: "Wait for the domain to become active, or omit domain.",
+      message: `"${hostname}" ainda não está ativo (ainda ${row.status}).`,
+      why: "Um link só pode ir num domínio que terminou a configuração de DNS/TLS.",
+      fix: "Espere o domínio ficar ativo, ou omita domain.",
     });
   return row.id;
 }
@@ -224,9 +232,9 @@ async function findOneLink(
   if (!needle)
     throw createError({
       status: 400,
-      message: "Give either a slug or a destination URL to find the link.",
-      why: "Neither slug nor destination was given.",
-      fix: "Pass one of them.",
+      message: "Informe uma palavra final ou uma URL de destino para encontrar o link.",
+      why: "Nem slug nem destination foram informados.",
+      fix: "Passe um dos dois.",
     });
   const candidates = await searchLinks(env, ctx, authorization, orgId, needle);
   const matches = by.slug
@@ -235,17 +243,17 @@ async function findOneLink(
   if (matches.length === 0)
     throw createError({
       status: 404,
-      message: `No link found matching "${needle}".`,
-      why: "Nothing in this organization's links matched.",
-      fix: "Check the slug or destination and try again.",
+      message: `Nenhum link encontrado para "${needle}".`,
+      why: "Nada nos links desta organização correspondeu.",
+      fix: "Confira a palavra final ou o destino e tente de novo.",
     });
   if (matches.length > 1) {
     const listed = matches.map((l) => `${l.slug} → ${l.destination}`).join(", ");
     throw createError({
       status: 400,
-      message: `More than one link matches "${needle}": ${listed}. Say which slug you mean.`,
-      why: "The destination substring matched more than one link.",
-      fix: "Use the exact slug instead.",
+      message: `Mais de um link corresponde a "${needle}": ${listed}. Diga qual palavra final você quer.`,
+      why: "O trecho do destino correspondeu a mais de um link.",
+      fix: "Use a palavra final exata.",
     });
   }
   return matches[0]!;
@@ -304,13 +312,13 @@ const qrArgs = v.object({ url: v.pipe(v.string(), v.trim(), v.minLength(1), v.ma
 const ORG_ID_PROPERTY = {
   type: "string",
   description:
-    "The organization's id. Leave it out when the person belongs to one organization. With more than one, the tool answers with each one's name and id; pass the id they mean.",
+    "O id da organização. Deixe de fora quando a pessoa faz parte de uma organização só. Com mais de uma, a ferramenta responde com o nome e o id de cada uma; passe o id que ela quer dizer.",
 };
 
 const FIND_BY_SLUG = {
   type: "string",
   description:
-    'The link\'s slug: the part of the short link after the domain, "promo" in a short link ending /promo. list_links returns the slug of each link it finds.',
+    'A palavra final do link: a parte do link curto depois do domínio, "promo" num link curto que termina em /promo. list_links devolve a palavra final de cada link que encontra.',
 };
 
 const READ_ONLY = {
@@ -323,29 +331,29 @@ const READ_ONLY = {
 const TOOLS: Tool[] = [
   {
     name: "create_link",
-    title: "Create a short link",
+    title: "Criar um link curto",
     description:
-      "Shorten a URL into a new short link. Returns the link as JSON: its short URL (url), slug, destination, title and domain, plus the organization's count of links in use (quotaUsage). Needs the member role or higher. Refuses when the organization already has a link to the same destination on the same domain, or is at its plan's link limit. Some destinations are refused (blocked hosts, other link shorteners, EliLink short links), and the error says which. On a free plan, one that looks like a scam is saved on hold and does not redirect until EliLink reviews it.",
+      "Encurta uma URL num link curto novo. Devolve o link em JSON: a URL curta (url), a palavra final, o destino, o título e o domínio, mais a contagem de links em uso da organização (quotaUsage). Precisa do papel de membro ou maior. Recusa quando a organização já tem um link para o mesmo destino no mesmo domínio, ou está no limite de links do plano. Alguns destinos são recusados (hosts bloqueados, outros encurtadores de links, links curtos do EliLink), e o erro diz qual. Num plano grátis, um que parece golpe é salvo em espera e não redireciona até o EliLink revisar.",
     inputSchema: {
       type: "object",
       properties: {
         destination: {
           type: "string",
-          description: "The http(s) URL the short link sends visitors to.",
+          description: "A URL http(s) para onde o link curto manda quem visita.",
         },
         slug: {
           type: "string",
           description:
-            "A slug of the person's choosing. Only allowed with domain: links on the shared domain always get a random slug. Leave it out for a random one.",
+            "Uma palavra final à escolha da pessoa. Só é permitida com domain: links no domínio compartilhado sempre ganham uma palavra final aleatória. Deixe de fora para uma aleatória.",
         },
         title: {
           type: "string",
-          description: "A label for the link, shown in the person's link list.",
+          description: "Um rótulo para o link, mostrado na lista de links da pessoa.",
         },
         domain: {
           type: "string",
           description:
-            'The hostname of one of the organization\'s own active domains, such as "go.example.com". Leave it out to use the shared domain.',
+            'O hostname de um dos domínios próprios ativos da organização, como "go.exemplo.com". Deixe de fora para usar o domínio compartilhado.',
         },
         org_id: ORG_ID_PROPERTY,
       },
@@ -360,9 +368,9 @@ const TOOLS: Tool[] = [
   },
   {
     name: "update_link",
-    title: "Update a short link",
+    title: "Atualizar um link curto",
     description:
-      "Point an existing link at a new destination, or change its title. The slug and short URL stay the same, so anyone who already has the link reaches the new destination; the old destination is not kept. Find the link by slug, or by its current destination. Needs the member role or higher. Returns the updated link as JSON. Some destinations are refused (blocked hosts, other link shorteners, EliLink short links), and the error says which. On a free plan, one that looks like a scam is saved on hold and does not redirect until EliLink reviews it.",
+      "Aponta um link existente para um destino novo, ou muda o título dele. A palavra final e a URL curta continuam as mesmas, então quem já tem o link chega ao destino novo; o destino antigo não é guardado. Encontre o link pela palavra final, ou pelo destino atual. Precisa do papel de membro ou maior. Devolve o link atualizado em JSON. Alguns destinos são recusados (hosts bloqueados, outros encurtadores de links, links curtos do EliLink), e o erro diz qual. Num plano grátis, um que parece golpe é salvo em espera e não redireciona até o EliLink revisar.",
     inputSchema: {
       type: "object",
       properties: {
@@ -370,15 +378,15 @@ const TOOLS: Tool[] = [
         destination: {
           type: "string",
           description:
-            "Part or all of the link's current destination URL, to find it by when the slug is not known. Must match one link only.",
+            "Parte ou toda a URL de destino atual do link, para encontrá-lo quando a palavra final não é conhecida. Precisa corresponder a um link só.",
         },
         new_destination: {
           type: "string",
-          description: "The http(s) URL the link should send visitors to from now on.",
+          description: "A URL http(s) para onde o link deve mandar quem visita daqui em diante.",
         },
         title: {
           type: "string",
-          description: "The link's new label. An empty string clears it.",
+          description: "O rótulo novo do link. Um texto vazio apaga.",
         },
         org_id: ORG_ID_PROPERTY,
       },
@@ -392,9 +400,9 @@ const TOOLS: Tool[] = [
   },
   {
     name: "delete_link",
-    title: "Delete a short link",
+    title: "Apagar um link curto",
     description:
-      "Delete a link for good: its short URL stops working and its click history goes with it. This cannot be undone. Find the link by slug, or by its destination. Needs the member role or higher. Returns the deleted link's slug.",
+      "Apaga um link de vez: a URL curta para de funcionar e o histórico de cliques vai junto. Isso não pode ser desfeito. Encontre o link pela palavra final, ou pelo destino. Precisa do papel de membro ou maior. Devolve a palavra final do link apagado.",
     inputSchema: {
       type: "object",
       properties: {
@@ -402,7 +410,7 @@ const TOOLS: Tool[] = [
         destination: {
           type: "string",
           description:
-            "Part or all of the link's destination URL, to find it by when the slug is not known. Must match one link only.",
+            "Parte ou toda a URL de destino do link, para encontrá-lo quando a palavra final não é conhecida. Precisa corresponder a um link só.",
         },
         org_id: ORG_ID_PROPERTY,
       },
@@ -416,16 +424,16 @@ const TOOLS: Tool[] = [
   },
   {
     name: "list_links",
-    title: "Find short links",
+    title: "Encontrar links curtos",
     description:
-      "Search an organization's links. Returns a JSON array of up to 10 links, each with its id, slug, domain (null for the shared domain), short URL, destination, title and click count.",
+      "Busca nos links de uma organização. Devolve uma lista JSON de até 10 links, cada um com id, palavra final, domínio (null para o domínio compartilhado), URL curta, destino, título e contagem de cliques.",
     inputSchema: {
       type: "object",
       properties: {
         query: {
           type: "string",
           description:
-            "Text to match against each link's slug, destination and title. Leave it out to list the newest links.",
+            "Texto para comparar com a palavra final, o destino e o título de cada link. Deixe de fora para listar os links mais novos.",
         },
         org_id: ORG_ID_PROPERTY,
       },
@@ -434,9 +442,9 @@ const TOOLS: Tool[] = [
   },
   {
     name: "get_link_stats",
-    title: "Get a link's clicks",
+    title: "Ver os cliques de um link",
     description:
-      "How many clicks one link has had and where they came from, over the longest period the organization's plan keeps. Returns JSON: the link's slug, domain, short URL, destination and title, total clicks, clicks in the last 7 days, the time of the last click, and click counts by country, referrer and device.",
+      "Quantos cliques um link teve e de onde vieram, no período mais longo que o plano da organização guarda. Devolve JSON: palavra final, domínio, URL curta, destino e título do link, cliques totais, cliques nos últimos 7 dias, o horário do último clique e contagens de cliques por país, origem e aparelho.",
     inputSchema: {
       type: "object",
       properties: {
@@ -444,7 +452,7 @@ const TOOLS: Tool[] = [
         domain: {
           type: "string",
           description:
-            'The hostname of the custom domain the link is on, such as "go.example.com". Needed only when the same slug is on more than one domain; left out, the link on the shared domain comes first.',
+            'O hostname do domínio próprio em que o link está, como "go.exemplo.com". Só é preciso quando a mesma palavra final está em mais de um domínio; sem ele, o link no domínio compartilhado vem primeiro.',
         },
         org_id: ORG_ID_PROPERTY,
       },
@@ -454,9 +462,9 @@ const TOOLS: Tool[] = [
   },
   {
     name: "get_org_stats",
-    title: "Get an organization's clicks",
+    title: "Ver os cliques de uma organização",
     description:
-      "An organization's links overall. Returns JSON: clicks in the period (totalClicks), the number of links, clicks in the last 7 days, the most-clicked links in the period, and links with no clicks in the last 30 days.",
+      "Os links de uma organização no geral. Devolve JSON: cliques no período (totalClicks), o número de links, cliques nos últimos 7 dias, os links mais clicados no período e links sem cliques nos últimos 30 dias.",
     inputSchema: {
       type: "object",
       properties: {
@@ -465,7 +473,7 @@ const TOOLS: Tool[] = [
           minimum: 1,
           maximum: 365,
           description:
-            "How many days back to count clicks and rank links. Leave it out for the longest period the organization's plan keeps; a longer one is cut to that.",
+            "Quantos dias para trás contar cliques e ordenar links. Deixe de fora para o período mais longo que o plano da organização guarda; um maior é cortado para esse.",
         },
         org_id: ORG_ID_PROPERTY,
       },
@@ -474,27 +482,27 @@ const TOOLS: Tool[] = [
   },
   {
     name: "get_plan_usage",
-    title: "Get plan usage",
+    title: "Ver o uso do plano",
     description:
-      'How many links the organization\'s plan allows and how many it uses. Returns JSON: the plan ("free", "hobby" or "pro", or "unlimited" on a copy that runs without billing), links allowed, links used and links left.',
+      'Quantos links o plano da organização permite e quantos ela usa. Devolve JSON: o plano ("free", "hobby" ou "pro", ou "unlimited" numa cópia que roda sem cobrança), links permitidos, links usados e links restantes.',
     inputSchema: { type: "object", properties: { org_id: ORG_ID_PROPERTY } },
     annotations: READ_ONLY,
   },
   {
     name: "invite_member",
-    title: "Invite a member",
+    title: "Convidar um membro",
     description:
-      "Invite someone to the organization: emails them a link to join, which lasts 7 days. Needs the admin role or higher, and a free seat on the plan. Asking again for an address that already has an open invite sends no second email; it renews that invite with the role given. Returns JSON: the invite, any address the email failed to reach (failed), and any address that already had an open invite (reused).",
+      "Convida alguém para a organização: envia por e-mail um link para entrar, que dura 7 dias. Precisa do papel de administrador ou maior, e de um lugar livre no plano. Pedir de novo para um endereço que já tem um convite aberto não envia um segundo e-mail; renova aquele convite com o papel informado. Devolve JSON: o convite, qualquer endereço que o e-mail não conseguiu alcançar (failed) e qualquer endereço que já tinha um convite aberto (reused).",
     inputSchema: {
       type: "object",
       properties: {
-        email: { type: "string", description: "The email address to send the invite to." },
+        email: { type: "string", description: "O endereço de e-mail para onde enviar o convite." },
         role: {
           type: "string",
           enum: ["viewer", "member", "admin"],
           default: "member",
           description:
-            "What the new member may do: a viewer only reads, a member also makes and changes links, an admin also manages members.",
+            "O que o membro novo pode fazer: um visualizador só lê, um membro também cria e muda links, um administrador também gerencia membros.",
         },
         org_id: ORG_ID_PROPERTY,
       },
@@ -509,16 +517,16 @@ const TOOLS: Tool[] = [
   },
   {
     name: "generate_qr_code",
-    title: "Make a QR code",
+    title: "Criar um QR code",
     description:
-      "Make a QR code for any http(s) URL, such as a short link's url. Changes nothing in any organization. Returns a 512 by 512 PNG image.",
+      "Cria um QR code para qualquer URL http(s), como a url de um link curto. Não muda nada em nenhuma organização. Devolve uma imagem PNG de 512 por 512.",
     inputSchema: {
       type: "object",
       properties: {
         url: {
           type: "string",
           maxLength: 2048,
-          description: "The http(s) URL the QR code opens.",
+          description: "A URL http(s) que o QR code abre.",
         },
       },
       required: ["url"],
@@ -533,11 +541,11 @@ const TOOLS: Tool[] = [
 ];
 
 const SERVER_INSTRUCTIONS = [
-  "EliLink makes short links, counts their clicks, and makes QR codes.",
-  "Every tool but generate_qr_code acts on one organization. Leave org_id out when the person belongs to one; if they belong to more, the tool answers with each one's name and id, and you call it again with the id they mean.",
-  'A slug is the part of a short link after the domain: in a short link ending /promo, the slug is "promo". Find a link by its slug, or by its destination when the person names the page it points to. list_links returns both.',
-  "Links on the shared domain get a random slug. A chosen slug needs one of the organization's own domains (the domain argument).",
-  "A tool refuses what the person's role or plan does not allow, and says why. Pass that on rather than retrying.",
+  "O EliLink cria links curtos, conta os cliques deles e cria QR codes.",
+  "Toda ferramenta, menos generate_qr_code, age numa organização. Deixe org_id de fora quando a pessoa faz parte de uma; se fizer parte de mais, a ferramenta responde com o nome e o id de cada uma, e você chama de novo com o id que ela quer dizer.",
+  'A palavra final é a parte de um link curto depois do domínio: num link curto que termina em /promo, a palavra final é "promo". Encontre um link pela palavra final, ou pelo destino quando a pessoa nomear a página para onde ele aponta. list_links devolve os dois.',
+  "Links no domínio compartilhado ganham uma palavra final aleatória. Uma palavra final escolhida precisa de um dos domínios próprios da organização (o argumento domain).",
+  "Uma ferramenta recusa o que o papel ou o plano da pessoa não permite, e diz o porquê. Repasse isso em vez de tentar de novo.",
 ].join("\n");
 
 /** Its URLs come from APP_URL, so a self-hosted copy points at itself. Both icons are in public/. */
@@ -547,7 +555,7 @@ function serverInfo(env: Env): Implementation {
     version: "1.0.0",
     title: "EliLink",
     description:
-      "Make and change short links, read their click stats, check plan limits, invite teammates, and make QR codes.",
+      "Crie e mude links curtos, leia as estatísticas de cliques deles, confira os limites do plano, convide colegas de equipe e crie QR codes.",
     websiteUrl: env.APP_URL,
     icons: [
       { src: `${env.APP_URL}/connector-icon.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
@@ -739,7 +747,7 @@ async function generateQrCode(t: ToolCtx): Promise<CallToolResult> {
   const parsed = parseArgs(qrArgs, t.rawArgs);
   if (!parsed.ok) return parsed.result;
   const args = parsed.value;
-  if (!isValidHttpUrl(args.url)) return errorResult("That is not a valid http(s) URL.");
+  if (!isValidHttpUrl(args.url)) return errorResult("Isso não é uma URL http(s) válida.");
   const QRCode = await import("qrcode");
   const png = new Uint8Array(
     await QRCode.toBuffer(args.url, { width: 512, margin: 2, rendererOpts: QR_PNG_OPTS }),
@@ -762,7 +770,7 @@ const TOOL_HANDLERS = {
 } satisfies Record<string, ToolHandler>;
 
 async function handleTool(name: string, t: ToolCtx): Promise<CallToolResult> {
-  if (!Object.hasOwn(TOOL_HANDLERS, name)) return errorResult(`Unknown tool "${name}".`);
+  if (!Object.hasOwn(TOOL_HANDLERS, name)) return errorResult(`Ferramenta desconhecida "${name}".`);
   // SAFETY: the hasOwn check above confirms `name` is one of TOOL_HANDLERS'
   // own literal keys (not an inherited one, unlike `in`), which is exactly
   // what `keyof typeof TOOL_HANDLERS` is.
@@ -785,9 +793,9 @@ mcpRoutes.all("/", async (c) => {
       () => {
         throw createError({
           status: 401,
-          message: "Not signed in",
-          why: "This endpoint takes an OAuth access token or a scoped API key, not a browser session.",
-          fix: "Connect via OAuth from an MCP client, or send Authorization: Bearer <api key> minted from API keys.",
+          message: "Você não entrou",
+          why: "Este endpoint aceita um token de acesso OAuth ou uma chave de API com escopo, não uma sessão do navegador.",
+          fix: "Conecte via OAuth a partir de um cliente MCP, ou envie Authorization: Bearer <chave de API> criada em Chaves de API.",
         });
       },
       { resource: mcpResource(c.env) },
@@ -829,7 +837,7 @@ mcpRoutes.all("/", async (c) => {
       if (err instanceof HTTPException) return errorResult(err.message);
       if (EvlogError.isEvlogError(err)) return errorResult(err.message);
       log.error(err instanceof Error ? err : new Error(String(err)));
-      return errorResult("That tool call failed.");
+      return errorResult("Essa chamada de ferramenta falhou.");
     }
   });
 

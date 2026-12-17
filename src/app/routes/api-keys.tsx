@@ -16,6 +16,7 @@ import {
 import type { ApiKeyDTO } from "@/shared/types";
 import { Button, IconButton } from "../ui/button";
 import { Table, Th, Td, EmptyState, PageHeader } from "../ui/misc";
+import { ListPager, usePaged } from "../ui/pagination";
 import { TableSkeleton } from "../ui/skeleton";
 import { useToast } from "../ui/toast";
 import { ConfirmDialog } from "../ui/confirm-dialog";
@@ -24,6 +25,7 @@ import { ExternalLink, Plus, Trash2 } from "../ui/icons";
 import { ELILINK_SITE } from "@/shared/site";
 import { cn } from "../ui/cn";
 import { McpTab } from "../components/mcp-tab";
+import { IconBook, IconKey, IconPlugConnected } from "@tabler/icons-react";
 import { CreateApiKeyDialog } from "../components/create-api-key-dialog";
 import { NoOrgState } from "../components/no-org";
 import { ApiKeysSkeleton } from "../components/skeletons";
@@ -34,7 +36,7 @@ type ApiKeyRowData = ApiKeyDTO & { createdByName?: string | null };
 function createdLabel(key: ApiKeyRowData): string {
   const date = shortDate(key.createdAt);
   const first = key.createdByName?.trim().split(/\s+/)[0];
-  return first ? `${date} by ${first}` : date;
+  return first ? `${date} por ${first}` : date;
 }
 
 function ApiKeyRow({ apiKey, onRevoke }: { apiKey: ApiKeyRowData; onRevoke: () => void }) {
@@ -55,11 +57,11 @@ function ApiKeyRow({ apiKey, onRevoke }: { apiKey: ApiKeyRowData; onRevoke: () =
           apiKey.lastUsedAt ? "text-muted" : "text-placeholder",
         )}
       >
-        {apiKey.lastUsedAt ? relativeDate(apiKey.lastUsedAt) : "Never"}
+        {apiKey.lastUsedAt ? relativeDate(apiKey.lastUsedAt) : "Nunca"}
       </Td>
       <Td className="py-1.5">
         <div className="flex justify-end transition-opacity duration-150 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:focus-within:opacity-100">
-          <IconButton label={`Revoke ${apiKey.name}`} danger onClick={onRevoke}>
+          <IconButton label={`Revogar ${apiKey.name}`} danger onClick={onRevoke}>
             <Trash2 size={15} />
           </IconButton>
         </div>
@@ -77,12 +79,13 @@ function ApiKeysTable({
   loading: boolean;
   onRevoke: (key: ApiKeyDTO) => void;
 }) {
+  const paged = usePaged(keys ?? [], 10);
   if (loading) return <TableSkeleton rows={3} testId="api-keys-rows-skeleton" />;
   if (!keys || keys.length === 0)
     return (
       <EmptyState
-        title="No API keys yet"
-        hint="Create one to call the API or connect an MCP client."
+        title="Ainda sem chaves de API"
+        hint="Crie uma para chamar a API ou conectar um cliente MCP."
       />
     );
   return (
@@ -90,24 +93,32 @@ function ApiKeysTable({
       <Table fixed>
         <thead>
           <tr>
-            <Th>Name</Th>
-            <Th className="hidden sm:table-cell sm:w-56">Key</Th>
-            <Th className="hidden md:table-cell md:w-52">Created</Th>
-            <Th className="w-32">Last used</Th>
+            <Th>Nome</Th>
+            <Th className="hidden sm:table-cell sm:w-56">Chave</Th>
+            <Th className="hidden md:table-cell md:w-52">Criada em</Th>
+            <Th className="w-32">Último uso</Th>
             <Th className="w-14">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">Ações</span>
             </Th>
           </tr>
         </thead>
         <tbody>
-          {keys.map((k) => (
+          {paged.slice.map((k) => (
             <ApiKeyRow key={k.id} apiKey={k} onRevoke={() => onRevoke(k)} />
           ))}
         </tbody>
       </Table>
+      <ListPager
+        page={paged.page}
+        pageSize={paged.pageSize}
+        rows={paged.slice.length}
+        total={paged.total}
+        onPage={paged.setPage}
+        className="rounded-xl bg-surface smooth-shadow-ring-xs"
+      />
       <p className="text-xs text-pretty text-muted">
-        A key acts as you, in every organization you own or belong to. You see the full key once,
-        when you create it.
+        Uma chave age como você, em toda organização da qual você é dono ou membro. Você vê a chave
+        completa uma vez, ao criá-la.
       </p>
     </>
   );
@@ -132,7 +143,7 @@ function useApiKeysSection(orgId: string) {
     if (!revokeTarget) return;
     try {
       await mutations.revoke.mutateAsync(revokeTarget.id);
-      toast("Key revoked");
+      toast("Chave revogada");
     } catch (e) {
       toast(errorMessage(e), "error");
     } finally {
@@ -175,16 +186,17 @@ function ApiKeysSection({ orgId, section }: { orgId: string; section: ApiKeysSta
       />
 
       <ConfirmDialog
-        title="Revoke API key"
+        title="Revogar chave de API"
         open={!!section.revokeTarget}
         onClose={() => section.setRevokeTarget(null)}
         onConfirm={section.revoke}
-        confirmLabel="Revoke key"
+        confirmLabel="Revogar chave"
         danger
         pending={section.revoking}
       >
         <p className="text-sm">
-          Anything using <strong>{section.revokeTarget?.name}</strong> stops working immediately.
+          Tudo que usa <strong>{section.revokeTarget?.name}</strong> para de funcionar
+          imediatamente.
         </p>
       </ConfirmDialog>
     </div>
@@ -193,9 +205,9 @@ function ApiKeysSection({ orgId, section }: { orgId: string; section: ApiKeysSta
 
 /** API keys stay owner-only: minting a standing credential is the same trust as changing who has one (api-keys.ts). */
 type ApiTab = "keys" | "mcp";
-const TABS: { id: ApiTab; label: string }[] = [
-  { id: "keys", label: "API keys" },
-  { id: "mcp", label: "MCP" },
+const TABS: { id: ApiTab; label: string; icon: typeof IconKey }[] = [
+  { id: "keys", label: "Chaves de API", icon: IconKey },
+  { id: "mcp", label: "MCP", icon: IconPlugConnected },
 ];
 
 const DOCS_URL = ELILINK_SITE ? "/docs" : "https://links.primire.com.br/docs";
@@ -219,7 +231,7 @@ function ApiTabBar({ active, onChange }: { active: ApiTab; onChange: (tab: ApiTa
   return (
     <nav
       ref={bar}
-      aria-label="API sections"
+      aria-label="Seções da API"
       className="relative mb-5 flex gap-4 overflow-x-auto shadow-[inset_0_-1px_0_var(--border)]"
     >
       {TABS.map((tab) => (
@@ -229,12 +241,13 @@ function ApiTabBar({ active, onChange }: { active: ApiTab; onChange: (tab: ApiTa
           aria-current={active === tab.id ? "page" : undefined}
           onClick={() => onChange(tab.id)}
           className={cn(
-            "cursor-pointer pb-2.5 text-sm whitespace-nowrap outline-none focus-visible:text-text focus-visible:underline",
+            "inline-flex cursor-pointer items-center gap-1.5 pb-2.5 text-sm whitespace-nowrap outline-none focus-visible:text-text focus-visible:underline",
             active === tab.id
               ? "font-semibold text-text"
               : "text-muted [@media(hover:hover)]:hover:text-text",
           )}
         >
+          <tab.icon size={15} aria-hidden />
           <StableLabel>{tab.label}</StableLabel>
         </button>
       ))}
@@ -244,9 +257,10 @@ function ApiTabBar({ active, onChange }: { active: ApiTab; onChange: (tab: ApiTa
         rel="noreferrer"
         className="inline-flex cursor-pointer items-center gap-1 pb-2.5 text-sm whitespace-nowrap text-muted outline-none focus-visible:text-text focus-visible:underline [@media(hover:hover)]:hover:text-text"
       >
-        Docs
+        <IconBook size={15} aria-hidden />
+        Documentação
         <ExternalLink size={13} aria-hidden />
-        <span className="sr-only">(opens in a new tab)</span>
+        <span className="sr-only">(abre em uma nova aba)</span>
       </a>
       <TabUnderline bar={bar} />
     </nav>
@@ -256,7 +270,7 @@ function ApiTabBar({ active, onChange }: { active: ApiTab; onChange: (tab: ApiTa
 function OwnerOnlyNotice() {
   return (
     <p className="text-sm text-muted">
-      Only this organization's owner can create or revoke API keys.
+      Só o dono desta organização pode criar ou revogar chaves de API.
     </p>
   );
 }
@@ -270,11 +284,11 @@ function ApiView({ orgId, isOwner }: { orgId: string; isOwner: boolean }) {
     <div>
       <PageHeader
         title="API"
-        sub="Call the API or connect an AI assistant."
+        help="Chame a API ou conecte um assistente de IA. A chave age como você: guarde como senha."
         action={
           showNewKey ? (
             <Button variant="primary" onClick={section.openCreate}>
-              <Plus size={15} aria-hidden /> Create key
+              <Plus size={15} aria-hidden /> Criar chave
             </Button>
           ) : undefined
         }

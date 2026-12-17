@@ -15,7 +15,7 @@ import { withErrorToast } from "../lib/mutation-toast";
 import { TURNSTILE_TOKEN_HEADER, REPORT_REASONS, type ReportReason } from "@/shared/types";
 
 const REASON_LABELS = {
-  phishing: "Phishing or a scam",
+  phishing: "Golpe ou fraude",
   malware: "Malware",
   spam: "Spam",
   other: "Something else",
@@ -39,7 +39,7 @@ function ShortLinkField({
     <Field
       label="Short link"
       error={missing ? "Required" : undefined}
-      errorDetail="Paste the short link you want to report"
+      errorDetail="Cole o link curto que você quer denunciar"
     >
       <Input
         ref={inputRef}
@@ -111,12 +111,12 @@ export function ReportPage() {
   return (
     <LegalPageLayout
       authed={authed}
-      title="Report a link"
-      intro="Tell us about a EliLink short link used for phishing, malware or spam. We review reports and stop links that break our terms. We do not store your IP address, and your email is optional."
+      title="Denunciar um link"
+      intro="Conte para nós sobre um link curto do EliLink usado para golpe, vírus ou spam. Analisamos as denúncias e paramos links que quebram nossos termos. Não guardamos seu IP e seu e-mail é opcional."
     >
       {send.isSuccess ? (
         <p role="status" className="rounded-lg bg-surface-2 p-4">
-          Thanks. We will look at it. Nothing more is needed from you.
+          Obrigado. Vamos analisar. Não precisa fazer mais nada.
         </p>
       ) : (
         <form

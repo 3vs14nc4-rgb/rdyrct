@@ -32,3 +32,24 @@ export async function downloadQrCodes(links: LinkDTO[], orgQr: OrgQr): Promise<v
   }
   downloadBlob(`qr-codes-${files.length}.zip`, zipStored(files));
 }
+
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** Folha de impressão com os QR selecionados, título e endereço curto. */
+export async function printQrCodes(links: LinkDTO[], orgQr: OrgQr): Promise<void> {
+  const cards: string[] = [];
+  for (const link of links) {
+    const look = resolveLook(resolveQrLook(link, orgQr));
+    // react-doctor-disable-next-line react-doctor/async-await-in-loop -- um canvas por vez, como no download.
+    const img = await qrDataUrl(link.url, look, "png");
+    cards.push(
+      `<figure><img src="${img}" alt=""><figcaption><strong>${esc(link.title || link.slug)}</strong><span>${esc(link.url.replace(/^https?:\/\//, ""))}</span></figcaption></figure>`,
+    );
+  }
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Códigos QR · EliLink</title><style>body{font-family:system-ui,sans-serif;margin:16mm;color:#1a2b22}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(42mm,1fr));gap:8mm}figure{margin:0;text-align:center;break-inside:avoid}img{width:100%;aspect-ratio:1}figcaption{display:flex;flex-direction:column;gap:1mm;font-size:10pt}span{color:#43584b;font-size:8.5pt;overflow-wrap:anywhere}@media print{button{display:none}}</style></head><body><button onclick="print()">Imprimir</button><main>${cards.join("")}</main><script>addEventListener('load',()=>setTimeout(()=>print(),250))</script></body></html>`;
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  const opened = window.open(url, "_blank", "noopener,noreferrer");
+  if (!opened) throw new Error("popup bloqueado");
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}

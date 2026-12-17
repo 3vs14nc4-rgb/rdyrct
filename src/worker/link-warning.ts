@@ -8,8 +8,8 @@ import { republishLink, republishOrgLinks } from "./storage";
 
 export const WARN_REASON = {
   report: "Open report",
-  traffic: "Unusual traffic on a new free organization",
-  admin: "Set by an admin",
+  traffic: "Tráfego incomum numa organização grátis nova",
+  admin: "Definido por um administrador",
 } as const;
 
 // Reasons a person did not choose: clearing a review clears these and leaves an admin own warning in place.

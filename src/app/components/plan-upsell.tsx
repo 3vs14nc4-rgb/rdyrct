@@ -22,7 +22,7 @@ export function useOwnerLabel(orgId: string): string {
   const members = useMembers(orgId);
   const owner = members.data?.find((m) => m.role === "owner");
   const name = owner?.name || owner?.email;
-  return name ? `${name}, the owner,` : "the owner";
+  return name ? `${name}, o dono,` : "o dono";
 }
 
 export function FeatureLocked({
@@ -57,7 +57,7 @@ export function FeatureLocked({
           href="/billing"
           className={buttonClass({ variant: "primary", className: "shrink-0 max-sm:w-full" })}
         >
-          See plans
+          Ver planos
         </HrefLink>
       )}
     </div>

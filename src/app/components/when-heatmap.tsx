@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { HOURS, WEEKDAYS, heatmapGrid } from "../lib/click-buckets";
+import { HOURS, heatmapGrid } from "../lib/click-buckets";
 import { formatNumber, formatNumberShort } from "../lib/numbers";
 import { Tooltip, TooltipGroup } from "../ui/tooltip";
 import { shade } from "./country-map";
@@ -8,10 +8,11 @@ import type { HeatmapRow } from "@/shared/types";
 
 // Hours per label and per total, so 24 columns stay readable at 390px.
 const BLOCK = 3;
+const WEEKDAYS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
 const BLOCKS = HOURS.filter((h) => h % BLOCK === 0);
 
 const hh = (hour: number) => `${String(hour % 24).padStart(2, "0")}:00`;
-const clicksWord = (n: number) => `${formatNumber(n)} ${n === 1 ? "click" : "clicks"}`;
+const clicksWord = (n: number) => `${formatNumber(n)} ${n === 1 ? "clique" : "cliques"}`;
 
 const ARROWS = {
   ArrowUp: [-1, 0],
@@ -40,7 +41,7 @@ function HeatCell({
   tabStop: boolean;
   onFocus: (at: CellAt) => void;
 }) {
-  const label = `${day}, ${hh(position.hour)} to ${hh(position.hour + 1)}`;
+  const label = `${day}, ${hh(position.hour)} às ${hh(position.hour + 1)}`;
   return (
     <Tooltip
       grouped
@@ -89,25 +90,25 @@ export function WhenHeatmap({ data }: { data: HeatmapRow[] }) {
       <div
         ref={root}
         role="grid"
-        aria-label="Clicks by day of the week and hour of the day, in UTC"
+        aria-label="Cliques por dia da semana e hora do dia, em UTC"
         onKeyDown={move}
         className="grid grid-cols-[auto_repeat(24,minmax(0,1fr))_auto] gap-0.5"
       >
         <div role="row" className="contents">
           {/* sr-only would take this out of the grid and shift every column. */}
-          <span role="columnheader" aria-label="Day" />
+          <span role="columnheader" aria-label="Dia" />
           {BLOCKS.map((h) => (
             <span
               key={h}
               role="columnheader"
-              aria-label={`${hh(h)} to ${hh(h + BLOCK)}`}
+              aria-label={`${hh(h)} às ${hh(h + BLOCK)}`}
               className="tnum col-span-3 h-4 text-xs leading-4 whitespace-nowrap text-muted"
             >
               {h}
             </span>
           ))}
           <span role="columnheader" className="pl-2 text-right text-xs leading-4 text-muted">
-            All
+            Todos
           </span>
         </div>
         {WEEKDAYS.map((day, d) => (
@@ -128,7 +129,7 @@ export function WhenHeatmap({ data }: { data: HeatmapRow[] }) {
             ))}
             <span
               role="gridcell"
-              aria-label={`${day} total, ${clicksWord(grid.dayTotals[d] ?? 0)}`}
+              aria-label={`${day} no total, ${clicksWord(grid.dayTotals[d] ?? 0)}`}
               className="tnum pl-2 text-right text-xs leading-4 text-muted sm:leading-5"
             >
               {formatNumber(grid.dayTotals[d] ?? 0)}
@@ -137,13 +138,13 @@ export function WhenHeatmap({ data }: { data: HeatmapRow[] }) {
         ))}
         <div role="row" className="contents">
           <span role="rowheader" className="mt-1 pr-2 text-xs leading-4 text-muted">
-            All
+            Todos
           </span>
           {BLOCKS.map((h) => (
             <span
               key={h}
               role="gridcell"
-              aria-label={`${hh(h)} to ${hh(h + BLOCK)} total, ${clicksWord(blockTotal(h))}`}
+              aria-label={`${hh(h)} às ${hh(h + BLOCK)} no total, ${clicksWord(blockTotal(h))}`}
               className="tnum col-span-3 mt-1 text-xs leading-4 text-muted"
             >
               {formatNumberShort(blockTotal(h))}

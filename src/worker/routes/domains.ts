@@ -52,7 +52,7 @@ async function cfRequest<T = Record<string, JsonValue>>(
   if (!res.ok) {
     const text = await res.text().catch(() => "");
     Sentry.captureMessage("cf_api_error", { level: "error", extra: { status: res.status, text } });
-    let message = `Cloudflare API error ${res.status}`;
+    let message = `Erro da API da Cloudflare ${res.status}`;
     try {
       // SAFETY: this is Cloudflare's error envelope, and the catch below is
       // what handles a response that is not it.
@@ -77,7 +77,7 @@ function useFakeCf(env: Env): boolean {
 function assertCfConfigured(env: Env): void {
   if (!env.CF_API_TOKEN || !env.CF_ZONE_ID)
     throw new HTTPException(500, {
-      message: "Custom domains are not configured on this deployment",
+      message: "Domínios próprios não estão configurados nesta implantação",
     });
 }
 
@@ -211,10 +211,10 @@ export async function probeDomain(env: Env, domainId: string): Promise<DomainPro
   if (Date.now() > checkDeadline(row)) {
     const reason =
       row.validation === "txt"
-        ? "We never saw the TXT records. Check them at your DNS provider, then try again."
+        ? "Nunca vimos os registros TXT. Confira no seu provedor de DNS e tente de novo."
         : row.status === "checking_dns"
-          ? "We never saw the CNAME record resolve. Check it at your DNS provider, then try again."
-          : "The TLS certificate was never issued. Try again.";
+          ? "Nunca vimos o registro CNAME resolver. Confira no seu provedor de DNS e tente de novo."
+          : "O certificado TLS nunca foi emitido. Tente de novo.";
     await db
       .update(schema.domains)
       .set({ status: "error", statusReason: reason })
@@ -264,6 +264,7 @@ function toDTO(row: typeof schema.domains.$inferSelect): DomainDTO {
     createdAt: row.createdAt,
     checkUntil: row.status === "active" || row.status === "error" ? null : checkDeadline(row),
     lockedAt: row.lockedAt,
+    categoryId: row.categoryId,
   };
 }
 
@@ -272,7 +273,7 @@ async function getDomain(c: { var: { db: DB } }, orgId: string, id: string) {
     .select()
     .from(schema.domains)
     .where(and(eq(schema.domains.id, id), eq(schema.domains.orgId, orgId)));
-  if (!rows[0]) throw new HTTPException(404, { message: "Domain not found" });
+  if (!rows[0]) throw new HTTPException(404, { message: "Domínio não encontrado" });
   return rows[0];
 }
 
@@ -290,7 +291,7 @@ domainRoutes.get("/", async (c) => {
 async function assertDomainQuota(db: DB, orgId: string, limits: PlanLimits): Promise<void> {
   if (limits.domains === 0)
     throw new HTTPException(402, {
-      message: "Custom domains are a paid feature: upgrade to connect one",
+      message: "Domínios próprios são um recurso pago: suba de plano para conectar um",
     });
   const existing = await db
     .select({ n: sql<number>`count(*)` })
@@ -298,7 +299,7 @@ async function assertDomainQuota(db: DB, orgId: string, limits: PlanLimits): Pro
     .where(eq(schema.domains.orgId, orgId));
   if ((existing[0]?.n ?? 0) >= limits.domains)
     throw new HTTPException(402, {
-      message: `Your plan allows ${limits.domains} custom domains`,
+      message: `Seu plano permite ${limits.domains} domínios próprios`,
     });
 }
 
@@ -310,15 +311,15 @@ async function resolveNewHostname(
   const hostname = body.hostname?.trim().toLowerCase() ?? "";
   if (!HOSTNAME_RE.test(hostname))
     throw new HTTPException(400, {
-      message: "Enter a bare hostname like links.example.com",
+      message: "Digite só o hostname, como links.exemplo.com",
     });
   if (ownHosts.includes(hostname))
-    throw new HTTPException(400, { message: "That is this app's own domain" });
+    throw new HTTPException(400, { message: "Esse é o domínio do próprio app" });
   const taken = await db
     .select({ id: schema.domains.id })
     .from(schema.domains)
     .where(eq(schema.domains.hostname, hostname));
-  if (taken.length) throw new HTTPException(409, { message: "Domain already connected" });
+  if (taken.length) throw new HTTPException(409, { message: "Domínio já conectado" });
   return hostname;
 }
 
@@ -332,7 +333,11 @@ domainRoutes.post("/", async (c) => {
   const { limits } = await orgPlan(db, orgId);
   await assertDomainQuota(db, orgId, limits);
 
-  const body = await c.req.json<{ hostname?: string; validation?: string }>();
+  const body = await c.req.json<{
+    hostname?: string;
+    validation?: string;
+    categoryId?: string | null;
+  }>();
   const hostname = await resolveNewHostname(db, body, [c.env.APP_HOST, sharedLinkHost(c.env)]);
   const validation: DomainDTO["validation"] = body.validation === "txt" ? "txt" : "http";
 
@@ -348,6 +353,7 @@ domainRoutes.post("/", async (c) => {
     validation,
     lockedAt: null,
     checkingSince: null,
+    categoryId: body.categoryId ?? null,
     createdAt: Date.now(),
   };
   // Atomic: the domains cap is re-checked at write time inside one D1 statement,
@@ -355,9 +361,9 @@ domainRoutes.post("/", async (c) => {
   const inserted = await insertDomainWithinLimit(c.env, row, limits.domains);
   if (!inserted) {
     if (await orgDeleting(db, orgId))
-      throw new HTTPException(409, { message: "Organization is being deleted" });
+      throw new HTTPException(409, { message: "A organização está sendo apagada" });
     throw new HTTPException(402, {
-      message: "Upgrade your plan to connect more domains",
+      message: "Suba de plano para conectar mais domínios",
       cause: { code: "domain_limit" },
     });
   }
@@ -371,7 +377,7 @@ domainRoutes.post("/", async (c) => {
     Sentry.captureException(err);
     await db.delete(schema.domains).where(eq(schema.domains.id, id));
     throw new HTTPException(502, {
-      message: "Could not start domain setup, please try again",
+      message: "Não foi possível iniciar a configuração do domínio, tente de novo",
     });
   }
   return c.json(toDTO(row), 201);
@@ -394,10 +400,10 @@ domainRoutes.post("/:id/retry", async (c) => {
   log.set({ orgId, domainId: c.req.param("id") });
   const row = await getDomain(c, orgId, c.req.param("id"));
   if (row.status !== "error")
-    throw new HTTPException(409, { message: "This domain is not waiting on a retry" });
+    throw new HTTPException(409, { message: "Este domínio não está esperando uma nova tentativa" });
   if (row.lockedAt)
     throw new HTTPException(409, {
-      message: "This domain is beyond your plan, so it stays as it is",
+      message: "Este domínio está além do seu plano, então fica como está",
     });
   const now = Date.now();
   const [retried] = await c.var.db
@@ -405,7 +411,8 @@ domainRoutes.post("/:id/retry", async (c) => {
     .set({ status: "checking_dns", statusReason: "", checkingSince: now, cfHostnameId: null })
     .where(and(eq(schema.domains.id, row.id), eq(schema.domains.status, "error")))
     .returning();
-  if (!retried) throw new HTTPException(409, { message: "This domain is not waiting on a retry" });
+  if (!retried)
+    throw new HTTPException(409, { message: "Este domínio não está esperando uma nova tentativa" });
   try {
     // A new instance id: the first activation, keyed by the row id, still exists.
     await c.env.DOMAIN_ACTIVATE.create({
@@ -419,7 +426,9 @@ domainRoutes.post("/:id/retry", async (c) => {
       .update(schema.domains)
       .set({ status: "error", statusReason: row.statusReason, cfHostnameId: row.cfHostnameId })
       .where(eq(schema.domains.id, row.id));
-    throw new HTTPException(502, { message: "Could not start the check, please try again" });
+    throw new HTTPException(502, {
+      message: "Não foi possível iniciar a verificação, tente de novo",
+    });
   }
   return c.json(toDTO(retried));
 });
@@ -465,14 +474,14 @@ domainRoutes.patch("/:id", async (c) => {
   const db = c.var.db;
   const [row, body] = await Promise.all([
     getDomain(c, c.req.param("orgId")!, c.req.param("id")),
-    c.req.json<{ rootRedirect?: string }>(),
+    c.req.json<{ rootRedirect?: string; categoryId?: string | null }>(),
   ]);
   let rootRedirect = body.rootRedirect?.trim() ?? "";
   if (rootRedirect) {
     rootRedirect = normalizeUrl(rootRedirect);
     if (!isValidHttpUrl(rootRedirect))
       throw new HTTPException(400, {
-        message: "Root redirect must be a valid http(s) URL",
+        message: "O redirecionamento da raiz precisa ser uma URL http(s) válida",
         cause: { code: "bad_destination" },
       });
     // It answers the bare host and every slug the host does not know (index.ts), so it
@@ -481,13 +490,21 @@ domainRoutes.patch("/:id", async (c) => {
     // Not this host itself: the root redirect answers every miss, so it would loop.
     if (new URL(rootRedirect).hostname.toLowerCase() === row.hostname.toLowerCase())
       throw new HTTPException(422, {
-        message: "The root redirect cannot point at this domain itself.",
+        message: "O redirecionamento da raiz não pode apontar para este próprio domínio.",
         cause: { code: "own_domain" },
       });
   }
-  await db.update(schema.domains).set({ rootRedirect }).where(eq(schema.domains.id, row.id));
+  const patch: Partial<typeof schema.domains.$inferInsert> = { rootRedirect };
+  if (body.categoryId !== undefined) patch.categoryId = body.categoryId;
+  await db.update(schema.domains).set(patch).where(eq(schema.domains.id, row.id));
   await enqueueStorage(c.env, [row.status === "active" ? syncDomainMsg(row.hostname) : null]);
-  return c.json(toDTO({ ...row, rootRedirect }));
+  return c.json(
+    toDTO({
+      ...row,
+      rootRedirect,
+      categoryId: body.categoryId !== undefined ? body.categoryId : row.categoryId,
+    }),
+  );
 });
 
 domainRoutes.delete("/:id", async (c) => {
@@ -502,7 +519,7 @@ domainRoutes.delete("/:id", async (c) => {
     .where(and(eq(schema.linkAddresses.domainId, row.id), isNull(schema.linkAddresses.retiredAt)));
   if ((inUse[0]?.n ?? 0) > 0)
     throw new HTTPException(409, {
-      message: "Links still use this domain, move or delete them first",
+      message: "Links ainda usam este domínio; mova ou apague eles primeiro",
     });
   // Remove the CF hostname whether or not its id was recorded (a mid-activation add may
   // have created it first), and tolerate it being gone.

@@ -12,7 +12,16 @@ import {
 import { useForm, type SubmitErrorHandler } from "react-hook-form";
 import { valibotResolver } from "@hookform/resolvers/valibot";
 import { Link as RouterLink } from "@tanstack/react-router";
-import { IconChevronLeft, IconWorld } from "@tabler/icons-react";
+import {
+  IconAB,
+  IconChevronDown,
+  IconChevronLeft,
+  IconDevices,
+  IconLock,
+  IconPhoto,
+  IconShare,
+  IconWorld,
+} from "@tabler/icons-react";
 import { Lock, QrCode } from "@/app/ui/icons";
 import { shortUrl } from "../lib/api";
 import { useLinkHost } from "../lib/hooks";
@@ -31,10 +40,14 @@ import { Button } from "../ui/button";
 import { buttonClass } from "../ui/button-class";
 import { cn } from "../ui/cn";
 import { Dialog, DialogClose, DialogTitle } from "../ui/dialog";
-import { Field, FieldReason, Input, InvalidMark } from "../ui/field";
+import { Field, FieldReason, Input, InvalidMark, Textarea } from "../ui/field";
 import { MenuSelect } from "../ui/menu";
+import { Helptip } from "../ui/misc";
 import { BusyContent } from "../ui/spinner";
 import { useToast } from "../ui/toast";
+import { LinkTemplates } from "./link-templates";
+import { CategorySelect } from "./categories";
+import { useCurrentOrg } from "../lib/current-org";
 import { QRPreview } from "./qr";
 import { SiteLetter } from "./link-marks";
 import { QrContrastNote, QrEditorRows } from "./qr-pickers";
@@ -62,6 +75,18 @@ const defaultForm: LinkInput = {
   qrBg: "",
   qrLogo: "",
   qrLogoSize: null,
+  // password fica fora: undefined = não mexe na senha atual.
+  expiresAt: null,
+  clickLimit: null,
+  ogTitle: "",
+  ogDescription: "",
+  ogImage: "",
+  androidUrl: "",
+  iosUrl: "",
+  countryRules: "",
+  abUrl: "",
+  abSplit: 50,
+  categoryId: null,
 };
 
 type UtmKey = "utmSource" | "utmMedium" | "utmCampaign" | "utmTerm" | "utmContent";
@@ -85,15 +110,15 @@ function hasQrOverrides(data: LinkInput): boolean {
 }
 
 const UTM_MAIN: { key: UtmKey; label: string; placeholder: string }[] = [
-  { key: "utmSource", label: "Source", placeholder: "newsletter" },
-  { key: "utmMedium", label: "Medium", placeholder: "email" },
-  { key: "utmCampaign", label: "Campaign", placeholder: "spring-sale" },
+  { key: "utmSource", label: "Fonte", placeholder: "newsletter" },
+  { key: "utmMedium", label: "Médio", placeholder: "email" },
+  { key: "utmCampaign", label: "Campanha", placeholder: "spring-sale" },
 ];
 const QR_PREVIEW_SIZE = 160;
 
 const UTM_MORE: { key: UtmKey; label: string; placeholder: string }[] = [
-  { key: "utmTerm", label: "Term", placeholder: "running-shoes" },
-  { key: "utmContent", label: "Content", placeholder: "ad-variant-a" },
+  { key: "utmTerm", label: "Termo", placeholder: "running-shoes" },
+  { key: "utmContent", label: "Conteúdo", placeholder: "ad-variant-a" },
 ];
 
 const UTM_PARAMS: { param: string; key: UtmKey }[] = [
@@ -218,7 +243,7 @@ function UtmInput({
 function UtmFields({ form, setForm }: { form: LinkInput; setForm: SetForm }) {
   return (
     <fieldset className="flex min-w-0 flex-col gap-2">
-      <legend className="mb-2 text-sm font-semibold">UTM tags</legend>
+      <legend className="mb-2 text-sm font-semibold">Tags UTM</legend>
       <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
         {UTM_MAIN.map((f) => (
           <UtmInput key={f.key} field={f} form={form} setForm={setForm} />
@@ -233,6 +258,331 @@ function UtmFields({ form, setForm }: { form: LinkInput; setForm: SetForm }) {
   );
 }
 
+type SectionIcon = typeof IconLock;
+
+/** Seção recolhível: abre sozinha quando já tem valor (edição), fecha no toque. */
+function EditorSection({
+  icon: Icon,
+  title,
+  help,
+  active,
+  children,
+}: {
+  icon: SectionIcon;
+  title: string;
+  help: string;
+  active: boolean;
+  children: ReactNode;
+}) {
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const open = toggled ?? active;
+  return (
+    <details
+      open={open}
+      className="group min-w-0"
+      onFocusCapture={(e) => {
+        // Foco num campo trava a seção aberta; foco no título não abre.
+        if (toggled === null && !e.target.closest("summary")) setToggled(true);
+      }}
+    >
+      <summary
+        onClick={(e) => {
+          e.preventDefault();
+          setToggled(!open);
+        }}
+        className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold [&::-webkit-details-marker]:hidden [@media(hover:hover)]:hover:text-accent"
+      >
+        <Icon size={16} aria-hidden className="shrink-0 text-accent" />
+        <span className="truncate">{title}</span>
+        <span onClick={(e) => e.stopPropagation()} className="inline-flex">
+          <Helptip text={help} label={`Ajuda: ${title}`} />
+        </span>
+        {active && (
+          <span className="rounded-full border border-accent/40 px-1.5 py-px text-2xs font-medium text-accent">
+            ativo
+          </span>
+        )}
+        <IconChevronDown
+          size={15}
+          aria-hidden
+          className="ml-auto shrink-0 text-muted transition-transform duration-150 group-open:rotate-180"
+        />
+      </summary>
+      <div className="flex min-w-0 flex-col gap-2.5 pt-1 pb-1">{children}</div>
+    </details>
+  );
+}
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+/** ms -> valor de input datetime-local no fuso de quem edita. */
+function toLocalInput(ms: number | null | undefined): string {
+  if (ms == null) return "";
+  const d = new Date(ms);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+function fromLocalInput(value: string): number | null {
+  if (!value) return null;
+  const ms = new Date(value).getTime();
+  return Number.isNaN(ms) ? null : ms;
+}
+
+function AccessSection({
+  form,
+  setForm,
+  hasPassword,
+}: {
+  form: LinkInput;
+  setForm: SetForm;
+  hasPassword: boolean;
+}) {
+  const removing = hasPassword && form.password === "";
+  return (
+    <EditorSection
+      icon={IconLock}
+      title="Acesso e validade"
+      help="Senha pede a senha antes de abrir o destino. Validade e limite de cliques tiram o link do ar quando vencem. Deixe vazio para não usar. Na edição, deixar a senha vazia mantém a atual."
+      active={hasPassword || !!form.password || form.expiresAt != null || form.clickLimit != null}
+    >
+      <Field
+        label="Senha do link"
+        aside={
+          hasPassword ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                setForm({ ...form, password: removing ? undefined : "" });
+              }}
+              className="cursor-pointer text-xs text-accent hover:underline"
+            >
+              {removing ? "Manter senha atual" : "Remover senha"}
+            </button>
+          ) : undefined
+        }
+      >
+        <Input
+          type="password"
+          value={form.password ?? ""}
+          onChange={(e) => setForm({ ...form, password: e.target.value })}
+          placeholder={
+            removing
+              ? "Senha removida ao salvar"
+              : hasPassword
+                ? "•••••• (já tem senha)"
+                : "Sem senha (opcional, 4+ caracteres)"
+          }
+          autoComplete="off"
+          className="h-10"
+        />
+      </Field>
+      <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+        <Field label="Validade">
+          <Input
+            type="datetime-local"
+            value={toLocalInput(form.expiresAt)}
+            onChange={(e) => setForm({ ...form, expiresAt: fromLocalInput(e.target.value) })}
+            className="h-10"
+          />
+        </Field>
+        <Field label="Limite de cliques">
+          <Input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            step={1}
+            value={form.clickLimit ?? ""}
+            onChange={(e) => {
+              const n = Number.parseInt(e.target.value, 10);
+              setForm({ ...form, clickLimit: Number.isNaN(n) || n < 1 ? null : n });
+            }}
+            placeholder="Sem limite"
+            className="h-10"
+          />
+        </Field>
+      </div>
+    </EditorSection>
+  );
+}
+
+function OgPreviewCard({ form, host }: { form: LinkInput; host: string }) {
+  const image = form.ogImage?.trim() ?? "";
+  const showImage = /^https?:\/\//i.test(image);
+  const [brokenSrc, setBrokenSrc] = useState("");
+  const title = form.ogTitle?.trim() || form.title?.trim() || "Título da prévia";
+  const description =
+    form.ogDescription?.trim() || "A descrição que aparece quando o link é compartilhado.";
+  return (
+    <div
+      aria-label="Prévia do cartão social"
+      className="min-w-0 overflow-hidden rounded-xl bg-surface-2 smooth-shadow-ring-xs"
+    >
+      {showImage && brokenSrc !== image ? (
+        <img
+          src={image}
+          alt=""
+          onError={() => setBrokenSrc(image)}
+          className="aspect-[1.91/1] w-full object-cover"
+        />
+      ) : (
+        <div className="grid aspect-[1.91/1] w-full place-items-center text-placeholder">
+          <span className="flex flex-col items-center gap-1 text-xs">
+            <IconPhoto size={22} aria-hidden />
+            Sem imagem
+          </span>
+        </div>
+      )}
+      <div className="flex min-w-0 flex-col gap-0.5 px-3 py-2.5">
+        <span className="truncate text-sm font-semibold">{title}</span>
+        <span className="line-clamp-2 text-xs text-pretty text-muted">{description}</span>
+        <span className="truncate font-mono text-2xs text-muted">{host}</span>
+      </div>
+    </div>
+  );
+}
+
+function OgSection({ form, setForm, host }: { form: LinkInput; setForm: SetForm; host: string }) {
+  return (
+    <EditorSection
+      icon={IconShare}
+      title="Prévia no WhatsApp/Instagram"
+      help="É o cartão que aparece ao colar o link curto no WhatsApp, Instagram e outras redes. Sem preencher, vale o título do link. A imagem precisa ser uma URL pública https."
+      active={!!(form.ogTitle?.trim() || form.ogDescription?.trim() || form.ogImage?.trim())}
+    >
+      <Field label="Título da prévia">
+        <Input
+          value={form.ogTitle ?? ""}
+          onChange={(e) => setForm({ ...form, ogTitle: e.target.value })}
+          placeholder={form.title?.trim() || "Ex.: Orçamento de impressão 3D"}
+          className="h-10"
+        />
+      </Field>
+      <Field label="Descrição da prévia">
+        <Textarea
+          value={form.ogDescription ?? ""}
+          onChange={(e) => setForm({ ...form, ogDescription: e.target.value })}
+          placeholder="Ex.: Peça seu orçamento pelo WhatsApp, resposta rápida."
+          rows={2}
+          autoComplete="off"
+        />
+      </Field>
+      <Field label="Imagem da prévia (URL)">
+        <Input
+          value={form.ogImage ?? ""}
+          onChange={(e) => setForm({ ...form, ogImage: e.target.value })}
+          placeholder="https://exemplo.com/capa.jpg"
+          inputMode="url"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          className="h-10 font-mono text-xs"
+        />
+      </Field>
+      <OgPreviewCard form={form} host={host} />
+    </EditorSection>
+  );
+}
+
+function RoutingSection({ form, setForm }: { form: LinkInput; setForm: SetForm }) {
+  const urlField = (label: string, key: "androidUrl" | "iosUrl", placeholder: string) => (
+    <Field label={label}>
+      <Input
+        value={form[key] ?? ""}
+        onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+        placeholder={placeholder}
+        inputMode="url"
+        autoComplete="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        className="h-10 font-mono text-xs"
+      />
+    </Field>
+  );
+  return (
+    <EditorSection
+      icon={IconDevices}
+      title="Destino por aparelho e país"
+      help="Quem abre no Android ou iPhone vai para o destino daquele aparelho; os demais vão para o destino principal. Por país: uma regra por linha, código do país = destino. País sem regra usa o destino principal."
+      active={!!(form.androidUrl?.trim() || form.iosUrl?.trim() || form.countryRules?.trim())}
+    >
+      <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+        {urlField("Android", "androidUrl", "https://play.google.com/...")}
+        {urlField("iPhone (iOS)", "iosUrl", "https://apps.apple.com/...")}
+      </div>
+      <Field label="Por país (uma regra por linha)">
+        <Textarea
+          value={form.countryRules ?? ""}
+          onChange={(e) => setForm({ ...form, countryRules: e.target.value })}
+          placeholder={"BR=https://exemplo.com.br\nUS=https://example.com"}
+          rows={3}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          className="font-mono text-xs"
+        />
+      </Field>
+    </EditorSection>
+  );
+}
+
+function AbSection({ form, setForm }: { form: LinkInput; setForm: SetForm }) {
+  const split = Math.min(95, Math.max(5, form.abSplit ?? 50));
+  return (
+    <EditorSection
+      icon={IconAB}
+      title="Teste A/B"
+      help="Parte dos cliques vai para o destino B e o resto para o destino principal (A). Compare os cliques de cada variante nas estatísticas. Sem destino B, o teste fica desligado."
+      active={!!form.abUrl?.trim()}
+    >
+      <Field label="Destino B">
+        <Input
+          value={form.abUrl ?? ""}
+          onChange={(e) => setForm({ ...form, abUrl: e.target.value })}
+          placeholder="https://exemplo.com/pagina-b"
+          inputMode="url"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          className="h-10 font-mono text-xs"
+        />
+      </Field>
+      <Field label={`Divisão: A ${split}% · B ${100 - split}%`}>
+        <span className="flex min-w-0 items-center gap-2.5">
+          <input
+            type="range"
+            min={5}
+            max={95}
+            step={1}
+            value={split}
+            aria-label="Porcentagem dos cliques para o destino A"
+            onChange={(e) => setForm({ ...form, abSplit: Number(e.target.value) })}
+            className="h-10 min-w-0 flex-1 accent-[var(--accent)]"
+          />
+          <span className="flex shrink-0 items-center gap-1">
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={5}
+              max={95}
+              step={1}
+              value={split}
+              aria-label="Porcentagem para o destino A"
+              onChange={(e) => {
+                const n = Number.parseInt(e.target.value, 10);
+                if (!Number.isNaN(n)) setForm({ ...form, abSplit: Math.min(95, Math.max(5, n)) });
+              }}
+              className="h-10 w-[68px] text-center tabular-nums"
+            />
+            <span className="text-xs text-muted">% A</span>
+          </span>
+        </span>
+      </Field>
+    </EditorSection>
+  );
+}
+
 /**
  * A link that already has styling, on an org that downgraded, is keeping it: "add your
  * logo on a paid plan" beside a visible logo reads as a bug.
@@ -244,12 +594,12 @@ function QrCustomizationUpsell({ locked }: { locked: boolean }) {
         <Lock size={13} className="mt-px shrink-0" aria-hidden />
         <span>
           {locked
-            ? "This QR keeps the look it already has, and still downloads that way. Changing it needs a paid plan."
-            : "Add your logo, colors, and dot shapes to this QR on a paid plan."}
+            ? "Este QR mantém o visual que já tem, e continua baixando assim. Mudar exige um plano pago."
+            : "Adicione seu logo, cores e formatos de ponto a este QR em um plano pago."}
         </span>
       </p>
       <RouterLink to="/billing" className={buttonClass({ variant: "outline", size: "sm" })}>
-        See plans
+        Ver planos
       </RouterLink>
     </div>
   );
@@ -281,34 +631,34 @@ function ShortLinkField({
   if (slugLocked) {
     hints.push(
       hasDomains ? (
-        "Use a custom domain for custom slugs."
+        "Use um domínio personalizado para finais personalizados."
       ) : domainsAllowed ? (
         <>
           <RouterLink to="/domains" className="text-accent hover:underline">
-            Connect a domain
+            Conectar um domínio
           </RouterLink>{" "}
-          for custom slugs.
+          para finais personalizados.
         </>
       ) : (
         <>
           <RouterLink to="/billing" className="text-accent hover:underline">
-            Upgrade
+            Fazer upgrade
           </RouterLink>{" "}
-          for custom slugs.
+          para finais personalizados.
         </>
       ),
     );
   } else if (!editing) {
-    hints.push("Leave the slug empty for a random one.");
+    hints.push("Deixe o final vazio para um aleatório.");
   }
   if (editing && hasDomains) {
-    hints.push("A link's domain can't change: create a new link on the other domain instead.");
+    hints.push("O domínio de um link não pode mudar: crie um link novo no outro domínio.");
   }
 
   return (
     <div className="min-w-0">
       <span className="mb-1.5 flex min-h-4 items-center gap-1.5 text-xs text-muted">
-        Short link
+        Link curto
         {error && <FieldReason id={reasonId} reason={error.reason} detail={error.detail} />}
       </span>
       <div
@@ -322,7 +672,7 @@ function ShortLinkField({
           // given, so the box sets the width.
           <span className="flex w-[42%] max-w-[210px] min-w-0 shrink-0">
             <MenuSelect
-              label="Domain"
+              label="Domínio"
               value={form.domainId ?? ""}
               onChange={(v) => setForm({ ...form, domainId: v || null, slug: "" })}
               disabled={editing}
@@ -347,12 +697,12 @@ function ShortLinkField({
         <span className="relative flex min-w-0 flex-1">
           <Input
             ref={slugRef}
-            aria-label="Slug"
+            aria-label="Final do link"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? reasonId : undefined}
             value={form.slug ?? ""}
             onChange={(e) => setForm({ ...form, slug: e.target.value })}
-            placeholder={slugLocked ? "random" : "launch-2026"}
+            placeholder={slugLocked ? "aleatorio" : "lancamento-2026"}
             disabled={slugLocked}
             autoComplete="off"
             autoCapitalize="none"
@@ -389,6 +739,9 @@ function LinkFormFields({
   form,
   setForm,
   editing,
+  hasPassword,
+  previewHost,
+  templatesActive,
   activeDomains,
   domainsAllowed,
   destinationRef,
@@ -399,6 +752,9 @@ function LinkFormFields({
   form: LinkInput;
   setForm: SetForm;
   editing: boolean;
+  hasPassword: boolean;
+  previewHost: string;
+  templatesActive: boolean;
   activeDomains: DomainDTO[];
   domainsAllowed: boolean;
   destinationRef: RefObject<HTMLInputElement | null>;
@@ -407,6 +763,7 @@ function LinkFormFields({
   slugError?: LinkFieldError;
 }) {
   const toast = useToast();
+  const { org } = useCurrentOrg();
   const host = destinationHost(form.destination);
 
   const onDestinationChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -424,13 +781,15 @@ function LinkFormFields({
     if (Object.keys(utm).length === 0) return;
     e.preventDefault();
     setForm({ ...form, destination: stripUtmFromDestination(merged), ...utm });
-    toast("UTM parameters found");
+    toast("Parâmetros UTM encontrados");
   };
 
   return (
     <div className="flex min-w-0 flex-col gap-[18px]">
+      {!editing && <LinkTemplates form={form} setForm={setForm} active={templatesActive} />}
+
       <Field
-        label="Destination"
+        label="Destino"
         error={destinationError?.reason}
         errorDetail={destinationError?.detail}
       >
@@ -457,7 +816,7 @@ function LinkFormFields({
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
-            placeholder="https://example.com/launch"
+            placeholder="https://example.com/lancamento"
             autoFocus={!editing}
             className="h-11 rounded-[10px] pl-10 font-mono text-[13.5px]"
           />
@@ -474,16 +833,34 @@ function LinkFormFields({
         error={slugError}
       />
 
-      <Field label="Title" optional>
+      <Field label="Título" optional>
         <Input
           value={form.title ?? ""}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
-          placeholder="Spring launch"
+          placeholder="Lançamento de primavera"
           className="h-10"
         />
       </Field>
 
+      {org && (
+        <Field label="Categoria" optional>
+          <CategorySelect
+            orgId={org.id}
+            module="links"
+            value={form.categoryId ?? null}
+            onChange={(categoryId) => setForm({ ...form, categoryId })}
+          />
+        </Field>
+      )}
+
       <UtmFields form={form} setForm={setForm} />
+
+      <div className="flex min-w-0 flex-col">
+        <AccessSection form={form} setForm={setForm} hasPassword={hasPassword} />
+        <OgSection form={form} setForm={setForm} host={previewHost} />
+        <RoutingSection form={form} setForm={setForm} />
+        <AbSection form={form} setForm={setForm} />
+      </div>
     </div>
   );
 }
@@ -544,14 +921,14 @@ function LinkSummary({
   return (
     <dl className="flex min-w-0 flex-col gap-3">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <dt className="text-xs text-muted">Short link</dt>
+        <dt className="text-xs text-muted">Link curto</dt>
         {/* A fixed min-h, so a long value does not grow the dialog a line per keystroke. */}
         <dd className="line-clamp-2 min-h-[2lh] font-mono text-[13px] font-bold [overflow-wrap:anywhere]">
-          {host}/{slug || <span className="font-sans font-normal text-muted">(random)</span>}
+          {host}/{slug || <span className="font-sans font-normal text-muted">(aleatório)</span>}
         </dd>
       </div>
       <div className="flex min-w-0 flex-col gap-0.5">
-        <dt className="text-xs text-muted">Opens</dt>
+        <dt className="text-xs text-muted">Abre</dt>
         <dd className="flex min-h-[4lh] flex-col font-mono text-[11.5px] leading-relaxed text-muted [overflow-wrap:anywhere]">
           {opened ? (
             <>
@@ -559,7 +936,7 @@ function LinkSummary({
               {opened.tags && <span className="line-clamp-2 text-text">{opened.tags}</span>}
             </>
           ) : (
-            "Nothing yet"
+            "Nada ainda"
           )}
         </dd>
       </div>
@@ -620,7 +997,8 @@ export function LinkEditor({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  editingLink: LinkInput | null;
+  /** LinkDTO na edição: hasPassword diz se já existe senha (o valor nunca volta). */
+  editingLink: (LinkInput & { hasPassword?: boolean }) | null;
   busy: boolean;
   onSave: (data: LinkInput) => void;
   onDelete?: () => void;
@@ -671,7 +1049,12 @@ export function LinkEditor({
   // this and wipe whatever the person had already typed.
   useEffect(() => {
     if (open) {
-      reset(editingLink ?? { ...defaultForm, domainId: newDomainId });
+      // password undefined na edição: salvar sem tocar mantém a senha atual.
+      reset(
+        editingLink
+          ? { ...defaultForm, ...editingLink, password: undefined }
+          : { ...defaultForm, domainId: newDomainId },
+      );
       // react-doctor-disable-next-line react-doctor/no-adjust-state-on-prop-change -- the dialog stays mounted to animate, so opening it is the reset.
       setView("form");
       // react-doctor-disable-next-line react-doctor/no-adjust-state-on-prop-change -- the dialog stays mounted to animate, so opening it is the reset.
@@ -742,26 +1125,46 @@ export function LinkEditor({
 
   // Sends what it loaded: clearing QR fields on a plan without qrCustom silently
   // destroyed a link's logo and colours (#162).
+  const toast = useToast();
   const save = (data: LinkInput) => {
     if (!isWebAddress(data.destination.trim())) {
       markField({
         field: "destination",
-        reason: "Not a web address",
-        detail: "Enter a full address, like https://example.com/menu",
+        reason: "Não é um endereço web",
+        detail: "Digite um endereço completo, como https://example.com/menu",
       });
       return;
     }
-    onSave(data);
+    if (form.password && form.password.length < 4) {
+      toast("Senha do link precisa de 4+ caracteres", "error");
+      return;
+    }
+    // O schema do formulário ainda não conhece os campos novos e os descartaria:
+    // eles vão do estado atual do form, não do resultado validado.
+    onSave({
+      ...data,
+      password: form.password,
+      expiresAt: form.expiresAt ?? null,
+      clickLimit: form.clickLimit ?? null,
+      ogTitle: form.ogTitle ?? "",
+      ogDescription: form.ogDescription ?? "",
+      ogImage: form.ogImage ?? "",
+      androidUrl: form.androidUrl ?? "",
+      iosUrl: form.iosUrl ?? "",
+      countryRules: form.countryRules ?? "",
+      abUrl: form.abUrl ?? "",
+      abSplit: Math.min(95, Math.max(5, form.abSplit ?? 50)),
+    });
   };
 
   const onInvalid: SubmitErrorHandler<LinkInput> = (errors) => {
     if (!errors.destination) return shake.start();
     markField({
       field: "destination",
-      reason: form.destination.trim() ? "Not a web address" : "Required",
+      reason: form.destination.trim() ? "Não é um endereço web" : "Obrigatório",
       detail: form.destination.trim()
-        ? "Enter a full address, like https://example.com/menu"
-        : "Enter the address this link opens",
+        ? "Digite um endereço completo, como https://example.com/menu"
+        : "Digite o endereço que este link abre",
     });
   };
   const destinationError =
@@ -770,8 +1173,8 @@ export function LinkEditor({
       : errors.destination
         ? {
             field: "destination" as const,
-            reason: form.destination.trim() ? "Not a web address" : "Required",
-            detail: errors.destination.message ?? "Enter a valid URL",
+            reason: form.destination.trim() ? "Não é um endereço web" : "Obrigatório",
+            detail: errors.destination.message ?? "Digite uma URL válida",
           }
         : undefined;
   const slugError = fieldError?.field === "slug" ? fieldError : undefined;
@@ -780,7 +1183,7 @@ export function LinkEditor({
   const linkHost = useLinkHost();
 
   const previewUrl = useMemo(
-    () => shortUrl(form.slug?.trim() || "preview", selectedDomain, linkHost),
+    () => shortUrl(form.slug?.trim() || "previa", selectedDomain, linkHost),
     [form.slug, selectedDomain, linkHost],
   );
   const opened = openedUrl(form);
@@ -805,7 +1208,7 @@ export function LinkEditor({
     <>
       {editing && onDelete && (
         <Button variant="danger" onClick={onDelete} className="mr-auto px-2.5">
-          Delete
+          Apagar
         </Button>
       )}
       <Button
@@ -813,7 +1216,7 @@ export function LinkEditor({
         onClick={() => onOpenChange(false)}
         className={cn(editing && onDelete && "px-2.5")}
       >
-        Cancel
+        Cancelar
       </Button>
       <Button
         variant="primary"
@@ -822,7 +1225,7 @@ export function LinkEditor({
         className={cn("whitespace-nowrap", shake.className)}
         onAnimationEnd={shake.end}
       >
-        <BusyContent busy={busy}>{editing ? "Save changes" : "Create link"}</BusyContent>
+        <BusyContent busy={busy}>{editing ? "Salvar alterações" : "Criar link"}</BusyContent>
       </Button>
     </>
   );
@@ -834,17 +1237,17 @@ export function LinkEditor({
         disabled={!hasQrOverrides(form)}
         className="mr-auto cursor-pointer text-xs text-muted underline decoration-from-font underline-offset-2 disabled:cursor-default disabled:no-underline disabled:opacity-50 enabled:[@media(hover:hover)]:hover:text-text"
       >
-        Reset
+        Redefinir
       </button>
       <Button variant="ghost" onClick={cancelQr}>
-        Cancel
+        Cancelar
       </Button>
       <Button variant="primary" onClick={() => showView("form")}>
-        Done
+        Pronto
       </Button>
     </>
   );
-  const title = editing ? "Edit link" : "New link";
+  const title = editing ? "Editar link" : "Novo link";
   const heldHeight: CSSProperties & { "--form-h"?: string } =
     view === "qr" && formHeight ? { "--form-h": `${formHeight}px` } : {};
 
@@ -870,6 +1273,9 @@ export function LinkEditor({
                 form={form}
                 setForm={setForm}
                 editing={editing}
+                hasPassword={!!editingLink?.hasPassword}
+                previewHost={selectedDomain ?? linkHost}
+                templatesActive={open && !editing}
                 activeDomains={activeDomains}
                 domainsAllowed={domainsAllowed}
                 destinationRef={destinationRef}
@@ -891,7 +1297,7 @@ export function LinkEditor({
                 />
                 {qrCustomEnabled ? (
                   <Button ref={customizeRef} size="sm" onClick={openQr}>
-                    <QrCode size={14} aria-hidden /> Customize QR
+                    <QrCode size={14} aria-hidden /> Personalizar QR
                   </Button>
                 ) : (
                   <QrCustomizationUpsell locked={hasQrOverrides(form)} />
@@ -911,24 +1317,22 @@ export function LinkEditor({
                   ref={backRef}
                   type="button"
                   onClick={() => showView("form")}
-                  aria-label="Back to the link"
+                  aria-label="Voltar ao link"
                   className="-ml-2 grid size-8 cursor-pointer place-items-center rounded-md text-muted transition-colors focus-visible:outline-2 focus-visible:outline-accent [@media(hover:hover)]:hover:bg-surface-2 [@media(hover:hover)]:hover:text-text"
                 >
                   <IconChevronLeft size={16} aria-hidden />
                 </button>
-                <h2 className="flex-1 text-base font-semibold">QR code</h2>
+                <h2 className="flex-1 text-base font-semibold">Código QR</h2>
                 <DialogClose className="-mr-1.5 sm:hidden" />
               </div>
               <QrEditorRows
                 look={look}
                 onChange={applyQr}
                 inherited={{ dot: !form.qrStyle, corner: !form.qrCorner }}
-                logoName={
-                  logoName ?? (form.qrLogo ? "This link's logo" : "Your organization's logo")
-                }
+                logoName={logoName ?? (form.qrLogo ? "Logo deste link" : "Logo da sua organização")}
                 logoLockedOn={
                   !form.qrLogo && orgQr.logo
-                    ? "Every QR code carries your organization's logo. Turn it off on Organization."
+                    ? "Todo código QR leva o logo da sua organização. Desligue isso em Organização."
                     : undefined
                 }
               />

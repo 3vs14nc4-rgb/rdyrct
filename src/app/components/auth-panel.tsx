@@ -109,8 +109,8 @@ export function InviteJoinCard({
         ) : (
           "Você foi convidado"
         )}{" "}
-        as {ROLE_WITH_ARTICLE[preview.role].split(" ")[0]}{" "}
-        <b className="font-semibold text-text">{preview.role}</b>. {ROLE_SAYS[preview.role]}
+        como <b className="font-semibold text-text">{ROLE_WITH_ARTICLE[preview.role]}</b>.{" "}
+        {ROLE_SAYS[preview.role]}
       </p>
       {actions}
     </AuthPanel>

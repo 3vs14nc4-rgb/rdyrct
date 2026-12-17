@@ -27,7 +27,7 @@ export function GrantCompDialog({
   const reasonRef = useRef<HTMLInputElement>(null);
   const trimmed = reason.trim();
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()} title={`Comp ${user.name}`}>
+    <Dialog open onOpenChange={(open) => !open && onClose()} title={`Cortesia para ${user.name}`}>
       <form
         className="flex flex-col gap-4"
         noValidate
@@ -42,11 +42,11 @@ export function GrantCompDialog({
         }}
       >
         <p className="text-sm text-pretty text-muted">
-          Gives {user.name} paid access without a subscription. It covers every org they own, it
-          counts in plan totals, and it never counts as revenue. A subscription they buy later sits
-          underneath and comes back if the comp is revoked.
+          Dá a {user.name} acesso pago sem assinatura. Cobre todas as organizações dele, conta nos
+          totais de planos e nunca conta como receita. Uma assinatura que ele comprar depois fica
+          por baixo e volta se a cortesia for revogada.
         </p>
-        <Field label="Plan">
+        <Field label="Plano">
           <Select
             value={plan}
             onChange={(e) => setPlan(oneOf(COMP_PLANS, e.target.value, "hobby"))}
@@ -56,15 +56,15 @@ export function GrantCompDialog({
           </Select>
         </Field>
         <Field
-          label="Reason"
-          hint="Recorded with your name and shown in this list."
-          error={missing ? "Required" : undefined}
+          label="Motivo"
+          hint="Registrado com seu nome e mostrado nesta lista."
+          error={missing ? "Obrigatório" : undefined}
         >
           <Input
             ref={reasonRef}
             value={reason}
             maxLength={500}
-            placeholder="Design partner, launch giveaway, support goodwill…"
+            placeholder="Parceiro de design, sorteio de lançamento, gentileza do suporte…"
             onChange={(e) => {
               setReason(e.target.value);
               if (e.target.value.trim()) setMissing(false);
@@ -73,10 +73,12 @@ export function GrantCompDialog({
         </Field>
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            Cancelar
           </Button>
           <Button type="submit" variant="primary" disabled={pending}>
-            <BusyContent busy={pending}>{user.compPlan ? "Update comp" : "Grant comp"}</BusyContent>
+            <BusyContent busy={pending}>
+              {user.compPlan ? "Atualizar cortesia" : "Conceder cortesia"}
+            </BusyContent>
           </Button>
         </div>
       </form>

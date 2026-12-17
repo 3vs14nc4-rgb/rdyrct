@@ -1,6 +1,15 @@
 /** Import from another service (#383). Rows go to the Worker in chunks, first checked, then stored for a workflow.
  * Closing the page changes nothing: coming back shows how far it got. */
-import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import { IconFileSpreadsheet, IconLink } from "@tabler/icons-react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { Link } from "@tanstack/react-router";
 import { IconUpload } from "@tabler/icons-react";
 import {
@@ -48,16 +57,20 @@ import { DnsRecords, RecordLine } from "../components/dns-records";
 import { LiveStatus } from "../ui/live-status";
 import { copyToClipboard } from "../lib/clipboard";
 
-const TITLE = "Import links";
-const SUB = "Bring links from another shortener. Each one keeps its slug.";
+const TITLE = "Importar links";
+const SUB = "Traga links de outro encurtador. Cada um mantém seu slug.";
 
 const SERVICE_TABS = [
-  { id: "bitly", label: "Bitly" },
-  { id: "shortio", label: "Short.io" },
-  { id: "rebrandly", label: "Rebrandly" },
-  { id: "dub", label: "Dub" },
-  { id: "csv", label: "CSV" },
-] as const satisfies readonly { id: ImportServiceId; label: string }[];
+  { id: "bitly", label: "Bitly", icon: IconLink },
+  { id: "shortio", label: "Short.io", icon: IconLink },
+  { id: "rebrandly", label: "Rebrandly", icon: IconLink },
+  { id: "dub", label: "Dub", icon: IconLink },
+  { id: "csv", label: "CSV", icon: IconFileSpreadsheet },
+] as const satisfies readonly {
+  id: ImportServiceId;
+  label: string;
+  icon: ComponentType<{ size?: number; className?: string }>;
+}[];
 
 const MAX_ROWS = 20_000;
 
@@ -85,8 +98,8 @@ export function LinkImportPage() {
       <>
         <PageHeader title={TITLE} sub={SUB} />
         <LockedPanel
-          title="Importing links is a paid feature"
-          reason="Bring your links from Short.io, Bitly, Rebrandly or Dub with their short URLs unchanged. Each one keeps its own slug on your domain, which needs a paid plan."
+          title="Importar links é um recurso pago"
+          reason="Traga seus links do Short.io, Bitly, Rebrandly ou Dub com as URLs curtas inalteradas. Cada um mantém o próprio slug no seu domínio, o que precisa de um plano pago."
         />
       </>
     );
@@ -95,11 +108,15 @@ export function LinkImportPage() {
       <>
         <PageHeader title={TITLE} sub={SUB} />
         <LockedPanel
-          title={org.locked ? "This organization is read-only" : "Viewers can't import links"}
+          title={
+            org.locked
+              ? "Esta organização é somente leitura"
+              : "Visualizadores não podem importar links"
+          }
           reason={
             org.locked
-              ? "Importing adds links, and a read-only organization takes no new ones. You can still export the links it has from Links."
-              : "Ask an owner or admin of this organization to import, or to make you a member."
+              ? "Importar adiciona links, e uma organização somente leitura não aceita novos. Você ainda pode exportar os links dela em Links."
+              : "Peça a um dono ou administrador desta organização para importar, ou para tornar você membro."
           }
         />
       </>
@@ -155,7 +172,7 @@ function ImportPage({ orgId, role }: { orgId: string; role: OrgRole }) {
 }
 
 const serviceNameOf = (id: string | null) =>
-  IMPORT_SERVICES.find((s) => s.id === id)?.name ?? "your old service";
+  IMPORT_SERVICES.find((s) => s.id === id)?.name ?? "seu serviço antigo";
 
 function readFile(file: FileState | null): ReadResult {
   if (!file?.map) return { rows: [], unreadable: [] };
@@ -251,7 +268,7 @@ function useCheck(orgId: string, rows: ImportRow[]): CheckState {
         if (current)
           setCheck({
             kind: "failed",
-            message: e instanceof ApiError ? e.message : "Could not check the file",
+            message: e instanceof ApiError ? e.message : "Não deu para conferir o arquivo",
           });
       });
     return () => {
@@ -312,7 +329,7 @@ function ImportForm({ orgId, role }: { orgId: string; role: OrgRole }) {
       await upload(orgId, service, send, (done) => setSending({ done, total: send.length }));
       await qc.invalidateQueries({ queryKey: ["link-import", orgId] });
     } catch (e) {
-      toast(e instanceof ApiError ? e.message : "Something went wrong", "error");
+      toast(e instanceof ApiError ? e.message : "Algo deu errado", "error");
       setSending(null);
     }
   };
@@ -323,19 +340,20 @@ function ImportForm({ orgId, role }: { orgId: string; role: OrgRole }) {
 
   if (sending)
     return (
-      <Section title="Sending your links">
-        <Progress done={sending.done} total={sending.total} label="Sent" />
+      <Section title="Enviando seus links">
+        <Progress done={sending.done} total={sending.total} label="Enviados" />
         <p className="max-w-prose text-sm text-pretty text-muted">
-          Keep this page open until they are all sent. The import then carries on without it.
+          Mantenha esta página aberta até todos serem enviados. A importação depois continua sem
+          ela.
         </p>
       </Section>
     );
 
   return (
-    <Section title="From">
+    <Section title="De onde">
       <div className="-mx-1 overflow-x-auto px-1">
         <Segmented
-          label="Where your links are now"
+          label="Onde seus links estão agora"
           items={SERVICE_TABS}
           value={service}
           onChange={(id) => setService(id)}
@@ -351,7 +369,7 @@ function ImportForm({ orgId, role }: { orgId: string; role: OrgRole }) {
         onFile={(f) => void choose(f)}
       />
       {info && (
-        <Disclosure className="-mt-1" summary={`How to export from ${info.name}`}>
+        <Disclosure className="-mt-1" summary={`Como exportar do ${info.name}`}>
           <ol className="flex max-w-prose list-decimal flex-col gap-1 pl-5 text-pretty text-muted">
             {info.steps.map((line) => (
               <li key={line}>{line}</li>
@@ -364,15 +382,15 @@ function ImportForm({ orgId, role }: { orgId: string; role: OrgRole }) {
       {activeDomains.length > 0 && (
         <div className="flex flex-col gap-1.5">
           <span id="into-domain" className="text-xs text-muted">
-            Into domain
+            Para o domínio
           </span>
           <div className="w-full sm:w-72">
             <MenuSelect
-              label="Into domain"
+              label="Para o domínio"
               value={target}
               onChange={(value) => setInto(value)}
               options={[
-                { value: KEEP, label: "Keep each link's domain" },
+                { value: KEEP, label: "Manter o domínio de cada link" },
                 ...activeDomains.map((d) => ({ value: d.hostname, label: d.hostname })),
               ]}
             />
@@ -408,13 +426,13 @@ function ImportForm({ orgId, role }: { orgId: string; role: OrgRole }) {
             onClick={() => void submit()}
           >
             {check.kind === "checked" && fits > 0
-              ? `Import ${n(fits)} ${fits === 1 ? "link" : "links"}`
-              : "Import"}
+              ? `Importar ${n(fits)} ${fits === 1 ? "link" : "links"}`
+              : "Importar"}
           </Button>
         </div>
         {check.kind === "checked" && problems.length > 0 && (
           <Disclosure
-            summary={`Why ${problems.length === 1 ? "one link" : `${n(problems.length)} links`} can't import`}
+            summary={`Por que ${problems.length === 1 ? "um link" : `${n(problems.length)} links`} não pode importar`}
           >
             <Problems rows={problems} />
           </Disclosure>
@@ -500,9 +518,9 @@ function tallyOf(
 }
 
 function openTable(name: string, table: string[][]): FileState | { error: string } {
-  if (!table.length) return { error: "That file has no rows" };
+  if (!table.length) return { error: "Esse arquivo não tem linhas" };
   if (table.length - 1 > MAX_ROWS)
-    return { error: `Over ${MAX_ROWS.toLocaleString("pt-BR")} links` };
+    return { error: `Mais de ${MAX_ROWS.toLocaleString("pt-BR")} links` };
   return { name, table, map: detectColumns(table[0]), hasHeader: true };
 }
 
@@ -512,12 +530,12 @@ function blockedBy(
   check: CheckState,
   fits: number,
 ): FormError {
-  if (!file) return { at: "file", message: "Choose a file first" };
-  if (!read.rows.length) return { at: "file", message: "No links in this file" };
-  if (check.kind === "checking") return { at: "rows", message: "Still checking the file" };
+  if (!file) return { at: "file", message: "Escolha um arquivo primeiro" };
+  if (!read.rows.length) return { at: "file", message: "Nenhum link neste arquivo" };
+  if (check.kind === "checking") return { at: "rows", message: "Ainda conferindo o arquivo" };
   if (check.kind === "failed") return { at: "rows", message: check.message };
   if (check.kind !== "checked" || !fits)
-    return { at: "rows", message: "None of these links can import" };
+    return { at: "rows", message: "Nenhum destes links pode importar" };
   return null;
 }
 
@@ -537,7 +555,7 @@ function FileDomains({
   const shown = open ?? hosts.find((host) => needsRecords(plans.get(host)));
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs text-muted">The domains in this file</p>
+      <p className="text-xs text-muted">Os domínios neste arquivo</p>
       <ul className={LIST_CARD}>
         {hosts.map((host) => (
           <li key={host}>
@@ -599,7 +617,7 @@ function Counts({
   if (check.kind === "checking")
     return (
       <span className="tnum text-sm text-muted">
-        Checking {n(check.done)} of {n(check.total)}. Nothing is written yet.
+        Conferindo {n(check.done)} de {n(check.total)}. Nada é gravado ainda.
       </span>
     );
   if (check.kind === "failed") return <span className="text-sm text-danger">{check.message}</span>;
@@ -607,23 +625,23 @@ function Counts({
     if (unlimited) return <span />;
     return (
       <span className="tnum text-sm text-muted">
-        Your plan has room for {n(room)} more {room === 1 ? "link" : "links"}.
+        Seu plano tem espaço para mais {n(room)} {room === 1 ? "link" : "links"}.
       </span>
     );
   }
   const chips: { key: string; label: ReactNode; value: number; tone?: string }[] = [
-    { key: "now", label: "ready", value: tally.now },
-    { key: "following", label: "follow when live", value: tally.following },
-    { key: "exists", label: "already on EliLink", value: tally.exists },
-    { key: "left", label: "left out", value: tally.leftOut },
-    { key: "refused", label: "can't import", value: tally.refused, tone: "text-danger" },
+    { key: "now", label: "prontos", value: tally.now },
+    { key: "following", label: "seguem quando entrar no ar", value: tally.following },
+    { key: "exists", label: "já no EliLink", value: tally.exists },
+    { key: "left", label: "deixados de fora", value: tally.leftOut },
+    { key: "refused", label: "não podem importar", value: tally.refused, tone: "text-danger" },
     {
       key: "over",
       label: (
         <>
-          over your plan,{" "}
+          acima do seu plano,{" "}
           <Link to="/billing" className="text-accent [@media(hover:hover)]:hover:underline">
-            see plans
+            ver planos
           </Link>
         </>
       ),
@@ -632,7 +650,7 @@ function Counts({
     },
   ];
   return (
-    <ul aria-label="What this import does" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+    <ul aria-label="O que esta importação faz" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
       {chips
         .filter((chip) => chip.value > 0)
         .map((chip) => (
@@ -694,8 +712,8 @@ function DropZone({
           <Check size={20} className="text-accent-2" aria-hidden />
           <span className="font-mono text-sm break-all">{file.name}</span>
           <span className="tnum text-xs text-muted">
-            {found.toLocaleString("pt-BR")} {found === 1 ? "link" : "links"} found. Choose another
-            file to replace it.
+            {found.toLocaleString("pt-BR")} {found === 1 ? "link encontrado" : "links encontrados"}.
+            Escolha outro arquivo para substituir.
           </span>
         </>
       ) : (
@@ -703,12 +721,12 @@ function DropZone({
           <IconUpload size={20} stroke={1.75} className="text-placeholder" aria-hidden />
           <span className="text-sm font-semibold">
             {serviceName === "CSV"
-              ? "Drop your CSV file here"
-              : `Drop your ${serviceName} export here`}
+              ? "Solte seu arquivo CSV aqui"
+              : `Solte sua exportação do ${serviceName} aqui`}
           </span>
           <span className="text-xs text-muted">
-            or <span className="text-text underline underline-offset-2">choose a file</span>. CSV,
-            up to {MAX_ROWS.toLocaleString("pt-BR")} links.
+            ou <span className="text-text underline underline-offset-2">escolha um arquivo</span>.
+            CSV, até {MAX_ROWS.toLocaleString("pt-BR")} links.
           </span>
         </>
       )}
@@ -726,7 +744,7 @@ function PastImports({ orgId, shown }: { orgId: string; shown?: string }) {
   const imports = (history.data?.imports ?? []).filter((item) => item.id !== shown);
   if (!imports.length) return null;
   return (
-    <Section title="Past imports">
+    <Section title="Importações anteriores">
       <ul className="-mt-1 flex flex-col [&>*+*]:shadow-[inset_0_1px_0_var(--border)]">
         {imports.map((item) => {
           const total = item.imported + item.exists;
@@ -739,7 +757,7 @@ function PastImports({ orgId, shown }: { orgId: string; shown?: string }) {
               <span className="truncate font-semibold">{serviceTabName(item.service)}</span>
               <span className="tnum truncate text-muted">
                 {total.toLocaleString("pt-BR")} {total === 1 ? "link" : "links"}
-                {skips ? `, ${skips.toLocaleString("pt-BR")} skipped` : ""}
+                {skips ? `, ${skips.toLocaleString("pt-BR")} pulados` : ""}
               </span>
               <span className="tnum text-muted max-sm:hidden">{tableDate(item.finishedAt)}</span>
               <span
@@ -749,7 +767,7 @@ function PastImports({ orgId, shown }: { orgId: string; shown?: string }) {
                 )}
               >
                 <span aria-hidden className="size-1.5 rounded-full bg-current" />
-                {skips ? "Done with skips" : "Done"}
+                {skips ? "Concluído com pulos" : "Concluído"}
               </span>
             </li>
           );
@@ -778,7 +796,7 @@ function ColumnPicker({
   });
   const width = Math.max(...file.table.slice(0, 5).map((row) => row.length));
   const names = Array.from({ length: width }, (_, index) =>
-    file.hasHeader && file.table[0][index] ? file.table[0][index] : `Column ${index + 1}`,
+    file.hasHeader && file.table[0][index] ? file.table[0][index] : `Coluna ${index + 1}`,
   );
   const pick = (key: "shortUrl" | "destination" | "title") => (
     <Select
@@ -787,7 +805,7 @@ function ColumnPicker({
         setDraft({ ...draft, [key]: event.target.value === "" ? null : Number(event.target.value) })
       }
     >
-      <option value="">{key === "title" ? "None" : "Choose a column"}</option>
+      <option value="">{key === "title" ? "Nenhuma" : "Escolha uma coluna"}</option>
       {names.map((name, index) => (
         <option key={`${name}-${index}`} value={index}>
           {name}
@@ -797,18 +815,18 @@ function ColumnPicker({
   );
   return (
     <div className="flex flex-col gap-4 rounded-xl bg-surface p-4 smooth-shadow-ring-xs">
-      <p className="text-sm font-medium">We could not tell which column is which. Pick them:</p>
+      <p className="text-sm font-medium">Não deu para saber qual coluna é qual. Escolha:</p>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="flex flex-col gap-1.5 text-xs font-medium text-muted">
-          Short URL
+          URL curta
           {pick("shortUrl")}
         </label>
         <label className="flex flex-col gap-1.5 text-xs font-medium text-muted">
-          Where it goes
+          Para onde vai
           {pick("destination")}
         </label>
         <label className="flex flex-col gap-1.5 text-xs font-medium text-muted">
-          Title (optional)
+          Título (opcional)
           {pick("title")}
         </label>
       </div>
@@ -819,7 +837,7 @@ function ColumnPicker({
           checked={file.hasHeader}
           onChange={(event) => onChange({ ...file, hasHeader: event.target.checked })}
         />
-        The first row names the columns
+        A primeira linha nomeia as colunas
       </label>
       <div>
         <Button
@@ -828,7 +846,7 @@ function ColumnPicker({
           disabled={!isComplete(draft)}
           onClick={() => onChange({ ...file, map: draft })}
         >
-          Use these columns
+          Usar estas colunas
         </Button>
       </div>
     </div>
@@ -873,7 +891,7 @@ function HostRow({
                   className="cursor-pointer text-accent [@media(hover:hover)]:hover:underline"
                   onClick={() => onOpen(!open)}
                 >
-                  {open ? "Hide records" : "Show records"}
+                  {open ? "Ocultar registros" : "Mostrar registros"}
                 </button>
               </>
             )}
@@ -885,11 +903,12 @@ function HostRow({
       </div>
       {plan.kind === "service" && !plan.onto && (
         <p className="max-w-prose text-sm text-pretty text-muted">
-          Nobody but the old service can point {host} here, so these need a domain of yours.{" "}
+          Ninguém além do serviço antigo pode apontar {host} para cá, então estes precisam de um
+          domínio seu.{" "}
           <Link to="/domains" className="text-accent [@media(hover:hover)]:hover:underline">
-            Add a domain
+            Adicionar um domínio
           </Link>{" "}
-          first.
+          primeiro.
         </p>
       )}
       {records && plan.kind === "domain" && (
@@ -899,8 +918,9 @@ function HostRow({
         >
           <div className="flex min-h-0 flex-col gap-2 overflow-hidden" inert={!open}>
             <p className="max-w-prose text-sm text-pretty">
-              Add these at your DNS provider. They prove the domain is yours while your links still
-              point at the old service. Leave its CNAME alone until the import is done.
+              Adicione estes no seu provedor de DNS. Eles provam que o domínio é seu enquanto seus
+              links ainda apontam para o serviço antigo. Deixe o CNAME dele em paz até a importação
+              terminar.
             </p>
             <DnsRecords orgId={orgId} domain={plan.domain} showCname={false} />
           </div>
@@ -911,22 +931,24 @@ function HostRow({
 }
 
 const HOST_NOTES = {
-  missing: "left out until you add the domain",
-  locked: "left out, this domain is beyond your plan",
-  skipped: "left out",
-  unknown: "checked against your domains",
+  missing: "deixado de fora até você adicionar o domínio",
+  locked: "deixado de fora, este domínio está além do seu plano",
+  skipped: "deixado de fora",
+  unknown: "conferido nos seus domínios",
 } as const;
 
 function hostNote(plan: HostPlan): string {
-  if (plan.kind === "service") return plan.onto ? `move to ${plan.onto}` : "left out";
+  if (plan.kind === "service") return plan.onto ? `muda para ${plan.onto}` : "deixado de fora";
   if (plan.kind !== "domain") return HOST_NOTES[plan.kind];
-  if (plan.domain.status === "active") return "answer at once";
+  if (plan.domain.status === "active") return "respondem na hora";
   if (plan.domain.status === "error")
     return plan.domain.validation === "txt"
-      ? "its TXT records never showed up"
-      : "its check failed";
-  const by = plan.domain.checkUntil ? ` by ${shortDate(plan.domain.checkUntil)}` : "";
-  return plan.domain.validation === "txt" ? `needs 2 TXT records${by}` : "follow when live";
+      ? "os registros TXT dele nunca apareceram"
+      : "a verificação dele falhou";
+  const by = plan.domain.checkUntil ? ` até ${shortDate(plan.domain.checkUntil)}` : "";
+  return plan.domain.validation === "txt"
+    ? `precisa de 2 registros TXT${by}`
+    : "seguem quando entrar no ar";
 }
 
 const shortDate = (ms: number) =>
@@ -945,14 +967,14 @@ function HostAction({
 }) {
   const leaveOut = (
     <Button variant="ghost" size="sm" onClick={() => onSkip(true)}>
-      Leave out
+      Deixar de fora
     </Button>
   );
   switch (plan.kind) {
     case "skipped":
       return (
         <Button variant="ghost" size="sm" onClick={() => onSkip(false)}>
-          Bring back
+          Trazer de volta
         </Button>
       );
     case "missing":
@@ -984,7 +1006,7 @@ function HostStatus({ orgId, domain }: { orgId: string; domain: DomainDTO }) {
           className="inline-flex items-center gap-1.5 text-xs font-medium text-danger"
         >
           <span aria-hidden className="size-2 shrink-0 rounded-full bg-danger" />
-          Failed
+          Falhou
           {domain.statusReason && <span className="sr-only">: {domain.statusReason}</span>}
         </span>
         <Button
@@ -992,12 +1014,11 @@ function HostStatus({ orgId, domain }: { orgId: string; domain: DomainDTO }) {
           size="sm"
           onClick={() =>
             retry.mutate(domain.id, {
-              onError: (e) =>
-                toast(e instanceof ApiError ? e.message : "Something went wrong", "error"),
+              onError: (e) => toast(e instanceof ApiError ? e.message : "Algo deu errado", "error"),
             })
           }
         >
-          <BusyContent busy={retry.isPending}>Try again</BusyContent>
+          <BusyContent busy={retry.isPending}>Tentar de novo</BusyContent>
         </Button>
       </div>
     );
@@ -1009,8 +1030,8 @@ function ImportDomainStatus({ domain, label }: { domain: DomainDTO; label: strin
 }
 
 function domainState(domain: DomainDTO) {
-  if (domain.status === "active") return "Live";
-  return domain.validation === "txt" ? "Checking TXT records" : "Checking DNS";
+  if (domain.status === "active") return "No ar";
+  return domain.validation === "txt" ? "Conferindo registros TXT" : "Conferindo DNS";
 }
 
 function AddHost({ orgId, host }: { orgId: string; host: string }) {
@@ -1027,15 +1048,15 @@ function AddHost({ orgId, host }: { orgId: string; host: string }) {
       });
       await qc.invalidateQueries({ queryKey: ["domains", orgId] });
     } catch (error) {
-      toast(error instanceof ApiError ? error.message : "Something went wrong", "error");
+      toast(error instanceof ApiError ? error.message : "Algo deu errado", "error");
     } finally {
       setAdding(false);
     }
   };
 
   return (
-    <Button variant="outline" size="sm" aria-label={`Add ${host}`} onClick={() => void add()}>
-      <BusyContent busy={adding}>Add domain</BusyContent>
+    <Button variant="outline" size="sm" aria-label={`Adicionar ${host}`} onClick={() => void add()}>
+      <BusyContent busy={adding}>Adicionar domínio</BusyContent>
     </Button>
   );
 }
@@ -1073,7 +1094,7 @@ function Progress({ done, total, label }: { done: number; total: number; label: 
         <p className="tnum">
           <span className="font-medium">{label}:</span>{" "}
           <span className="text-muted">
-            {done.toLocaleString()} of {total.toLocaleString()}
+            {done.toLocaleString("pt-BR")} de {total.toLocaleString("pt-BR")}
           </span>
         </p>
         <span className="tnum text-xs text-muted" aria-hidden>
@@ -1107,7 +1128,7 @@ function Totals({ items }: { items: { label: string; value: number }[] }) {
         <div key={item.label} className="flex flex-col justify-between gap-0.5 px-3 py-3 sm:px-4">
           <dt className="text-xs text-pretty text-muted">{item.label}</dt>
           <dd className="tnum text-xl font-semibold tracking-tight sm:text-2xl">
-            {item.value.toLocaleString()}
+            {item.value.toLocaleString("pt-BR")}
           </dd>
         </div>
       ))}
@@ -1128,11 +1149,11 @@ function Problems({
   const shown = rows.slice(0, 50);
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium text-muted">Won't import</h3>
+      <h3 className="text-sm font-medium text-muted">Não vai importar</h3>
       <ul className={cn(LIST_CARD, "sm:hidden")}>
         {shown.map((row) => (
           <li key={row.line} className="flex flex-col gap-1 px-4 py-2.5 text-sm">
-            <span className="tnum text-xs text-muted">Line {row.line}</span>
+            <span className="tnum text-xs text-muted">Linha {row.line}</span>
             {row.address && <span className="font-mono text-xs break-all">{row.address}</span>}
             <span className="text-pretty">{row.reason}</span>
           </li>
@@ -1141,9 +1162,9 @@ function Problems({
       <Table className="max-sm:hidden" minWidth="min-w-[36rem]">
         <thead>
           <tr>
-            <Th className="w-16 text-right">Line</Th>
-            <Th>Short URL</Th>
-            <Th>Why</Th>
+            <Th className="w-16 text-right">Linha</Th>
+            <Th>URL curta</Th>
+            <Th>Por quê</Th>
           </tr>
         </thead>
         <tbody>
@@ -1158,7 +1179,7 @@ function Problems({
       </Table>
       {total > shown.length && (
         <p className="tnum text-sm text-muted">
-          And {(total - shown.length).toLocaleString()} more like these.
+          E mais {(total - shown.length).toLocaleString("pt-BR")} como estes.
         </p>
       )}
     </div>
@@ -1223,34 +1244,35 @@ function JobView({
     })
       .then(() => qc.invalidateQueries({ queryKey: ["link-import", orgId] }))
       .catch((error: Error) =>
-        toast(error instanceof ApiError ? error.message : "Something went wrong", "error"),
+        toast(error instanceof ApiError ? error.message : "Algo deu errado", "error"),
       )
       .finally(() => setBusy(null));
   };
 
   if (job.status === "running")
     return (
-      <Section title="Importing your links">
-        <Progress done={job.total - job.pending} total={job.total} label="Imported" />
+      <Section title="Importando seus links">
+        <Progress done={job.total - job.pending} total={job.total} label="Importados" />
         <p className="max-w-prose text-sm text-pretty text-muted">
-          This runs on our side, so you can close the page. Come back to Import to see how it went.
+          Isso roda do nosso lado, então você pode fechar a página. Volte a Importar para ver como
+          foi.
         </p>
       </Section>
     );
 
   const imported = job.imported + job.exists;
   return (
-    <Section title={job.failed ? "Most of your links are in" : "Your links are in"}>
+    <Section title={job.failed ? "A maioria dos seus links entrou" : "Seus links entraram"}>
       <Totals
         items={[
-          { label: "Imported", value: imported },
-          { label: "Didn't import", value: job.failed },
+          { label: "Importados", value: imported },
+          { label: "Não importaram", value: job.failed },
         ]}
       />
       <p className="max-w-prose text-sm text-pretty text-muted">
         {onNext
-          ? "They answer as soon as their domain points at EliLink, which is the next step."
-          : "Their domain already points at EliLink, so they answer now."}
+          ? "Eles respondem assim que o domínio deles apontar para o EliLink, que é o próximo passo."
+          : "O domínio deles já aponta para o EliLink, então eles respondem agora."}
       </p>
       <Problems
         rows={job.failures.map((row) => ({
@@ -1264,22 +1286,22 @@ function JobView({
         next={
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="ghost" disabled={!!busy} onClick={() => act("new")}>
-              <BusyContent busy={busy === "new"}>Import another file</BusyContent>
+              <BusyContent busy={busy === "new"}>Importar outro arquivo</BusyContent>
             </Button>
             {job.failed > 0 && (
               <Button variant="outline" disabled={!!busy} onClick={() => act("retry")}>
                 <BusyContent busy={busy === "retry"}>
-                  Try those {job.failed.toLocaleString()} again
+                  Tentar aqueles {job.failed.toLocaleString("pt-BR")} de novo
                 </BusyContent>
               </Button>
             )}
             {onNext ? (
               <Button variant="primary" disabled={!!busy} onClick={onNext}>
-                Next: switch the DNS
+                Próximo: trocar o DNS
               </Button>
             ) : (
               <Link to="/links" className={buttonClass({ variant: "primary" })}>
-                Go to your links
+                Ir para seus links
               </Link>
             )}
           </div>
@@ -1305,9 +1327,9 @@ function SwitchStep({
   const byHost = new Map((domains.data ?? []).map((domain) => [domain.hostname, domain]));
 
   return (
-    <Section title="Last step: point your domains at EliLink">
+    <Section title="Último passo: aponte seus domínios para o EliLink">
       <p className="max-w-prose text-sm text-pretty text-muted">
-        Your links are on EliLink. Until you change the DNS, people still reach them through{" "}
+        Seus links estão no EliLink. Até você mudar o DNS, as pessoas ainda chegam a eles pelo{" "}
         {serviceName}.
       </p>
       <ul className={LIST_CARD}>
@@ -1324,15 +1346,15 @@ function SwitchStep({
                 ) : (
                   <ImportDomainStatus
                     domain={domain}
-                    label={ready ? "Ready to switch" : "Checking TXT records"}
+                    label={ready ? "Pronto para trocar" : "Conferindo registros TXT"}
                   />
                 )}
               </div>
               {ready ? (
                 <>
                   <p className="max-w-prose text-sm text-pretty">
-                    The certificate is issued. Change this CNAME at your DNS provider, and your
-                    links answer from EliLink as soon as it takes effect, with no gap.
+                    O certificado foi emitido. Mude este CNAME no seu provedor de DNS e seus links
+                    respondem pelo EliLink assim que valer, sem interrupção.
                   </p>
                   <RecordLine
                     type="CNAME"
@@ -1346,15 +1368,15 @@ function SwitchStep({
                   <p className="max-w-prose text-sm text-pretty">
                     {domain.status === "error" ? (
                       <>
-                        We never saw these TXT records, so we stopped checking. Your links are
-                        imported and wait on this domain. Add the records, then try again.
+                        Nunca vimos estes registros TXT, então paramos de conferir. Seus links estão
+                        importados e esperam neste domínio. Adicione os registros e tente de novo.
                       </>
                     ) : (
                       <>
-                        We have not seen the TXT records yet. Once they are in, the certificate is
-                        issued and this turns ready, usually within minutes.
+                        Ainda não vimos os registros TXT. Quando eles entrarem, o certificado é
+                        emitido e isto fica pronto, geralmente em minutos.
                         {domain.checkUntil &&
-                          ` We keep checking until ${shortDate(domain.checkUntil)}.`}
+                          ` Continuamos conferindo até ${shortDate(domain.checkUntil)}.`}
                       </>
                     )}
                   </p>
@@ -1368,7 +1390,7 @@ function SwitchStep({
       <Nav
         next={
           <Link to="/links" className={buttonClass({ variant: "primary" })}>
-            Go to your links
+            Ir para seus links
           </Link>
         }
       />

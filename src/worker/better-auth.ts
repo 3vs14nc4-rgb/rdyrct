@@ -12,6 +12,8 @@ import { cimd } from "@better-auth/cimd";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { drizzle } from "drizzle-orm/d1";
 import { and, eq, gte } from "drizzle-orm";
+import { recordAdminAction } from "./audit";
+import { appLog } from "./app-log";
 import * as schema from "./db/schema";
 import type { DB, Env } from "./env";
 import { captureAlert } from "./sentry";
@@ -32,7 +34,7 @@ import { endSubscriptionBeforeDelete } from "./routes/billing";
 import { logFailure } from "./log-failure";
 
 const SUBSCRIPTION_NOT_ENDED =
-  "We could not cancel the subscription, so the account was not deleted. Try again in a few minutes.";
+  "Não foi possível cancelar a assinatura, então a conta não foi apagada. Tente de novo em alguns minutos.";
 
 /** Keyed by `ctx.path`, which is relative to /api/auth. */
 const TURNSTILE_GUARDED_PATHS = {
@@ -229,17 +231,17 @@ async function sendExistingAccountNotice(env: Env, email: string) {
   await sendEmail(
     env,
     email,
-    "Someone tried to sign up with your EliLink address",
+    "Alguém tentou criar uma conta com seu endereço do EliLink",
     renderEmail(
       {
-        preheader: "You already have an EliLink account.",
-        heading: "Someone tried to sign up with your address",
+        preheader: "Você já tem uma conta no EliLink.",
+        heading: "Alguém tentou criar uma conta com seu endereço",
         paragraphs: [
-          "Someone just tried to create an EliLink account with this address. Nothing changed, and no new account was made.",
-          "If that was you, sign in instead. If you cannot remember your password, reset it.",
+          "Alguém acabou de tentar criar uma conta no EliLink com este endereço. Nada mudou, e nenhuma conta nova foi criada.",
+          "Se foi você, entre na sua conta. Se não lembrar a senha, redefina ela.",
         ],
         cta: { label: "Entrar", url: `${env.APP_URL}/login` },
-        note: "If this was not you, you can ignore this email. Nobody can use your address without reading this inbox.",
+        note: "Se não foi você, pode ignorar este e-mail. Ninguém consegue usar seu endereço sem ler esta caixa de entrada.",
         footerLine: NOTICE_FOOTER,
       },
       env.APP_URL,
@@ -298,7 +300,7 @@ async function guardSignUp(
   const domain = normalized.split("@")[1];
   if (domain && !(await domainHasMailRecords(domain)))
     throw new APIError(422, {
-      message: "Enter a valid email address.",
+      message: "Digite um endereço de e-mail válido.",
       code: "INVALID_EMAIL_DOMAIN",
     });
 
@@ -378,17 +380,17 @@ function buildAuth(env: Env) {
         await sendEmail(
           env,
           user.email,
-          "Reset your EliLink password",
+          "Redefina sua senha do EliLink",
           renderEmail(
             {
-              preheader: "Reset your password. The link lasts one hour.",
-              heading: "Reset your password",
+              preheader: "Redefina sua senha. O link dura uma hora.",
+              heading: "Redefina sua senha",
               paragraphs: [
-                `Hi ${user.name},`,
-                "Someone asked to reset the password for this account.",
+                `Olá, ${user.name},`,
+                "Alguém pediu para redefinir a senha desta conta.",
               ],
-              cta: { label: "Reset your password", url },
-              note: "The link expires in one hour. If this was not you, ignore this email and nothing changes.",
+              cta: { label: "Redefinir minha senha", url },
+              note: "O link vence em uma hora. Se não foi você, ignore este e-mail e nada muda.",
             },
             env.APP_URL,
             user.email,
@@ -414,14 +416,14 @@ function buildAuth(env: Env) {
           await sendEmail(
             env,
             email,
-            "Your EliLink verification code",
+            "Seu código de verificação do EliLink",
             renderEmail(
               {
-                preheader: `${otp} is your EliLink verification code.`,
-                heading: "Your verification code",
-                paragraphs: ["Enter this code to finish signing in."],
+                preheader: `${otp} é seu código de verificação do EliLink.`,
+                heading: "Seu código de verificação",
+                paragraphs: ["Digite este código para terminar de entrar."],
                 code: otp,
-                note: "The code expires in 10 minutes.",
+                note: "O código vence em 10 minutos.",
               },
               env.APP_URL,
               email,
@@ -519,7 +521,8 @@ function buildAuth(env: Env) {
             // A code, so the browser's one retry with a fresh token does not break when the wording changes.
             throw new APIError("BAD_REQUEST", {
               code: TURNSTILE_FAILED_CODE,
-              message: "Could not verify you are human. Reload the page and try again.",
+              message:
+                "Não foi possível confirmar que você é humano. Recarregue a página e tente de novo.",
             });
         }
         if (ctx.path === "/email-otp/send-verification-otp") {
@@ -603,10 +606,24 @@ function buildAuth(env: Env) {
               .where(eq(schema.user.id, session.userId));
             if (rows[0]?.banned)
               throw new APIError(403, {
-                message: "This account has been suspended.",
+                message: "Esta conta foi suspensa.",
               });
           },
           after: async (session) => {
+            await recordAdminAction(env, {
+              actorUserId: session.userId,
+              action: "user.login",
+              targetType: "user",
+              targetId: session.userId,
+            }).catch(() => undefined);
+            await appLog(
+              env,
+              "info",
+              "usuario.login",
+              "Login realizado",
+              undefined,
+              session.userId,
+            );
             await ensureOrganization(env, db, session.userId);
             // The OAuth path refreshes `user.image` to the remote URL each time. Runs after the org ensure.
             // A failure must not abort sign-in: it is swallowed and the re-sync runs next login.

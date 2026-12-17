@@ -18,7 +18,7 @@ qrLogoRoutes.use(
   "*",
   bodyLimit({
     maxSize: QR_LOGO_MAX_BYTES + 4096,
-    onError: (c) => c.json({ message: "File too large" }, 413),
+    onError: (c) => c.json({ message: "Arquivo grande demais" }, 413),
   }),
 );
 
@@ -47,9 +47,9 @@ function validateQrLogoBody(type: string, body: ArrayBuffer): string {
     throw new HTTPException(400, {
       message: "A logo precisa ser WebP comprimido ou SVG",
     });
-  if (!body.byteLength) throw new HTTPException(400, { message: "Empty file" });
+  if (!body.byteLength) throw new HTTPException(400, { message: "Arquivo vazio" });
   if ((type === "image/webp" && !isWebp(body)) || (type === "image/svg+xml" && !isSvg(body)))
-    throw new HTTPException(400, { message: "Logo file does not match its format" });
+    throw new HTTPException(400, { message: "O arquivo do logo não corresponde ao formato dele" });
   if (body.byteLength > QR_LOGO_MAX_BYTES)
     throw new HTTPException(400, { message: "Logo grande demais (máximo 256 KB)" });
   return ext;
@@ -139,13 +139,13 @@ qrLogoRoutes.get("/:file", async (c) => {
   const log = c.get("log");
   const file = c.req.param("file");
   log.set({ orgId: c.req.param("orgId"), file });
-  if (!QR_LOGO_FILE_RE.test(file)) throw new HTTPException(404, { message: "Not found" });
+  if (!QR_LOGO_FILE_RE.test(file)) throw new HTTPException(404, { message: "Não encontrado" });
 
   const user = c.var.user;
-  if (!user) throw new HTTPException(404, { message: "Not found" });
+  if (!user) throw new HTTPException(404, { message: "Não encontrado" });
   const orgId = c.req.param("orgId")!;
   const role = await orgRole(c.var.db, user, orgId);
-  if (!role) throw new HTTPException(404, { message: "Not found" });
+  if (!role) throw new HTTPException(404, { message: "Não encontrado" });
 
   const headers = new Headers();
   headers.set("cache-control", "private, max-age=31536000, immutable");
@@ -159,12 +159,12 @@ qrLogoRoutes.get("/:file", async (c) => {
       kvLogoKey(orgId, file),
       "arrayBuffer",
     );
-    if (!value) throw new HTTPException(404, { message: "Not found" });
+    if (!value) throw new HTTPException(404, { message: "Não encontrado" });
     headers.set("content-type", metadata?.contentType ?? "application/octet-stream");
     return new Response(value, { headers });
   }
   const obj = await c.env.MEDIA.get(`${orgId}/${file}`);
-  if (!obj) throw new HTTPException(404, { message: "Not found" });
+  if (!obj) throw new HTTPException(404, { message: "Não encontrado" });
   obj.writeHttpMetadata(headers);
   headers.set("etag", obj.httpEtag);
   return new Response(obj.body, { headers });

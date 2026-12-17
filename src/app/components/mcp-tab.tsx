@@ -39,7 +39,7 @@ function useWaitForConnection() {
     if (!waiting) return;
     const fresh = apps.data?.find((app) => !knownIds.current.has(app.id));
     if (!fresh) return;
-    toast(`${fresh.clientName} connected`);
+    toast(`${fresh.clientName} conectado`);
     setWaiting(false);
   }, [waiting, apps.data, toast]);
 
@@ -62,11 +62,11 @@ function McpHero() {
         className="pointer-events-none absolute -top-32 -right-24 -z-10 size-[26rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--accent)_30%,transparent),color-mix(in_oklab,var(--accent)_8%,transparent)_60%,transparent)]"
       />
       <h2 className="max-w-md text-xl font-semibold text-balance">
-        Use EliLink from your AI assistant
+        Use o EliLink pelo seu assistente de IA
       </h2>
       <p className="mt-1.5 max-w-xl text-sm text-pretty text-muted">
-        It can make links, find them and read their clicks. It signs in as you, so it reaches the
-        organizations you belong to and nothing else.
+        Ele pode criar links, encontrá-los e ler os cliques deles. Entra como você, então alcança as
+        organizações das quais você faz parte e nada além disso.
       </p>
     </section>
   );
@@ -94,15 +94,15 @@ function ConnectedRow({ app, onDisconnect }: { app: ConnectedApp; onDisconnect: 
       <ClientMark name={app.clientName} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">{app.clientName}</p>
-        <p className="tnum text-xs text-muted">Last used {relativeDate(app.lastUsedAt)}</p>
+        <p className="tnum text-xs text-muted">Último uso {relativeDate(app.lastUsedAt)}</p>
       </div>
       <Button
         variant="ghost"
         size="sm"
-        aria-label={`Disconnect ${app.clientName}`}
+        aria-label={`Desconectar ${app.clientName}`}
         onClick={onDisconnect}
       >
-        Disconnect
+        Desconectar
       </Button>
     </li>
   );
@@ -116,8 +116,8 @@ function ConnectedList({
   onDisconnect: (app: ConnectedApp) => void;
 }) {
   return (
-    <section aria-label="Connected">
-      <h3 className="text-sm font-semibold">Connected</h3>
+    <section aria-label="Conectado">
+      <h3 className="text-sm font-semibold">Conectado</h3>
       <ul className="mt-1 flex flex-col divide-y divide-border/60">
         {apps.map((app) => (
           <ConnectedRow key={app.id} app={app} onDisconnect={() => onDisconnect(app)} />
@@ -149,7 +149,7 @@ function useDisconnect() {
     if (!target) return;
     try {
       await revokeApp.mutateAsync(target.id);
-      toast("Disconnected");
+      toast("Desconectado");
     } catch (e) {
       toast(errorMessage(e), "error");
     } finally {
@@ -183,17 +183,17 @@ export function McpTab() {
       />
 
       <ConfirmDialog
-        title="Disconnect app"
+        title="Desconectar app"
         open={!!disconnect.target}
         onClose={() => disconnect.setTarget(null)}
         onConfirm={disconnect.confirm}
-        confirmLabel="Disconnect app"
+        confirmLabel="Desconectar app"
         danger
         pending={disconnect.pending}
       >
         <p className="text-sm">
-          <strong>{disconnect.target?.clientName}</strong> can't get a new token after this.
-          Anything it already has keeps working for up to an hour, until that token expires.
+          <strong>{disconnect.target?.clientName}</strong> não consegue um token novo depois disso.
+          O que ele já tem continua funcionando por até uma hora, até esse token expirar.
         </p>
       </ConfirmDialog>
     </div>

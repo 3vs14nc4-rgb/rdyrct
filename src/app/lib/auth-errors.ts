@@ -7,5 +7,5 @@ export function friendlyAuthError(err: { code?: string; message?: string }): str
     return "This reset link is invalid or expired. Request a new one from the sign-in page.";
   if (err.code === "INVALID_EMAIL_DOMAIN") return "Enter a valid email address.";
   if (err.message?.includes("[body.email]")) return "Enter a valid email address.";
-  return err.message ?? "Something went wrong";
+  return err.message ?? "Algo deu errado";
 }

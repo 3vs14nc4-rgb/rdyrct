@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import * as v from "valibot";
 import type { JsonValue } from "../../shared/types";
 import { HTTPException } from "hono/http-exception";
-import { eq, and, gte, desc, sql, isNull, isNotNull, lt, inArray } from "drizzle-orm";
+import { eq, and, gte, desc, sql, isNull, isNotNull, lt, inArray, ne } from "drizzle-orm";
 import * as schema from "../db/schema";
 import { captureAlert } from "../sentry";
 import type { AppEnv, DB, Env } from "../env";
@@ -40,6 +40,7 @@ import type {
   OrgInsights,
 } from "@/shared/types";
 import { orgInsights } from "../insights";
+import { recordAdminAction } from "../audit";
 import { monthKey, nextMonthStart } from "@/shared/click-usage";
 import { clicksThisMonth } from "../click-caps";
 import { INVITABLE_ROLES } from "@/shared/types";
@@ -131,7 +132,7 @@ orgRoutes.post(
     // The org's owner, not the caller: a platform admin passes requireOrgRole("owner") everywhere,
     // and using their id would unlock a customer's org against the admin's own plan.
     const userId = await orgOwnerId(c.var.db, c.req.param("orgId"));
-    if (!userId) throw new HTTPException(404, { message: "Organization not found" });
+    if (!userId) throw new HTTPException(404, { message: "Organização não encontrada" });
     const { limits } = await userPlan(c.var.db, userId);
     // One transaction: two requests picking two locked orgs could leave every org locked.
     await keepOrgActive(c.env, {
@@ -183,12 +184,12 @@ const ORG_NAME_MAX_LENGTH = 100;
 
 function requireOrgName(name: JsonValue): string {
   const parsed = v.safeParse(v.string(), name);
-  if (!parsed.success) throw new HTTPException(400, { message: "Name must be a string" });
+  if (!parsed.success) throw new HTTPException(400, { message: "O nome precisa ser um texto" });
   const trimmed = parsed.output.trim();
-  if (!trimmed) throw new HTTPException(400, { message: "Name required" });
+  if (!trimmed) throw new HTTPException(400, { message: "Nome obrigatório" });
   if (trimmed.length > ORG_NAME_MAX_LENGTH)
     throw new HTTPException(400, {
-      message: `Name must be ${ORG_NAME_MAX_LENGTH} characters or fewer`,
+      message: `O nome pode ter no máximo ${ORG_NAME_MAX_LENGTH} caracteres`,
     });
   return trimmed;
 }
@@ -208,7 +209,7 @@ async function applyQrPatch(
   const existing = rows[0] ?? null;
   if (!limits.qrCustom && changesQr(body, existing))
     throw new HTTPException(402, {
-      message: "Changing how QR codes look needs a paid plan",
+      message: "Mudar a aparência dos QR codes precisa de um plano pago",
       cause: { code: "qr_locked" },
     });
   Object.assign(set, qrPatchFields(body));
@@ -228,17 +229,17 @@ async function resolveDefaultDomain(
     .select({ status: schema.domains.status, lockedAt: schema.domains.lockedAt })
     .from(schema.domains)
     .where(and(eq(schema.domains.id, domainId), eq(schema.domains.orgId, orgId)));
-  if (!rows.length) throw new HTTPException(404, { message: "Unknown domain" });
+  if (!rows.length) throw new HTTPException(404, { message: "Domínio desconhecido" });
   // A locked domain stops serving when the grace period ends, so pointing new
   // links at it would build a backlog of links that die on a known date (#159).
   if (rows[0].lockedAt !== null)
     throw new HTTPException(402, {
-      message: "That domain is locked: upgrade to use it again",
+      message: "Esse domínio está travado: suba de plano para usá-lo de novo",
       cause: { code: "domain_locked" },
     });
   if (rows[0].status !== "active")
     throw new HTTPException(400, {
-      message: "That domain is not serving yet, so it cannot be the default",
+      message: "Esse domínio ainda não está servindo, então não pode ser o padrão",
     });
   return domainId;
 }
@@ -256,7 +257,8 @@ orgRoutes.patch("/:orgId", requireOrgRole("admin"), async (c) => {
     set.defaultDomainId = await resolveDefaultDomain(db, orgId, body.defaultDomainId);
   const oldLogo = wantsQrUpdate(body) ? await applyQrPatch(db, orgId, body, set) : "";
 
-  if (Object.keys(set).length === 0) throw new HTTPException(400, { message: "Nothing to update" });
+  if (Object.keys(set).length === 0)
+    throw new HTTPException(400, { message: "Nada para atualizar" });
   await db.update(schema.orgs).set(set).where(eq(schema.orgs.id, orgId));
   await enqueueStorage(c.env, [
     body.qrLogo !== undefined && body.qrLogo !== oldLogo ? deleteQrLogoMsg(oldLogo) : null,
@@ -440,6 +442,7 @@ orgRoutes.get("/:orgId/members", requireOrgRole("viewer"), async (c) => {
       role: schema.orgMembers.role,
       createdAt: schema.orgMembers.createdAt,
       previousRole: schema.orgMembers.previousRole,
+      categoryId: schema.orgMembers.categoryId,
       lastActiveAt: memberLastActiveAt,
       image: schema.user.image,
     })
@@ -464,14 +467,15 @@ orgRoutes.get("/:orgId/members/:userId/avatar", requireOrgRole("viewer"), async 
     .select({ userId: schema.orgMembers.userId })
     .from(schema.orgMembers)
     .where(memberWhere(orgId, userId));
-  if (!member) throw new HTTPException(404, { message: "No avatar" });
+  if (!member) throw new HTTPException(404, { message: "Sem foto de perfil" });
   return serveAvatar(c, userId);
 });
 
 orgRoutes.patch("/:orgId/members/:userId", requireOrgRole("admin"), async (c) => {
-  const body = await c.req.json<{ role?: string }>();
+  const body = await c.req.json<{ role?: string; categoryId?: string | null }>();
   const role = INVITABLE_ROLES.find((r) => r === body.role);
-  if (!role) throw new HTTPException(400, { message: "Role must be admin, member or viewer" });
+  if (!role && body.categoryId === undefined)
+    throw new HTTPException(400, { message: "O papel precisa ser admin, member ou viewer" });
   const { orgId, targetId } = await resolveMember(
     c.var.db,
     c.req.param("orgId"),
@@ -479,16 +483,23 @@ orgRoutes.patch("/:orgId/members/:userId", requireOrgRole("admin"), async (c) =>
   );
   // Guarded inside the statement: two admins promoting two viewers at once would both find room.
   // Demoting is always allowed, which is what makes the swap possible.
+  if (body.categoryId !== undefined) {
+    await c.var.db
+      .update(schema.orgMembers)
+      .set({ categoryId: body.categoryId })
+      .where(memberWhere(orgId, targetId));
+    if (!role) return c.json({ ok: true });
+  }
   const { limits } = await orgPlan(c.var.db, orgId);
   const written = await setMemberRoleWithinLimit(c.env, {
     orgId,
     userId: targetId,
-    role,
+    role: role!,
     memberLimit: limits.members,
   });
   if (!written)
     throw new HTTPException(402, {
-      message: `This plan allows ${limits.members} members who can make changes: set someone else to viewer first`,
+      message: `Este plano permite ${limits.members} membros que podem fazer alterações: coloque outra pessoa como visualizador primeiro`,
       cause: { code: "member_limit" },
     });
   return c.json({ ok: true });
@@ -514,6 +525,7 @@ orgRoutes.get("/:orgId/invites", requireOrgRole("admin"), async (c) => {
       email: schema.invites.email,
       createdAt: schema.invites.createdAt,
       expiresAt: schema.invites.expiresAt,
+      categoryId: schema.invites.categoryId,
     })
     .from(schema.invites)
     .where(eq(schema.invites.orgId, c.req.param("orgId")))
@@ -573,8 +585,8 @@ async function assertSeatsFor(db: DB, orgId: string, need: number): Promise<void
   throw new HTTPException(402, {
     message:
       plan === "free"
-        ? `The free plan allows ${limits.members} members (including you), upgrade to a paid plan to invite more`
-        : `This plan allows at most ${limits.members} members`,
+        ? `O plano grátis permite ${limits.members} membros (incluindo você); suba para um plano pago para convidar mais`
+        : `Este plano permite no máximo ${limits.members} membros`,
   });
 }
 
@@ -586,6 +598,7 @@ const inviteDTO = (invite: NewInvite): InviteDTO => ({
   email: invite.email ?? null,
   createdAt: invite.createdAt,
   expiresAt: invite.expiresAt,
+  categoryId: invite.categoryId ?? null,
 });
 
 // One bounce must not hide which others went out. Each send spends the recipient's email budget
@@ -599,22 +612,22 @@ async function mailInvites(
     invites.map(async (invite) => {
       if (!(await recipientEmailAllowed(env, invite.email)))
         throw createError({
-          message: "Invite email over the recipient's budget",
+          message: "E-mail de convite acima do limite do destinatário",
           status: 429,
-          why: "This address has had too many emails in the last minute",
-          fix: "Send the invite again in a minute",
+          why: "Este endereço recebeu e-mails demais no último minuto",
+          fix: "Envie o convite de novo em um minuto",
         });
       return sendEmail(
         env,
         invite.email,
-        `You're invited to ${orgName} on EliLink`,
+        `Você foi convidado para ${orgName} no EliLink`,
         renderEmail(
           {
-            preheader: `Join ${orgName} on EliLink. The invite lasts 7 days.`,
-            heading: `You're invited to join ${orgName}`,
-            paragraphs: ["EliLink shortens links and makes QR codes for them."],
-            cta: { label: "Accept the invite", url: `${env.APP_URL}/invite/${invite.token}` },
-            note: "The invite expires in 7 days.",
+            preheader: `Entre para ${orgName} no EliLink. O convite dura 7 dias.`,
+            heading: `Você foi convidado para entrar em ${orgName}`,
+            paragraphs: ["O EliLink encurta links e cria QR codes para eles."],
+            cta: { label: "Aceitar o convite", url: `${env.APP_URL}/invite/${invite.token}` },
+            note: "O convite vence em 7 dias.",
           },
           env.APP_URL,
           invite.email,
@@ -636,9 +649,9 @@ orgRoutes.post("/:orgId/invites", requireOrgRole("admin"), async (c) => {
   try {
     rawBody = await c.req.json();
   } catch {
-    throw new HTTPException(400, { message: "Invalid request body" });
+    throw new HTTPException(400, { message: "Corpo da requisição inválido" });
   }
-  const { role, emails: asked, resend } = parseBody(inviteBodySchema, rawBody);
+  const { role, emails: asked, resend, categoryId } = parseBody(inviteBodySchema, rawBody);
   const orgId = c.req.param("orgId");
   const db = c.var.db;
   const emails = inviteEmails(asked);
@@ -656,10 +669,21 @@ orgRoutes.post("/:orgId/invites", requireOrgRole("admin"), async (c) => {
     createdBy: c.var.user!.id,
     createdAt: now,
     expiresAt: now + INVITE_TTL_MS,
+    categoryId: categoryId ?? null,
   };
   if (emails.length === 0) {
     const invite = { ...base, token: uid(24), email: null };
     await db.insert(schema.invites).values(invite);
+    c.executionCtx.waitUntil(
+      recordAdminAction(c.env, {
+        actorUserId: c.var.user!.id,
+        action: "invite.create",
+        targetType: "invite",
+        targetId: invite.token,
+        orgId,
+        detail: { papel: role },
+      }),
+    );
     return c.json(
       { invites: [inviteDTO(invite)], failed: [], reused: [] } satisfies InvitesCreated,
       201,
@@ -676,7 +700,7 @@ orgRoutes.post("/:orgId/invites", requireOrgRole("admin"), async (c) => {
   if (openToken.size)
     await db
       .update(schema.invites)
-      .set({ role, expiresAt: base.expiresAt })
+      .set({ role, expiresAt: base.expiresAt, categoryId: base.categoryId })
       .where(
         and(
           eq(schema.invites.orgId, orgId),
@@ -699,10 +723,43 @@ orgRoutes.post("/:orgId/invites", requireOrgRole("admin"), async (c) => {
     log?.set({ invites: { failed: failed.length, sent: toMail.length - failed.length } });
     log?.error(error);
   }
+  c.executionCtx.waitUntil(
+    recordAdminAction(c.env, {
+      actorUserId: c.var.user!.id,
+      action: "invite.create",
+      targetType: "invite",
+      targetId: orgId,
+      orgId,
+      detail: { papel: role, quantidade: created.length },
+    }),
+  );
   return c.json({ invites: created.map(inviteDTO), failed, reused } satisfies InvitesCreated, 201);
 });
 
+orgRoutes.patch("/:orgId/invites/:token", requireOrgRole("admin"), async (c) => {
+  const body = await c.req.json<{ categoryId?: string | null }>();
+  await c.var.db
+    .update(schema.invites)
+    .set({ categoryId: body.categoryId ?? null })
+    .where(
+      and(
+        eq(schema.invites.token, c.req.param("token")),
+        eq(schema.invites.orgId, c.req.param("orgId")),
+      ),
+    );
+  return c.json({ ok: true });
+});
+
 orgRoutes.delete("/:orgId/invites/:token", requireOrgRole("admin"), async (c) => {
+  c.executionCtx.waitUntil(
+    recordAdminAction(c.env, {
+      actorUserId: c.var.user!.id,
+      action: "invite.revoke",
+      targetType: "invite",
+      targetId: c.req.param("token"),
+      orgId: c.req.param("orgId"),
+    }),
+  );
   await c.var.db
     .delete(schema.invites)
     .where(
@@ -802,6 +859,20 @@ function breakdowns(countries: DimRows, referrers: DimRows, devices: DimRows) {
   };
 }
 
+async function cityRows(db: DB, scope: { orgId: string } | { linkId: string }, sinceMs: number) {
+  const scoped =
+    "orgId" in scope
+      ? eq(schema.clicks.orgId, scope.orgId)
+      : eq(schema.clicks.linkId, scope.linkId);
+  return db
+    .select({ key: schema.clicks.city, clicks: sql<number>`count(*)` })
+    .from(schema.clicks)
+    .where(and(scoped, gte(schema.clicks.ts, sinceMs), ne(schema.clicks.city, "")))
+    .groupBy(schema.clicks.city)
+    .orderBy(desc(sql`count(*)`))
+    .limit(STATS_LIST_LIMIT);
+}
+
 function clampDays(requested: number | null, planDays: number): number {
   if (!requested || requested < 1) return planDays;
   return Math.min(requested, planDays);
@@ -839,8 +910,8 @@ async function assertMember(
     },
     orgId,
   );
-  if (!target) throw new HTTPException(404, { message: "Not a member" });
-  if (target === "owner") throw new HTTPException(400, { message: "Cannot change the owner" });
+  if (!target) throw new HTTPException(404, { message: "Não é membro" });
+  if (target === "owner") throw new HTTPException(400, { message: "Não é possível mudar o dono" });
   return target;
 }
 
@@ -848,7 +919,7 @@ async function lookupInvite(db: DB, token: string) {
   const rows = await db.select().from(schema.invites).where(eq(schema.invites.token, token));
   const invite = rows[0];
   if (!invite || invite.expiresAt < Date.now())
-    throw new HTTPException(404, { message: "Invite not found or expired" });
+    throw new HTTPException(404, { message: "Convite não encontrado ou vencido" });
   return invite;
 }
 
@@ -872,6 +943,7 @@ orgRoutes.get("/:orgId/stats", requireOrgRole("viewer"), async (c) => {
     topLinks,
     clickedEver,
     countries,
+    cities,
     referrers,
     devices,
     linkCount,
@@ -893,6 +965,7 @@ orgRoutes.get("/:orgId/stats", requireOrgRole("viewer"), async (c) => {
     topLinkRows(db, orgId, w.since),
     everClicked(db, orgId),
     dimensionRows(db, scope, w.since, "country"),
+    cityRows(db, scope, w.sinceMs),
     dimensionRows(db, scope, w.since, "referrer", STATS_LIST_LIMIT),
     dimensionRows(db, scope, w.since, "device"),
     db
@@ -925,6 +998,7 @@ orgRoutes.get("/:orgId/stats", requireOrgRole("viewer"), async (c) => {
     topLinks,
     everClicked: clickedEver,
     ...breakdowns(countries, referrers, devices),
+    cities,
     deadLinks,
     decayingLinks: decayingRaw.map((l) => ({
       id: l.id,
@@ -1038,7 +1112,7 @@ orgRoutes.get("/:orgId/links/stats/:slug", requireOrgRole("viewer"), async (c) =
     .orderBy(sql`case when ${schema.linkAddresses.domainId} is null then 0 else 1 end`)
     .limit(1);
 
-  if (!link) throw new HTTPException(404, { message: "Link not found" });
+  if (!link) throw new HTTPException(404, { message: "Link não encontrado" });
 
   const linkId = link.id;
   const w = computeWindows(days);
@@ -1048,6 +1122,7 @@ orgRoutes.get("/:orgId/links/stats/:slug", requireOrgRole("viewer"), async (c) =
     headline,
     seriesData,
     countries,
+    cities,
     referrers,
     devices,
     lastClickRow,
@@ -1057,6 +1132,7 @@ orgRoutes.get("/:orgId/links/stats/:slug", requireOrgRole("viewer"), async (c) =
     headlineTotals(db, scope, w),
     seriesRows(db, scope, w.since),
     dimensionRows(db, scope, w.since, "country"),
+    cityRows(db, scope, w.sinceMs),
     dimensionRows(db, scope, w.since, "referrer", STATS_LIST_LIMIT),
     dimensionRows(db, scope, w.since, "device"),
     // The one raw read left: the rollups only know a timestamp to the hour.
@@ -1069,6 +1145,11 @@ orgRoutes.get("/:orgId/links/stats/:slug", requireOrgRole("viewer"), async (c) =
     countryCount(db, scope, w.since),
     utmRows(db, scope, w.since, "utmCampaign"),
   ]);
+  const variantRows = await db
+    .select({ key: schema.clicks.variant, clicks: sql<number>`count(*)` })
+    .from(schema.clicks)
+    .where(eq(schema.clicks.linkId, linkId))
+    .groupBy(schema.clicks.variant);
   const { totalClicks, totalClicksPrev, clicks7d, clicks7dPrev } = headline;
 
   return c.json({
@@ -1080,6 +1161,7 @@ orgRoutes.get("/:orgId/links/stats/:slug", requireOrgRole("viewer"), async (c) =
     totalClicksDelta: computeDelta(totalClicks, totalClicksPrev),
     clicks7dDelta: computeDelta(clicks7d, clicks7dPrev),
     ...breakdowns(countries, referrers, devices),
+    cities,
     slug: link.slug,
     domain: link.domain,
     url: linkUrl(c.env, link.domain, link.slug),
@@ -1090,6 +1172,7 @@ orgRoutes.get("/:orgId/links/stats/:slug", requireOrgRole("viewer"), async (c) =
     createdBy: link.createdBy,
     countryCount: countriesTotal,
     campaigns: campaignRows.map((r) => ({ campaign: r.value, clicks: r.clicks })),
+    variants: variantRows.filter((r) => r.key !== ""),
   } satisfies LinkStats);
 });
 
@@ -1114,7 +1197,7 @@ inviteRoutes.get("/:token", async (c) => {
     .where(eq(schema.invites.token, c.req.param("token")));
   const invite = rows[0];
   if (!invite || invite.expiresAt < Date.now())
-    throw new HTTPException(404, { message: "Invite not found or expired" });
+    throw new HTTPException(404, { message: "Convite não encontrado ou vencido" });
   log.audit({
     action: "invite.view",
     actor: { type: "user", id: c.get("user")?.id ?? "anonymous" },
@@ -1145,11 +1228,11 @@ async function explainRefusedInvite(
       .from(schema.invites)
       .where(eq(schema.invites.token, invite.token)),
   ]);
-  if (existing.length) throw new HTTPException(409, { message: "Already a member of this org" });
+  if (existing.length) throw new HTTPException(409, { message: "Já é membro desta organização" });
   // Somebody else spent the link between the lookup above and the insert. It
   // has to read as an unknown token, not as a full org: the org may have room.
-  if (!live.length) throw new HTTPException(404, { message: "Invite not found or expired" });
-  throw new HTTPException(402, { message: "This organization is full on its current plan" });
+  if (!live.length) throw new HTTPException(404, { message: "Convite não encontrado ou vencido" });
+  throw new HTTPException(402, { message: "Esta organização está cheia no plano atual" });
 }
 
 inviteRoutes.post("/:token/accept", requireUser, async (c) => {
@@ -1162,13 +1245,13 @@ inviteRoutes.post("/:token/accept", requireUser, async (c) => {
   if (invite.email && invite.email !== c.var.user!.email.toLowerCase())
     throw new HTTPException(403, {
       message:
-        "This invite was sent to a different email address: sign in with the invited account",
+        "Este convite foi enviado para outro endereço de e-mail: entre com a conta convidada",
     });
   // ...and to an account that proved it owns the address: anyone can sign up as an address they do not own.
   // With no email provider nothing can be verified and the token is the only proof, so the check is skipped.
   if (invite.email && !c.var.user!.emailVerified && emailConfigured(c.env))
     throw new HTTPException(403, {
-      message: "Verify your email address before you accept this invite",
+      message: "Verifique seu endereço de e-mail antes de aceitar este convite",
     });
 
   // The cap may have been reached (or the plan downgraded) since the invite was created. The recheck, the

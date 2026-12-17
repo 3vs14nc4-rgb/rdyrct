@@ -29,9 +29,9 @@ function GuideItem({ org }: { org: UserOrg }) {
   if (!steps || steps.every((s) => s.done)) return null;
   return (
     <MenuItem onClick={() => showSetupList(org.id)}>
-      <Target size={15} className="text-muted" /> Setup guide
+      <Target size={15} className="text-muted" /> Guia de configuração
       <span className="ml-auto text-xs text-muted tabular-nums">
-        {steps.filter((s) => s.done).length} of {steps.length}
+        {steps.filter((s) => s.done).length} de {steps.length}
       </span>
     </MenuItem>
   );
@@ -78,50 +78,52 @@ function useSteps(org: UserOrg): Step[] | null {
 function linkStep(count: number): Step {
   const done = count > 0;
   return {
-    title: "Shorten your first link",
+    title: "Encurte seu primeiro link",
     done,
-    detail: done ? "Done" : <Go to="/dashboard">Paste one on the dashboard</Go>,
+    detail: done ? "Pronto" : <Go to="/dashboard">Cole um no painel</Go>,
   };
 }
 
 function clickStep(latest: RecentClick | undefined): Step {
   if (!latest)
     return {
-      title: "Get its first click",
+      title: "Receber o primeiro clique",
       done: false,
-      detail: "Open your link, or scan its QR code. A click shows up here within about 10 seconds.",
+      detail:
+        "Abra seu link ou leia o código QR dele. Um clique aparece aqui em cerca de 10 segundos.",
     };
   const known = latest.country && latest.country !== "unknown";
-  const from = known ? ` from ${countryName(latest.country)}` : "";
+  const from = known ? ` de ${countryName(latest.country)}` : "";
   return {
-    title: "Get its first click",
+    title: "Receber o primeiro clique",
     done: true,
-    detail: `Latest${from}, ${relativeDate(latest.ts)}`,
+    detail: `Mais recente${from}, ${relativeDate(latest.ts)}`,
   };
 }
 
 function teamStep(others: { name: string }[], invited: number): Step {
-  const title = "Bring your team";
-  if (others.length > 0) return { title, done: true, detail: `${others[0].name} joined` };
-  if (invited > 0) return { title, done: true, detail: `${invited} invited` };
-  return { title, done: false, detail: <Go to="/members">Invite them from Members</Go> };
+  const title = "Traga sua equipe";
+  if (others.length > 0) return { title, done: true, detail: `${others[0].name} entrou` };
+  if (invited > 0) return { title, done: true, detail: `${invited} convidados` };
+  return { title, done: false, detail: <Go to="/members">Convide em Membros</Go> };
 }
 
 function domainStep(domains: DomainDTO[]): Step {
   const live = domains.find((d) => d.status === "active");
   const pending = domains.find((d) => d.status === "checking_dns" || d.status === "issuing_tls");
-  if (live) return { title: "Use your own domain", done: true, detail: `${live.hostname} is live` };
+  if (live)
+    return { title: "Use seu próprio domínio", done: true, detail: `${live.hostname} está no ar` };
   if (pending)
     return {
-      title: `Point ${pending.hostname} at EliLink`,
+      title: `Aponte ${pending.hostname} para o EliLink`,
       done: false,
-      detail: <Go to="/domains">One DNS record. We check on our own.</Go>,
-      status: <LiveStatus done={false} label="Checking DNS" />,
+      detail: <Go to="/domains">Um registro DNS. Nós conferimos por conta própria.</Go>,
+      status: <LiveStatus done={false} label="Conferindo o DNS" />,
     };
   return {
-    title: "Use your own domain",
+    title: "Use seu próprio domínio",
     done: false,
-    detail: <Go to="/domains">Add it in Domains</Go>,
+    detail: <Go to="/domains">Adicione em Domínios</Go>,
   };
 }
 
@@ -152,13 +154,13 @@ function Checklist({ org, phone }: { org: UserOrg; phone?: boolean }) {
           className="flex w-full cursor-pointer flex-col gap-1.5 rounded-[10px] bg-surface px-3 py-2.5 text-left smooth-shadow-ring-xs transition-[background-color,scale] duration-150 ease-out active:scale-[0.98] [@media(hover:hover)]:hover:bg-surface-2"
         >
           <span className="flex items-baseline justify-between gap-2 text-sm font-semibold">
-            Finish setting up
+            Concluir a configuração
             <span className="text-xs font-normal text-muted tabular-nums">
-              {done} of {steps.length}
+              {done} de {steps.length}
             </span>
           </span>
           <Progress done={done} total={steps.length} />
-          <span className="truncate text-xs text-muted">Next: {next?.title}</span>
+          <span className="truncate text-xs text-muted">Próximo: {next?.title}</span>
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Positioner
@@ -170,16 +172,18 @@ function Checklist({ org, phone }: { org: UserOrg; phone?: boolean }) {
           >
             <Popover.Popup className="w-[min(360px,calc(100vw-1.5rem))] origin-[var(--transform-origin)] rounded-2xl bg-surface px-4 pt-3.5 pb-1.5 smooth-shadow-ring-xl transition-[opacity,scale] duration-150 ease-out data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
               <div className="flex items-start justify-between gap-3">
-                <Popover.Title className="text-sm font-semibold">Finish setting up</Popover.Title>
+                <Popover.Title className="text-sm font-semibold">
+                  Concluir a configuração
+                </Popover.Title>
                 <Popover.Close
                   onClick={() => hideSetupList(org.id)}
                   className="-mt-1 -mr-2 cursor-pointer rounded-md px-2 py-1 text-xs text-muted [@media(hover:hover)]:hover:text-text"
                 >
-                  Hide this list
+                  Ocultar esta lista
                 </Popover.Close>
               </div>
               <Popover.Description className="mb-1.5 text-xs text-muted">
-                {done} of {steps.length} done. This list goes once they all are.
+                {done} de {steps.length} prontos. Esta lista some quando todos estiverem.
               </Popover.Description>
               <ol className="flex flex-col">
                 {steps.map((s) => (
@@ -219,7 +223,7 @@ function StepRow({ step }: { step: Step }) {
       <span className="flex min-w-0 flex-col">
         <span className={cn(step.done && "text-muted")}>
           {step.title}
-          {step.done && <span className="sr-only"> (done)</span>}
+          {step.done && <span className="sr-only"> (pronto)</span>}
         </span>
         <span className="text-xs text-pretty text-muted">{step.detail}</span>
       </span>

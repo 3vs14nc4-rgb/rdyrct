@@ -38,6 +38,8 @@ import { jsonBodyLimit } from "../body-limit";
 import { assertNotShortener } from "../abuse";
 import { assertDestinationAllowed, holdIfSuspicious } from "../abuse-hold";
 import { checkLinkDestination } from "../destination-check";
+import { hashLinkPassword } from "../link-features";
+import { recordAdminAction } from "../audit";
 import { orgLinkWarning } from "../link-warning";
 import { claimAnonLink } from "./shorten";
 import { allocateSharedSlug } from "../shared-slugs";
@@ -78,12 +80,12 @@ function validateSlug(slug: string | undefined): void {
   if (slug === undefined || slug === "") return;
   if (!SLUG_RE.test(slug))
     throw new HTTPException(400, {
-      message: "Slug may only contain letters, numbers, - and _ (max 64)",
+      message: "A palavra final só pode ter letras, números, - e _ (máximo 64)",
       cause: { code: "bad_slug" },
     });
   if (RESERVED_SLUGS.has(slug.toLowerCase()))
     throw new HTTPException(400, {
-      message: "That slug is reserved",
+      message: "Essa palavra final é reservada",
       cause: { code: "reserved_slug" },
     });
 }
@@ -93,13 +95,28 @@ function validateInput(body: LinkInput, orgId: string, partial = false) {
     body.destination = normalizeUrl(body.destination.trim());
     if (!isValidHttpUrl(body.destination))
       throw new HTTPException(400, {
-        message: "Destination must be a valid http(s) URL",
+        message: "O destino precisa ser uma URL http(s) válida",
         cause: { code: "bad_destination" },
       });
     assertNotShortener(body.destination);
   }
   validateSlug(body.slug);
   validateQrFields(body, orgId);
+  for (const [field, label] of [
+    [body.androidUrl, "Destino Android"],
+    [body.iosUrl, "Destino iPhone"],
+    [body.abUrl, "Destino B do teste"],
+    [body.ogImage, "Imagem da prévia"],
+  ] as const) {
+    if (field && !isValidHttpUrl(normalizeUrl(field.trim())))
+      throw new HTTPException(400, { message: `${label} precisa ser uma URL http(s) válida` });
+  }
+  if (body.clickLimit != null && (!Number.isInteger(body.clickLimit) || body.clickLimit < 1))
+    throw new HTTPException(400, { message: "Limite de cliques precisa ser 1 ou mais" });
+  if (body.abSplit !== undefined && (body.abSplit < 5 || body.abSplit > 95))
+    throw new HTTPException(400, { message: "Divisão do teste A/B entre 5% e 95%" });
+  if (body.password !== undefined && body.password !== "" && body.password.length < 4)
+    throw new HTTPException(400, { message: "Senha do link precisa de 4+ caracteres" });
 }
 
 const clickCount = linkClicksTotal.as("clicks");
@@ -142,6 +159,21 @@ function toDTO(
     addressCount,
     createdBy: row.createdBy,
     suspendedAt: row.suspendedAt,
+    hasPassword: row.passwordHash !== null,
+    expiresAt: row.linkExpiresAt,
+    clickLimit: row.clickLimit,
+    ogTitle: row.ogTitle,
+    ogDescription: row.ogDescription,
+    ogImage: row.ogImage,
+    androidUrl: row.androidUrl,
+    iosUrl: row.iosUrl,
+    countryRules: row.countryRules,
+    abUrl: row.abUrl,
+    abSplit: row.abSplit,
+    healthStatus: row.healthStatus,
+    healthCheckedAt: row.healthCheckedAt,
+    updatedAt: row.updatedAt,
+    categoryId: row.categoryId,
   };
 }
 
@@ -200,9 +232,9 @@ async function insertAddressAndRespond(
 // upgrade sells a fix for a problem they do not have (#52). Costs one read, on an already failed path.
 async function refuseAddressInsert(db: DB, orgId: string): Promise<never> {
   if (await orgDeleting(db, orgId))
-    throw new HTTPException(409, { message: "Organization is being deleted" });
+    throw new HTTPException(409, { message: "A organização está sendo apagada" });
   throw new HTTPException(402, {
-    message: "Upgrade your plan to create more links",
+    message: "Suba de plano para criar mais links",
     cause: { code: "link_limit" },
   });
 }
@@ -219,7 +251,7 @@ async function assertAliasQuota(db: DB, linkId: string): Promise<void> {
   const activeAliases = (await countAddressesForLink(db, linkId)) - 1; // exclude primary
   if (activeAliases >= MAX_ALIASES_PER_LINK)
     throw new HTTPException(409, {
-      message: `This link already has ${MAX_ALIASES_PER_LINK} aliases, the most allowed. Remove one before adding another.`,
+      message: `Este link já tem ${MAX_ALIASES_PER_LINK} apelidos, o máximo permitido. Remova um antes de adicionar outro.`,
       cause: { code: "alias_limit_reached" },
     });
 }
@@ -230,7 +262,7 @@ async function findLink(db: DB, orgId: string, linkId: string) {
     .from(schema.links)
     .where(and(eq(schema.links.id, linkId), eq(schema.links.orgId, orgId)));
   const link = rows[0];
-  if (!link) throw new HTTPException(404, { message: "Link not found" });
+  if (!link) throw new HTTPException(404, { message: "Link não encontrado" });
   return link;
 }
 
@@ -238,8 +270,8 @@ async function findLink(db: DB, orgId: string, linkId: string) {
 function slugConflict(slug: string, sharedDomain: boolean): HTTPException {
   return new HTTPException(409, {
     message: sharedDomain
-      ? `"/${slug}" is already taken on the shared domain.`
-      : `"/${slug}" is already taken on this domain.`,
+      ? `"/${slug}" já está em uso no domínio compartilhado.`
+      : `"/${slug}" já está em uso neste domínio.`,
     cause: { code: "slug_taken" },
   });
 }
@@ -256,7 +288,7 @@ async function findAddress(db: DB, orgId: string, linkId: string, addressId: str
       ),
     );
   const address = rows[0];
-  if (!address) throw new HTTPException(404, { message: "Address not found" });
+  if (!address) throw new HTTPException(404, { message: "Endereço não encontrado" });
   return address;
 }
 
@@ -436,7 +468,8 @@ async function findDomain(db: DB, orgId: string, domainId: string) {
     .select({ hostname: schema.domains.hostname, lockedAt: schema.domains.lockedAt })
     .from(schema.domains)
     .where(and(eq(schema.domains.id, domainId), eq(schema.domains.orgId, orgId)));
-  if (!rows[0]) throw new HTTPException(400, { message: "Unknown domain for this org" });
+  if (!rows[0])
+    throw new HTTPException(400, { message: "Domínio desconhecido para esta organização" });
   return rows[0];
 }
 
@@ -460,7 +493,7 @@ async function newAddressHostname(
   const domain = await findDomain(db, orgId, domainId);
   if (domain.lockedAt !== null)
     throw new HTTPException(402, {
-      message: "That domain is locked: upgrade to use it again",
+      message: "Esse domínio está travado: suba de plano para usá-lo de novo",
       cause: { code: "domain_locked" },
     });
   return domain.hostname;
@@ -471,8 +504,8 @@ function assertLinkQuota(count: number, plan: OrgPlan, limits: PlanLimits): void
     throw new HTTPException(402, {
       message:
         plan === "free"
-          ? `The free plan allows ${limits.links} links, upgrade to a paid plan for more`
-          : `This plan allows at most ${limits.links} links`,
+          ? `O plano grátis permite ${limits.links} links; suba para um plano pago para ter mais`
+          : `Este plano permite no máximo ${limits.links} links`,
     });
 }
 
@@ -483,7 +516,7 @@ function assertQrAllowed(
 ): void {
   if (changesQr(body, existing) && !limits.qrCustom)
     throw new HTTPException(402, {
-      message: "Changing how QR codes look needs a paid plan",
+      message: "Mudar a aparência dos QR codes precisa de um plano pago",
       cause: { code: "qr_locked" },
     });
 }
@@ -498,7 +531,7 @@ async function resolveNewSlug(
   if (requested && domainId === null)
     throw new HTTPException(400, {
       message:
-        "Links on the shared domain get random slugs: connect a custom domain (paid plans) to choose your own",
+        "Links no domínio compartilhado ganham palavras finais aleatórias: conecte um domínio próprio (planos pagos) para escolher a sua",
       cause: { code: "slug_locked" },
     });
   if (domainId === null) return null;
@@ -510,7 +543,7 @@ async function resolveNewSlug(
     const candidate = randomSlug();
     if (!(await slugTaken(db, candidate, domainId))) return candidate;
   }
-  throw new HTTPException(500, { message: "Could not allocate slug" });
+  throw new HTTPException(500, { message: "Não foi possível reservar a palavra final" });
 }
 
 const issueSlug = (db: DB, resolved: string | null) => resolved ?? allocateSharedSlug(db);
@@ -525,14 +558,14 @@ async function resolveRenamedSlug(
   if (newSlug !== existing.slug && domainId === null)
     throw new HTTPException(400, {
       message:
-        "Links on the shared domain keep their random slug: move the link to a custom domain to choose one",
+        "Links no domínio compartilhado mantêm a palavra final aleatória: mova o link para um domínio próprio para escolher uma",
       cause: { code: "slug_locked" },
     });
   const moved = newSlug !== existing.slug || domainId !== existing.domainId;
   if (moved && (await ownsSlugAsAlias(db, existing.id, newSlug, domainId)))
     throw new HTTPException(409, {
       message:
-        "That address is already an alias of this link: make it primary instead of renaming.",
+        "Esse endereço já é um apelido deste link: torne ele o principal em vez de renomear.",
       cause: { code: "slug_is_own_alias" },
     });
   if (moved && (await slugTaken(db, newSlug, domainId, existing.id)))
@@ -611,10 +644,10 @@ linkRoutes.post("/claim", requireOrgRole("member"), async (c) => {
     claimBodySchema,
     await c.req.json<JsonValue>().catch(() => ({})),
   );
-  if (!claimToken) throw new HTTPException(400, { message: "Nothing to claim" });
+  if (!claimToken) throw new HTTPException(400, { message: "Nada para reivindicar" });
 
   const link = await claimAnonLink(c.env, c.req.param("orgId")!, c.var.user!.id, claimToken);
-  if (!link) throw new HTTPException(404, { message: "That link is no longer available" });
+  if (!link) throw new HTTPException(404, { message: "Esse link não está mais disponível" });
   // Absent when mcp.ts dispatches here: that inner app has no evlog middleware.
   const log = c.get("log");
   log?.set({ orgId: c.req.param("orgId"), linkId: link.id });
@@ -644,6 +677,7 @@ export function newLinkRow(
     slug,
     destination: body.destination,
     title: body.title?.trim() ?? "",
+    categoryId: body.categoryId ?? null,
     utmSource: utm.utmSource,
     utmMedium: utm.utmMedium,
     utmCampaign: utm.utmCampaign,
@@ -669,6 +703,20 @@ export function newLinkRow(
     warnedAt: null,
     warnReason: null,
     webRiskCheckedAt: null,
+    passwordHash: null,
+    linkExpiresAt: body.expiresAt ?? null,
+    clickLimit: body.clickLimit ?? null,
+    ogTitle: body.ogTitle?.trim() ?? "",
+    ogDescription: body.ogDescription?.trim() ?? "",
+    ogImage: body.ogImage?.trim() ?? "",
+    androidUrl: body.androidUrl?.trim() ?? "",
+    iosUrl: body.iosUrl?.trim() ?? "",
+    countryRules: body.countryRules?.trim() ?? "",
+    abUrl: body.abUrl?.trim() ?? "",
+    abSplit: body.abSplit ?? 50,
+    healthStatus: "",
+    healthCheckedAt: null,
+    updatedAt: Date.now(),
   };
 }
 
@@ -694,11 +742,11 @@ async function mergeAddressIntoLink(
   // The match list is domain-filtered, but re-check in case the caller sent a stale mergeIntoLinkId (#38).
   if (target.domainId !== args.domainId)
     throw new HTTPException(400, {
-      message: "An address can only be added to a link on the same domain",
+      message: "Um endereço só pode ser adicionado a um link no mesmo domínio",
     });
   if (target.destination !== args.destination || !sameUtm(target, args.utm))
     throw new HTTPException(409, {
-      message: "That link no longer has this destination. Review the link and try again.",
+      message: "Esse link não tem mais este destino. Revise o link e tente de novo.",
       cause: { code: "merge_target_changed" },
     });
 
@@ -742,6 +790,49 @@ function sameUtm(
     link.utmContent === utm.utmContent
   );
 }
+
+// Criar em lote: cola a lista, um link por linha (destino ou "final destino").
+linkRoutes.post("/bulk", requireOrgRole("member"), async (c) => {
+  const orgId = c.req.param("orgId")!;
+  const body = await c.req.json<{ items?: LinkInput[] }>();
+  const items = (body.items ?? []).slice(0, 100);
+  if (!items.length) throw new HTTPException(400, { message: "Cole pelo menos um destino" });
+  const db = c.var.db;
+  const { limits } = await orgPlan(db, orgId);
+  const created: LinkDTO[] = [];
+  const failed: { destination: string; reason: string }[] = [];
+  for (const item of items) {
+    try {
+      validateInput(item, orgId);
+      await assertDestinationAllowed(c.env, db, item.destination);
+      const domainId = item.domainId ?? null;
+      const [hostname, resolvedSlug] = await Promise.all([
+        newAddressHostname(db, orgId, domainId),
+        resolveNewSlug(db, item.slug?.trim() || "", domainId),
+      ]);
+      const utm = resolveUtm(item.destination, item);
+      item.destination = stripUtmParams(item.destination);
+      const slug = await issueSlug(db, resolvedSlug);
+      const link = newLinkRow(orgId, domainId, slug, item, utm, c.var.user!.id);
+      if (item.password) link.passwordHash = await hashLinkPassword(link.id, item.password);
+      const address = newAddressRow(link.id, orgId, domainId, slug, "primary", "created");
+      const inserted = await insertLinkWithinLimit(db, c.env, link, address, limits.links);
+      if (!inserted) {
+        failed.push({ destination: item.destination, reason: "Limite de links do plano" });
+        continue;
+      }
+      await enqueueStorage(c.env, [syncLinkMsg(link.slug, hostname)]);
+      c.executionCtx.waitUntil(checkLinkDestination(c.env, link));
+      created.push(toDTO(c.env, link, 0, hostname, 1));
+    } catch (error) {
+      failed.push({
+        destination: item.destination ?? "",
+        reason: error instanceof HTTPException ? error.message : "Não deu para criar",
+      });
+    }
+  }
+  return c.json({ created, failed });
+});
 
 linkRoutes.post("/", requireOrgRole("member"), async (c) => {
   const body = await c.req.json<LinkInput>();
@@ -791,7 +882,7 @@ linkRoutes.post("/", requireOrgRole("member"), async (c) => {
       );
       throw new HTTPException(409, {
         message:
-          "This destination already belongs to a link. Add this address to the same link so its settings and analytics stay together.",
+          "Este destino já pertence a um link. Adicione este endereço ao mesmo link para as configurações e estatísticas ficarem juntas.",
         cause: { code: "same_destination_match", matchedLinks },
       });
     }
@@ -800,6 +891,7 @@ linkRoutes.post("/", requireOrgRole("member"), async (c) => {
   assertLinkQuota(activeCount, plan, limits);
   const slug = await issueSlug(db, resolvedSlug);
   const link = newLinkRow(orgId, domainId, slug, body, utm, c.var.user!.id);
+  if (body.password) link.passwordHash = await hashLinkPassword(link.id, body.password);
   // A scam-shaped destination is created on hold, before the insert so it never serves. Otherwise it is
   // born warned while the org is (#344), so a warned org cannot get round it with a fresh link.
   Object.assign(
@@ -814,6 +906,16 @@ linkRoutes.post("/", requireOrgRole("member"), async (c) => {
   const inserted = await insertLinkWithinLimit(db, c.env, link, address, limits.links);
   if (!inserted) await refuseAddressInsert(db, orgId);
   await enqueueStorage(c.env, [syncLinkMsg(link.slug, hostname)]);
+  c.executionCtx.waitUntil(
+    recordAdminAction(c.env, {
+      actorUserId: c.var.user!.id,
+      action: "link.create",
+      targetType: "link",
+      targetId: link.id,
+      orgId,
+      detail: { slug: link.slug },
+    }),
+  );
   // Score after the response (#68): nobody waits on it. Only a Web Risk hit acts (#341).
   c.executionCtx.waitUntil(checkLinkDestination(c.env, link));
   return c.json(
@@ -838,6 +940,7 @@ function mergedLinkUpdate(
     slug: fields.slug,
     destination: fields.destination,
     title: body.title?.trim() ?? existing.title,
+    categoryId: body.categoryId !== undefined ? body.categoryId : existing.categoryId,
     utmSource: fields.utm.utmSource,
     utmMedium: fields.utm.utmMedium,
     utmCampaign: fields.utm.utmCampaign,
@@ -852,6 +955,16 @@ function mergedLinkUpdate(
     // `undefined`, not nullish: `null` is how the client clears the logo size, and `??` swallowed it. The
     // five fields above take "" for the same job.
     qrLogoSize: body.qrLogoSize !== undefined ? body.qrLogoSize : existing.qrLogoSize,
+    linkExpiresAt: body.expiresAt !== undefined ? body.expiresAt : existing.linkExpiresAt,
+    clickLimit: body.clickLimit !== undefined ? body.clickLimit : existing.clickLimit,
+    ogTitle: body.ogTitle?.trim() ?? existing.ogTitle,
+    ogDescription: body.ogDescription?.trim() ?? existing.ogDescription,
+    ogImage: body.ogImage?.trim() ?? existing.ogImage,
+    androidUrl: body.androidUrl?.trim() ?? existing.androidUrl,
+    iosUrl: body.iosUrl?.trim() ?? existing.iosUrl,
+    countryRules: body.countryRules?.trim() ?? existing.countryRules,
+    abUrl: body.abUrl?.trim() ?? existing.abUrl,
+    abSplit: body.abSplit ?? existing.abSplit,
     ...riskAfterDestinationChange(existing, fields.destination),
   };
 }
@@ -935,7 +1048,7 @@ linkRoutes.patch("/:linkId", requireOrgRole("member"), async (c) => {
   // would strand them. The editor greys the field out; this guards direct API calls.
   if (domainId !== existing.domainId)
     throw new HTTPException(400, {
-      message: "A link's domain can't change. Create a new link on the other domain instead.",
+      message: "O domínio de um link não pode mudar. Crie um link novo no outro domínio.",
     });
   const [hostname, oldHostname, newSlug, aliases] = await Promise.all([
     domainHostname(db, orgId, domainId),
@@ -956,6 +1069,12 @@ linkRoutes.patch("/:linkId", requireOrgRole("member"), async (c) => {
   const cleanDestination = stripUtmParams(destination);
 
   const hold = await guardChangedDestination(c.env, db, orgId, plan, existing, cleanDestination);
+  const passwordHash =
+    body.password === undefined
+      ? existing.passwordHash
+      : body.password === ""
+        ? null
+        : await hashLinkPassword(existing.id, body.password);
   const updated = {
     ...mergedLinkUpdate(existing, body, {
       domainId,
@@ -963,6 +1082,8 @@ linkRoutes.patch("/:linkId", requireOrgRole("member"), async (c) => {
       destination: cleanDestination,
       utm,
     }),
+    passwordHash,
+    updatedAt: Date.now(),
     ...hold,
   };
   const messages = [
@@ -1022,7 +1143,7 @@ linkRoutes.patch("/:linkId", requireOrgRole("member"), async (c) => {
   const results = await c.env.DB.batch(writes);
   // The guard wrote nothing: the org started tearing down mid-request. Say so rather than answering 200.
   if (results[0] && results[0].meta.changes === 0)
-    throw new HTTPException(409, { message: "Organization is being deleted" });
+    throw new HTTPException(409, { message: "A organização está sendo apagada" });
   await enqueueStorage(c.env, messages);
 
   // Re-score a changed destination (#68): the standard move is to register a clean destination, pass the
@@ -1030,6 +1151,16 @@ linkRoutes.patch("/:linkId", requireOrgRole("member"), async (c) => {
   // reads as unscored from the moment it changed.
   if (updated.destination !== existing.destination)
     c.executionCtx.waitUntil(checkLinkDestination(c.env, updated));
+  c.executionCtx.waitUntil(
+    recordAdminAction(c.env, {
+      actorUserId: c.var.user!.id,
+      action: "link.update",
+      targetType: "link",
+      targetId: updated.id,
+      orgId,
+      detail: { slug: updated.slug },
+    }),
+  );
 
   return c.json(await linkWithQuota(c.env, db, orgId, updated));
 });
@@ -1047,6 +1178,16 @@ linkRoutes.delete("/:linkId", requireOrgRole("member"), async (c) => {
   // Bulk delete is this route once per link, so an org over its links cap
   // stops reconciling as soon as it is back under (#486).
   await reconcileAfterDelete(c.env, db, orgId, "links");
+  c.executionCtx.waitUntil(
+    recordAdminAction(c.env, {
+      actorUserId: c.var.user!.id,
+      action: "link.delete",
+      targetType: "link",
+      targetId: link.id,
+      orgId,
+      detail: { slug: link.slug },
+    }),
+  );
   return c.json(await okWithQuota(db, orgId));
 });
 
@@ -1115,7 +1256,7 @@ linkRoutes.patch("/:linkId/addresses/:addressId", requireOrgRole("member"), asyn
 async function keepAddressForever(c: Context<AppEnv>) {
   const { db, orgId, address } = await findLinkAndAddress(c);
   if (address.kind !== "temp_alias")
-    throw new HTTPException(400, { message: "Only a temporary alias can be made permanent" });
+    throw new HTTPException(400, { message: "Só um apelido temporário pode virar permanente" });
 
   // Before the write, so nothing can refuse between it and the KV re-publish (#485).
   const [{ limits }, hostname] = await Promise.all([
@@ -1136,13 +1277,13 @@ async function keepAddressForever(c: Context<AppEnv>) {
       .from(schema.linkAddresses)
       .where(eq(schema.linkAddresses.id, address.id));
     if (!current || current.retiredAt !== null)
-      throw new HTTPException(409, { message: "This address already expired" });
+      throw new HTTPException(409, { message: "Este endereço já venceu" });
     // Still an active temp_alias: the guard failed on the cap, not a race. If it is no longer temp_alias, a
     // concurrent keep-forever already promoted it: fall through to the re-publish and success response
     // instead of a false upgrade prompt.
     if (current.kind === "temp_alias")
       throw new HTTPException(402, {
-        message: "Upgrade your plan to keep more links",
+        message: "Suba de plano para manter mais links",
         cause: { code: "link_limit" },
       });
   }
@@ -1157,7 +1298,7 @@ linkRoutes.delete("/:linkId/addresses/:addressId", requireOrgRole("member"), asy
   const { db, orgId, address } = await findLinkAndAddress(c);
   if (address.kind === "primary")
     throw new HTTPException(400, {
-      message: "Promote another address to primary before removing this one",
+      message: "Promova outro endereço a principal antes de remover este",
     });
 
   // Before the write: a lookup that threw after the update committed left the address retired in D1 and
@@ -1168,7 +1309,7 @@ linkRoutes.delete("/:linkId/addresses/:addressId", requireOrgRole("member"), asy
     .set({ retiredAt: Date.now() })
     .where(and(eq(schema.linkAddresses.id, address.id), isNull(schema.linkAddresses.retiredAt)))
     .returning({ id: schema.linkAddresses.id });
-  if (!removed.length) throw new HTTPException(409, { message: "This address is already gone" });
+  if (!removed.length) throw new HTTPException(409, { message: "Este endereço já não existe" });
   await enqueueStorage(c.env, [syncLinkMsg(address.slug, hostname)]);
   // A permanent alias counts toward the links cap, so removing one can end
   // that overage too (#486).
@@ -1182,7 +1323,7 @@ async function promoteAddress(c: Context<AppEnv>) {
     return c.json(await linkWithQuota(c.env, db, orgId, existing));
   }
   if (address.retiredAt !== null)
-    throw new HTTPException(409, { message: "This address is no longer active" });
+    throw new HTTPException(409, { message: "Este endereço não está mais ativo" });
 
   // A temp_alias is free (see countActiveAddresses), but the old primary
   // becomes a permanent_alias below, so the org's counted total grows by one.

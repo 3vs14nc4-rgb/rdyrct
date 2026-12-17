@@ -430,17 +430,19 @@ async function notifyOrgsLocked(
   if (!to) return;
   const names = locked.map((org) => org.name).join(", ");
   const heading =
-    locked.length === 1 ? `${names} is read-only` : `Some organizations are read-only`;
+    locked.length === 1
+      ? `${names} está somente leitura`
+      : `Algumas organizações estão somente leitura`;
   const body = renderEmail(
     {
-      preheader: `Your plan covers ${limit === 1 ? "one organization" : `${limit} organizations`}.`,
+      preheader: `Seu plano cobre ${limit === 1 ? "uma organização" : `${limit} organizações`}.`,
       heading,
       paragraphs: [
-        `Your plan covers ${limit === 1 ? "one organization" : `${limit} organizations`}, and you own more, so ${names} ${locked.length === 1 ? "is" : "are"} now read-only.`,
-        "Nothing was deleted, and every link in them keeps redirecting.",
-        "Ask us about Enterprise to use all of them, or open one and choose to keep it active instead.",
+        `Seu plano cobre ${limit === 1 ? "uma organização" : `${limit} organizações`}, e você tem mais, então ${names} ${locked.length === 1 ? "está" : "estão"} agora somente leitura.`,
+        "Nada foi apagado, e todo link nelas continua redirecionando.",
+        "Fale conosco sobre o Enterprise para usar todas, ou abra uma e escolha mantê-la ativa.",
       ],
-      cta: { label: "See your plan", url: `${env.APP_URL}/billing` },
+      cta: { label: "Ver seu plano", url: `${env.APP_URL}/billing` },
       footerLine: NOTICE_FOOTER,
     },
     env.APP_URL,
@@ -451,22 +453,27 @@ async function notifyOrgsLocked(
 
 function overSentence(over: OverLimits, limits: PlanLimits): string {
   const parts: string[] = [];
-  if (over.links !== undefined) parts.push(`${over.links} links (the plan allows ${limits.links})`);
+  if (over.links !== undefined) parts.push(`${over.links} links (o plano permite ${limits.links})`);
   if (over.members !== undefined)
-    parts.push(`${over.members} members (the plan allows ${limits.members})`);
+    parts.push(`${over.members} membros (o plano permite ${limits.members})`);
   if (over.domains !== undefined)
     parts.push(
       limits.domains === 0
-        ? `${over.domains} custom ${over.domains === 1 ? "domain" : "domains"} (this plan has none)`
-        : `${over.domains} custom domains (the plan allows ${limits.domains})`,
+        ? `${over.domains} ${over.domains === 1 ? "domínio próprio" : "domínios próprios"} (este plano não tem nenhum)`
+        : `${over.domains} domínios próprios (o plano permite ${limits.domains})`,
     );
   return parts.join(", ");
 }
 
 function graceSentence(graceEndsAt: number | null, hasDomains: boolean): string[] {
   if (!graceEndsAt || !hasDomains) return [];
-  const date = new Date(graceEndsAt).toUTCString().slice(0, 16);
-  return [`Your custom domains keep redirecting until ${date}, then they stop.`];
+  const date = new Intl.DateTimeFormat("pt-BR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(graceEndsAt);
+  return [`Seus domínios próprios continuam redirecionando até ${date}, depois param.`];
 }
 
 async function sendDowngradeEmail(
@@ -483,19 +490,19 @@ async function sendDowngradeEmail(
   // Named for what is actually over: links or members lose nothing when the deadline passes.
   const heading =
     kind === "warning" && state.over.domains !== undefined
-      ? `${org.name} loses its custom domains soon`
-      : `${org.name} is over its plan`;
+      ? `${org.name} perde os domínios próprios em breve`
+      : `${org.name} está acima do plano`;
   const body = renderEmail(
     {
       preheader: overSentence(state.over, limits),
       heading,
       paragraphs: [
-        `${org.name} is on the ${plan} plan and holds ${overSentence(state.over, limits)}.`,
-        "Nothing was deleted. Your links, members and numbers are all still there.",
+        `${org.name} está no plano ${plan} e guarda ${overSentence(state.over, limits)}.`,
+        "Nada foi apagado. Seus links, membros e números continuam todos lá.",
         ...graceSentence(state.graceEndsAt, state.over.domains !== undefined),
-        "Upgrade to put it all back. If you leave it, you keep what you have and cannot add more.",
+        "Suba de plano para colocar tudo de volta. Se deixar assim, você mantém o que tem e não pode adicionar mais.",
       ],
-      cta: { label: "See your plan", url: `${env.APP_URL}/billing` },
+      cta: { label: "Ver seu plano", url: `${env.APP_URL}/billing` },
       footerLine: NOTICE_FOOTER,
     },
     env.APP_URL,

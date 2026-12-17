@@ -37,6 +37,7 @@ import { Menu, MenuItem, MenuSeparator } from "../ui/menu";
 import { withErrorToast } from "../lib/mutation-toast";
 import { hostnameSchema } from "../lib/schemas";
 import { LoadError, PageHeader } from "../ui/misc";
+import { ListPager, usePaged } from "../ui/pagination";
 import { SettingsGroup } from "../ui/settings-rows";
 import { Spinner } from "../ui/spinner";
 import {
@@ -59,6 +60,8 @@ import { DnsRecords, RecordLine } from "../components/dns-records";
 import { recheckMessage } from "../lib/domain-messages";
 import posthog from "../lib/posthog";
 import { Tooltip } from "@/app/ui/tooltip";
+import { CategoryBadge, CategorySelect, useCategories } from "../components/categories";
+import { Select } from "../ui/field";
 
 type Tone = "warn" | "bad";
 
@@ -101,14 +104,14 @@ export function DomainsPage() {
   const canManage = canManageDomains(!!currentUser.data?.user.isAdmin, org.role);
   if (!canManage && org.limits.domains === 0)
     return (
-      <div className="mx-auto w-full max-w-[760px]">
+      <div className="w-full">
         <PageHeader title="Domínios" />
         <DomainsLocked orgId={orgId} isOwner={false} />
       </div>
     );
   if (!canManage)
     return (
-      <div className="mx-auto w-full max-w-[760px]">
+      <div className="w-full">
         <PageHeader title="Domínios" />
         <p className="text-sm text-muted">Você não tem acesso aos domínios.</p>
       </div>
@@ -138,8 +141,8 @@ function DeleteDomainDialog({
       danger
       pending={pending}
     >
-      Delete <span className="font-mono font-bold">{deleting?.hostname}</span>? Links still using
-      this domain must be moved or deleted first.
+      Apagar <span className="font-mono font-bold">{deleting?.hostname}</span>? Links que ainda usam
+      este domínio precisam ser movidos ou apagados antes.
     </ConfirmDialog>
   );
 }
@@ -190,7 +193,7 @@ function useDomainActions({
 
   const retry = (d: DomainDTO) =>
     retryMutation.mutate(d.id, {
-      onSuccess: () => toast(`Checking ${d.hostname} again`),
+      onSuccess: () => toast(`Conferindo ${d.hostname} de novo`),
       onError: withErrorToast(toast),
     });
 
@@ -208,8 +211,8 @@ function useDomainActions({
           onSaved();
           toast(
             rootRedirect
-              ? `${d.hostname} with no slug now opens ${displayUrl(rootRedirect)}`
-              : `${d.hostname} with no slug shows a 404`,
+              ? `${d.hostname} sem final agora abre ${displayUrl(rootRedirect)}`
+              : `${d.hostname} sem final mostra um 404`,
           );
         },
         onError: (e) => {
@@ -227,7 +230,7 @@ function useDomainActions({
       onSuccess: () => {
         posthog.capture("domain_default_set", { cleared: id === null });
         toast(
-          id ? `New links will use ${hostname}` : "Links novos vão usar o domínio compartilhado",
+          id ? `Links novos vão usar ${hostname}` : "Links novos vão usar o domínio compartilhado",
         );
       },
       onError: withErrorToast(toast),
@@ -271,6 +274,7 @@ function useDomainsModel(orgId: string, limits: PlanLimits) {
     limits,
     deleting,
     setDeleting,
+    mutations,
     actions,
     pending: {
       adding: mutations.add.isPending,
@@ -350,7 +354,7 @@ function AddDomainField({ model }: { model: DomainsModel }) {
         )}
       >
         <Plus size={15} aria-hidden />
-        Add domain
+        Adicionar domínio
       </button>
       <form
         onSubmit={submit}
@@ -382,7 +386,7 @@ function AddDomainField({ model }: { model: DomainsModel }) {
           aria-label="Domínio"
           aria-invalid={reason ? true : undefined}
           aria-describedby={reason ? "add-domain-reason" : undefined}
-          placeholder="go.yourbrand.com"
+          placeholder="go.suamarca.com"
           inputMode="url"
           autoComplete="off"
           autoCapitalize="none"
@@ -395,7 +399,7 @@ function AddDomainField({ model }: { model: DomainsModel }) {
           </span>
         )}
         <button type="submit" className={buttonClass({ variant: "primary", size: "sm" })}>
-          {model.pending.adding ? <Spinner /> : "Add"}
+          {model.pending.adding ? <Spinner /> : "Adicionar"}
         </button>
       </form>
     </div>
@@ -409,12 +413,13 @@ function DomainsLocked({ orgId, isOwner }: { orgId: string; isOwner: boolean }) 
       title="Domínios próprios estão nos planos pagos."
       line={
         <>
-          Your short links on a domain you own, like{" "}
-          <span className="font-mono">go.yourbrand.com/spring</span>, with slugs you choose.
+          Seus links curtos em um domínio seu, como{" "}
+          <span className="font-mono">go.suamarca.com/primavera</span>, com os finais que você
+          escolher.
         </>
       }
       isOwner={isOwner}
-      ownerNote={`Only ${owner} can upgrade.`}
+      ownerNote={`Só ${owner} pode fazer upgrade.`}
     />
   );
 }
@@ -432,13 +437,14 @@ function DomainsSection({
   const defaultHost = defaultHostOf(model.org, model.domains.data, model.linkHost);
 
   return (
-    <div className="mx-auto w-full max-w-[760px]">
+    <div className="w-full">
       <PageHeader
         title="Domínios"
+        help="Domínio próprio pros seus links curtos, ex. go.suamarca.com/lancamento. Aponte o DNS e o EliLink confere sozinho."
         sub={domainsSubtitle(plan, limits.domains, model.domains.data?.length, defaultHost)}
         action={<AddDomainField model={model} />}
       />
-      <div className="flex max-w-[760px] flex-col gap-8">
+      <div className="flex flex-col gap-8">
         <DomainsBody model={model} />
       </div>
       <DeleteDomainDialog
@@ -467,6 +473,14 @@ function servingDefaultId(org: UserOrg | null, domains: DomainDTO[] | undefined)
 
 function DomainsBody({ model }: { model: DomainsModel }) {
   const { domains, org } = model;
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const categories = useCategories(org?.id, "dominios");
+  const filtered = (domains.data ?? []).filter(
+    (d) =>
+      categoryFilter === "all" ||
+      (categoryFilter === "sem" ? !d.categoryId : d.categoryId === categoryFilter),
+  );
+  const paged = usePaged(filtered, 10);
   if (domains.isLoading) return <DomainsSkeleton />;
   // Before the upsell: a failed list on a plan with no domains may still hold some (#159); an outage must not read as none.
   if (domains.isError && !domains.data)
@@ -480,35 +494,59 @@ function DomainsBody({ model }: { model: DomainsModel }) {
   if (!model.hasDomains && model.limits.domains === 0)
     return <DomainsLocked orgId={org?.id ?? ""} isOwner={org?.role === "owner"} />;
 
-  const list = domains.data ?? [];
   return (
-    <SettingsGroup>
-      <MotionConfig reducedMotion="user">
-        <LazyMotion features={domAnimation}>
-          <AnimatePresence initial={false}>
-            {list.map((d) => (
-              <m.div
-                key={d.id}
-                initial={{ opacity: 0, y: 6, filter: "blur(4px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                transition={{ duration: 0.35, ease: EASE }}
-                className="first:rounded-t-xl"
-              >
-                <DomainRow domain={d} model={model} />
-              </m.div>
-            ))}
-          </AnimatePresence>
-        </LazyMotion>
-      </MotionConfig>
-      {!model.hasDomains && (
-        <p className="px-4 py-3 text-xs text-pretty text-muted">
-          No domains yet. Add one and your short links read like{" "}
-          <span className="font-mono">go.yourbrand.com/launch</span>, with slugs you choose.
-        </p>
-      )}
-      <SharedDomainRow model={model} />
-    </SettingsGroup>
+    <>
+      <div className="mb-3 w-56 max-w-full">
+        <Select
+          aria-label="Filtro de categoria"
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+        >
+          <option value="all">Todas as categorias</option>
+          <option value="sem">Sem categoria</option>
+          {(categories.data ?? []).map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.icon} {c.name} ({c.count})
+            </option>
+          ))}
+        </Select>
+      </div>
+      <SettingsGroup>
+        <MotionConfig reducedMotion="user">
+          <LazyMotion features={domAnimation}>
+            <AnimatePresence initial={false}>
+              {paged.slice.map((d) => (
+                <m.div
+                  key={d.id}
+                  initial={{ opacity: 0, y: 6, filter: "blur(4px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                  transition={{ duration: 0.35, ease: EASE }}
+                  className="first:rounded-t-xl"
+                >
+                  <DomainRow domain={d} model={model} />
+                </m.div>
+              ))}
+            </AnimatePresence>
+          </LazyMotion>
+        </MotionConfig>
+        {!model.hasDomains && (
+          <p className="px-4 py-3 text-xs text-pretty text-muted">
+            Ainda sem domínios. Adicione um e seus links curtos ficam como{" "}
+            <span className="font-mono">go.suamarca.com/lancamento</span>, com os finais que você
+            escolher.
+          </p>
+        )}
+        <SharedDomainRow model={model} />
+        <ListPager
+          page={paged.page}
+          pageSize={paged.pageSize}
+          rows={paged.slice.length}
+          total={paged.total}
+          onPage={paged.setPage}
+        />
+      </SettingsGroup>
+    </>
   );
 }
 
@@ -521,10 +559,10 @@ function domainsSubtitle(
   if (count === undefined) return undefined;
   if (cap === 0) return count > 0 ? "Domínio próprio precisa de plano pago." : undefined;
   const used =
-    plan === "unlimited" ? (count === 1 ? "1 domain" : `${count} domains`) : `${count} of ${cap}`;
+    plan === "unlimited" ? (count === 1 ? "1 domínio" : `${count} domínios`) : `${count} de ${cap}`;
   return (
     <>
-      <span className="tnum">{used}</span> · new links start on{" "}
+      <span className="tnum">{used}</span> · links novos começam em{" "}
       <span
         key={defaultHost}
         className="swap-in inline-flex items-center gap-1.5 rounded-full bg-accent/12 py-px pr-2 pl-1.5 align-[1px] text-text"
@@ -555,7 +593,7 @@ function DomainStatus({
 }) {
   if (d.lockedAt !== null)
     return graceRunning(graceEndsAt) ? (
-      <StillStatus tone="warn" label={`Stops ${monthDay(graceEndsAt!)}`} />
+      <StillStatus tone="warn" label={`Para em ${monthDay(graceEndsAt!)}`} />
     ) : (
       <StillStatus tone="bad" label="Parado" />
     );
@@ -583,7 +621,7 @@ function RowActions({ hostname, items }: { hostname: string; items: RowAction[] 
   return (
     <div className="w-8">
       <Menu
-        label={`Actions for ${hostname}`}
+        label={`Ações para ${hostname}`}
         align="end"
         trigger={
           <span className={buttonClass({ variant: "ghost", size: "sm", className: "w-8 px-0" })}>
@@ -647,7 +685,7 @@ function DefaultMarker({
       <button
         type="button"
         onClick={onPick}
-        aria-label={`Make ${hostname} the default`}
+        aria-label={`Tornar ${hostname} o padrão`}
         className="relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg after:absolute after:-inset-1.5 [@media(hover:hover)]:hover:[&>span:first-child]:shadow-[inset_0_0_0_1.5px_var(--accent)]"
       >
         {ring}
@@ -680,7 +718,9 @@ function domainRowActions(d: DomainDTO, model: DomainsModel, isDefault: boolean)
   const items: RowAction[] = locked ? [] : checkActions(d, model);
   if (canWrite && serving)
     items.push({
-      label: isDefault ? `Stop defaulting to ${d.hostname}` : `Default new links to ${d.hostname}`,
+      label: isDefault
+        ? `Parar de usar ${d.hostname} como padrão`
+        : `Usar ${d.hostname} como padrão para links novos`,
       onClick: () => actions.makeDefault(isDefault ? null : d.id, d.hostname),
       disabled: pending.savingDefault,
     });
@@ -713,6 +753,8 @@ function SetupFold({ open, children }: { open: boolean; children: ReactNode }) {
 
 function DomainRow({ domain: d, model }: { domain: DomainDTO; model: DomainsModel }) {
   const { org, canWrite, pending, actions } = model;
+  const categories = useCategories(org?.id, "dominios");
+  const category = (categories.data ?? []).find((c) => c.id === d.categoryId);
   const graceEndsAt = org?.graceEndsAt ?? null;
   const isDefault = servingDefaultId(org, model.domains.data) === d.id;
   const locked = d.lockedAt !== null;
@@ -736,6 +778,26 @@ function DomainRow({ domain: d, model }: { domain: DomainDTO; model: DomainsMode
             </p>
           </Tooltip>
           <DomainLine domain={d} locked={locked} graceEndsAt={graceEndsAt} model={model} />
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {category && <CategoryBadge category={category} />}
+            {canWrite && org && (
+              <div className="w-44 max-w-full">
+                <CategorySelect
+                  orgId={org.id}
+                  module="dominios"
+                  value={d.categoryId}
+                  onChange={(categoryId) =>
+                    model.mutations.setCategory.mutate({
+                      id: d.id,
+                      categoryId,
+                      rootRedirect: d.rootRedirect,
+                    })
+                  }
+                  label={`Categoria de ${d.hostname}`}
+                />
+              </div>
+            )}
+          </div>
         </div>
         <div className="flex shrink-0 items-center gap-3">
           <DomainStatus domain={d} graceEndsAt={graceEndsAt} />
@@ -800,7 +862,7 @@ function DomainLine({
     return (
       <DetailLine className="tnum">
         {graceRunning(graceEndsAt)
-          ? `Still redirecting until ${shortDate(graceEndsAt!)} (${graceLabel(graceEndsAt!)}), then it stops.`
+          ? `Continua redirecionando até ${shortDate(graceEndsAt!)} (${graceLabel(graceEndsAt!)}); depois para.`
           : "Nada é apagado. Voltando ao plano, ele retorna sem refazer o DNS."}
       </DetailLine>
     );
@@ -814,7 +876,7 @@ function DomainLine({
   if (d.status === "active") return <RootRedirectLine domain={d} model={model} />;
   if (d.status === "issuing_tls")
     return <DetailLine>DNS encontrado. O certificado leva alguns minutos.</DetailLine>;
-  return <DetailLine>Added {relativeDate(d.createdAt)}</DetailLine>;
+  return <DetailLine>Adicionado {relativeDate(d.createdAt)}</DetailLine>;
 }
 
 function RootRedirectLine({ domain: d, model }: { domain: DomainDTO; model: DomainsModel }) {
@@ -886,7 +948,7 @@ function RootRedirectView({
         </>
       ) : (
         <span>
-          No slug shows a 404
+          Sem final, mostra um 404
           {canEdit && (
             <>
               {" · "}
@@ -945,7 +1007,7 @@ function RootRedirectForm({
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        aria-label={`Where ${d.hostname} with no slug goes`}
+        aria-label={`Para onde ${d.hostname} sem final vai`}
         aria-invalid={reason ? true : undefined}
         aria-describedby={reason ? reasonId : undefined}
         placeholder={`https://${parentDomain(d.hostname)}`}
@@ -978,9 +1040,9 @@ function DomainSetup({ domain: d, model }: { domain: DomainDTO; model: DomainsMo
     return (
       <div className="pr-4 pb-4 pl-[3.25rem]">
         <p className="mb-2 text-xs text-pretty text-muted">
-          Moving from another service. Add these TXT records where{" "}
-          <b className="font-semibold text-text">{parent}</b>'s DNS is managed. We issue the
-          certificate while it still points at the old service, then you switch the CNAME.
+          Migrando de outro serviço. Adicione estes registros TXT onde é gerenciado o DNS de{" "}
+          <b className="font-semibold text-text">{parent}</b>. Emitimos o certificado enquanto ele
+          ainda aponta para o serviço antigo; depois você troca o CNAME.
         </p>
         <DnsRecords orgId={model.org?.id ?? ""} domain={d} showCname={false} />
       </div>
@@ -988,8 +1050,9 @@ function DomainSetup({ domain: d, model }: { domain: DomainDTO; model: DomainsMo
   return (
     <div className="pr-4 pb-4 pl-[3.25rem]">
       <p className="mb-2 text-xs text-pretty text-muted">
-        Add this record where <b className="font-semibold text-text">{parent}</b>'s DNS is managed,
-        or send it to whoever looks after it. It usually works within minutes.
+        Adicione este registro onde é gerenciado o DNS de{" "}
+        <b className="font-semibold text-text">{parent}</b>, ou envie para quem cuida dele.
+        Geralmente funciona em minutos.
       </p>
       <RecordLine
         type="CNAME"

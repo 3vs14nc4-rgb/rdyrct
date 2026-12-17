@@ -31,6 +31,8 @@ import { CursorPager } from "../ui/pagination";
 import { morphKey, morphPart, setMorphLink, useIsMorphLink } from "../lib/link-morph";
 import { OverflowTip } from "@/app/ui/overflow-tip";
 import { Tooltip } from "@/app/ui/tooltip";
+import { CategoryBadge, useCategories } from "./categories";
+import { useCurrentOrg } from "../lib/current-org";
 
 function linkDetailPath(link: LinkDTO): string {
   return link.domain
@@ -110,6 +112,9 @@ function LinkCell({
   };
   // A button, so the router's hover preload does not reach it: preload by hand (lib/route-preload.ts).
   const router = useRouter();
+  const { org } = useCurrentOrg();
+  const categories = useCategories(org?.id, "links");
+  const category = (categories.data ?? []).find((c) => c.id === link.categoryId);
   const preload = () =>
     void router
       .preloadRoute({
@@ -139,10 +144,47 @@ function LinkCell({
             )}
           </button>
         </OverflowTip>
+        {category && (
+          <span className="shrink-0">
+            <CategoryBadge category={category} />
+          </span>
+        )}
         {link.suspendedAt && (
-          <Tooltip content="Paused. It does not redirect until we have looked at it. If this is a mistake, write to support and we will restore it.">
+          <Tooltip content="Pausado. Ele não redireciona até analisarmos. Se for um engano, escreva para o suporte e nós restauramos.">
             <span className="shrink-0">
-              <Badge color="pink">paused</Badge>
+              <Badge color="pink">pausado</Badge>
+            </span>
+          </Tooltip>
+        )}
+        {link.healthStatus === "quebrado" && (
+          <Tooltip
+            content={`Destino quebrado${link.healthCheckedAt ? ` · conferido em ${new Date(link.healthCheckedAt).toLocaleString("pt-BR")}` : ""}. Confira o endereço de destino.`}
+          >
+            <span className="shrink-0">
+              <Badge color="pink">destino quebrado</Badge>
+            </span>
+          </Tooltip>
+        )}
+        {link.hasPassword && (
+          <Tooltip content="Quem abrir precisa digitar a senha.">
+            <span className="shrink-0">
+              <Badge color="butter">com senha</Badge>
+            </span>
+          </Tooltip>
+        )}
+        {link.expiresAt && (
+          <Tooltip content={`Validade até ${new Date(link.expiresAt).toLocaleString("pt-BR")}.`}>
+            <span className="shrink-0">
+              <Badge color="muted">validade {tableDate(link.expiresAt)}</Badge>
+            </span>
+          </Tooltip>
+        )}
+        {link.clickLimit && (
+          <Tooltip
+            content={`Para de redirecionar ao atingir ${link.clickLimit.toLocaleString("pt-BR")} cliques.`}
+          >
+            <span className="shrink-0">
+              <Badge color="muted">limite {link.clickLimit.toLocaleString("pt-BR")}</Badge>
             </span>
           </Tooltip>
         )}
@@ -150,7 +192,7 @@ function LinkCell({
           <button
             type="button"
             onClick={onToggle}
-            aria-label={`${isExpanded ? "Hide" : "Show"} ${aliases} alias${aliases === 1 ? "" : "es"}`}
+            aria-label={`${isExpanded ? "Ocultar" : "Mostrar"} ${aliases} alias`}
             aria-expanded={isExpanded}
             className="-my-1 inline-flex h-6 shrink-0 cursor-pointer items-center gap-0.5 rounded-md px-1.5 text-xs text-muted transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.96] [@media(hover:hover)]:hover:bg-surface-2 [@media(hover:hover)]:hover:text-text"
           >
@@ -228,7 +270,7 @@ function RowMenu({ link, actions }: { link: LinkDTO; actions: RowActions }) {
   return (
     <Menu
       align="end"
-      label={`Actions for ${link.slug}`}
+      label={`Ações para ${link.slug}`}
       trigger={
         <span className={ROW_ICON}>
           <IconDots size={16} aria-hidden />
@@ -236,22 +278,22 @@ function RowMenu({ link, actions }: { link: LinkDTO; actions: RowActions }) {
       }
     >
       <MenuItem onClick={() => navigate(linkDetailPath(link))}>
-        <IconChartBar size={14} aria-hidden /> Analytics
+        <IconChartBar size={14} aria-hidden /> Análises
       </MenuItem>
       <MenuItem onClick={() => onQrClick(link)}>
-        <IconQrcode size={14} aria-hidden /> QR code
+        <IconQrcode size={14} aria-hidden /> Código QR
       </MenuItem>
       {canWrite && (
         <>
           <MenuItem onClick={() => onEdit(link)}>
-            <IconPencil size={14} aria-hidden /> Edit
+            <IconPencil size={14} aria-hidden /> Editar
           </MenuItem>
           <MenuItem onClick={() => onCreateAlias(link)}>
-            <IconLinkPlus size={14} aria-hidden /> Add another short link
+            <IconLinkPlus size={14} aria-hidden /> Adicionar outro link curto
           </MenuItem>
           <MenuSeparator />
           <MenuItem className="text-danger" onClick={() => onDelete(link)}>
-            <IconTrash size={14} aria-hidden /> Delete link
+            <IconTrash size={14} aria-hidden /> Apagar link
           </MenuItem>
         </>
       )}
@@ -267,7 +309,7 @@ function RowActionsCell({ link, actions }: { link: LinkDTO; actions: RowActions 
       <span className="max-sm:hidden [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]:opacity-100">
         <CopyButton
           text={link.url}
-          label={`Copy ${link.url}`}
+          label={`Copiar ${link.url}`}
           onCopy={(text) => copyToClipboard(text, toast)}
         />
       </span>
@@ -301,7 +343,7 @@ function LinkRowView({
     <>
       <tr className={cn("group", selected && "bg-accent/[0.06]", isExpanded && "alias-parent")}>
         <Td className="hidden w-10 py-2.5 pr-0 pl-2 sm:table-cell">
-          <RowCheck checked={selected} onChange={onSelect} label={`Select ${link.slug}`} />
+          <RowCheck checked={selected} onChange={onSelect} label={`Selecionar ${link.slug}`} />
         </Td>
         <Td className="py-3 max-sm:pl-3">
           <LinkCell
@@ -323,6 +365,11 @@ function LinkRowView({
         <Td className="hidden py-3 sm:table-cell">
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="tnum text-sm whitespace-nowrap">{tableDate(link.createdAt)}</span>
+            {link.updatedAt && link.updatedAt !== link.createdAt && (
+              <span className="tnum truncate text-xs text-placeholder">
+                atualizado {tableDate(link.updatedAt)}
+              </span>
+            )}
             {creator && (
               <OverflowTip content={creator}>
                 <span dir="auto" className="truncate text-xs text-placeholder">
@@ -403,7 +450,7 @@ export function LinksTable({
                     onChange={() =>
                       onSelectionChange(all ? new Set() : new Set(rows.map((row) => row.id)))
                     }
-                    label={all ? "Clear selection" : "Select every link on this page"}
+                    label={all ? "Limpar seleção" : "Selecionar todos os links desta página"}
                   />
                 </Th>
                 <SortTh
@@ -414,24 +461,24 @@ export function LinksTable({
                   className="max-sm:pl-3"
                 />
                 {/* fallow-ignore-next-line css-token-drift */}
-                <Th className="hidden lg:table-cell lg:w-[22%]">Destination</Th>
-                <Th className="hidden w-28 text-end xl:table-cell">Last 7 days</Th>
+                <Th className="hidden lg:table-cell lg:w-[22%]">Destino</Th>
+                <Th className="hidden w-28 text-end xl:table-cell">Últimos 7 dias</Th>
                 <SortTh
-                  label="Clicks"
+                  label="Cliques"
                   sortKey="clicks"
                   sort={sort}
                   onSort={onSort}
                   className="w-[5.25rem] text-end sm:w-28"
                 />
                 <SortTh
-                  label="Created"
+                  label="Criado"
                   sortKey="createdAt"
                   sort={sort}
                   onSort={onSort}
                   className="hidden sm:table-cell sm:w-32"
                 />
                 <Th className="w-12 pr-2 pl-0 sm:w-20">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">Ações</span>
                 </Th>
               </tr>
             </thead>

@@ -42,7 +42,7 @@ export async function blockedAmong(db: DB, hosts: string[]): Promise<Set<string>
 async function assertNotBlocked(db: DB, destination: string): Promise<void> {
   if (await isBlockedHost(db, destination))
     throw new HTTPException(422, {
-      message: "That destination is not allowed on EliLink.",
+      message: "Esse destino não é permitido no EliLink.",
       cause: { code: "blocked_destination" },
     });
 }
@@ -65,13 +65,13 @@ export async function holdIfSuspicious(
     env,
     db,
     orgId,
-    "A link is on hold",
-    "One of your links looks like it may imitate another site, so we paused it until somebody has looked.",
+    "Um link está em espera",
+    "Um dos seus links parece imitar outro site, então pausamos ele até alguém olhar.",
   );
   await notifyAdmin(
     env,
-    "A link was held at creation",
-    [reason, `Organization ${orgId}.`],
+    "Um link foi retido na criação",
+    [reason, `Organização ${orgId}.`],
     "/admin/orgs",
   );
   return { suspendedAt: Date.now(), suspendedBy: null, suspendReason: reason };
@@ -94,7 +94,7 @@ export function assertNotOwnShortLink(env: Env, destination: string): void {
   const looksLikeSlug = segments.length === 1 && !RESERVED_SLUGS.has(segments[0].toLowerCase());
   if (onShortHost || (onAppHost && looksLikeSlug))
     throw new HTTPException(422, {
-      message: "A link cannot point at another EliLink short link.",
+      message: "Um link não pode apontar para outro link curto do EliLink.",
       cause: { code: "own_short_link" },
     });
 }

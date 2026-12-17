@@ -5,7 +5,7 @@ import { Button } from "../../ui/button";
 import { Field, Input } from "../../ui/field";
 import { BusyContent } from "../../ui/spinner";
 
-const WHEN = new Intl.DateTimeFormat("en-GB", {
+const WHEN = new Intl.DateTimeFormat("pt-BR", {
   weekday: "long",
   day: "numeric",
   month: "long",
@@ -17,7 +17,7 @@ export function whenWords(at: number): string {
   const parts = WHEN.formatToParts(new Date(at));
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((p) => p.type === type)?.value ?? "";
-  return `${part("weekday")} ${part("day")} ${part("month")} at ${part("hour")}:${part("minute")}`;
+  return `${part("weekday")}, ${part("day")} de ${part("month")} às ${part("hour")}:${part("minute")}`;
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -57,8 +57,8 @@ export function SchedulePicker({
   const [error, setError] = useState<string | undefined>();
   const at = parseLocal(value);
   const submit = async () => {
-    if (at === null) return setError("Pick a date and time");
-    if (at <= Date.now()) return setError("Pick a time in the future");
+    if (at === null) return setError("Escolha uma data e hora");
+    if (at <= Date.now()) return setError("Escolha um horário no futuro");
     if (await onSchedule(at)) setOpen(false);
   };
   return (
@@ -72,15 +72,15 @@ export function SchedulePicker({
       }}
     >
       <Popover.Trigger disabled={disabled} className={buttonClass({ variant: "outline" })}>
-        Schedule
+        Agendar
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner sideOffset={8} align="end" collisionPadding={8} className="z-50">
           <Popover.Popup className="flex w-[min(320px,calc(100vw-1.5rem))] origin-[var(--transform-origin)] flex-col gap-3 rounded-xl bg-surface p-4 smooth-shadow-ring-xl transition-[opacity,scale,filter] duration-150 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[ending-style]:blur-[4px] data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 motion-reduce:transition-none">
-            <Popover.Title className="text-sm font-semibold">Schedule the send</Popover.Title>
+            <Popover.Title className="text-sm font-semibold">Agendar o envio</Popover.Title>
             {/* Not a form: in React's tree this sits inside the composer's. */}
             <div className="flex flex-col gap-3">
-              <Field label="Date and time" error={error}>
+              <Field label="Data e hora" error={error}>
                 <Input
                   type="datetime-local"
                   value={value}
@@ -97,10 +97,12 @@ export function SchedulePicker({
                 />
               </Field>
               <Popover.Description className="min-h-8 text-xs text-pretty text-muted">
-                {at === null ? "Pick when it goes." : `Goes ${whenWords(at)}, your time (${ZONE}).`}
+                {at === null
+                  ? "Escolha quando vai."
+                  : `Vai ${whenWords(at)}, no seu horário (${ZONE}).`}
               </Popover.Description>
               <Button variant="primary" disabled={busy} onClick={() => void submit()}>
-                <BusyContent busy={busy}>Schedule send</BusyContent>
+                <BusyContent busy={busy}>Agendar envio</BusyContent>
               </Button>
             </div>
           </Popover.Popup>

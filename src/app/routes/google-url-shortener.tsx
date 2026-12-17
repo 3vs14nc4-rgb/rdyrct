@@ -9,91 +9,91 @@ import { buttonClass } from "../ui/button-class";
 const TIMELINE = [
   [
     "2018",
-    "Google announces the end of its URL shortener and stops taking new links. Existing ones keep redirecting.",
+    "O Google anuncia o fim do seu encurtador de URL e para de aceitar novos links. Os existentes continuam redirecionando.",
   ],
   [
-    "July 2024",
-    "Google says every goo.gl link will stop working after August 25, 2025, and answer with a 404.",
+    "Julho de 2024",
+    "O Google diz que todo link goo.gl vai parar de funcionar depois de 25 de agosto de 2025 e responder com um 404.",
   ],
   [
-    "August 23, 2024",
-    "A growing share of links start showing a notice before they redirect: “This link will no longer work in the near future.”",
+    "23 de agosto de 2024",
+    "Uma parcela crescente dos links começa a mostrar um aviso antes de redirecionar: “Este link não vai mais funcionar em um futuro próximo.”",
   ],
   [
-    "August 1, 2025",
-    "Google changes the plan: only links with no activity in late 2024, the ones showing the notice, will stop. Links still in use keep working.",
+    "1º de agosto de 2025",
+    "O Google muda o plano: só os links sem atividade no fim de 2024, os que mostravam o aviso, vão parar. Links ainda em uso continuam funcionando.",
   ],
-  ["August 25, 2025", "The links that showed the notice stop working."],
+  ["25 de agosto de 2025", "Os links que mostravam o aviso param de funcionar."],
 ] as const;
 
 const MOVE_STEPS = [
   [
-    "Find where each link went",
-    "Open each goo.gl link you still have. If it redirects, note the destination. If it is dead, look for the address in the email, document or post where you first shared it.",
+    "Descubra para onde cada link ia",
+    "Abra cada link goo.gl que você ainda tiver. Se ele redirecionar, anote o destino. Se estiver morto, procure o endereço no e-mail, documento ou postagem onde você o compartilhou primeiro.",
   ],
   [
-    "Make a new short link",
-    `Paste the destination into EliLink. On the free plan the link gets a random slug on our domain. From ${PLAN_PRICES.hobby} a month it can sit on your own domain, with words you choose.`,
+    "Crie um novo link curto",
+    `Cole o destino no EliLink. No plano gratuito, o link ganha um slug aleatório no nosso domínio. A partir de ${PLAN_PRICES.hobby} por mês, ele pode ficar no seu próprio domínio, com as palavras que você escolher.`,
   ],
   [
-    "Replace the old link where people find it",
-    "Update your website, profiles, email signatures and documents. For anything printed, make a QR code for the new short link.",
+    "Troque o link antigo onde as pessoas o encontram",
+    "Atualize seu site, perfis, assinaturas de e-mail e documentos. Para qualquer coisa impressa, faça um código QR para o novo link curto.",
   ],
   [
-    "Watch the clicks",
-    "Every link counts its clicks by country, referrer and device, so you can see which old places still send people.",
+    "Acompanhe os cliques",
+    "Cada link conta seus cliques por país, origem e dispositivo, para você ver quais lugares antigos ainda enviam pessoas.",
   ],
 ] as const;
 
 const FAQ = [
   [
-    "Do goo.gl links still work?",
-    "Some do. Google kept the links that were still in use and turned off the ones that showed a deactivation notice in late 2024. To check one, open it: if it takes you straight to the page with no message, Google says it will keep working.",
+    "Os links goo.gl ainda funcionam?",
+    "Alguns sim. O Google manteve os links que ainda estavam em uso e desligou os que mostravam um aviso de desativação no fim de 2024. Para conferir um, abra-o: se ele levar você direto à página, sem mensagem, o Google diz que ele continuará funcionando.",
   ],
   [
-    "Are maps.app.goo.gl links affected?",
-    "No. Google says goo.gl links its own apps make, such as the ones Google Maps shares, keep working.",
+    "Os links maps.app.goo.gl são afetados?",
+    "Não. O Google diz que os links goo.gl que os próprios aplicativos dele criam, como os que o Google Maps compartilha, continuam funcionando.",
   ],
   [
-    "Can I get my dead goo.gl link back?",
-    "No. Google does not reactivate them or move them elsewhere. Make a new short link to the same destination and replace the old one wherever you can.",
+    "Posso recuperar meu link goo.gl morto?",
+    "Não. O Google não os reativa nem os move para outro lugar. Crie um novo link curto para o mesmo destino e troque o antigo onde puder.",
   ],
   [
-    "How do I stop this happening again?",
-    "Put your short links on a domain you own. If a link service ever closes or changes its terms, you point the domain somewhere else and the links you printed keep their address.",
+    "Como evito que isso aconteça de novo?",
+    "Coloque seus links curtos em um domínio seu. Se um serviço de links fechar ou mudar os termos, você aponta o domínio para outro lugar e os links que imprimiu mantêm o endereço.",
   ],
 ] as const;
 
 const SOURCES = [
   [
     "https://blog.google/technology/developers/googl-link-shortening-update/",
-    "Google, “We’re updating our plans for goo.gl links”, August 1, 2025",
+    "Google, “We’re updating our plans for goo.gl links”, 1º de agosto de 2025",
   ],
   [
     "https://developers.googleblog.com/en/google-url-shortener-links-will-no-longer-be-available/",
-    "Google for Developers, “Google URL Shortener links will no longer be available”, July 18, 2024",
+    "Google for Developers, “Google URL Shortener links will no longer be available”, 18 de julho de 2024",
   ],
 ] as const;
 export function GoogleUrlShortenerPage() {
   return (
     <MarketingPage
       path="/google-url-shortener"
-      title="Google URL shortener (goo.gl): what happened, and what to use now"
-      intro="Google shut down its URL shortener and turned off goo.gl links nobody was using. Here is what still works, and how to move your links somewhere you control."
+      title="Encurtador de URL do Google (goo.gl): o que aconteceu e o que usar agora"
+      intro="O Google encerrou seu encurtador de URL e desligou os links goo.gl que ninguém usava. Aqui está o que ainda funciona e como mover seus links para um lugar que você controla."
     >
       <FramedSections>
-        <FrameSection title="The short answer">
+        <FrameSection title="A resposta curta">
           <p className="max-w-3xl text-pretty text-muted">
-            You cannot make goo.gl links any more, and you have not been able to since 2018. Links
-            that were still getting clicks in late 2024 keep working. The rest stopped on August 25,
-            2025, and will not come back. If you need a link shortener now, make new links on a
-            service you can leave, ideally on a domain you own.
+            Você não pode mais criar links goo.gl, e não pode desde 2018. Os links que ainda
+            recebiam cliques no fim de 2024 continuam funcionando. O restante parou em 25 de agosto
+            de 2025 e não vai voltar. Se você precisa de um encurtador de links agora, crie os novos
+            links em um serviço do qual possa sair, de preferência em um domínio seu.
           </p>
         </FrameSection>
 
         <FrameSection className="grid gap-10 sm:grid-cols-[1fr_2fr]">
           <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-            What Google did, and when
+            O que o Google fez, e quando
           </h2>
           <ol className="flex flex-col gap-4 border-l border-border pl-6">
             {TIMELINE.map(([when, what]) => (
@@ -108,7 +108,8 @@ export function GoogleUrlShortenerPage() {
         <FrameSection
           title={
             <>
-              Move your goo.gl links to EliLink <span className="text-muted">in four steps.</span>
+              Mova seus links goo.gl para o EliLink{" "}
+              <span className="text-muted">em quatro passos.</span>
             </>
           }
         >
@@ -123,21 +124,21 @@ export function GoogleUrlShortenerPage() {
           </ol>
         </FrameSection>
 
-        <FrameSection title="Why your own domain matters">
+        <FrameSection title="Por que seu próprio domínio importa">
           <p className="max-w-3xl text-pretty text-muted">
-            A goo.gl link belonged to Google, so when Google stopped, so did the link, on every
-            flyer and in every old email. A link on a domain you own, such as
-            go.yourcompany.com/menu, keeps its address whichever service sits behind it. EliLink
-            includes one custom domain on Hobby ({PLAN_PRICES.hobby} a month) and{" "}
-            {PLAN_LIMITS.pro.domains} on Pro ({PLAN_PRICES.pro}), and it is open source, so you can
-            run it yourself.
+            Um link goo.gl pertencia ao Google, então, quando o Google parou, o link parou junto, em
+            cada panfleto e em cada e-mail antigo. Um link em um domínio seu, como
+            go.suaempresa.com/cardapio, mantém o endereço seja qual for o serviço por trás dele. O
+            EliLink inclui um domínio personalizado no Hobby ({PLAN_PRICES.hobby} por mês) e{" "}
+            {PLAN_LIMITS.pro.domains} no Pro ({PLAN_PRICES.pro}), e é de código aberto, então você
+            pode operá-lo por conta própria.
           </p>
         </FrameSection>
 
-        <FrameSection title="Questions">
+        <FrameSection title="Perguntas">
           <FaqList faqs={FAQ.map(([q, a]) => ({ q, a }))} />
           <div className="flex flex-col gap-1 text-xs text-muted">
-            <p>Sources:</p>
+            <p>Fontes:</p>
             <ul className="flex flex-col gap-1">
               {SOURCES.map(([href, label]) => (
                 <li key={href}>
@@ -155,15 +156,15 @@ export function GoogleUrlShortenerPage() {
         </FrameSection>
 
         <EndBand
-          title="Make the new links somewhere you can leave."
-          note={`No credit card. ${PLAN_LIMITS.free.links} links on the free plan.`}
+          title="Crie os novos links em um lugar do qual você possa sair."
+          note={`Sem cartão de crédito. ${PLAN_LIMITS.free.links} links no plano gratuito.`}
         >
           <Link
             to="/signup"
             onClick={() => trackCta("googl_page_signup")}
             className={buttonClass({ variant: "primary", className: "h-11 px-6 text-base" })}
           >
-            Sign up free
+            Cadastre-se grátis
           </Link>
         </EndBand>
       </FramedSections>

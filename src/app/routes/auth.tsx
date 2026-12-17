@@ -88,7 +88,7 @@ function ForgotView({
       {sent ? (
         <div className="flex flex-col gap-2 text-center">
           <p className="text-sm text-pretty text-muted">
-            If that account exists, we sent a reset link to{" "}
+            Se essa conta existir, enviamos um link de redefinição para{" "}
             <span className="font-mono text-text">{getValues("email")}</span>.
           </p>
           <p className="text-xs text-muted">Não chegou? Confira a caixa de spam.</p>
@@ -114,7 +114,7 @@ function ForgotView({
       )}
       <p className="text-center text-xs text-muted">
         <Link to="/login" onClick={onBack} className={AUTH_LINK}>
-          Back to sign in
+          Voltar para entrar
         </Link>
       </p>
     </AuthPanel>
@@ -161,9 +161,9 @@ function VerifyOtpView({
       <form onSubmit={onFormSubmit} className="contents">
         <AuthHeading>Confira seu e-mail</AuthHeading>
         <p className="text-center text-sm text-pretty text-muted">
-          We sent a 6-digit code to{" "}
-          <span className="font-mono [overflow-wrap:anywhere] text-text">{email}</span>. It expires
-          in 10 minutes.
+          Enviamos um código de 6 dígitos para{" "}
+          <span className="font-mono [overflow-wrap:anywhere] text-text">{email}</span>. Ele expira
+          em 10 minutos.
         </p>
         <div role="group" aria-label="Código de confirmação">
           <Controller
@@ -196,7 +196,7 @@ function VerifyOtpView({
           onAnimationEnd={shake.end}
         >
           <BusyContent busy={busy} icon={verified ? <Check className="h-4 w-4" /> : undefined}>
-            Verify and continue
+            Verificar e continuar
           </BusyContent>
         </Button>
         <p className="-mb-2 text-center text-xs text-muted">Não chegou? Confira a caixa de spam.</p>
@@ -510,7 +510,7 @@ function AuthFormView({
         />
         <div className="flex items-center gap-3 text-xs text-muted">
           <span className="h-px flex-1 bg-border" />
-          or
+          ou
           <span className="h-px flex-1 bg-border" />
         </div>
         <CredentialFields

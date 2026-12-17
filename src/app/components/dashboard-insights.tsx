@@ -42,16 +42,16 @@ interface Sentence {
 }
 
 function before(days: number): string {
-  if (days <= 1) return "the day before";
-  if (days === 7) return "last week";
-  return `the ${days} days before`;
+  if (days <= 1) return "o dia anterior";
+  if (days === 7) return "semana passada";
+  return `os ${days} dias anteriores`;
 }
 
 function during(days: number): string {
-  if (days <= 1) return "in the last day";
-  if (days === 7) return "this week";
-  if (days === 30) return "this month";
-  return `in the last ${days} days`;
+  if (days <= 1) return "no último dia";
+  if (days === 7) return "esta semana";
+  if (days === 30) return "este mês";
+  return `nos últimos ${days} dias`;
 }
 
 const WEEKDAY = new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" });
@@ -64,8 +64,8 @@ const MONTH_DAY = new Intl.DateTimeFormat("pt-BR", {
 function sinceLabel(day: string, now = Date.now()): string {
   const at = Date.parse(`${day}T00:00:00Z`);
   const ago = Math.floor((now - at) / 86_400_000);
-  if (ago <= 0) return "today";
-  if (ago === 1) return "yesterday";
+  if (ago <= 0) return "hoje";
+  if (ago === 1) return "ontem";
   return ago < 7 ? WEEKDAY.format(at) : MONTH_DAY.format(at);
 }
 
@@ -76,20 +76,20 @@ const Ident = ({ children }: { children: ReactNode }) => (
 function sentenceOf(item: OrgInsight, days: number): Sentence {
   if (item.kind === "country") {
     const name = countryName(item.country);
-    const clicks = `${formatNumber(item.current)} clicks`;
+    const clicks = `${formatNumber(item.current)} cliques`;
     if (item.previous === 0) {
       return {
         key: `country-${item.country}`,
         tone: "first",
-        title: `${name} sent its first clicks`,
-        detail: `${clicks}, none ${before(days)}`,
+        title: `${name} enviou os primeiros cliques`,
+        detail: `${clicks}, nenhum ${before(days)}`,
       };
     }
     const up = item.current > item.previous;
     return {
       key: `country-${item.country}`,
       tone: up ? "up" : "down",
-      title: `${name} is ${up ? "up" : "down"} ${Math.abs(item.pct)}% on ${before(days)}`,
+      title: `${name} ${up ? "subiu" : "caiu"} ${Math.abs(item.pct)}% em relação a ${before(days)}`,
       detail: `${clicks}, ${formatNumber(item.previous)} ${before(days)}`,
     };
   }
@@ -100,10 +100,10 @@ function sentenceOf(item: OrgInsight, days: number): Sentence {
       tone: "down",
       title: (
         <>
-          {link} fell {item.pct}%
+          {link} caiu {item.pct}%
         </>
       ),
-      detail: `${formatNumber(item.previous)} clicks ${before(days)}`,
+      detail: `${formatNumber(item.previous)} cliques ${before(days)}`,
     };
   }
   return {
@@ -111,10 +111,10 @@ function sentenceOf(item: OrgInsight, days: number): Sentence {
     tone: "first",
     title: (
       <>
-        {link} got its first clicks from <Ident>{item.referrer}</Ident>
+        {link} recebeu os primeiros cliques de <Ident>{item.referrer}</Ident>
       </>
     ),
-    detail: `${formatNumber(item.clicks)} ${sinceLabel(item.since) === "today" ? "" : "since "}${sinceLabel(item.since)}`,
+    detail: `${formatNumber(item.clicks)} ${sinceLabel(item.since) === "hoje" ? "" : "desde "}${sinceLabel(item.since)}`,
   };
 }
 
@@ -128,14 +128,14 @@ function domainSentence(domains: DomainDTO[]): Sentence | null {
     ? {
         key: `domain-${d.id}`,
         tone: "warn",
-        title: <>{host} stopped working</>,
-        detail: d.statusReason || "Check its DNS record.",
+        title: <>{host} parou de funcionar</>,
+        detail: d.statusReason || "Confira o registro DNS dele.",
       }
     : {
         key: `domain-${d.id}`,
         tone: "warn",
-        title: <>{host} is waiting for DNS</>,
-        detail: "Add its DNS record to finish setup.",
+        title: <>{host} está esperando o DNS</>,
+        detail: "Adicione o registro DNS dele para concluir a configuração.",
       };
 }
 
@@ -196,17 +196,17 @@ function WhatChanged({
       tabs={[
         {
           value: "changed",
-          label: "What changed",
+          label: "O que mudou",
           panel: insights.isPending ? (
             <InsightsSkeleton />
           ) : sentences.length > 0 ? (
-            <ul aria-label="What changed" className="flex flex-col gap-3">
+            <ul aria-label="O que mudou" className="flex flex-col gap-3">
               {sentences.map((s) => (
                 <SentenceRow key={s.key} s={s} />
               ))}
             </ul>
           ) : (
-            <p className="py-1 text-sm text-muted">Nothing stands out {during(answered)}.</p>
+            <p className="py-1 text-sm text-muted">Nada se destaca {during(answered)}.</p>
           ),
         },
       ]}
@@ -230,7 +230,7 @@ function MeterRow({ label, count, limit }: Meter) {
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span>{label}</span>
         <span className="tnum text-muted">
-          {exactCount(count)} of {exactCount(limit)}
+          {exactCount(count)} de {exactCount(limit)}
         </span>
       </div>
       <div
@@ -239,7 +239,7 @@ function MeterRow({ label, count, limit }: Meter) {
         aria-valuemin={0}
         aria-valuemax={limit}
         aria-valuenow={Math.min(count, limit)}
-        aria-valuetext={`${exactCount(count)} of ${exactCount(limit)}`}
+        aria-valuetext={`${exactCount(count)} de ${exactCount(limit)}`}
         className="h-1 overflow-hidden rounded-full bg-surface-2"
       >
         <div
@@ -265,12 +265,12 @@ function useMeters(orgId: string, limits: PlanLimits, domains: DomainDTO[] | und
   const all: (Meter | null)[] = [
     links.data ? { label: "Links", count: links.data.count, limit: limits.links } : null,
     clicks.data
-      ? { label: "Clicks this month", count: clicks.data.clicks, limit: clicks.data.limit }
+      ? { label: "Cliques neste mês", count: clicks.data.clicks, limit: clicks.data.limit }
       : null,
     domains && (limits.domains > 0 || domains.length > 0)
-      ? { label: "Custom domains", count: domains.length, limit: limits.domains }
+      ? { label: "Domínios personalizados", count: domains.length, limit: limits.domains }
       : null,
-    members.data ? { label: "Members", count: members.data.length, limit: limits.members } : null,
+    members.data ? { label: "Membros", count: members.data.length, limit: limits.members } : null,
   ];
   return {
     meters: all.filter((m): m is Meter => m !== null && m.limit < UNCAPPED),
@@ -298,11 +298,11 @@ function YourPlan({ plan, meters, pending }: { plan: OrgPlan; meters: Meter[]; p
       tabs={[
         {
           value: "plan",
-          label: "Your plan",
+          label: "Seu plano",
           panel: pending ? (
             <MetersSkeleton />
           ) : (
-            <ul aria-label="Your plan" className="flex flex-col gap-3.5">
+            <ul aria-label="Seu plano" className="flex flex-col gap-3.5">
               {meters.map((m) => (
                 <MeterRow key={m.label} {...m} />
               ))}
@@ -313,7 +313,7 @@ function YourPlan({ plan, meters, pending }: { plan: OrgPlan; meters: Meter[]; p
       end={
         <HrefLink
           href="/billing"
-          aria-label={`${PLAN_TITLE[plan]} plan, open billing`}
+          aria-label={`Plano ${PLAN_TITLE[plan]}, abrir cobrança`}
           className="[@media(hover:hover)]:hover:text-text"
         >
           {PLAN_TITLE[plan]}

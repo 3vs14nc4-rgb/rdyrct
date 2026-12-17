@@ -31,41 +31,41 @@ const notDowngraded = "o.id NOT IN (SELECT org_id FROM org_entitlements) AND o.l
 
 const SCENARIOS = {
   "pro-owner": {
-    title: "Pro owner",
-    about: "A busy Pro org: many links, members, a custom domain.",
+    title: "Dono Pro",
+    about: "Uma organização Pro movimentada: muitos links, membros, um domínio próprio.",
     start: "/dashboard",
     sql: ownerOf(`u.plan = 'pro' AND ${notDowngraded}`),
   },
   // Second-busiest Pro org, without the edge-case rows (RTL titles, long slugs) of pro-owner. The landing screenshots come from it (scripts/showcase-shots.ts).
   showcase: {
-    title: "Showcase",
-    about: "A tidy Pro org for screenshots: ordinary titles, its own domain.",
+    title: "Vitrine",
+    about: "Uma organização Pro arrumada para capturas de tela: títulos comuns, domínio próprio.",
     start: "/dashboard",
     sql: ownerOf(`u.plan = 'pro' AND ${notDowngraded}`, "links DESC", 1),
   },
   "hobby-owner": {
-    title: "Hobby owner",
-    about: "A paid org on the smaller plan.",
+    title: "Dono Hobby",
+    about: "Uma organização paga no plano menor.",
     start: "/dashboard",
     sql: ownerOf(`u.plan = 'hobby' AND ${notDowngraded}`),
   },
   "free-owner": {
-    title: "Free owner",
-    about: "An ordinary free org with a handful of links.",
+    title: "Dono Grátis",
+    about: "Uma organização grátis comum com alguns links.",
     start: "/dashboard",
     sql: ownerOf(
       `u.plan = 'free' AND ${notDowngraded} AND o.id LIKE 'seed-%' AND o.id NOT LIKE 'seed-scn-%'`,
     ),
   },
   fresh: {
-    title: "Brand-new account",
-    about: "Signed up a minute ago. No links, no clicks.",
+    title: "Conta novinha",
+    about: "Criada há um minuto. Sem links, sem cliques.",
     start: "/dashboard",
     sql: ownerOf("u.email = 'fresh.account@seed.test'"),
   },
   member: {
-    title: "Member, not owner",
-    about: "Belongs to a paid org as a member.",
+    title: "Membro, não dono",
+    about: "Faz parte de uma organização paga como membro.",
     start: "/links",
     sql: `SELECT u.email, m.org_id AS orgId FROM org_members m JOIN user u ON u.id = m.user_id
       JOIN org_members om ON om.org_id = m.org_id AND om.role = 'owner'
@@ -74,15 +74,15 @@ const SCENARIOS = {
         AND m.org_id NOT IN (SELECT org_id FROM org_entitlements) LIMIT 1`,
   },
   viewer: {
-    title: "Viewer",
-    about: "Demoted to viewer by a downgrade: reads, cannot change.",
+    title: "Visualizador",
+    about: "Rebaixado a visualizador por um downgrade: lê, não pode mudar.",
     start: "/links",
     sql: `SELECT u.email, m.org_id AS orgId FROM org_members m JOIN user u ON u.id = m.user_id
       WHERE m.role = 'viewer' AND u.email LIKE '%@seed.test' LIMIT 1`,
   },
   "over-plan": {
-    title: "Over the plan, just downgraded",
-    about: "Grace period running: links, members and a domain over Free.",
+    title: "Acima do plano, acabou de fazer downgrade",
+    about: "Período de tolerância correndo: links, membros e um domínio acima do Grátis.",
     start: "/dashboard",
     sql: ownerOf(
       "o.id IN (SELECT org_id FROM org_entitlements WHERE grace_ends_at > unixepoch() * 1000)",
@@ -90,22 +90,22 @@ const SCENARIOS = {
     ),
   },
   "grace-ended": {
-    title: "Grace period over",
-    about: "The custom domain has stopped serving.",
+    title: "Período de tolerância acabado",
+    about: "O domínio próprio parou de servir.",
     start: "/domains",
     sql: ownerOf(
       "o.id IN (SELECT org_id FROM org_entitlements WHERE grace_ends_at <= unixepoch() * 1000)",
     ),
   },
   "locked-org": {
-    title: "Read-only org",
-    about: "An owner over the org cap, looking at the org that got locked.",
+    title: "Organização somente leitura",
+    about: "Um dono acima do teto de organizações, olhando a organização que foi travada.",
     start: "/dashboard",
     sql: ownerOf("o.locked_at IS NOT NULL"),
   },
   "click-cap": {
-    title: "At the click cap",
-    about: "A free org that has used this month's counted clicks.",
+    title: "No teto de cliques",
+    about: "Uma organização grátis que usou os cliques contados deste mês.",
     start: "/billing",
     sql: `SELECT u.email, o.id AS orgId FROM org_click_usage c
       JOIN orgs o ON o.id = c.org_id
@@ -118,14 +118,14 @@ const SCENARIOS = {
       ORDER BY c.clicks DESC LIMIT 1`,
   },
   unasked: {
-    title: "Not asked about email",
-    about: "An existing account the one-time product news and offers dialog has not asked yet.",
+    title: "Não perguntado sobre e-mail",
+    about: "Uma conta existente que o diálogo único de novidades e ofertas ainda não perguntou.",
     start: "/dashboard",
     sql: ownerOf("u.email = 'unasked.account@seed.test'"),
   },
   admin: {
-    title: "Platform admin",
-    about: "Sees the Platform section.",
+    title: "Administrador da plataforma",
+    about: "Vê a seção Plataforma.",
     start: "/admin",
     sql: ownerOf("u.email = 'platform.admin@seed.test'"),
   },
@@ -155,10 +155,10 @@ function indexPage(): string {
         ).join(" ")}</li>`,
     )
     .join("");
-  return `<!doctype html><meta charset="utf-8"><title>Dev scenarios</title>
+  return `<!doctype html><meta charset="utf-8"><title>Cenários de desenvolvimento</title>
 <style>body{font:15px/1.5 system-ui;margin:40px auto;max-width:760px;padding:0 20px;background:#f7f4ef;color:#2a2733}
 li{margin:0 0 18px}span{color:#544f61}a{color:#745ab8}.p{font-size:13px;margin-right:8px}code{font-size:13px}</style>
-<h1>Dev scenarios</h1><p>Signs in as a seeded account in that state. Needs <code>bun run db:seed:local</code>. Dev builds only.</p><ul>${rows}</ul>`;
+<h1>Cenários de desenvolvimento</h1><p>Entra como uma conta semeada naquele estado. Precisa de <code>bun run db:seed:local</code>. Só builds de desenvolvimento.</p><ul>${rows}</ul>`;
 }
 
 // index.ts calls it with its own context so the request carries the app wide event (evlog include names /__dev).
@@ -170,25 +170,28 @@ export async function handleDev(c: Context<AppEnv>): Promise<Response> {
   const name = /^\/__dev\/scenarios\/([a-z-]+)$/.exec(path)?.[1];
   if (c.req.method === "GET" && name) return signInAs(c, name);
   if (c.req.method === "POST" && path === "/__dev/test-account") return createTestAccount(c);
-  return c.text("Not found", 404);
+  return c.text("Não encontrado", 404);
 }
 
 async function signInAs(c: Context<AppEnv>, name: string): Promise<Response> {
   c.get("log")?.set({ scenario: { name } });
   const scenario: Scenario | undefined = lookup(SCENARIOS, name);
-  if (!scenario) return c.text(`No scenario "${name}". See /__dev/scenarios`, 404);
+  if (!scenario) return c.text(`Nenhum cenário "${name}". Veja /__dev/scenarios`, 404);
 
   const row = await c.env.DB.prepare(scenario.sql).first<{ email: string; orgId: string }>();
   if (!row)
-    return c.text(`No seeded account is in the "${name}" state. Run bun run db:seed:local.`, 409);
+    return c.text(
+      `Nenhuma conta semeada está no estado "${name}". Rode bun run db:seed:local.`,
+      409,
+    );
   if (!row.email.endsWith("@seed.test"))
-    return c.text("Scenarios only sign in as seeded accounts.", 403);
+    return c.text("Os cenários só entram como contas semeadas.", 403);
 
   const signIn = await getAuth(c.env).api.signInEmail({
     body: { email: row.email, password: SEED_PASSWORD },
     asResponse: true,
   });
-  if (!signIn.ok) return c.text(`Could not sign in as ${row.email}: ${signIn.status}`, 502);
+  if (!signIn.ok) return c.text(`Não foi possível entrar como ${row.email}: ${signIn.status}`, 502);
 
   const res = new Response(hopPage(scenario, row, landing(c.req.query("to"), scenario)), {
     headers: { "content-type": "text/html; charset=utf-8" },
@@ -213,7 +216,7 @@ localStorage.setItem("EliLink:consent:v2", "rejected");
 localStorage.setItem("EliLink:consent:v2:at", String(Date.now()));
 localStorage.removeItem("EliLink:user:v2");
 location.replace(${inScript(target)});
-</script>Signing in as ${esc(row.email)}…`;
+</script>Entrando como ${esc(row.email)}…`;
 }
 
 const testAccountSchema = v.object({
@@ -228,11 +231,10 @@ const testAccountSchema = v.object({
 async function createTestAccount(c: Context<AppEnv>): Promise<Response> {
   const { email, password, asked } = parseBody(testAccountSchema, await c.req.json());
   if (email.toLowerCase() === c.env.SUPERADMIN_EMAIL.toLowerCase())
-    return c.text("The platform admin address cannot be made here.", 403);
+    return c.text("O endereço do administrador da plataforma não pode ser criado aqui.", 403);
   const auth = getAuth(c.env);
   const ctx = await auth.$context;
-  if (await ctx.internalAdapter.findUserByEmail(email))
-    return c.text(`${email} already exists.`, 409);
+  if (await ctx.internalAdapter.findUserByEmail(email)) return c.text(`${email} já existe.`, 409);
 
   const user = await ctx.internalAdapter.createUser(
     {

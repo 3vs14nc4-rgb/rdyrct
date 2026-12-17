@@ -70,43 +70,43 @@ export function MarketingPrompt() {
     <Dialog
       open={open}
       onOpenChange={(next) => !next && !set.isPending && answer("no")}
-      title="What should we email you about?"
+      title="Sobre o que podemos te enviar e-mail?"
       size="sm"
       bare
       initialFocus={firstSwitch}
     >
       <div className="flex flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">
         <div className="flex items-start justify-between gap-3">
-          <DialogTitle className="text-lg">What should we email you about?</DialogTitle>
+          <DialogTitle className="text-lg">Sobre o que podemos te enviar e-mail?</DialogTitle>
           <DialogClose className="-m-1.5" />
         </div>
         <p className="mt-1 text-sm text-pretty text-muted">
-          Pick any or none. You can change this in Settings.
+          Escolha um, os dois ou nenhum. Dá para mudar em Ajustes.
         </p>
         <div className="mt-5 overflow-hidden rounded-xl bg-surface smooth-shadow-ring-xs [&>*+*]:shadow-[inset_0_1px_0_var(--border)]">
           <ListRow
-            label="Product news"
-            hint="New features and tips"
+            label="Novidades do produto"
+            hint="Recursos novos e dicas"
             checked={choice.news}
             onChange={(news) => setChoice((c) => ({ ...c, news }))}
             switchRef={firstSwitch}
           />
           <ListRow
-            label="Offers"
-            hint="Deals on paid plans"
+            label="Ofertas"
+            hint="Promoções dos planos pagos"
             checked={choice.offers}
             onChange={(offers) => setChoice((c) => ({ ...c, offers }))}
           />
         </div>
         <p className="mt-3 text-xs text-muted">
-          Unsubscribe any time, from any email or in Settings.
+          Cancele quando quiser, em qualquer e-mail ou em Ajustes.
         </p>
         <div className="mt-6 flex justify-end gap-2 max-sm:[&>*]:flex-1">
           <Button variant="ghost" disabled={set.isPending} onClick={() => answer("no")}>
-            <BusyContent busy={set.isPending && pressed === "no"}>No thanks</BusyContent>
+            <BusyContent busy={set.isPending && pressed === "no"}>Não, obrigado</BusyContent>
           </Button>
           <Button variant="primary" disabled={set.isPending} onClick={() => answer("save")}>
-            <BusyContent busy={set.isPending && pressed === "save"}>Save</BusyContent>
+            <BusyContent busy={set.isPending && pressed === "save"}>Salvar</BusyContent>
           </Button>
         </div>
       </div>

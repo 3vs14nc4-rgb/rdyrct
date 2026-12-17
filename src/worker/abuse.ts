@@ -59,7 +59,7 @@ export function isShortenerDestination(destination: string): boolean {
 export function assertNotShortener(destination: string): void {
   if (isShortenerDestination(destination))
     throw new HTTPException(422, {
-      message: "That destination is another link shortener. Point the link at the final URL.",
+      message: "Esse destino é outro encurtador de links. Aponte o link para a URL final.",
       cause: { code: "shortener_destination" },
     });
 }
@@ -150,12 +150,12 @@ async function alertOverCeiling(env: Env, db: DB, since: number): Promise<void> 
       captureAlert([{ event: "org_high_redirect_volume", orgId, redirects: n, warned }]);
       await notifyAdmin(
         env,
-        `Over the ceiling: ${n.toLocaleString()} redirects from a free org`,
+        `Acima do teto: ${n.toLocaleString("pt-BR")} redirecionamentos de uma organização grátis`,
         [
-          `Organization ${orgId} sent ${n.toLocaleString()} redirects in 24 hours, over the free-plan ceiling of ${REDIRECT_CEILING_PER_DAY.toLocaleString()}.`,
+          `A organização ${orgId} enviou ${n.toLocaleString("pt-BR")} redirecionamentos em 24 horas, acima do teto do plano grátis de ${REDIRECT_CEILING_PER_DAY.toLocaleString("pt-BR")}.`,
           warned > 0
-            ? `It is new, so its ${warned} ${warned === 1 ? "link now shows" : "links now show"} a warning before redirecting. Nothing was suspended.`
-            : "Its links still redirect. Nothing was suspended.",
+            ? `Ela é nova, então ${warned === 1 ? "o link dela agora mostra" : `os ${warned} links dela agora mostram`} um aviso antes de redirecionar. Nada foi suspenso.`
+            : "Os links dela continuam redirecionando. Nada foi suspenso.",
         ],
         `/admin/links?org=${encodeURIComponent(orgId)}`,
       );
@@ -190,6 +190,11 @@ const HOLD_WINDOW_MS = 3 * DAY_MS;
  * days old with a second signal the links are held; up to seven days they are flagged and
  * warned. Idempotent. Returns links per signal, since a kit often goes live after the check.
  */
+const SIGNAL_LABELS = new Map([
+  ["burst_last_hour", "pico na última hora"],
+  ["one_new_link", "um link novo"],
+]);
+
 async function flagSuspiciousOrgs(env: Env, db: DB, since: number): Promise<string[]> {
   const now = Date.now();
   const [bursts, fresh] = await Promise.all([
@@ -226,9 +231,9 @@ async function flagSuspiciousOrgs(env: Env, db: DB, since: number): Promise<stri
       captureAlert([{ event: "org_needs_review", orgId, redirects, signal }]);
       await notifyAdmin(
         env,
-        `Needs review: ${redirects.toLocaleString()} redirects (${signal.replaceAll("_", " ")})`,
+        `Precisa de revisão: ${redirects.toLocaleString("pt-BR")} redirecionamentos (${SIGNAL_LABELS.get(signal) ?? signal})`,
         [
-          `Organization ${orgId} is a new free org with unusual traffic. Its links still redirect, after a warning page.`,
+          `A organização ${orgId} é uma organização grátis nova com tráfego incomum. Os links dela continuam redirecionando, depois de uma página de aviso.`,
         ],
         `/admin/orgs`,
       );
@@ -266,14 +271,14 @@ async function hasSecondSignal(db: DB, orgId: string): Promise<boolean> {
 }
 
 async function holdOrg(env: Env, db: DB, orgId: string, redirects: number, signal: string) {
-  const reason = `Held for review: ${redirects} redirects on a brand-new free organization (${signal.replaceAll("_", " ")}).`;
+  const reason = `Retido para revisão: ${redirects} redirecionamentos numa organização grátis novinha (${SIGNAL_LABELS.get(signal) ?? signal}).`;
   const held = await suspendOrgLinks(env, db, orgId, null, reason);
   if (held === 0) return;
   captureAlert([{ event: "org_held", orgId, redirects, signal, links: held }]);
   await notifyAdmin(
     env,
-    `Held: ${redirects.toLocaleString()} redirects on a new free org`,
-    [reason, "Restore it from Organizations if it is legitimate."],
+    `Retido: ${redirects.toLocaleString("pt-BR")} redirecionamentos numa organização grátis nova`,
+    [reason, "Restaure em Organizações se for legítimo."],
     "/admin/orgs",
   );
   // Not told which rule fired: a reason that names the threshold is a how-to for the next signup.
@@ -281,8 +286,8 @@ async function holdOrg(env: Env, db: DB, orgId: string, redirects: number, signa
     env,
     db,
     orgId,
-    "Your links are on hold",
-    "Your links got an unusual amount of traffic for a new account, so we paused them until somebody has looked.",
+    "Seus links estão em espera",
+    "Seus links receberam uma quantidade incomum de tráfego para uma conta nova, então pausamos eles até alguém olhar.",
   ).catch(() => {});
 }
 
@@ -297,11 +302,11 @@ export async function notifyAdmin(
   const to = env.SUPERADMIN_EMAIL;
   if (!to) return;
   const content = {
-    preheader: "Platform admin notice. None of your own links are affected.",
+    preheader: "Aviso do administrador da plataforma. Nenhum dos seus links é afetado.",
     heading: subject,
     paragraphs,
-    cta: { label: "Open it in admin", url: `${env.APP_URL}${path}` },
-    footerLine: "Sent to the platform admin.",
+    cta: { label: "Abrir no admin", url: `${env.APP_URL}${path}` },
+    footerLine: "Enviado ao administrador da plataforma.",
   };
   await sendEmail(env, to, subject, renderEmail(content, env.APP_URL, to)).catch(() => {});
 }
@@ -317,15 +322,15 @@ export async function notifyHold(
   const owner = await orgOwnerEmail(db, orgId);
   if (!owner) return;
   const content = {
-    preheader: "We paused them until somebody has looked.",
+    preheader: "Pausamos eles até alguém olhar.",
     heading,
     paragraphs: [
       grounds,
       ...more,
-      "Nothing was deleted. The links do not redirect until we have looked at them, which we do as soon as we can.",
-      `If this is a mistake, write to ${SUPPORT_EMAIL} with the name of your organization and what the link is for, and we will restore it. Reports of abuse reach us at ${env.APP_URL}/report.`,
+      "Nada foi apagado. Os links não redirecionam até olharmos para eles, o que fazemos o quanto antes.",
+      `Se isso for um engano, escreva para ${SUPPORT_EMAIL} com o nome da sua organização e para que o link serve, e nós restauramos. Denúncias de abuso chegam até nós em ${env.APP_URL}/report.`,
     ],
-    cta: { label: "See your links", url: `${env.APP_URL}/links` },
+    cta: { label: "Ver seus links", url: `${env.APP_URL}/links` },
     footerLine: NOTICE_FOOTER,
   };
   await sendEmail(env, owner, heading, renderEmail(content, env.APP_URL, owner)).catch(() => {});

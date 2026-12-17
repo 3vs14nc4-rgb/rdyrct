@@ -42,18 +42,18 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
-  <!-- Changes whenever an issue on it closes, which is more often than
-       pricing does. -->
+  <!-- Muda sempre que uma issue dele fecha, o que é mais frequente do que
+       os preços mudam. -->
   <url>
     <loc>https://links.primire.com.br/roadmap</loc>
     <lastmod>2026-10-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
-  <!-- No /login or /signup. A form has nothing to rank for, and Search Console
-       agreed: both sat in "discovered, currently not indexed", never crawled,
-       while the pages that do have something to say waited behind them. They
-       stay crawlable and linked from the landing page; they just stop asking. -->
+  <!-- Sem /login nem /signup. Um formulário não tem nada para ranquear, e o Search Console
+       concordou: os dois ficaram em "descoberto, não indexado no momento", nunca rastreados,
+       enquanto as páginas que têm algo a dizer esperavam atrás deles. Eles
+       continuam rastreáveis e ligados a partir da página inicial; só param de pedir. -->
   <url>
     <loc>https://links.primire.com.br/privacy</loc>
     <lastmod>2026-10-22</lastmod>

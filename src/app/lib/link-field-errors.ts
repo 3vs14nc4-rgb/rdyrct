@@ -14,14 +14,14 @@ export interface LinkFieldError {
 
 const RULES = {
   slug_taken: { field: "slug", reason: "Already taken" },
-  slug_is_own_alias: { field: "slug", reason: "Already an alias" },
+  slug_is_own_alias: { field: "slug", reason: "Já é um alias deste link" },
   bad_slug: { field: "slug", reason: "Letters, numbers, - and _" },
   reserved_slug: { field: "slug", reason: "Reserved" },
   slug_locked: { field: "slug", reason: "Random on this domain" },
-  bad_destination: { field: "destination", reason: "Not a web address" },
+  bad_destination: { field: "destination", reason: "Não é um endereço web" },
   shortener_destination: { field: "destination", reason: "Another shortener" },
-  own_short_link: { field: "destination", reason: "Already a short link" },
-  own_domain: { field: "destination", reason: "This domain itself" },
+  own_short_link: { field: "destination", reason: "Já é um link curto" },
+  own_domain: { field: "destination", reason: "Este próprio domínio" },
   blocked_destination: { field: "destination", reason: "Not allowed" },
 } satisfies Record<string, { field: LinkErrorField; reason: string }>;
 

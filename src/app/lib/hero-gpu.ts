@@ -1,7 +1,10 @@
 // Decoration only. The shaders are raw WGSL inside TypeGPU's typed shells, so no build
 // plugin is needed. Each loop pauses while its canvas is off screen or the tab is hidden.
-import tgpu, { common, d, type TgpuRoot } from "typegpu";
+import tgpu, { common, d, setGlobalJITPreference, type TgpuRoot } from "typegpu";
 import { currentTheme } from "./theme";
+
+// The CSP forbids eval, and probing for it logs a violation on every load.
+setGlobalJITPreference("disabled");
 
 let rootPromise: Promise<TgpuRoot> | null = null;
 function gpuRoot(): Promise<TgpuRoot> {

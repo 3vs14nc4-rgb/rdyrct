@@ -1,10 +1,12 @@
+import { IconCalendar } from "@tabler/icons-react";
 import type { UsageRange } from "../../lib/admin-data";
 import { useSearchParams } from "../../lib/router-search";
 
 const IDS = ["7d", "30d", "90d"] as const;
 type RangeId = (typeof IDS)[number];
 
-export const RANGE_ITEMS = IDS.map((id) => ({ id, label: id }));
+const LABELS = { "7d": "7 dias", "30d": "30 dias", "90d": "90 dias" } as const;
+export const RANGE_ITEMS = IDS.map((id) => ({ id, label: LABELS[id], icon: IconCalendar }));
 
 const DAYS = { "7d": 7, "30d": 30, "90d": 90 } as const satisfies Record<RangeId, UsageRange>;
 

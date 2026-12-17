@@ -22,12 +22,12 @@ export function requireOrgRole(
 ) {
   return createMiddleware<AppEnv>(async (c, next) => {
     const user = c.var.user;
-    if (!user) throw new HTTPException(401, { message: "Not signed in" });
+    if (!user) throw new HTTPException(401, { message: "Você não entrou" });
     const orgId = c.req.param("orgId");
-    if (!orgId) throw new HTTPException(400, { message: "Missing org id" });
+    if (!orgId) throw new HTTPException(400, { message: "Falta o id da organização" });
     const role = await orgRole(c.var.db, user, orgId);
     if (!role || ROLE_RANK[role] < ROLE_RANK[min])
-      throw new HTTPException(403, { message: "Insufficient role" });
+      throw new HTTPException(403, { message: "Papel insuficiente" });
     if (c.req.method !== "GET") await assertOrgWritable(c.var.db, orgId, opts);
     await next();
   });
@@ -45,21 +45,21 @@ async function assertOrgWritable(
 ): Promise<void> {
   const state = await orgState(db, orgId);
   if (!opts?.allowWhileDeleting && state.deletingAt != null)
-    throw new HTTPException(409, { message: "Organization is being deleted" });
+    throw new HTTPException(409, { message: "A organização está sendo apagada" });
   if (!opts?.allowWhileLocked && state.lockedAt != null)
     throw new HTTPException(403, {
-      message: "This organization is locked: upgrade to Pro to use it again",
+      message: "Esta organização está travada: suba para o Pro para usá-la de novo",
       cause: { code: "org_locked" },
     });
   // A banned owner's org may be both, and the ban is the reason nothing changes.
   if (state.disabledAt != null)
     throw new HTTPException(403, {
-      message: "This organization is disabled: its owner is banned.",
+      message: "Esta organização está desativada: o dono dela está banido.",
       cause: { code: "org_disabled" },
     });
   if (state.linksSuspendedAt != null)
     throw new HTTPException(403, {
-      message: "This organization's links are suspended.",
+      message: "Os links desta organização estão suspensos.",
       cause: { code: "org_suspended" },
     });
 }

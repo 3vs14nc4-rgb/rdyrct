@@ -17,7 +17,7 @@ function LinkPreviewContent({ link, orgQr }: { link: LinkDTO; orgQr: OrgQr }) {
         <p className="min-w-0 font-mono text-sm font-bold wrap-break-word">{url}</p>
         <CopyButton
           text={url}
-          label={`Copy ${url}`}
+          label={`Copiar ${url}`}
           onCopy={(text) => copyToClipboard(text, toast)}
         />
       </div>
@@ -27,7 +27,7 @@ function LinkPreviewContent({ link, orgQr }: { link: LinkDTO; orgQr: OrgQr }) {
 
 function LinkPreviewLoading() {
   return (
-    <SkeletonStatus label="Creating your link…" className="flex flex-col items-center gap-3">
+    <SkeletonStatus label="Criando seu link…" className="flex flex-col items-center gap-3">
       <Skeleton className="h-52 w-52 rounded-lg" />
       <div className="flex gap-2">
         <Skeleton className="h-8 w-[4.5rem]" />

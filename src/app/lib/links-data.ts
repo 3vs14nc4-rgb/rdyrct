@@ -10,6 +10,7 @@ export interface LinkPageQuery {
   q: string;
   domain: string;
   filter: LinkFilter;
+  category: string;
   sort: "created" | "slug" | "clicks";
   dir: "asc" | "desc";
   limit: number;
@@ -21,6 +22,7 @@ function queryString(query: LinkPageQuery): string {
   if (query.q) params.set("q", query.q);
   if (query.domain !== "all") params.set("domain", query.domain);
   if (query.filter !== "all") params.set("filter", query.filter);
+  if (query.category !== "all") params.set("category", query.category);
   if (query.sort !== "created") params.set("sort", query.sort);
   if (query.dir === "asc") params.set("dir", "asc");
   params.set("limit", String(query.limit));
@@ -82,7 +84,7 @@ export function addressOf(link: Pick<LinkDTO, "url" | "slug">): string {
 }
 
 export function trendNote(link: LinkRow): { tone: "warn" | "bad"; text: string } | null {
-  if (link.clicks === 0) return { tone: "bad", text: "No clicks yet" };
+  if (link.clicks === 0) return { tone: "bad", text: "Ainda sem cliques" };
   if (link.attention) return { tone: "warn", text: link.attention };
   return null;
 }

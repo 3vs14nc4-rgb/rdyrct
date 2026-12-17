@@ -124,7 +124,7 @@ function ToastList() {
         )}
         <Toast.Close
           className={cn("EliLink-toast-close", index === 0 && "EliLink-toast-close-front")}
-          aria-label="Dismiss notification"
+          aria-label="Fechar notificação"
         >
           {index === 0 && (
             <svg className="EliLink-toast-timer" viewBox="0 0 16 16" aria-hidden="true">

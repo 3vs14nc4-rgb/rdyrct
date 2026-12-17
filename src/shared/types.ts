@@ -130,7 +130,7 @@ export const PLAN_PRICES_YEARLY = {
   pro: "$8.10",
 } satisfies Record<Exclude<StoredPlan, "free">, string>;
 
-export const YEARLY_DISCOUNT_LABEL = "Save 10%";
+export const YEARLY_DISCOUNT_LABEL = "Economize 10%";
 
 export const QR_DOT_STYLES = [
   "rounded",
@@ -172,6 +172,8 @@ export interface User {
   /** Marketing consent, per list. Never read off the cached user: see marketing.ts. */
   marketing: MarketingState;
   marketingOffered: boolean;
+  /** Cobrança Polar ligada nesta instância. Sem isso, a tela Plano some. */
+  billingConfigured: boolean;
 }
 
 export const MARKETING_SOURCES = ["onboarding", "prompt", "settings"] as const;
@@ -181,8 +183,8 @@ export const MARKETING_LISTS = ["news", "offers"] as const;
 export type MarketingList = (typeof MARKETING_LISTS)[number];
 
 export const MARKETING_LIST_LABELS = {
-  news: "Product news",
-  offers: "Offers",
+  news: "Novidades do produto",
+  offers: "Ofertas",
 } satisfies Record<MarketingList, string>;
 
 export interface MarketingState {
@@ -317,6 +319,27 @@ export interface CurrentUser {
   orgs: UserOrg[];
 }
 
+export const CATEGORY_MODULES = [
+  "links",
+  "dominios",
+  "modelos",
+  "pagina",
+  "equipe",
+  "pixel",
+  "webhook",
+] as const;
+export type CategoryModule = (typeof CATEGORY_MODULES)[number];
+export interface CategoryDTO {
+  id: string;
+  module: CategoryModule;
+  name: string;
+  color: string;
+  icon: string;
+  count: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface MemberDTO {
   userId: string;
   name: string;
@@ -325,6 +348,7 @@ export interface MemberDTO {
   createdAt: number;
   /** Demoted by a downgrade, not chosen (#161): an upgrade puts the old role back. */
   demoted: boolean;
+  categoryId?: string | null;
   lastActiveAt: number | null;
   /** The org's members route always sends it; the admin org view does not. */
   image?: string | null;
@@ -336,6 +360,7 @@ export interface InviteDTO {
   email: string | null;
   createdAt: number;
   expiresAt: number;
+  categoryId?: string | null;
 }
 
 /** `failed` addresses have invites that exist; asking again resends the same ones. */
@@ -358,6 +383,7 @@ export interface DomainDTO {
   checkUntil: number | null;
   /** A locked domain keeps serving until the org's `graceEndsAt` (#159). */
   lockedAt: number | null;
+  categoryId: string | null;
 }
 
 export interface AppConfig {
@@ -406,6 +432,21 @@ export interface LinkDTO extends QrOverrides {
   addressCount: number;
   createdBy: string | null;
   suspendedAt: number | null;
+  hasPassword: boolean;
+  expiresAt: number | null;
+  clickLimit: number | null;
+  ogTitle: string;
+  ogDescription: string;
+  ogImage: string;
+  androidUrl: string;
+  iosUrl: string;
+  countryRules: string;
+  abUrl: string;
+  abSplit: number;
+  healthStatus: string;
+  healthCheckedAt: number | null;
+  updatedAt: number | null;
+  categoryId: string | null;
 }
 
 export const LINK_FILTERS = ["all", "attention", "custom"] as const;
@@ -450,7 +491,48 @@ export type LinkInput = {
   utmContent?: string;
   forceSeparateLink?: boolean;
   mergeIntoLinkId?: string;
+  // undefined = não mexe; "" = tira a senha; texto = nova senha.
+  password?: string;
+  expiresAt?: number | null;
+  clickLimit?: number | null;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  androidUrl?: string;
+  iosUrl?: string;
+  countryRules?: string;
+  abUrl?: string;
+  abSplit?: number;
+  categoryId?: string | null;
 } & Partial<QrOverrides>;
+
+export interface BioItem {
+  label: string;
+  url: string;
+  icon: string;
+}
+
+export interface BioPageDTO {
+  id: string;
+  orgId: string;
+  slug: string;
+  title: string;
+  description: string;
+  avatarUrl: string;
+  theme: string;
+  items: BioItem[];
+  categoryId: string | null;
+  updatedAt: number;
+}
+
+export interface OrgTrackingDTO {
+  metaPixelId: string;
+  googleTagId: string;
+  webhookUrl: string;
+  hasWebhookSecret: boolean;
+  pixelCategoryId: string | null;
+  webhookCategoryId: string | null;
+}
 
 export interface SeriesPoint {
   day: string;
@@ -489,6 +571,7 @@ export interface OrgStats {
   /** The empty Analytics page rests on this, not on the range's own lists. */
   everClicked: boolean;
   countries: TopEntry[];
+  cities: TopEntry[];
   referrers: TopEntry[];
   devices: TopEntry[];
   deadLinks: StatsLinkRef[];
@@ -557,6 +640,7 @@ export interface LinkStats {
   totalClicksDelta: DeltaValue | null;
   clicks7dDelta: DeltaValue | null;
   countries: TopEntry[];
+  cities: TopEntry[];
   referrers: TopEntry[];
   devices: TopEntry[];
   slug: string;
@@ -570,6 +654,7 @@ export interface LinkStats {
   /** Countries the edge could not place are left out. */
   countryCount: number;
   campaigns: { campaign: string; clicks: number }[];
+  variants: TopEntry[];
 }
 
 export interface AdminUsage {

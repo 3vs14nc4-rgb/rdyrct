@@ -26,12 +26,12 @@ export function ExportCsvButton({
       onClick={() => downloadCsv(statsFilename(scope, days), statsToCsv(stats))}
     >
       <Download className="size-4" aria-hidden />
-      Export CSV
+      Exportar CSV
     </Button>
   );
   // A disabled button takes no pointer events, so the tip sits on a wrapper.
   return empty ? (
-    <Tooltip content="Nothing to export yet">
+    <Tooltip content="Nada para exportar ainda">
       <span className="inline-flex">{button}</span>
     </Tooltip>
   ) : (

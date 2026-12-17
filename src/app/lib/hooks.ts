@@ -127,7 +127,7 @@ export function useLogout() {
   return useMutation({
     mutationFn: async () => {
       const { error } = await authClient.signOut();
-      if (error) throw new Error(error.message ?? "Could not sign out");
+      if (error) throw new Error(error.message ?? "Não deu para sair");
     },
     onSuccess: () => {
       signedOutOnPurpose = true;
@@ -392,6 +392,22 @@ export function useDomainMutations(orgId: string) {
       }),
     onSuccess: invalidate,
   });
+  const setCategory = useMutation({
+    mutationFn: ({
+      id,
+      categoryId,
+      rootRedirect,
+    }: {
+      id: string;
+      categoryId: string | null;
+      rootRedirect: string;
+    }) =>
+      api<DomainDTO>(`/orgs/${orgId}/domains/${id}`, {
+        method: "PATCH",
+        body: { categoryId, rootRedirect },
+      }),
+    onSuccess: invalidate,
+  });
   const remove = useMutation({
     mutationFn: (id: string) => api(`/orgs/${orgId}/domains/${id}`, { method: "DELETE" }),
     onSuccess: () => {
@@ -406,7 +422,7 @@ export function useDomainMutations(orgId: string) {
       api(`/orgs/${orgId}`, { method: "PATCH", body: { defaultDomainId: id } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["user"] }),
   });
-  return { add, refresh, retry, setRootRedirect, remove, setDefault };
+  return { add, refresh, retry, setRootRedirect, setCategory, remove, setDefault };
 }
 
 // API keys (#131): minted per-user but scoped through an owned org (the

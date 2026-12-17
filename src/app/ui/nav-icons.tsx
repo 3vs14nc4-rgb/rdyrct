@@ -2,6 +2,7 @@ import {
   IconBuilding,
   IconChartBar,
   IconCreditCard,
+  IconId,
   IconKey,
   IconLayoutGrid,
   IconLink,
@@ -23,6 +24,7 @@ const light =
 export const GridIcon = light(IconLayoutGrid);
 export const ChartIcon = light(IconChartBar);
 export const LinkIcon = light(IconLink);
+export const PageIcon = light(IconId);
 export const GlobeIcon = light(IconWorld);
 export const UsersIcon = light(IconUsers);
 export const BuildingIcon = light(IconBuilding);

@@ -212,18 +212,18 @@ function Available({ at, step, children }: { at: number; step: number; children:
 export function LinksPillar() {
   return (
     <Pillar
-      lead="Branded short links."
-      rest="Put your own domain in front and pick words people remember."
-      action={<PillarLink to="/pricing">See plans with a domain</PillarLink>}
+      lead="Links curtos com sua marca."
+      rest="Coloque seu domínio na frente e escolha palavras fáceis de lembrar."
+      action={<PillarLink to="/pricing">Ver planos com domínio</PillarLink>}
       features={[
         {
           icon: Globe,
-          title: "Your own domain",
-          body: "From $4 a month, with TLS set up for you.",
+          title: "Seu próprio domínio",
+          body: "A partir de US$ 4 por mês, com certificado configurado para você.",
           steps: 6,
           scene: (step) => (
             <div className="flex flex-col gap-2 p-4">
-              <p className="text-xs text-muted">Short links</p>
+              <p className="text-xs text-muted">Links curtos</p>
               <p className="relative w-fit font-mono text-muted">
                 rdyr.cc/k3Tq9
                 <span
@@ -242,7 +242,7 @@ export function LinksPillar() {
         },
         {
           icon: Pencil,
-          title: "Words you choose",
+          title: "Palavras que você escolhe",
           body: "go.acme.com/spring instead of random letters.",
           steps: 7,
           scene: (step) => (
@@ -362,26 +362,26 @@ function SceneDownload({ at, step, children }: { at: number; step: number; child
 export function QrPillar({ ask }: { ask: ReactNode }) {
   return (
     <Pillar
-      lead="Print once. Change it later."
-      rest="QR codes pointing wherever you need this week, with your logo on paid plans."
+      lead="Imprima uma vez. Mude depois."
+      rest="QR codes apontando para onde precisar nesta semana, com seu logotipo nos planos pagos."
       action={ask}
       features={[
         {
           icon: RefreshCw,
-          title: "Edit after printing",
-          body: "Change where a code points. The poster on the wall keeps working.",
+          title: "Editar depois de imprimir",
+          body: "Mude para onde o código aponta. O cartaz na parede continua funcionando.",
           steps: 7,
           scene: (step) => (
             <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
               <SceneQr url={POSTER_URL} logo />
               <div className="flex min-w-0 flex-col gap-1">
-                <p className="font-bold">Spring poster</p>
+                <p className="font-bold">Cartaz de primavera</p>
                 <dl className="grid grid-cols-1 gap-x-2 text-xs sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-y-0.5">
-                  <dt className="text-muted">Code</dt>
+                  <dt className="text-muted">Código</dt>
                   <dd className="font-mono [overflow-wrap:anywhere] text-muted">
                     go.acme.com/poster
                   </dd>
-                  <dt className="text-muted">Opens</dt>
+                  <dt className="text-muted">Abre</dt>
                   <dd className="font-mono [overflow-wrap:anywhere]">
                     <Swap
                       at={2}
@@ -393,7 +393,7 @@ export function QrPillar({ ask }: { ask: ReactNode }) {
                 </dl>
                 <Reveal at={3} step={step}>
                   <p className="mt-1 rounded-md bg-text px-2 py-1 text-xs text-bg">
-                    Changed. The poster still works.
+                    Mudou. O cartaz continua funcionando.
                   </p>
                 </Reveal>
               </div>
@@ -402,18 +402,18 @@ export function QrPillar({ ask }: { ask: ReactNode }) {
         },
         {
           icon: ImagePlus,
-          title: "Your logo and colors",
-          body: "On every code, as PNG or SVG. Paid plans.",
+          title: "Seu logotipo e suas cores",
+          body: "Em todo código, em PNG ou SVG. Planos pagos.",
           steps: 7,
           scene: (step) => (
             <div className="flex items-center gap-4 p-4">
               <BrandedQr step={step} />
               <div className="flex flex-col gap-2 text-xs">
                 <SceneDownload at={4} step={step}>
-                  Download SVG
+                  Baixar SVG
                 </SceneDownload>
                 <SceneDownload at={5} step={step}>
-                  Download PNG
+                  Baixar PNG
                 </SceneDownload>
               </div>
             </div>
@@ -421,8 +421,8 @@ export function QrPillar({ ask }: { ask: ReactNode }) {
         },
         {
           icon: QrCode,
-          title: "A free generator",
-          body: "Make one without an account. It is fixed: it cannot be edited or count scans.",
+          title: "Gerador grátis",
+          body: "Crie sem conta. Ele é fixo: não dá para editar nem contar leituras.",
           to: "/qr-code-generator",
           steps: 6,
           scene: (step) => (
@@ -432,7 +432,7 @@ export function QrPillar({ ask }: { ask: ReactNode }) {
               </Reveal>
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <p className="truncate rounded-md border border-border/70 px-2 py-1.5 font-mono text-xs">
-                  {step >= 1 ? "acme.com/menu" : <span className="text-muted">Paste a link</span>}
+                  {step >= 1 ? "acme.com/menu" : <span className="text-muted">Cole um link</span>}
                 </p>
                 <span
                   className={cn(
@@ -440,7 +440,7 @@ export function QrPillar({ ask }: { ask: ReactNode }) {
                     step === 2 && "scale-95",
                   )}
                 >
-                  Make QR code
+                  Criar QR code
                 </span>
               </div>
             </div>
@@ -468,7 +468,7 @@ export function AnalyticsPillar({ ask }: { ask: ReactNode }) {
       features={[
         {
           icon: ChartColumn,
-          title: "Clicks over time",
+          title: "Cliques ao longo do tempo",
           body: "From the last 24 hours to the last year, depending on your plan.",
           steps: 6,
           scene: (step) => <TrendScene step={step} />,
@@ -505,8 +505,8 @@ export function AnalyticsPillar({ ask }: { ask: ReactNode }) {
         },
         {
           icon: ShieldCheck,
-          title: "Nothing personal",
-          body: "No IP address kept. Country, source and device, and that is all.",
+          title: "Nada pessoal",
+          body: "Sem guardar IP. País, origem e aparelho, só isso.",
           steps: 8,
           scene: (step) => <ClickRecord step={step} />,
         },
@@ -523,13 +523,13 @@ function TrendScene({ step }: { step: number }) {
   return (
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-baseline justify-between">
-        <span className="text-xs text-muted">Last 14 days</span>
+        <span className="text-xs text-muted">Últimos 14 dias</span>
         <Reveal at={2} step={step} className="tnum text-xs text-accent-2">
           {change >= 0 ? "+" : ""}
-          {change}% on the week before
+          {change}% contra a semana anterior
         </Reveal>
       </div>
-      <p className="tnum text-lg font-bold">{total.toLocaleString("pt-BR")} clicks</p>
+      <p className="tnum text-lg font-bold">{total.toLocaleString("pt-BR")} cliques</p>
       <div className="flex h-16 items-end gap-1">
         {DAYS.map((day, index) => (
           <span
@@ -583,7 +583,7 @@ function ClickRecord({ step }: { step: number }) {
         </Reveal>
       ))}
       <Reveal at={4} step={step} className="col-span-2 grid grid-cols-subgrid">
-        <dt className="text-muted">IP address</dt>
+        <dt className="text-muted">Endereço IP</dt>
         {/* 203.0.113.0/24 is reserved for examples. */}
         <dd className="flex flex-wrap items-baseline gap-x-1.5 text-muted max-sm:text-xs">
           <span className="relative w-fit font-mono">
@@ -594,7 +594,7 @@ function ClickRecord({ step }: { step: number }) {
             />
           </span>
           <Reveal at={6} step={step} className="whitespace-nowrap text-accent-2">
-            not stored
+            não guardado
           </Reveal>
         </dd>
       </Reveal>

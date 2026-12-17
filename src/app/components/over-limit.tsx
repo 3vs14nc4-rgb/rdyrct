@@ -17,7 +17,7 @@ import { graceRunning } from "../lib/grace";
 import { OVER_LIMIT_KEYS, isOverLimit, type AccountTier, type UserOrg } from "@/shared/types";
 import { OverflowTip } from "@/app/ui/overflow-tip";
 
-function BillingLink({ label = "See plans", primary }: { label?: string; primary?: boolean }) {
+function BillingLink({ label = "Ver planos", primary }: { label?: string; primary?: boolean }) {
   return (
     <HrefLink
       href="/billing"
@@ -36,10 +36,10 @@ export function OverLimitBanner() {
   if (!isOverLimit(org.over)) return null;
   if (domainsStopped(org)) return <DomainStoppedNotice org={org} />;
   const facts = overFacts(org);
-  if (clicks?.reached) facts.push({ label: "Clicks counted", value: clicks.figure, over: true });
+  if (clicks?.reached) facts.push({ label: "Cliques contados", value: clicks.figure, over: true });
   return (
     <Notice
-      title={`Over the ${TIER_NAMES[org.tier]} plan`}
+      title={`Acima do plano ${TIER_NAMES[org.tier]}`}
       facts={facts}
       action={<BillingLink primary />}
       note={overLimitAdvice(org)}
@@ -58,19 +58,23 @@ function DomainStoppedNotice({ org }: { org: UserOrg }) {
   const facts: Fact[] = [];
   if (stopped.length > 0)
     facts.push({
-      label: one ? "Domain" : "Domains",
+      label: one ? "Domínio" : "Domínios",
       value: one ? stopped[0].hostname : String(stopped.length),
       mono: one,
     });
-  if (org.graceEndsAt) facts.push({ label: "Since", value: monthDay(org.graceEndsAt) });
-  facts.push({ label: "Its links", value: "answer “not found”", over: true });
+  if (org.graceEndsAt) facts.push({ label: "Desde", value: monthDay(org.graceEndsAt) });
+  facts.push({ label: "Links dele", value: "responder “não encontrado”", over: true });
   for (const fact of overFacts(org)) if (fact.over) facts.push(fact);
   return (
     <Notice
       tone="bad"
-      title={one || stopped.length === 0 ? "A domain stopped working" : "Domains stopped working"}
+      title={
+        one || stopped.length === 0
+          ? "Um domínio parou de funcionar"
+          : "Domínios pararam de funcionar"
+      }
       facts={facts}
-      action={<BillingLink label="Upgrade to bring it back" primary />}
+      action={<BillingLink label="Faça upgrade para trazer de volta" primary />}
     />
   );
 }
@@ -80,7 +84,7 @@ const TIER_NAMES = {
   hobby: "Hobby",
   pro: "Pro",
   enterprise: "Enterprise",
-  unlimited: "Unlimited",
+  unlimited: "Ilimitado",
 } satisfies Record<AccountTier, string>;
 
 function overFacts(org: UserOrg): Fact[] {
@@ -89,15 +93,15 @@ function overFacts(org: UserOrg): Fact[] {
   const facts: Fact[] = OVER_LIMIT_KEYS.flatMap((key) => {
     const count = org.over[key];
     if (count === undefined || key === "domains") return [];
-    return [{ label: FACT_LABELS[key], value: `${count} of ${limits[key]}`, over: true }];
+    return [{ label: FACT_LABELS[key], value: `${count} de ${limits[key]}`, over: true }];
   });
   const domains = org.over.domains;
   if (domains !== undefined && org.graceEndsAt) {
     const one = domains - limits.domains <= 1;
     const day = monthDay(org.graceEndsAt);
     facts.push({
-      label: one ? "Domain" : "Domains",
-      value: graceRunning(org.graceEndsAt) ? `${one ? "stops" : "stop"} ${day}` : "stopped",
+      label: one ? "Domínio" : "Domínios",
+      value: graceRunning(org.graceEndsAt) ? `${one ? "para" : "param"} em ${day}` : "parado",
     });
   }
   return facts;
@@ -105,8 +109,8 @@ function overFacts(org: UserOrg): Fact[] {
 
 const FACT_LABELS = {
   links: "Links",
-  members: "Members",
-  domains: "Custom domains",
+  members: "Membros",
+  domains: "Domínios personalizados",
 } satisfies Record<(typeof OVER_LIMIT_KEYS)[number], string>;
 
 function LockedOrgNotice({ org }: { org: UserOrg }) {
@@ -116,7 +120,7 @@ function LockedOrgNotice({ org }: { org: UserOrg }) {
     mutationFn: () => api(`/orgs/${org.id}/keep-active`, { method: "POST" }),
     onSuccess: async () => {
       await qc.refetchQueries({ queryKey: ["user"] });
-      toast(`${org.name} is active again`);
+      toast(`${org.name} está ativa de novo`);
     },
     onError: (err) => toast(errorMessage(err), "error"),
   });
@@ -124,18 +128,18 @@ function LockedOrgNotice({ org }: { org: UserOrg }) {
   return (
     <Notice
       tone="bad"
-      title="Read-only"
+      title="Somente leitura"
       facts={[
         {
-          label: "Why",
-          value: `your plan covers ${covered === 1 ? "one organization" : `${covered} organizations`}`,
+          label: "Por quê",
+          value: `seu plano cobre ${covered === 1 ? "uma organização" : `${covered} organizações`}`,
         },
-        { label: "Links", value: "keep working" },
+        { label: "Links", value: "continuam funcionando" },
       ]}
       note={
         org.role === "owner"
-          ? "Nothing was deleted. Ask us about Enterprise to use every organization, or make this one active in place of the current one."
-          : "Nothing was deleted. Its owner can ask us about Enterprise, or make this the organization they keep active."
+          ? "Nada foi apagado. Fale com a gente sobre o Enterprise para usar todas as organizações, ou torne esta ativa no lugar da atual."
+          : "Nada foi apagado. O dono pode falar com a gente sobre o Enterprise, ou tornar esta a organização que fica ativa."
       }
       action={
         <div className="flex items-center gap-2">
@@ -147,10 +151,10 @@ function LockedOrgNotice({ org }: { org: UserOrg }) {
               disabled={keepActive.isPending}
               onClick={() => keepActive.mutate()}
             >
-              <BusyContent busy={keepActive.isPending}>Use this one instead</BusyContent>
+              <BusyContent busy={keepActive.isPending}>Usar esta em vez disso</BusyContent>
             </Button>
           )}
-          <BillingLink label="See your plan" primary />
+          <BillingLink label="Ver seu plano" primary />
         </div>
       }
     />
@@ -162,9 +166,11 @@ function overLimitAdvice(org: UserOrg): string {
     org.over.links !== undefined && "links",
     org.over.members !== undefined && "members",
   ].filter(Boolean);
-  const parts = ["Nothing was deleted and every link still works."];
+  const parts = ["Nada foi apagado e todos os links continuam funcionando."];
   if (blocked.length > 0)
-    parts.push(`You can't add ${blocked.join(" or ")} until you upgrade or make room.`);
+    parts.push(
+      `Você não pode adicionar ${blocked.join(" ou ")} até fazer upgrade ou abrir espaço.`,
+    );
   return parts.join(" ");
 }
 
@@ -179,8 +185,8 @@ export function ClickCapBanner() {
   if (org && (org.locked || (isOverLimit(org.over) && notice.reached))) return null;
   return (
     <Notice
-      title={notice.reached ? "Click limit reached" : "Near the click limit"}
-      facts={[{ label: "Clicks counted", value: notice.figure, over: notice.reached }]}
+      title={notice.reached ? "Limite de cliques atingido" : "Perto do limite de cliques"}
+      facts={[{ label: "Cliques contados", value: notice.figure, over: notice.reached }]}
       action={notice.offerUpgrade ? <BillingLink /> : undefined}
       note={<WithSupportLink text={notice.text} />}
     />
@@ -210,7 +216,7 @@ function useClickCapNotice() {
   return {
     ...notice,
     reached: usage.data.clicks >= usage.data.limit,
-    figure: `${n(usage.data.clicks)} of ${n(usage.data.limit)}`,
+    figure: `${n(usage.data.clicks)} de ${n(usage.data.limit)}`,
   };
 }
 
@@ -281,7 +287,7 @@ function Notice({
 export function LockedPanel({
   title,
   reason,
-  cta = "See plans",
+  cta = "Ver planos",
   primary,
   bare,
 }: {

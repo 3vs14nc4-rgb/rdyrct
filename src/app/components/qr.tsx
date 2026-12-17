@@ -37,7 +37,7 @@ export async function qrDataUrl(
   extension: "png" | "svg",
 ): Promise<string> {
   const raw = await makeQR(url, DOWNLOAD_SIZE, look).getRawData(extension);
-  if (!raw) throw new Error("Could not render the QR code.");
+  if (!raw) throw new Error("Não foi possível renderizar o código QR.");
   const bytes = raw instanceof Blob ? new Uint8Array(await raw.arrayBuffer()) : new Uint8Array(raw);
   let binary = "";
   for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
@@ -70,7 +70,7 @@ export function QrDownloadButtons({
       posthog.capture("qr_code_downloaded", { format: extension });
     } catch {
       // Drawing at 1024px can fail on a low-memory browser, and the save can be refused.
-      toast("Could not make the file. Try again.", "error");
+      toast("Não foi possível gerar o arquivo. Tente de novo.", "error");
     }
   };
   const style = prominent ? PROMINENT : PLAIN;
@@ -80,7 +80,7 @@ export function QrDownloadButtons({
         size={style.size}
         variant={style.png}
         disabled={disabled}
-        aria-label="Download QR code as PNG"
+        aria-label="Baixar código QR como PNG"
         onClick={() => void download("png")}
       >
         <Download size={style.icon} /> {style.pngLabel}
@@ -89,7 +89,7 @@ export function QrDownloadButtons({
         size={style.size}
         variant={style.svg}
         disabled={disabled}
-        aria-label="Download QR code as SVG"
+        aria-label="Baixar código QR como SVG"
         onClick={() => void download("svg")}
       >
         <Download size={style.icon} /> SVG
@@ -104,7 +104,7 @@ const PROMINENT = {
   png: "primary",
   svg: "outline",
   icon: 15,
-  pngLabel: "Download PNG",
+  pngLabel: "Baixar PNG",
 } as const;
 
 // qr-code-styling takes margin in pixels, so a ratio keeps the quiet zone in proportion at 1024px
@@ -202,7 +202,7 @@ export function QRPreview({
       <div
         ref={holder}
         role="img"
-        aria-label={label ?? `QR code for ${url}`}
+        aria-label={label ?? `Código QR de ${url}`}
         className={cn(
           "overflow-hidden rounded-lg border border-border [&_svg]:block [&_svg]:h-full [&_svg]:w-full",
           sizeClass,

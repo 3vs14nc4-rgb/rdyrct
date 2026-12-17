@@ -81,7 +81,7 @@ oauthConnectionRoutes.delete("/:consentId", requireUser, async (c) => {
   const consent = rows[0];
   const log = c.get("log");
   log.set({ oauthConnection: { consentId, clientId: consent?.clientId, found: !!consent } });
-  if (!consent) throw new HTTPException(404, { message: "Connection not found" });
+  if (!consent) throw new HTTPException(404, { message: "Conexão não encontrada" });
 
   await db.batch([
     db

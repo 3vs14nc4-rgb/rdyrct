@@ -17,15 +17,15 @@ function warning(links: LinkDTO[]): string {
   if (links.length === 1) {
     const history =
       clicks === 0
-        ? "It has no clicks yet."
-        : `Its ${n(clicks)} ${clicks === 1 ? "click" : "clicks"} of history go with it.`;
-    return `The short link and its QR code stop working at once, including printed copies. ${history} This can't be undone.`;
+        ? "Ele ainda não tem cliques."
+        : `O histórico de ${n(clicks)} ${clicks === 1 ? "clique" : "cliques"} dele vai junto.`;
+    return `O link curto e o código QR dele param de funcionar na hora, incluindo cópias impressas. ${history} Isso não pode ser desfeito.`;
   }
   const history =
     clicks === 0
-      ? "They have no clicks yet."
-      : `Their ${n(clicks)} ${clicks === 1 ? "click" : "clicks"} of history go with them.`;
-  return `These short links and their QR codes stop working at once, including printed copies. ${history} This can't be undone.`;
+      ? "Eles ainda não têm cliques."
+      : `O histórico de ${n(clicks)} ${clicks === 1 ? "clique" : "cliques"} deles vai junto.`;
+  return `Estes links curtos e os códigos QR deles param de funcionar na hora, incluindo cópias impressas. ${history} Isso não pode ser desfeito.`;
 }
 
 export function DeleteLinkDialog({
@@ -48,7 +48,7 @@ export function DeleteLinkDialog({
       open={open}
       onOpenChange={(o) => !o && onClose()}
       title={
-        shown.length === 1 ? `Delete ${addressOf(shown[0])}?` : `Delete ${n(shown.length)} links?`
+        shown.length === 1 ? `Apagar ${addressOf(shown[0])}?` : `Apagar ${n(shown.length)} links?`
       }
     >
       {open && (
@@ -92,12 +92,15 @@ function DeleteForm({
         done.push(link.id);
         posthog.capture("link_deleted", { had_custom_domain: link.domainId !== null });
       }
-      toast(single ? "Link deleted" : `${n(done.length)} links deleted`);
+      toast(single ? "Link apagado" : `${n(done.length)} links apagados`);
       onDeleted?.(done);
       onClose();
     } catch (e) {
-      const why = e instanceof ApiError ? e.message : "Something went wrong";
-      toast(done.length ? `Deleted ${n(done.length)} of ${n(links.length)}. ${why}` : why, "error");
+      const why = e instanceof ApiError ? e.message : "Algo deu errado";
+      toast(
+        done.length ? `Apagados ${n(done.length)} de ${n(links.length)}. ${why}` : why,
+        "error",
+      );
       if (done.length) onDeleted?.(done);
     } finally {
       setBusy(false);
@@ -109,11 +112,11 @@ function DeleteForm({
       <p className="text-sm text-pretty text-muted">{warning(links)}</p>
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>
-          Cancel
+          Cancelar
         </Button>
         <Button type="submit" variant="danger" disabled={busy}>
           <BusyContent busy={busy}>
-            {single ? "Delete link" : `Delete ${n(links.length)} links`}
+            {single ? "Apagar link" : `Apagar ${n(links.length)} links`}
           </BusyContent>
         </Button>
       </div>

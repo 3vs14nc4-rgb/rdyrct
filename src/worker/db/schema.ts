@@ -198,6 +198,12 @@ export const orgs = sqliteTable("orgs", {
   linksWarnReason: text("links_warn_reason"),
   webRiskDay: integer("web_risk_day"),
   webRiskLookups: integer("web_risk_lookups"),
+  metaPixelId: text("meta_pixel_id").notNull().default(""),
+  googleTagId: text("google_tag_id").notNull().default(""),
+  webhookUrl: text("webhook_url").notNull().default(""),
+  webhookSecret: text("webhook_secret").notNull().default(""),
+  pixelCategoryId: text("pixel_category_id"),
+  webhookCategoryId: text("webhook_category_id"),
   disabledAt: integer("disabled_at"),
 });
 
@@ -230,6 +236,7 @@ export const orgMembers = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     role: text("role", { enum: ["owner", "admin", "member", "viewer"] }).notNull(),
     previousRole: text("previous_role", { enum: ["owner", "admin", "member", "viewer"] }),
+    categoryId: text("category_id"),
     createdAt: integer("created_at").notNull(),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.userId] }), index("idx_org_members_user").on(t.userId)],
@@ -251,6 +258,7 @@ export const invites = sqliteTable(
     }),
     createdAt: integer("created_at").notNull(),
     expiresAt: integer("expires_at").notNull(),
+    categoryId: text("category_id"),
   },
   (t) => [index("idx_invites_org").on(t.orgId)],
 );
@@ -278,6 +286,7 @@ export const domains = sqliteTable(
     // entry and hostname stay, so an upgrade restores it.
     lockedAt: integer("locked_at"),
     checkingSince: integer("checking_since"),
+    categoryId: text("category_id"),
     createdAt: integer("created_at").notNull(),
   },
   (t) => [index("idx_domains_org").on(t.orgId)],
@@ -296,6 +305,7 @@ export const links = sqliteTable(
     slug: text("slug").notNull(),
     destination: text("destination").notNull(),
     title: text("title").notNull().default(""),
+    categoryId: text("category_id"),
     utmSource: text("utm_source").notNull().default(""),
     utmMedium: text("utm_medium").notNull().default(""),
     utmCampaign: text("utm_campaign").notNull().default(""),
@@ -320,6 +330,20 @@ export const links = sqliteTable(
     warnedAt: integer("warned_at"),
     warnReason: text("warn_reason"),
     webRiskCheckedAt: integer("web_risk_checked_at"),
+    passwordHash: text("password_hash"),
+    linkExpiresAt: integer("expires_at"),
+    clickLimit: integer("click_limit"),
+    ogTitle: text("og_title").notNull().default(""),
+    ogDescription: text("og_description").notNull().default(""),
+    ogImage: text("og_image").notNull().default(""),
+    androidUrl: text("android_url").notNull().default(""),
+    iosUrl: text("ios_url").notNull().default(""),
+    countryRules: text("country_rules").notNull().default(""),
+    abUrl: text("ab_url").notNull().default(""),
+    abSplit: integer("ab_split").notNull().default(50),
+    healthStatus: text("health_status").notNull().default(""),
+    healthCheckedAt: integer("health_checked_at"),
+    updatedAt: integer("updated_at"),
   },
   (t) => [index("idx_links_org").on(t.orgId), index("idx_links_created_by").on(t.createdBy)],
 );
@@ -334,6 +358,7 @@ export const adminActions = sqliteTable(
     targetType: text("target_type").notNull(),
     targetId: text("target_id").notNull(),
     detail: text("detail"),
+    orgId: text("org_id"),
     createdAt: integer("created_at").notNull(),
   },
   (t) => [
@@ -453,6 +478,8 @@ export const clicks = sqliteTable(
     // partial unique index; it excludes NULL, so swept rows carry no index weight.
     dedupeId: text("dedupe_id"),
     addressId: text("address_id").references(() => linkAddresses.id, { onDelete: "set null" }),
+    variant: text("variant").notNull().default(""),
+    city: text("city").notNull().default(""),
   },
   (t) => [
     index("idx_clicks_link_ts").on(t.linkId, t.ts),
@@ -830,4 +857,80 @@ export const newsletterSends = sqliteTable(
     finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
   },
   (t) => [index("idx_newsletter_sends_created_at").on(t.createdAt)],
+);
+
+// Página link-na-bio da organização, servida em /bio/{slug}.
+export const bioPages = sqliteTable(
+  "bio_pages",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id")
+      .notNull()
+      .references(() => orgs.id, { onDelete: "cascade" }),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull().default(""),
+    description: text("description").notNull().default(""),
+    avatarUrl: text("avatar_url").notNull().default(""),
+    theme: text("theme").notNull().default("primire"),
+    itemsJson: text("items_json").notNull().default("[]"),
+    categoryId: text("category_id"),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (t) => [index("idx_bio_pages_org").on(t.orgId)],
+);
+
+// Logs do sistema pro admin (sem segredo): nível, evento, mensagem.
+export const appLogs = sqliteTable(
+  "app_logs",
+  {
+    id: text("id").primaryKey(),
+    level: text("level").notNull().default("info"),
+    event: text("event").notNull(),
+    message: text("message").notNull().default(""),
+    orgId: text("org_id"),
+    userId: text("user_id"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [index("idx_app_logs_created").on(t.createdAt)],
+);
+
+// Modelos de link da organização (WhatsApp, Instagram, orçamento...).
+export const linkTemplates = sqliteTable(
+  "link_templates",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id")
+      .notNull()
+      .references(() => orgs.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    destination: text("destination").notNull().default(""),
+    title: text("title").notNull().default(""),
+    utmSource: text("utm_source").notNull().default(""),
+    utmMedium: text("utm_medium").notNull().default(""),
+    utmCampaign: text("utm_campaign").notNull().default(""),
+    categoryId: text("category_id"),
+    createdBy: text("created_by"),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (t) => [index("idx_link_templates_org").on(t.orgId)],
+);
+
+// Categorias por módulo: links, dominios, modelos, pagina, equipe, pixel, webhook.
+export const categories = sqliteTable(
+  "categories",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id")
+      .notNull()
+      .references(() => orgs.id, { onDelete: "cascade" }),
+    module: text("module").notNull(),
+    name: text("name").notNull(),
+    color: text("color").notNull().default("#a63d22"),
+    icon: text("icon").notNull().default("🏷️"),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (t) => [index("idx_categories_org_module").on(t.orgId, t.module)],
 );

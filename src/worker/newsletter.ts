@@ -38,8 +38,8 @@ export function newsletterConfigured(env: Env): boolean {
 }
 
 const FOOTER_LINE = {
-  news: "You get this because you opted in to product news from EliLink.",
-  offers: "You get this because you opted in to offers from EliLink.",
+  news: "Você recebe este e-mail porque aceitou receber as novidades do EliLink.",
+  offers: "Você recebe este e-mail porque aceitou receber ofertas do EliLink.",
 } satisfies Record<MarketingList, string>;
 
 export async function renderIssue(
@@ -111,10 +111,10 @@ async function postBatch(
     const detail = await res.text().catch(() => "");
     if (res.status === 409 && detail.includes("invalid_idempotent_request")) return "sent-before";
     throw createError({
-      message: "The email provider refused a batch",
+      message: "O provedor de e-mail recusou um lote",
       status: 502,
-      why: `Provider answered ${res.status}`,
-      fix: "The send retries this batch on its own, from the last batch that went",
+      why: `O provedor respondeu ${res.status}`,
+      fix: "O envio tenta este lote de novo sozinho, a partir do último lote que saiu",
       internal: { status: res.status, body: detail },
     });
   }
@@ -125,10 +125,10 @@ export function newsletterSender(env: Env): string {
   const from = env.NEWSLETTER_FROM;
   if (!from || !newsletterConfigured(env)) {
     throw createError({
-      message: "Newsletters are not set up on this instance",
+      message: "As newsletters não estão configuradas nesta instância",
       status: 409,
-      why: "NEWSLETTER_FROM or the email provider is not configured",
-      fix: "Set NEWSLETTER_FROM to a sender on its own subdomain, and RESEND_API_KEY",
+      why: "NEWSLETTER_FROM ou o provedor de e-mail não está configurado",
+      fix: "Defina NEWSLETTER_FROM com um remetente em subdomínio próprio, e RESEND_API_KEY",
     });
   }
   return from;

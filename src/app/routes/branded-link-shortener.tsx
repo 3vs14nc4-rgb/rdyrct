@@ -13,16 +13,16 @@ const PATH = "/branded-link-shortener";
 
 const STEPS = [
   {
-    title: "Add the hostname in EliLink",
-    body: "On the Domains page, type a hostname you own, such as go.yourcompany.com. EliLink shows the record to add, with a copy button.",
+    title: "Adicione o nome de host no EliLink",
+    body: "Na página Domínios, digite um nome de host seu, como go.suaempresa.com. O EliLink mostra o registro para adicionar, com um botão de copiar.",
   },
   {
-    title: "Add the CNAME record",
-    body: "At your DNS provider, add a CNAME from go.yourcompany.com to links.primire.com.br. We see it, usually within minutes, and issue a TLS certificate. Nothing to renew, ever.",
+    title: "Adicione o registro CNAME",
+    body: "No seu provedor de DNS, adicione um CNAME de go.suaempresa.com para links.primire.com.br. Nós o vemos, geralmente em minutos, e emitimos um certificado TLS. Nada para renovar, nunca.",
   },
   {
-    title: "Make links with words you choose",
-    body: "go.yourcompany.com/spring instead of a string of random letters. Each link gets a QR code, and clicks show up by country, referrer and device.",
+    title: "Crie links com as palavras que você escolher",
+    body: "go.suaempresa.com/oferta em vez de uma sequência de letras aleatórias. Cada link ganha um código QR, e os cliques aparecem por país, origem e dispositivo.",
   },
 ] as const;
 
@@ -30,36 +30,36 @@ const PLANS = [
   [
     "Free",
     "$0",
-    `EliLink's shared domain with random slugs, ${PLAN_LIMITS.free.links} links. No custom domain.`,
+    `Domínio compartilhado do EliLink com slugs aleatórios, ${PLAN_LIMITS.free.links} links. Sem domínio personalizado.`,
   ],
   [
     "Hobby",
-    `${PLAN_PRICES.hobby} a month`,
-    `${PLAN_LIMITS.hobby.domains} custom domain, slugs you choose, ${formatNumber(PLAN_LIMITS.hobby.links)} links, QR codes in your colors and logo.`,
+    `${PLAN_PRICES.hobby} por mês`,
+    `${PLAN_LIMITS.hobby.domains} domínio personalizado, slugs que você escolhe, ${formatNumber(PLAN_LIMITS.hobby.links)} links, códigos QR nas suas cores e com seu logotipo.`,
   ],
   [
     "Pro",
-    `${PLAN_PRICES.pro} a month`,
-    `${PLAN_LIMITS.pro.domains} custom domains, ${formatNumber(PLAN_LIMITS.pro.links)} links, ${PLAN_LIMITS.pro.members} members, a year of analytics.`,
+    `${PLAN_PRICES.pro} por mês`,
+    `${PLAN_LIMITS.pro.domains} domínios personalizados, ${formatNumber(PLAN_LIMITS.pro.links)} links, ${PLAN_LIMITS.pro.members} membros, um ano de estatísticas.`,
   ],
 ] as const;
 
 const FAQ = [
   [
-    "Why can't I choose slugs on the shared domain?",
-    "The shared domain is used by every account, so chosen words there would go to whoever claimed them first. On your own domain every slug is yours.",
+    "Por que não posso escolher slugs no domínio compartilhado?",
+    "O domínio compartilhado é usado por todas as contas, então as palavras escolhidas ali iriam para quem as pegasse primeiro. No seu próprio domínio, todo slug é seu.",
   ],
   [
-    "Can I keep the short links I already printed?",
-    "Yes, if they are on a domain you own. Import from Bitly, Rebrandly, Short.io or Dub and the same short URLs keep working on that domain, checked through a TXT record so it works before you move its CNAME. A link printed on the shortener's own domain, like bit.ly, stays with that service.",
+    "Posso manter os links curtos que já imprimi?",
+    "Sim, se estiverem em um domínio seu. Importe do Bitly, Rebrandly, Short.io ou Dub e as mesmas URLs curtas continuam funcionando nesse domínio, conferido por um registro TXT para funcionar antes de você mover o CNAME dele. Um link impresso no domínio do próprio encurtador, como bit.ly, fica com aquele serviço.",
   ],
   [
-    "What happens on the domain's homepage?",
-    "You choose where go.yourcompany.com on its own sends people, usually your main site.",
+    "O que acontece na página inicial do domínio?",
+    "Você escolhe para onde go.suaempresa.com sozinho leva as pessoas, geralmente seu site principal.",
   ],
   [
-    "Do you store visitors' IP addresses?",
-    "No. A click records country, referrer, device and time, and nothing that identifies the person.",
+    "Vocês guardam os endereços IP dos visitantes?",
+    "Não. Um clique registra país, origem, dispositivo e hora, e nada que identifique a pessoa.",
   ],
 ] as const;
 
@@ -67,15 +67,16 @@ export function BrandedLinkShortenerPage() {
   return (
     <MarketingPage
       path={PATH}
-      title="Custom URL shortener"
-      intro="A branded link shortener on your own domain, with words you choose after the slash, on the Hobby and Pro plans. People can see who sent a link before they tap it."
+      title="Encurtador de URL personalizado"
+      intro="Um encurtador de links com a sua marca no seu próprio domínio, com as palavras que você escolher depois da barra, nos planos Hobby e Pro. As pessoas veem quem enviou um link antes de tocar nele."
     >
       <FramedSections>
-        <FrameSection title="Set up in three steps">
+        <FrameSection title="Configure em três passos">
           <p className="max-w-3xl text-pretty text-muted">
-            Custom domains come with the paid plans: {PLAN_LIMITS.hobby.domains} on Hobby (
-            {PLAN_PRICES.hobby} a month), {PLAN_LIMITS.pro.domains} on Pro ({PLAN_PRICES.pro} a
-            month). The free plan uses our shared domain. An owner or admin adds the domain.
+            Domínios personalizados vêm com os planos pagos: {PLAN_LIMITS.hobby.domains} no Hobby (
+            {PLAN_PRICES.hobby} por mês), {PLAN_LIMITS.pro.domains} no Pro ({PLAN_PRICES.pro} por
+            mês). O plano gratuito usa nosso domínio compartilhado. Um dono ou administrador
+            adiciona o domínio.
           </p>
           <ol className="grid gap-6 sm:grid-cols-3">
             {STEPS.map((step, index) => (
@@ -88,22 +89,22 @@ export function BrandedLinkShortenerPage() {
           </ol>
         </FrameSection>
 
-        <FrameSection title="Why brand a short link">
+        <FrameSection title="Por que colocar sua marca em um link curto">
           <p className="max-w-3xl text-pretty text-muted">
-            A link on a generic shortener could lead anywhere, so people hesitate before they tap
-            it, and spam filters treat it the same way. A link on your own domain says who sent it,
-            and the words after the slash say what is behind it. With EliLink that costs{" "}
-            {PLAN_PRICES.hobby} a month, certificate included.
+            Um link de um encurtador genérico pode levar a qualquer lugar, então as pessoas hesitam
+            antes de tocar nele, e os filtros de spam tratam do mesmo jeito. Um link no seu próprio
+            domínio diz quem o enviou, e as palavras depois da barra dizem o que há por trás dele.
+            Com o EliLink isso custa {PLAN_PRICES.hobby} por mês, certificado incluído.
           </p>
         </FrameSection>
 
-        <FrameSection title="What it costs">
+        <FrameSection title="Quanto custa">
           <Table minWidth="min-w-xl" className="lit rounded-3xl border border-border">
             <thead>
               <tr>
-                <Th>Plan</Th>
-                <Th>Price</Th>
-                <Th>Branded links</Th>
+                <Th>Plano</Th>
+                <Th>Preço</Th>
+                <Th>Links com a sua marca</Th>
               </tr>
             </thead>
             <tbody>
@@ -117,29 +118,29 @@ export function BrandedLinkShortenerPage() {
             </tbody>
           </Table>
           <p className="text-sm text-muted">
-            Coming from another tool? See{" "}
+            Veio de outra ferramenta? Veja{" "}
             <Link to="/rebrandly-alternative" className="text-accent underline underline-offset-4">
-              EliLink and Rebrandly
+              EliLink e Rebrandly
             </Link>{" "}
-            or{" "}
+            ou{" "}
             <Link to="/compare" className="text-accent underline underline-offset-4">
-              every comparison
+              todas as comparações
             </Link>
             .
           </p>
         </FrameSection>
 
-        <FrameSection title="Questions">
+        <FrameSection title="Perguntas">
           <FaqList faqs={FAQ.map(([q, a]) => ({ q, a }))} />
         </FrameSection>
 
         <EndBand
-          title="Put your first link on your own domain."
+          title="Coloque seu primeiro link no seu próprio domínio."
           note={
             <>
-              Start free, add a domain when you need one. Every plan is on our{" "}
+              Comece grátis, adicione um domínio quando precisar. Todos os planos estão na nossa{" "}
               <Link to="/pricing" className="text-accent underline underline-offset-4">
-                pricing page
+                página de preços
               </Link>
               .
             </>
@@ -150,7 +151,7 @@ export function BrandedLinkShortenerPage() {
             onClick={() => trackCta("branded_page_signup")}
             className={buttonClass({ variant: "primary", className: "h-11 px-6 text-base" })}
           >
-            Sign up free
+            Cadastre-se grátis
           </Link>
         </EndBand>
       </FramedSections>

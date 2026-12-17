@@ -4,11 +4,17 @@ import { morphKey, morphPart, setMorphLink } from "../lib/link-morph";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import {
+  IconArrowBackUp,
+  IconDevices,
+  IconFlask,
+  IconHeartCheck,
+  IconInfoCircle,
   IconDots,
   IconExternalLink,
-  IconPencil,
   IconLinkPlus,
+  IconPencil,
   IconQrcode,
+  IconSpeakerphone,
   IconTrash,
 } from "@tabler/icons-react";
 import { useSearchParams } from "../lib/router-search";
@@ -100,7 +106,7 @@ function QrThumb({
       type="button"
       onClick={onOpen}
       disabled={!link}
-      aria-label="Show QR code"
+      aria-label="Mostrar código QR"
       style={{ background: qrFallbacks(link ?? {}, orgQr).bg }}
       className="shrink-0 cursor-pointer rounded-lg p-0.5 smooth-shadow-ring-xs transition-[scale] duration-200 ease-out active:scale-[0.97] disabled:cursor-default [&_[role=img]]:rounded-none [&_[role=img]]:border-0"
     >
@@ -130,7 +136,7 @@ function LinkMenu({
   return (
     <Menu
       align="end"
-      label="More actions"
+      label="Mais ações"
       trigger={
         <span className="grid size-9 place-items-center rounded-lg text-muted transition-[scale,background-color,color] duration-200 ease-out active:scale-[0.96] [@media(hover:hover)]:hover:bg-surface-2 [@media(hover:hover)]:hover:text-text">
           <IconDots size={16} aria-hidden />
@@ -139,29 +145,29 @@ function LinkMenu({
     >
       {link && canWrite && (
         <MenuItem onClick={onEdit}>
-          <IconPencil size={14} aria-hidden /> Edit link
+          <IconPencil size={14} aria-hidden /> Editar link
         </MenuItem>
       )}
       {link && (
         <MenuItem onClick={onQr}>
-          <IconQrcode size={14} aria-hidden /> QR code
+          <IconQrcode size={14} aria-hidden /> Código QR
         </MenuItem>
       )}
       {link && <MenuSeparator />}
       <MenuItem onClick={() => open(s.url)}>
-        <IconExternalLink size={14} aria-hidden /> Open short link
+        <IconExternalLink size={14} aria-hidden /> Abrir link curto
       </MenuItem>
       <MenuItem onClick={() => open(s.destination)}>
-        <IconExternalLink size={14} aria-hidden /> Open destination
+        <IconExternalLink size={14} aria-hidden /> Abrir destino
       </MenuItem>
       {canWrite && link && (
         <>
           <MenuItem onClick={onAlias}>
-            <IconLinkPlus size={14} aria-hidden /> Add another short link
+            <IconLinkPlus size={14} aria-hidden /> Adicionar outro link curto
           </MenuItem>
           <MenuSeparator />
           <MenuItem className="text-danger" onClick={onDelete}>
-            <IconTrash size={14} aria-hidden /> Delete link
+            <IconTrash size={14} aria-hidden /> Apagar link
           </MenuItem>
         </>
       )}
@@ -216,9 +222,9 @@ function LinkDetailHeader({
               </h1>
             </OverflowTip>
             {link?.suspendedAt && (
-              <Tooltip content="Paused. It does not redirect until we have looked at it. If this is a mistake, write to support and we will restore it.">
+              <Tooltip content="Pausado. Ele não redireciona até analisarmos. Se for um engano, escreva para o suporte e nós restauramos.">
                 <span className="shrink-0">
-                  <Badge color="pink">paused</Badge>
+                  <Badge color="pink">pausado</Badge>
                 </span>
               </Tooltip>
             )}
@@ -228,9 +234,9 @@ function LinkDetailHeader({
               </span>
               <CopyButton
                 text={s.url}
-                label={`Copy ${s.url}`}
+                label={`Copiar ${s.url}`}
                 onCopy={(text) =>
-                  copyToClipboard(text, toast, { success: `Copied ${linkDisplayTitle(text)}` })
+                  copyToClipboard(text, toast, { success: `Copiado ${linkDisplayTitle(text)}` })
                 }
               />
             </span>
@@ -265,29 +271,42 @@ function LinkDetailHeader({
   );
 }
 
-function LinkPanels({ s }: { s: LinkStats }) {
+const VARIANT_LABELS = new Map([
+  ["a", "Destino A"],
+  ["b", "Destino B"],
+  ["android", "Android"],
+  ["ios", "iPhone"],
+  ["pais", "Regra por país"],
+]);
+function variantLabel(key: string): string {
+  return VARIANT_LABELS.get(key) ?? key;
+}
+
+function LinkPanels({ s, link }: { s: LinkStats; link: LinkDTO | null }) {
   return (
     <div className="flex flex-col gap-6">
-      <PlacesPanel countries={s.countries} />
+      <PlacesPanel countries={s.countries} cities={s.cities} />
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <PanelTabs
           tabs={[
             listTab({
               value: "referrers",
-              label: "Referrers",
+              label: "Referências",
+              icon: IconArrowBackUp,
               items: s.referrers,
               formatKey: sourceLabel,
               lead: (key) => <SourceTile source={key} />,
               limit: 7,
-              empty: "Where people were when they followed this link appears here.",
+              empty: "Onde as pessoas estavam quando abriram este link aparece aqui.",
             }),
             {
               value: "campaigns",
-              label: "Campaigns",
+              label: "Campanhas",
+              icon: IconSpeakerphone,
               panel: (
                 <BarList
                   items={s.campaigns.map((c) => ({ key: c.campaign, clicks: c.clicks }))}
-                  empty="Tag this link with utm_campaign and its clicks appear here."
+                  empty="Marque este link com utm_campaign e os cliques dele aparecem aqui."
                 />
               ),
             },
@@ -297,18 +316,92 @@ function LinkPanels({ s }: { s: LinkStats }) {
           tabs={[
             {
               value: "devices",
-              label: "Devices",
+              label: "Aparelhos",
+              icon: IconDevices,
               panel: (
                 <BarList
                   items={s.devices}
                   formatKey={deviceLabel}
-                  empty="Phone, desktop or tablet, counted here once clicks arrive."
+                  empty="Celular, computador ou tablet, contados aqui quando os cliques chegarem."
                 />
+              ),
+            },
+            {
+              value: "variants",
+              label: "Teste A/B",
+              icon: IconFlask,
+              panel: (
+                <BarList
+                  items={s.variants}
+                  formatKey={variantLabel}
+                  empty="Ative um destino B no editor e os cliques de cada versão aparecem aqui."
+                />
+              ),
+            },
+            {
+              value: "details",
+              label: "Detalhes",
+              icon: IconInfoCircle,
+              panel: (
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+                  <dt className="text-muted">Status</dt>
+                  <dd>
+                    {link?.suspendedAt
+                      ? "Pausado"
+                      : link?.healthStatus === "quebrado"
+                        ? "Destino quebrado"
+                        : "Ativo"}
+                  </dd>
+                  <dt className="text-muted">Criado em</dt>
+                  <dd>{new Date(s.createdAt).toLocaleString("pt-BR")}</dd>
+                  <dt className="text-muted">Atualizado em</dt>
+                  <dd>
+                    {link?.updatedAt
+                      ? new Date(link.updatedAt).toLocaleString("pt-BR")
+                      : "Sem registro"}
+                  </dd>
+                  <dt className="text-muted">Último clique</dt>
+                  <dd>
+                    {s.lastClick ? new Date(s.lastClick).toLocaleString("pt-BR") : "Ainda nenhum"}
+                  </dd>
+                  <dt className="text-muted">Cliques</dt>
+                  <dd className="tnum">
+                    {formatNumber(s.totalClicks)}
+                    {link?.clickLimit ? ` de ${formatNumber(link.clickLimit)}` : ""}
+                  </dd>
+                  <dt className="text-muted">Validade</dt>
+                  <dd>
+                    {link?.expiresAt
+                      ? new Date(link.expiresAt).toLocaleString("pt-BR")
+                      : "Sem validade"}
+                  </dd>
+                  <dt className="text-muted">Senha</dt>
+                  <dd>{link?.hasPassword ? "Com senha" : "Sem senha"}</dd>
+                  <dt className="text-muted">Destino</dt>
+                  <dd className="min-w-0 truncate" title={s.destination}>
+                    {s.destination}
+                  </dd>
+                  {link?.healthCheckedAt && (
+                    <>
+                      <dt className="text-muted">Saúde conferida</dt>
+                      <dd>{new Date(link.healthCheckedAt).toLocaleString("pt-BR")}</dd>
+                    </>
+                  )}
+                </dl>
               ),
             },
           ]}
         />
       </div>
+      {link?.healthStatus === "quebrado" && (
+        <p
+          className="flex items-center gap-2 rounded-xl bg-danger/10 px-4 py-3 text-sm text-danger"
+          role="alert"
+        >
+          <IconHeartCheck size={16} aria-hidden /> O destino deste link não respondeu na última
+          conferência. Confira o endereço no editor.
+        </p>
+      )}
     </div>
   );
 }
@@ -335,7 +428,7 @@ function useLinkDetailDialogs(orgId: string, link: LinkDTO | null) {
           // The mutation refreshes the list and the org's stats, not this page's: destination and title come from linkStats.
           void qc.invalidateQueries({ queryKey: ["linkStats", orgId] });
           setEditorOpen(false);
-          toast("Link updated");
+          toast("Link atualizado");
         },
         onError: (e: Error) => {
           setSaveError(e);
@@ -367,13 +460,16 @@ const defaultRange = (maxDays: number) => (maxDays >= 30 ? PRESET_30D : PRESET_7
 function linkFigures(s: LinkStats) {
   const week =
     s.rangeDays > 7
-      ? [{ label: "Last 7 days", value: formatNumber(s.clicks7d), delta: s.clicks7dDelta }]
+      ? [{ label: "Últimos 7 dias", value: formatNumber(s.clicks7d), delta: s.clicks7dDelta }]
       : [];
   return [
-    { label: "Clicks", value: formatNumber(s.totalClicks), delta: s.totalClicksDelta },
+    { label: "Cliques", value: formatNumber(s.totalClicks), delta: s.totalClicksDelta },
     ...week,
-    { label: "Countries", value: formatNumber(s.countryCount) },
-    { label: "Top source", value: s.referrers[0] ? sourceLabel(s.referrers[0].key) : "None yet" },
+    { label: "Países", value: formatNumber(s.countryCount) },
+    {
+      label: "Fonte principal",
+      value: s.referrers[0] ? sourceLabel(s.referrers[0].key) : "Ainda nenhum",
+    },
   ];
 }
 
@@ -397,7 +493,11 @@ export function LinkDetailPage() {
   if (!org) return <NoOrgState />;
   if (stats.isLoading) return <LinkDetailSkeleton />;
   if (!stats.data)
-    return <p className="py-8 text-center text-sm text-danger">Could not load link stats.</p>;
+    return (
+      <p className="py-8 text-center text-sm text-danger">
+        Não foi possível carregar as estatísticas do link.
+      </p>
+    );
   const s = stats.data;
 
   return (
@@ -429,7 +529,7 @@ export function LinkDetailPage() {
             <AreaChart data={s.series} tickFormat={dayTick} />
           </div>
         </StatsChart>
-        <LinkPanels s={s} />
+        <LinkPanels s={s} link={link} />
       </div>
 
       {link && (

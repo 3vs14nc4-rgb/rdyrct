@@ -40,7 +40,7 @@ export function ConfirmDialog({
         <div className="text-sm">{children}</div>
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            Cancelar
           </Button>
           <Button
             variant={danger ? "danger" : "primary"}

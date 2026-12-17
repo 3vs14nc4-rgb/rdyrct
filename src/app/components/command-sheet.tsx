@@ -126,7 +126,7 @@ export function PaletteInput({
       />
       {count !== undefined && (
         <span aria-live="polite" className="shrink-0 text-xs text-muted tabular-nums">
-          {count === 1 ? "1 result" : `${count} results`}
+          {count === 1 ? "1 resultado" : `${count} resultados`}
         </span>
       )}
     </div>
@@ -205,13 +205,13 @@ export function PaletteFooter() {
     >
       <span className="flex items-center gap-1">
         <Kbd>↑</Kbd>
-        <Kbd>↓</Kbd> to move
+        <Kbd>↓</Kbd> para mover
       </span>
       <span className="flex items-center gap-1">
-        <Kbd>↵</Kbd> to open
+        <Kbd>↵</Kbd> para abrir
       </span>
       <span className="ml-auto flex items-center gap-1">
-        <Kbd>esc</Kbd> to close
+        <Kbd>esc</Kbd> para fechar
       </span>
     </div>
   );

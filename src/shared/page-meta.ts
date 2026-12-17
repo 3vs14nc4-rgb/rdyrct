@@ -34,270 +34,270 @@ export const PRERENDERED_PUBLIC_PATHS = new Set<string>([
 /** The client hook restores this on leaving a public page: "what the document arrived with" is wrong
  * for a visitor who arrived on the public page itself. */
 export const DEFAULT_PAGE_META: PageMeta = {
-  title: "EliLink - URL shortener and QR code generator",
+  title: "EliLink — encurtador de links e gerador de QR codes",
   description:
-    "URL shortener and QR code generator for teams: branded short links on your own domain, custom QR codes, and privacy-friendly click analytics.",
+    "Encurtador de links e gerador de QR codes para equipes: links com a sua marca no seu domínio e estatísticas de cliques sem guardar IP.",
 };
 
 export const PUBLIC_PAGE_META = {
   "/": {
-    title: "EliLink - URL shortener and QR code generator",
+    title: "EliLink — encurtador de links e gerador de QR codes",
     description:
-      "URL shortener and QR code generator for teams: branded short links on your own domain, custom QR codes, and privacy-friendly click analytics.",
+      "Encurtador de links e gerador de QR codes para equipes: links com a sua marca no seu domínio e estatísticas de cliques sem guardar IP.",
     markdown: `# EliLink
 
-EliLink is a URL shortener and QR code generator for teams. Create short links on a domain people recognise, make branded QR codes, and see privacy-friendly click analytics.
+O EliLink é um encurtador de links e gerador de QR codes para equipes. Crie links curtos num domínio que as pessoas reconhecem, faça QR codes com a sua marca e veja estatísticas de cliques que respeitam a privacidade.
 
-## What you can do
+## O que você pode fazer
 
-- Shorten a link without an account, then sign up to manage it.
-- Use a custom domain for links whose slug you choose.
-- Make QR codes with a logo, colors, rounded dots, and PNG or SVG downloads.
-- See click country, referrer, device type, and time. EliLink never stores an IP address.
+- Encurte um link sem conta e depois crie uma conta para cuidar dele.
+- Use um domínio próprio para links com a palavra final que você escolher.
+- Faça QR codes com logo, cores, pontos arredondados e download em PNG ou SVG.
+- Veja país, origem, tipo de aparelho e horário de cada clique. O EliLink nunca guarda um endereço IP.
 
-## Getting started
+## Começando
 
-[Create a free account](/signup) or [compare plans](/pricing). You can also [self-host EliLink on Cloudflare](https://github.com/baronunread/rdyrct).`,
+[Crie uma conta grátis](/signup) ou [compare os planos](/pricing). Você também pode [hospedar o EliLink na sua conta Cloudflare](https://github.com/baronunread/rdyrct).`,
   },
   "/qr-code-generator": {
-    title: "QR code generator with logo - PNG and SVG, no account",
+    title: "Gerador de QR codes com logo — PNG e SVG, sem conta",
     description:
-      "Make a custom QR code for free: your logo, your colors, rounded dots, and a PNG or SVG download. No sign-up, no watermark, and the code is made in your browser.",
-    markdown: `# QR code generator
+      "Crie um QR code personalizado de graça: seu logo, suas cores e download em PNG ou SVG. Sem cadastro, sem marca d'água, feito no navegador.",
+    markdown: `# Gerador de QR codes
 
-Make a QR code for a link or any text. Add your logo, choose colors and dot styles, then download a PNG or SVG. This QR code generator works in your browser, with no account or watermark.
+Crie um QR code para um link ou qualquer texto. Adicione seu logo, escolha cores e estilos de ponto e baixe um PNG ou SVG. Este gerador de QR codes funciona no seu navegador, sem conta e sem marca d'água.
 
-## How to make a QR code
+## Como criar um QR code
 
-1. Enter a link or text in the generator.
-2. Choose a dot style and colors, then add an optional logo.
-3. Download the finished code as a PNG or SVG.
+1. Digite um link ou texto no gerador.
+2. Escolha o estilo dos pontos e as cores, e adicione um logo se quiser.
+3. Baixe o código pronto em PNG ou SVG.
 
-## PNG and SVG downloads
+## Downloads em PNG e SVG
 
-PNG is a fixed-size image for websites, documents, email, and slides. SVG is a vector file that stays sharp when a printer scales it for a poster or package. Open the downloaded file at its intended size and scan it with a phone before printing a large batch.
+PNG é uma imagem de tamanho fixo para sites, documentos, e-mail e slides. SVG é um arquivo vetorial que continua nítido quando a gráfica amplia para um cartaz ou embalagem. Abra o arquivo baixado no tamanho final e escaneie com o celular antes de imprimir uma tiragem grande.
 
-## Static QR codes and tracking
+## QR codes estáticos e rastreamento
 
-This generator makes static QR codes: the link or text is stored in the pattern itself. The code does not expire and has no scan limit, but changing its destination means making a new code. To measure scans or change where a code leads later, make a QR code for a short link you manage. The short link can count visits while the QR code stays the same.
+Este gerador cria QR codes estáticos: o link ou texto fica guardado no próprio desenho. O código não vence e não tem limite de escaneadas, mas mudar o destino significa criar um código novo. Para medir as escaneadas ou mudar para onde o código leva depois, crie um QR code para um link curto que você controla. O link curto conta as visitas e o QR code continua o mesmo.
 
-The QR code and optional logo are processed in your browser. EliLink does not receive or store the value you enter or the logo you choose.
+O QR code e o logo opcional são processados no seu navegador. O EliLink não recebe nem guarda o valor que você digita ou o logo que você escolhe.
 
-[Open the QR code generator](/qr-code-generator)`,
+[Abrir o gerador de QR codes](/qr-code-generator)`,
   },
   "/wifi-qr-code": {
-    title: "WiFi QR code generator - share your WiFi password, free",
+    title: "Gerador de QR code Wi-Fi — compartilhe a senha do Wi-Fi, grátis",
     description:
-      "Make a WiFi QR code that joins your network when a guest scans it: name, password and security, plus your logo. Free, no account, made in your browser.",
-    markdown: `# WiFi QR code generator
+      "Crie um QR code Wi-Fi que conecta na sua rede quando um visitante escaneia: nome, senha e segurança, mais o seu logo. Grátis, sem conta, feito no seu navegador.",
+    markdown: `# Gerador de QR code Wi-Fi
 
-Make a QR code that joins your WiFi network when a guest points a phone camera at it. Enter the network name, the password and the kind of security (WPA, WEP or none), then download a PNG or SVG. No account, and the password never leaves your browser.
+Crie um QR code que conecta na sua rede Wi-Fi quando um visitante aponta a câmera do celular para ele. Digite o nome da rede, a senha e o tipo de segurança (WPA, WEP ou nenhuma) e baixe um PNG ou SVG. Sem conta, e a senha nunca sai do seu navegador.
 
-The code holds a line such as \`WIFI:T:WPA;S:Cafe guests;P:password;;\`, which iPhone and Android cameras read and offer to join. Change the password and you need a new code.
+O código guarda uma linha como \`WIFI:T:WPA;S:Cafe guests;P:password;;\`, que as câmeras do iPhone e do Android leem e oferecem para conectar. Mudou a senha, precisa de um código novo.
 
-[Open the WiFi QR code generator](/wifi-qr-code)`,
+[Abrir o gerador de QR code Wi-Fi](/wifi-qr-code)`,
   },
   "/vcard-qr-code": {
-    title: "vCard QR code generator - QR code for business cards, free",
+    title: "Gerador de QR code vCard — QR code para cartões de visita, grátis",
     description:
-      "Put your contact details in a vCard QR code for a business card or badge: one scan saves you to a phone's contacts. Free, no account, PNG or SVG.",
-    markdown: `# vCard QR code generator for business cards
+      "Seus dados de contato num QR code vCard para cartão de visita: uma escaneada salva você nos contatos do celular. Grátis, sem conta, PNG ou SVG.",
+    markdown: `# Gerador de QR code vCard para cartões de visita
 
-Put your name, phone, email, company and website in a QR code. One scan offers to save you as a contact on iPhone and Android. The code holds a vCard 3.0 and is made in your browser. No account, no watermark, no expiry.
+Coloque seu nome, telefone, e-mail, empresa e site num QR code. Uma escaneada oferece salvar você como contato no iPhone e no Android. O código guarda um vCard 3.0 e é feito no seu navegador. Sem conta, sem marca d'água, sem vencimento.
 
-[Open the vCard QR code generator](/vcard-qr-code)`,
+[Abrir o gerador de QR code vCard](/vcard-qr-code)`,
   },
   "/whatsapp-qr-code": {
-    title: "WhatsApp QR code generator - open a chat with one scan",
+    title: "Gerador de QR code do WhatsApp — abra uma conversa com uma escaneada",
     description:
-      "Make a WhatsApp QR code that opens a chat with your number, with a message already typed. Free, no account, your logo and colors, PNG or SVG download.",
-    markdown: `# WhatsApp QR code generator
+      "Crie um QR code do WhatsApp que abre uma conversa com o seu número e a mensagem já digitada. Grátis, sem conta, PNG ou SVG.",
+    markdown: `# Gerador de QR code do WhatsApp
 
-Make a QR code that opens a WhatsApp chat with your number, with an optional message already typed. The code holds a wa.me link, so the person scanning does not need your number saved. Free, no account.
+Crie um QR code que abre uma conversa no WhatsApp com o seu número, com uma mensagem opcional já digitada. O código guarda um link wa.me, então quem escaneia não precisa ter seu número salvo. Grátis, sem conta.
 
-To count scans or change the number later, make a short link to the wa.me address in EliLink and a QR code for that.
+Para contar as escaneadas ou trocar o número depois, crie no EliLink um link curto para o endereço wa.me e um QR code para ele.
 
-[Open the WhatsApp QR code generator](/whatsapp-qr-code)`,
+[Abrir o gerador de QR code do WhatsApp](/whatsapp-qr-code)`,
   },
   "/google-url-shortener": {
-    title: "Google URL shortener (goo.gl) shut down: what to use now",
+    title: "Encurtador de URL do Google (goo.gl) acabou: o que usar agora",
     description:
-      "What happened to goo.gl: Google stopped new links in 2018 and turned off unused ones on August 25, 2025. Which links still work, and how to move yours.",
-    markdown: `# Google URL shortener (goo.gl): what happened, and what to use now
+      "O que aconteceu com o goo.gl: links novos pararam em 2018 e os sem uso desligaram em 25 de agosto de 2025. O que ainda funciona e como migrar.",
+    markdown: `# Encurtador de URL do Google (goo.gl): o que aconteceu e o que usar agora
 
-You cannot make goo.gl links any more: Google stopped taking new ones in 2018. On August 1, 2025 it said links still in use would keep working, and only links with no activity in late 2024, which had shown the notice "This link will no longer work in the near future", would stop. Those stopped on August 25, 2025. Links Google's own apps make, such as Maps shares, keep working.
+Não dá mais para criar links goo.gl: o Google parou de aceitar links novos em 2018. Em 1º de agosto de 2025, ele disse que os links ainda em uso continuariam funcionando, e só parariam os links sem atividade no fim de 2024, que tinham mostrado o aviso "Este link deixará de funcionar em breve". Esses pararam em 25 de agosto de 2025. Os links que os próprios apps do Google criam, como os compartilhamentos do Maps, continuam funcionando.
 
-## Move your links
+## Migre seus links
 
-1. Open each goo.gl link and note where it goes.
-2. Make a new short link to the same place in EliLink, on your own domain from $4 a month.
-3. Replace the old link on your site, profiles and documents. Make a QR code for anything printed.
-4. Watch the clicks by country, referrer and device.
+1. Abra cada link goo.gl e anote para onde ele vai.
+2. Crie um link curto novo para o mesmo lugar no EliLink, no seu domínio a partir de $4 por mês.
+3. Troque o link antigo no seu site, perfis e documentos. Crie um QR code para qualquer material impresso.
+4. Acompanhe os cliques por país, origem e aparelho.
 
-Sources: [Google, August 1, 2025](https://blog.google/technology/developers/googl-link-shortening-update/), [Google for Developers, July 18, 2024](https://developers.googleblog.com/en/google-url-shortener-links-will-no-longer-be-available/).
+Fontes: [Google, 1º de agosto de 2025](https://blog.google/technology/developers/googl-link-shortening-update/), [Google for Developers, 18 de julho de 2024](https://developers.googleblog.com/en/google-url-shortener-links-will-no-longer-be-available/).
 
-[Sign up free](/signup)`,
+[Criar conta grátis](/signup)`,
   },
   "/branded-link-shortener": {
-    title: "Custom URL shortener - branded short links on your own domain",
+    title: "Encurtador de URL personalizado — links no seu domínio",
     description:
-      "A custom URL shortener for your own domain: branded short links with words you choose, TLS included, QR codes and click analytics. Free plan, paid from $4.",
-    markdown: `# Custom URL shortener
+      "Encurtador de URL para o seu domínio: links com a sua marca e as palavras que você escolher, TLS, QR codes e estatísticas. Grátis, pagos desde $4.",
+    markdown: `# Encurtador de URL personalizado
 
-Put short links on your own domain, such as go.yourcompany.com/spring, instead of a generic shortener's. People see who sent the link before they tap it.
+Coloque links curtos no seu próprio domínio, como go.suaempresa.com/primavera, em vez do domínio genérico de um encurtador. As pessoas veem quem mandou o link antes de tocar nele.
 
-## Set up in three steps
+## Configure em três passos
 
-Custom domains come with the paid plans: 1 on Hobby ($4 a month), 5 on Pro ($9 a month). The free plan uses our shared domain. An owner or admin adds the domain.
+Os domínios próprios vêm nos planos pagos: 1 no Hobby ($4 por mês), 5 no Pro ($9 por mês). O plano grátis usa nosso domínio compartilhado. Um dono ou administrador adiciona o domínio.
 
-1. On the Domains page in EliLink, add a hostname you own, such as go.yourcompany.com. EliLink shows the record to add.
-2. At your DNS provider, add a CNAME from go.yourcompany.com to links.primire.com.br. We see it, usually within minutes, and issue a TLS certificate.
-3. Make links with words you choose. Each gets a QR code and click analytics by country, referrer and device.
+1. Na página Domínios do EliLink, adicione um hostname seu, como go.suaempresa.com. O EliLink mostra o registro para adicionar.
+2. No seu provedor de DNS, adicione um CNAME de go.suaempresa.com para links.primire.com.br. Nós vemos o registro, em geral em poucos minutos, e emitimos um certificado TLS.
+3. Crie links com as palavras que você escolher. Cada um ganha um QR code e estatísticas de cliques por país, origem e aparelho.
 
-## What it costs
+## Quanto custa
 
-- Free: EliLink's shared domain with random slugs. No custom domain.
-- Hobby, $4 a month: 1 custom domain, slugs you choose, 500 links.
-- Pro, $9 a month: 5 custom domains, 3,000 links, 25 members.
+- Grátis: domínio compartilhado do EliLink com palavras finais aleatórias. Sem domínio próprio.
+- Hobby, $4 por mês: 1 domínio próprio, palavras finais à sua escolha, 500 links.
+- Pro, $9 por mês: 5 domínios próprios, 3.000 links, 25 membros.
 
-Moving from Bitly, Rebrandly, Short.io or Dub? Import your links and keep the same short URLs on your own domain. Links printed on the old service's own domain, like bit.ly, stay with it.
+Vindo do Bitly, Rebrandly, Short.io ou Dub? Importe seus links e mantenha as mesmas URLs curtas no seu domínio. Links impressos no domínio do serviço antigo, como bit.ly, ficam com ele.
 
-[See EliLink and Rebrandly compared](/rebrandly-alternative) or [sign up free](/signup).`,
+[Veja o EliLink comparado com o Rebrandly](/rebrandly-alternative) ou [crie uma conta grátis](/signup).`,
   },
   "/utm-builder": {
-    title: "UTM builder and generator for Google Analytics, free",
+    title: "Gerador de UTM para o Google Analytics, grátis",
     description:
-      "A free UTM generator and campaign URL builder for Google Analytics: tag one link or hundreds at once, save your tags as templates, download a CSV. No sign-up.",
-    markdown: `# UTM builder
+      "Um gerador de UTM grátis para o Google Analytics: marque um link ou centenas de uma vez, salve suas marcações como modelos e baixe um CSV. Sem cadastro.",
+    markdown: `# Gerador de UTM
 
-A UTM builder and campaign URL builder: add UTM parameters to a link so Google Analytics and other tools can tell which campaign sent each visitor. Fill in the fields, copy the tagged link, or shorten it. No account needed.
+Um gerador de UTM e de URLs de campanha: adicione parâmetros UTM a um link para o Google Analytics e outras ferramentas saberem qual campanha mandou cada visitante. Preencha os campos, copie o link marcado ou encurte. Sem conta.
 
-## Many links at once
+## Muitos links de uma vez
 
-Choose Many links, paste one address per line and pick the channels (Newsletter, LinkedIn, Google Ads and others). The builder makes one tagged link for every address and channel, up to 500 at once. Copy them all, or download a CSV with each tag in its own column.
+Escolha Muitos links, cole um endereço por linha e escolha os canais (newsletter, LinkedIn, Google Ads e outros). O gerador cria um link marcado para cada endereço e canal, até 500 de uma vez. Copie todos, ou baixe um CSV com cada marcação na sua coluna.
 
-## Templates
+## Modelos
 
-Save the tags you reuse, such as your weekly newsletter, as a template. One click fills all five fields again. Templates stay in your browser.
+Salve as marcações que você reutiliza, como as da sua newsletter semanal, como modelo. Um clique preenche os cinco campos de novo. Os modelos ficam no seu navegador.
 
-## The parameters
+## Os parâmetros
 
-- \`utm_source\`: where the visitor came from, such as google or newsletter. Google Analytics 4 shows it as Session source.
-- \`utm_medium\`: the kind of channel, such as email, social, cpc, banner or qr. Session medium.
-- \`utm_campaign\`: the campaign name, so every link in one campaign reports together. Session campaign.
-- \`utm_term\`: the paid keyword. Most links leave it out. Session manual term.
-- \`utm_content\`: which link of several in one place was clicked. Session manual ad content.
-- \`utm_id\`: a campaign ID, matching data you upload to Google Analytics. Session campaign ID. Add it by hand.
+- \`utm_source\`: de onde o visitante veio, como google ou newsletter. O Google Analytics 4 mostra como origem da sessão.
+- \`utm_medium\`: o tipo de canal, como email, social, cpc, banner ou qr. Mídia da sessão.
+- \`utm_campaign\`: o nome da campanha, para todos os links de uma campanha aparecerem juntos. Campanha da sessão.
+- \`utm_term\`: a palavra-chave paga. A maioria dos links deixa de fora. Termo manual da sessão.
+- \`utm_content\`: qual link, entre vários no mesmo lugar, foi clicado. Conteúdo do anúncio manual da sessão.
+- \`utm_id\`: um ID de campanha, para casar com dados que você envia ao Google Analytics. ID da campanha da sessão. Adicione à mão.
 
-Google advises always using source, medium and campaign. A missing one shows as (not set).
+O Google recomenda usar sempre origem, mídia e campanha. Um que faltar aparece como (not set).
 
-## Keep one spelling per value
+## Mantenha uma grafia só por valor
 
-UTM values are case sensitive. "Spring-Sale" and "spring-sale" show up as two campaigns. Use lowercase with one separator everywhere; the builder warns when a value strays from it.
+Os valores UTM diferenciam maiúsculas de minúsculas. "Promocao-Primavera" e "promocao-primavera" aparecem como duas campanhas. Use minúsculas com um separador só em tudo; o gerador avisa quando um valor foge disso.
 
-## Common mistakes
+## Erros comuns
 
-- Tagging links between your own pages. Tag only links that bring people to your site.
-- Mixing upper and lower case in one value.
-- Leaving out source, medium or campaign.
-- Putting personal data, such as an email address, in a tag.
+- Marcar links entre as suas próprias páginas. Marque só os links que trazem pessoas para o seu site.
+- Misturar maiúsculas e minúsculas num mesmo valor.
+- Deixar de fora origem, mídia ou campanha.
+- Colocar dados pessoais, como um endereço de e-mail, numa marcação.
 
-The link is built in your browser. Nothing you type is sent anywhere unless you shorten it.
+O link é montado no seu navegador. Nada do que você digita é enviado para lugar nenhum, a menos que você o encurte.
 
-[Open the UTM builder](/utm-builder)`,
+[Abrir o gerador de UTM](/utm-builder)`,
   },
   "/pricing": {
-    title: "URL shortener and QR code generator pricing - EliLink",
+    title: "Preços do encurtador de links e gerador de QR codes — EliLink",
     description:
-      "Free, Hobby and Pro plans for EliLink: short links, custom domains, branded QR codes and click analytics. Start free, or self-host on your Cloudflare account.",
-    markdown: `# EliLink pricing
+      "Planos Grátis, Hobby e Pro do EliLink: links curtos, domínios próprios, QR codes e estatísticas. Comece de graça ou hospede na Cloudflare.",
+    markdown: `# Preços do EliLink
 
-EliLink is an organization-based link shortener and QR code generator that runs entirely on Cloudflare.
+O EliLink é um encurtador de links e gerador de QR codes baseado em organizações, que roda inteiro na Cloudflare.
 
-## Free: $0/month
+## Grátis: $0/mês
 
 - 30 links
-- 3 team members
-- 7-day click analytics
-- 5,000 clicks counted a month
-- Plain QR codes
-- Random slugs on the shared domain
-- 1 organization
+- 3 membros na equipe
+- Estatísticas de cliques de 7 dias
+- 5.000 cliques contados por mês
+- QR codes simples
+- Palavras finais aleatórias no domínio compartilhado
+- 1 organização
 
-[Sign up free](/signup)
+[Criar conta grátis](/signup)
 
-## Hobby: $4/month
+## Hobby: $4/mês
 
 - 500 links
-- 5 team members
-- 30-day click analytics
-- 50,000 clicks counted a month
-- QR codes with a logo, colors, and dot styles
-- 1 custom domain, with any slug you choose
-- 1 organization
+- 5 membros na equipe
+- Estatísticas de cliques de 30 dias
+- 50.000 cliques contados por mês
+- QR codes com logo, cores e estilos de ponto
+- 1 domínio próprio, com a palavra final que você escolher
+- 1 organização
 
-[Start Hobby](/signup?next=%2Fbilling%3Fplan%3Dhobby)
+[Começar no Hobby](/signup?next=%2Fbilling%3Fplan%3Dhobby)
 
-## Pro: $9/month
+## Pro: $9/mês
 
-- 3,000 links
-- 25 team members
-- 365-day click analytics
-- 500,000 clicks counted a month
-- QR codes with a logo, colors, and dot styles
-- 5 custom domains, with any slug you choose
-- 1 organization
-- Direct email support
+- 3.000 links
+- 25 membros na equipe
+- Estatísticas de cliques de 365 dias
+- 500.000 cliques contados por mês
+- QR codes com logo, cores e estilos de ponto
+- 5 domínios próprios, com a palavra final que você escolher
+- 1 organização
+- Suporte direto por e-mail
 
-[Start Pro](/signup?next=%2Fbilling%3Fplan%3Dpro)
+[Começar no Pro](/signup?next=%2Fbilling%3Fplan%3Dpro)
 
 ## Enterprise
 
-Several organizations, custom limits and higher caps, set up by hand. Email [suporte@primire.com.br](mailto:suporte@primire.com.br?subject=Enterprise).
+Várias organizações, limites personalizados e tetos maiores, configurados à mão. Escreva para [suporte@primire.com.br](mailto:suporte@primire.com.br?subject=Enterprise).
 
-## Self-hosting
+## Hospedar por conta própria
 
-EliLink is MIT licensed. Deploy it to your own Cloudflare account and set your own plan. There are no plan limits and no direct email support, for the cost of your own Cloudflare bill.
+O EliLink tem licença MIT. Implante na sua conta Cloudflare e defina seu próprio plano. Sem limites de plano e sem suporte direto por e-mail, pelo custo da sua fatura da Cloudflare.
 
-[Read the deploy guide](https://github.com/baronunread/rdyrct)
+[Leia o guia de implantação](https://github.com/baronunread/rdyrct)
 
-## Notes
+## Observações
 
-- Billing is per user, not per organization. An organization's limits come from its owner's plan.
-- Slugs on the shared domain are always random. Choosing a slug needs a custom domain.
-- Clicks are counted per organization per calendar month (UTC). Past the plan's count, links keep redirecting; only that month's later clicks go unrecorded.
-- Click analytics never store an IP address.`,
+- A cobrança é por usuário, não por organização. Os limites de uma organização vêm do plano do dono dela.
+- As palavras finais no domínio compartilhado são sempre aleatórias. Escolher a palavra final exige um domínio próprio.
+- Os cliques são contados por organização por mês civil (UTC). Passada a contagem do plano, os links continuam redirecionando; só os cliques seguintes daquele mês deixam de ser registrados.
+- As estatísticas de cliques nunca guardam um endereço IP.`,
   },
   "/docs": {
-    title: "EliLink developer docs - REST API and MCP server",
+    title: "Documentação do EliLink para desenvolvedores — API REST e servidor MCP",
     description:
-      "How to authenticate against the EliLink REST API and its hosted MCP server: getting an API key, the endpoints, and the full MCP tool list. Free on every plan.",
-    markdown: `# EliLink developer docs
+      "Como se autenticar na API REST e no servidor MCP do EliLink: chave de API, endpoints e ferramentas MCP. Grátis em todos os planos.",
+    markdown: `# Documentação do EliLink para desenvolvedores
 
-The REST API answers to an API key. The MCP server answers to OAuth (recommended) or the same key. Both are free on every plan.
+A API REST responde a uma chave de API. O servidor MCP responde a OAuth (recomendado) ou à mesma chave. Os dois são grátis em todos os planos.
 
 ## REST API
 
-Every organization route under \`/api/orgs/:orgId\` answers to a key the same way it answers to a signed-in browser: create, read, update and delete links, read click analytics, manage domains and members. A key acts as the account that made it, in every organization that account belongs to, with the role it has in each.
+Toda rota de organização em \`/api/orgs/:orgId\` responde a uma chave do mesmo jeito que responde a um navegador conectado: criar, ler, atualizar e apagar links, ler as estatísticas de cliques, gerenciar domínios e membros. Uma chave age como a conta que a criou, em toda organização da qual essa conta faz parte, com o papel que ela tem em cada uma.
 
-**Getting a key**: while signed in, create one for an organization you own from [API keys](/api-keys), or directly: \`POST /api/orgs/:orgId/api-keys\` with \`{"name": "..."}\`. The response carries the raw key once.
+**Pegando uma chave**: conectado, crie uma para uma organização sua em [Chaves de API](/api-keys), ou diretamente: \`POST /api/orgs/:orgId/api-keys\` with \`{"name": "..."}\`. A resposta traz a chave pura uma única vez.
 
-**Revoking one**: \`DELETE /api/orgs/:orgId/api-keys/:keyId\`, or from the same page. Takes effect at once.
+**Revogando uma**: \`DELETE /api/orgs/:orgId/api-keys/:keyId\`, ou pela mesma página. Vale na hora.
 
 \`\`\`
 GET /api/orgs/org_id/links
 Authorization: Bearer EliLink_live_...
 \`\`\`
 
-## MCP server
+## Servidor MCP
 
-A hosted [MCP](https://modelcontextprotocol.io) endpoint at \`{{MCP_URL}}\`, stateless, for an AI chatbot's connectors.
+Um endpoint [MCP](https://modelcontextprotocol.io) hospedado em \`{{MCP_URL}}\`, sem estado, para os conectores de um chatbot de IA.
 
-**OAuth (recommended)**: EliLink is a full OAuth 2.1 authorization server for this endpoint. Point an MCP client at the URL above and it discovers the flow itself from \`/.well-known/oauth-protected-resource/api/mcp\`, no key to copy or lose. Revoke a connection any time from [API keys](/api-keys)' MCP tab.
+**OAuth (recomendado)**: o EliLink é um servidor de autorização OAuth 2.1 completo para este endpoint. Aponte um cliente MCP para a URL acima e ele descobre o fluxo sozinho a partir de \`/.well-known/oauth-protected-resource/api/mcp\`, sem chave para copiar ou perder. Revogue uma conexão a qualquer momento na aba MCP de [Chaves de API](/api-keys).
 
-**API key**: the same key as the REST API works too, with the same header.
+**Chave de API**: a mesma chave da API REST também funciona, com o mesmo cabeçalho.
 
-Tools: \`create_link\`, \`update_link\`, \`delete_link\`, \`list_links\`, \`get_link_stats\`, \`get_org_stats\`, \`get_plan_usage\`, \`invite_member\`, \`generate_qr_code\`. Every tool but the last takes an optional \`org_id\`, and assumes your sole organization when it is left out.
+Ferramentas: \`create_link\`, \`update_link\`, \`delete_link\`, \`list_links\`, \`get_link_stats\`, \`get_org_stats\`, \`get_plan_usage\`, \`invite_member\`, \`generate_qr_code\`. Toda ferramenta, menos a última, aceita um \`org_id\`, opcional, e assume sua única organização quando ele fica de fora.
 
 \`\`\`
 POST /api/mcp
@@ -316,23 +316,27 @@ Accept: application/json, text/event-stream
 }
 \`\`\`
 
-## Custom domains
+## Domínios próprios
 
-On links.primire.com.br, custom domains come with the paid plans: 1 on Hobby, 5 on Pro. The free plan uses the shared domain.
+Em links.primire.com.br, os domínios próprios vêm nos planos pagos: 1 no Hobby, 5 no Pro. O plano grátis usa o domínio compartilhado.
 
-1. An owner or admin adds a hostname you own, such as go.yourbrand.com, on the [Domains](/domains) page.
-2. At the domain's DNS provider, add a CNAME from go.yourbrand.com to links.primire.com.br (the Domains page shows it too). Nothing to set up in Cloudflare.
-3. EliLink sees the record, usually within minutes, and issues the TLS certificate. Then links on that domain take any slug you choose.
+1. Um dono ou administrador adiciona um hostname seu, como go.suamarca.com, na página [Domínios](/domains).
+2. No provedor de DNS do domínio, adicione um CNAME de go.suamarca.com para links.primire.com.br (a página Domínios também mostra). Nada para configurar na Cloudflare.
+3. O EliLink vê o registro, em geral em poucos minutos, e emite o certificado TLS. Aí os links nesse domínio aceitam a palavra final que você escolher.
 
-Through the REST API: \`POST /api/orgs/:orgId/domains\` with \`{"hostname": "go.yourbrand.com"}\`, then \`GET /api/orgs/:orgId/domains/:id/records\` for the record to add.`,
+Pela API REST: \`POST /api/orgs/:orgId/domains\` com \`{"hostname": "go.suamarca.com"}\`, depois \`GET /api/orgs/:orgId/domains/:id/records\` para ver o registro a adicionar.`,
   },
   "/changelog": {
-    title: "EliLink changelog - what changed in each release",
+    title: "Histórico de versões do EliLink — o que mudou em cada lançamento",
     description:
-      "What changed in each release of EliLink, the open-source URL shortener and QR code generator: new features, fixes, and what an upgrade means for self-hosters.",
-    markdown: `# EliLink changelog
+      "O que mudou em cada lançamento do EliLink: recursos novos, correções e o que a atualização significa para quem hospeda por conta própria.",
+    markdown: `# Histórico de versões do EliLink
 
-What changed in each release. Work started in July 2026, and 1.0.0 shipped on 9 October 2026. The full text is [CHANGELOG.md](https://github.com/baronunread/rdyrct/blob/main/CHANGELOG.md) in the repository, and every change is a [merged pull request](https://github.com/baronunread/rdyrct/pulls?q=is%3Apr+is%3Amerged).
+O que mudou em cada lançamento. O trabalho começou em julho de 2026, e a 1.0.0 saiu em 9 de outubro de 2026. O texto completo está no [CHANGELOG.md](https://github.com/baronunread/rdyrct/blob/main/CHANGELOG.md) do repositório, e cada mudança é um [pull request mesclado](https://github.com/baronunread/rdyrct/pulls?q=is%3Apr+is%3Amerged).
+
+## 1.0.1 (2026-12-17)
+
+Cores novas, ECharts, português total, senha/validade/limite, destino quebrado, modelos, prévia social, lote, link-na-bio, aparelho/país, A/B, pixel, webhook, histórico, logs, cidades, categorias em todos os módulos, multi-domínios e multilinks por destino.
 
 ## 1.0.0 (2026-12-17)
 
@@ -340,130 +344,130 @@ EliLink 1.0 em links.primire.com.br: português, convite por link, logo no QR se
 
 ## Histórico anterior (2026-12-07)
 
-Live on links.primire.com.br. Short links on the shared domain are never reused, the UTM builder tags many links at once, a Flowcode comparison page, and fuller MCP tool descriptions.
+No ar em links.primire.com.br. Links curtos no domínio compartilhado nunca são reutilizados, o gerador de UTM marca muitos links de uma vez, uma página de comparação com o Flowcode e descrições mais completas das ferramentas MCP.
 
 ## 1.2.0 (2026-11-09)
 
-A new app on every screen, a setup flow that gets a new account to its first link, domain and team, and email that only goes to people who said yes. Each plan counts a set number of clicks a month while its links keep redirecting.
+Um app novo em todas as telas, um fluxo de configuração que leva uma conta nova ao primeiro link, domínio e equipe, e e-mail que só vai para quem disse sim. Cada plano conta um número definido de cliques por mês, e os links continuam redirecionando.
 
 ## 1.1.0 (2026-10-23)
 
-Bring your links from Bitly, Short.io, Rebrandly or Dub with their short URLs unchanged. Your own copy now takes one command or one button, and API calls take about half as long.
+Traga seus links do Bitly, Short.io, Rebrandly ou Dub com as URLs curtas intactas. Sua cópia própria agora leva um comando ou um botão, e as chamadas de API demoram cerca de metade.
 
 ## 1.0.0 (2026-10-09)
 
-First stable release. EliLink now runs on your own Cloudflare account with only two secrets.`,
+Primeiro lançamento estável. O EliLink agora roda na sua conta Cloudflare com só dois segredos.`,
   },
   "/compare": {
-    title: "Compare EliLink with Bitly, Rebrandly, Dub, Short.io and TinyURL",
+    title: "Compare o EliLink com Bitly, Rebrandly, Dub, Short.io e TinyURL",
     description:
-      "How EliLink compares with Bitly, Rebrandly, Dub, Short.io and TinyURL on price, custom domains, link limits and analytics, and when each is the better pick.",
-    markdown: `# Compare EliLink with other link shorteners
+      "EliLink x Bitly, Rebrandly, Dub, Short.io e TinyURL: preço, domínios próprios, limites e estatísticas, e quando cada um é a melhor escolha.",
+    markdown: `# Compare o EliLink com outros encurtadores de links
 
-- [EliLink vs Bitly](/bitly-alternative)
-- [EliLink vs Rebrandly](/rebrandly-alternative)
-- [EliLink vs Dub](/dub-alternative)
-- [EliLink vs Short.io](/short-io-alternative)
-- [EliLink vs TinyURL](/tinyurl-alternative)
-- [EliLink vs QR Code Monkey, QR.io and QR Code Generator Pro](/qr-code-monkey-alternative)
-- [EliLink vs Flowcode](/flowcode-alternative)
+- [EliLink x Bitly](/bitly-alternative)
+- [EliLink x Rebrandly](/rebrandly-alternative)
+- [EliLink x Dub](/dub-alternative)
+- [EliLink x Short.io](/short-io-alternative)
+- [EliLink x TinyURL](/tinyurl-alternative)
+- [EliLink x QR Code Monkey, QR.io e QR Code Generator Pro](/qr-code-monkey-alternative)
+- [EliLink x Flowcode](/flowcode-alternative)
 
-Each page compares price, custom domains, link limits and analytics history, and says where the other tool is the better choice.`,
+Cada página compara preço, domínios próprios, limites de links e histórico de estatísticas, e diz onde a outra ferramenta é a melhor escolha.`,
   },
   "/bitly-alternative": {
-    title: "Bitly alternative: EliLink vs Bitly pricing and limits",
+    title: "Alternativa ao Bitly: EliLink x Bitly, preços e limites",
     description:
-      "EliLink against Bitly: what each costs with a custom domain, the link and analytics limits, and when Bitly is still the better choice. Free plan, no card.",
-    markdown: `# Bitly alternative: EliLink vs Bitly
+      "EliLink x Bitly: quanto custa um domínio próprio em cada um, limites de links e estatísticas. Plano grátis, sem cartão.",
+    markdown: `# Alternativa ao Bitly: EliLink x Bitly
 
-Bitly's first plan with a custom domain is Growth at $29 a month on annual billing. EliLink includes one from $4 a month. If you need an enterprise contract, Bitly is the safer pick.
+O primeiro plano do Bitly com domínio próprio é o Growth, por $29 por mês na cobrança anual. O EliLink inclui um a partir de $4 por mês. Se você precisa de um contrato empresarial, o Bitly é a escolha mais segura.
 
-Every EliLink plan includes 1 organization; several is Enterprise.
+Todo plano do EliLink inclui 1 organização; várias é o Enterprise.
 
-[Compare in full](/bitly-alternative) or [see EliLink pricing](/pricing).`,
+[Comparar por completo](/bitly-alternative) ou [ver os preços do EliLink](/pricing).`,
   },
   "/rebrandly-alternative": {
-    title: "Rebrandly alternative: EliLink vs Rebrandly pricing, limits",
+    title: "Alternativa ao Rebrandly: EliLink x Rebrandly, preços e limites",
     description:
-      "EliLink against Rebrandly: plan prices, custom domains, link and QR limits, and the one thing Rebrandly's free plan gives that ours does not. Start free.",
-    markdown: `# Rebrandly alternative: EliLink vs Rebrandly
+      "EliLink x Rebrandly: preços, domínios próprios e limites de links e QR codes. Comece de graça.",
+    markdown: `# Alternativa ao Rebrandly: EliLink x Rebrandly
 
-Rebrandly's free plan includes a custom domain and EliLink's does not. Past the free plans, EliLink costs less: a custom domain from $4 a month.
+O plano grátis do Rebrandly inclui um domínio próprio e o do EliLink não. Passados os planos grátis, o EliLink custa menos: um domínio próprio a partir de $4 por mês.
 
-Every EliLink plan includes 1 organization; several is Enterprise.
+Todo plano do EliLink inclui 1 organização; várias é o Enterprise.
 
-[Compare in full](/rebrandly-alternative) or [see EliLink pricing](/pricing).`,
+[Comparar por completo](/rebrandly-alternative) ou [ver os preços do EliLink](/pricing).`,
   },
   "/dub-alternative": {
-    title: "Dub alternative: EliLink vs Dub pricing and limits",
+    title: "Alternativa ao Dub: EliLink x Dub, preços e limites",
     description:
-      "EliLink against Dub: plan prices, custom domains, link and event limits, and when Dub's volume is worth $90 a month. Start free, no card.",
-    markdown: `# Dub alternative: EliLink vs Dub
+      "EliLink contra Dub: preços dos planos, domínios próprios, limites de links e eventos, e quando o volume do Dub vale $90 por mês. Comece de graça, sem cartão.",
+    markdown: `# Alternativa ao Dub: EliLink x Dub
 
-Dub's pricing page lists no free plan, and its plans start at $90 a month. EliLink includes a custom domain from $4 a month. If you create thousands of links a month, Dub is built for that.
+A página de preços do Dub não lista plano grátis, e os planos dele começam em $90 por mês. O EliLink inclui um domínio próprio a partir de $4 por mês. Se você cria milhares de links por mês, o Dub foi feito para isso.
 
-Every EliLink plan includes 1 organization; several is Enterprise.
+Todo plano do EliLink inclui 1 organização; várias é o Enterprise.
 
-[Compare in full](/dub-alternative) or [see EliLink pricing](/pricing).`,
+[Comparar por completo](/dub-alternative) ou [ver os preços do EliLink](/pricing).`,
   },
   "/short-io-alternative": {
-    title: "Short.io alternative: EliLink vs Short.io pricing and limits",
+    title: "Alternativa ao Short.io: EliLink x Short.io, preços e limites",
     description:
-      "EliLink against Short.io: plans, custom domains, link and click limits, and where Short.io's bigger free plan wins. We never store a visitor's IP address.",
-    markdown: `# Short.io alternative: EliLink vs Short.io
+      "EliLink x Short.io: planos, domínios próprios e limites de links e cliques. Nunca guardamos o endereço IP de quem visita.",
+    markdown: `# Alternativa ao Short.io: EliLink x Short.io
 
-Short.io beats EliLink on price and free-plan size. EliLink is the better pick when click analytics must never store an IP address, or when you want to host the code yourself.
+O Short.io ganha do EliLink em preço e no tamanho do plano grátis. O EliLink é a melhor escolha quando as estatísticas de cliques nunca podem guardar um endereço IP, ou quando você quer hospedar o código por conta própria.
 
-Every EliLink plan includes 1 organization; several is Enterprise.
+Todo plano do EliLink inclui 1 organização; várias é o Enterprise.
 
-[Compare in full](/short-io-alternative) or [see EliLink pricing](/pricing).`,
+[Comparar por completo](/short-io-alternative) ou [ver os preços do EliLink](/pricing).`,
   },
   "/qr-code-monkey-alternative": {
-    title: "QR Code Monkey alternative: EliLink vs QR.io and QR Code Generator Pro",
+    title: "Alternativa ao QR Code Monkey: EliLink x QR.io e QR Code Generator Pro",
     description:
-      "QR Code Monkey, QR.io and QR Code Generator Pro against EliLink: prices, downloads, logo codes, and what it costs to count scans. Free generator, no account.",
-    markdown: `# QR Code Monkey alternative
+      "QR Code Monkey, QR.io e QR Code Generator Pro x EliLink: preços e quanto custa contar escaneadas. Gerador grátis, sem conta.",
+    markdown: `# Alternativa ao QR Code Monkey
 
-For a static code with your logo, QR Code Monkey and EliLink's [QR code generator](/qr-code-generator) are both free and need no account. EliLink's has no ads and sends nothing you type to a server. To count scans or change a code after printing, QR.io charges $39.99 a month ($350 a year) for its one plan, and QR Code Generator Pro has a 14-day trial, then 2 to 250 dynamic codes by plan. EliLink does it with a short link, free for 30 links, with logo codes from $4 a month.
+Para um código estático com seu logo, o QR Code Monkey e o [gerador de QR codes](/qr-code-generator) do EliLink são grátis e não pedem conta. O do EliLink não tem anúncios e não envia nada do que você digita para um servidor. Para contar escaneadas ou mudar um código depois de imprimir, o QR.io cobra $39.99 por mês ($350 por ano) pelo plano único dele, e o QR Code Generator Pro tem 14 dias de teste, depois de 2 a 250 códigos dinâmicos conforme o plano. O EliLink faz isso com um link curto, grátis para 30 links, com códigos com logo a partir de $4 por mês.
 
-[Compare in full](/qr-code-monkey-alternative) or [see EliLink pricing](/pricing).`,
+[Comparar por completo](/qr-code-monkey-alternative) ou [ver os preços do EliLink](/pricing).`,
   },
   "/flowcode-alternative": {
-    title: "Flowcode alternative: EliLink vs Flowcode pricing and limits",
+    title: "Alternativa ao Flowcode: EliLink x Flowcode, preços e limites",
     description:
-      "EliLink vs Flowcode: QR code pricing, code and scan limits, and when Flowcode is worth it. Start free.",
-    markdown: `# Flowcode alternative: EliLink vs Flowcode
+      "EliLink x Flowcode: preços de QR codes, limites de códigos e escaneadas, e quando o Flowcode vale a pena. Comece de graça.",
+    markdown: `# Alternativa ao Flowcode: EliLink x Flowcode
 
-Flowcode's free plan holds 2 codes, and its first paid plan, Pro Plus, is $25 a month billed annually for 50 codes. EliLink's free plan holds 30 links, each with a QR code, and a custom domain starts at $4 a month. If you need landing pages, CRM integrations or an enterprise team, Flowcode is built for that.
+O plano grátis do Flowcode guarda 2 códigos, e o primeiro plano pago dele, Pro Plus, custa $25 por mês na cobrança anual por 50 códigos. O plano grátis do EliLink guarda 30 links, cada um com um QR code, e um domínio próprio começa em $4 por mês. Se você precisa de páginas de destino, integrações com CRM ou uma equipe empresarial, o Flowcode foi feito para isso.
 
-[Compare in full](/flowcode-alternative) or [see EliLink pricing](/pricing).`,
+[Comparar por completo](/flowcode-alternative) ou [ver os preços do EliLink](/pricing).`,
   },
   "/tinyurl-alternative": {
-    title: "TinyURL alternative: EliLink vs TinyURL pricing and limits",
+    title: "Alternativa ao TinyURL: EliLink x TinyURL, preços e limites",
     description:
-      "EliLink against TinyURL: what a branded domain costs at each, link and click limits, and when TinyURL's free tool is all you need. Start free, no card.",
-    markdown: `# TinyURL alternative: EliLink vs TinyURL
+      "EliLink x TinyURL: quanto custa um domínio com a sua marca em cada um e os limites de links e cliques. Comece de graça, sem cartão.",
+    markdown: `# Alternativa ao TinyURL: EliLink x TinyURL
 
-TinyURL shortens a link for free, with no account. Its branded domains and analytics start on Pro at $9 a month, with 125 new links a month. EliLink includes a custom domain and 30 days of click analytics from $4 a month.
+O TinyURL encurta um link de graça, sem conta. Os domínios com a sua marca e as estatísticas dele começam no Pro, por $9 por mês, com 125 links novos por mês. O EliLink inclui um domínio próprio e 30 dias de estatísticas de cliques a partir de $4 por mês.
 
-[Compare in full](/tinyurl-alternative) or [see EliLink pricing](/pricing).`,
+[Comparar por completo](/tinyurl-alternative) ou [ver os preços do EliLink](/pricing).`,
   },
   "/roadmap": {
-    title: "URL shortener roadmap - what EliLink is building next",
+    title: "Roteiro do encurtador de links — o que o EliLink está construindo",
     description:
-      "What EliLink is building next, what comes later, and what already works. Every planned item is an open GitHub issue you can read, comment on, or patch.",
+      "O que o EliLink está construindo, o que vem depois e o que já funciona. Cada item é uma issue aberta no GitHub.",
     markdown: undefined,
   },
   "/signup": {
     title: "Criar conta — EliLink",
     description:
-      "Create a free EliLink account: short links with click analytics, QR codes, and UTM tracking for your team. No card required.",
+      "Crie uma conta grátis no EliLink: links curtos com estatísticas de cliques, QR codes e rastreamento UTM para a sua equipe. Sem cartão.",
     markdown: undefined,
   },
   "/report": {
-    title: "Report a short link - EliLink",
+    title: "Denunciar um link curto — EliLink",
     description:
-      "Report an EliLink short link used for phishing, malware or spam. We review every report and stop links that break our terms. Your email is optional.",
+      "Denuncie um link curto do EliLink usado para phishing, malware ou spam. Revisamos toda denúncia. Seu e-mail é opcional.",
     markdown: undefined,
   },
   "/login": {
@@ -473,77 +477,77 @@ TinyURL shortens a link for free, with no account. Its branded domains and analy
     markdown: undefined,
   },
   "/privacy": {
-    title: "Privacy policy - EliLink never stores your IP address",
+    title: "Política de privacidade — o EliLink nunca guarda seu endereço IP",
     description:
-      "What EliLink stores and what it does not: click analytics keep country, referrer, device and time, never an IP address or a precise location.",
-    markdown: `# Privacy policy
+      "O que o EliLink guarda e o que não guarda: país, origem, aparelho e horário dos cliques, nunca um endereço IP.",
+    markdown: `# Política de privacidade
 
-This policy explains what EliLink collects, why, the legal basis for it, and how you can exercise your rights. Last updated 6 November 2026.
+Esta política explica o que o EliLink coleta, por quê, a base legal disso e como você pode exercer seus direitos. Última atualização em 6 de novembro de 2026.
 
-## Data controller
+## Controlador dos dados
 
-Andrea Bruno (Viale Gabriele D'Annunzio 23, 34138 Trieste (TS), Italy; P.IVA 01457780326) is the data controller for EliLink. For a privacy request or question, email [suporte@primire.com.br](mailto:suporte@primire.com.br).
+Andrea Bruno (Viale Gabriele D'Annunzio 23, 34138 Trieste (TS), Itália; P.IVA 01457780326) é o controlador dos dados do EliLink. Para um pedido ou dúvida sobre privacidade, escreva para [suporte@primire.com.br](mailto:suporte@primire.com.br).
 
-## Data we collect
+## Dados que coletamos
 
-We collect your account email address and name, plus the organizations, links, domains, and settings you create. If you sign in with Google, Google tells us your email address and name. We store a profile picture or QR logo you upload, and which AI assistants or API keys you connected and when they were last used. A file you import from another link shortener is read in your browser; only its links reach us. Click analytics keep only an approximate country, referrer host, device type, and timestamp. We do not store an IP address, precise location, or data that enables cross-site tracking. If you report a link, we store the address you report, your reason and note, and the email you choose to give.
+Coletamos o endereço de e-mail e o nome da sua conta, além das organizações, links, domínios e configurações que você cria. Se você entrar com o Google, o Google nos diz seu endereço de e-mail e seu nome. Guardamos uma foto de perfil ou logo de QR que você enviar, e quais assistentes de IA ou chaves de API você conectou e quando foram usados pela última vez. Um arquivo que você importa de outro encurtador de links é lido no seu navegador; só os links dele chegam até nós. As estatísticas de cliques ficam só com um país aproximado, o host de origem, o tipo de aparelho e o horário. Não guardamos endereço IP, localização precisa nem dados que permitam rastreamento entre sites. Se você denunciar um link, guardamos o endereço denunciado, seu motivo e sua observação, e o e-mail que você escolher informar.
 
-If you accept analytics, PostHog records product events tied to your account. It does not autocapture what you type or replay your screen. Until you answer the banner, a few steps on the current page are held in browser memory: accepting sends them, rejecting discards them. Sentry receives technical error reports with the error, browser, and page path, after query strings are removed. If you choose to get product news or offers by email, we record which lists you joined, when, and where you said so.
+Se você aceitar as estatísticas, o PostHog registra eventos do produto ligados à sua conta. Ele não captura automaticamente o que você digita nem reproduz sua tela. Até você responder ao banner, alguns passos na página atual ficam na memória do navegador: aceitar envia, recusar descarta. O Sentry recebe relatórios técnicos de erro com o erro, o navegador e o caminho da página, depois que as query strings são removidas. Se você escolher receber novidades ou ofertas por e-mail, registramos em quais listas você entrou, quando e onde você disse isso.
 
-On links.primire.com.br, a page-view counter we run ourselves (Plausible) counts visits: the page, the site you came from, your browser, device type, and country. It sets no cookie and keeps no IP address. The footer of our homepage shows badges from Fazier, PeerPush, Launchstag and Better Launch that your browser loads from their sites, which tells them your IP address and browser.
+Em links.primire.com.br, um contador de visualizações que nós mesmos operamos (Plausible) conta as visitas: a página, o site de onde você veio, seu navegador, o tipo de aparelho e o país. Ele não grava cookie nem guarda endereço IP. O rodapé da nossa página inicial mostra selos do Fazier, PeerPush, Launchstag e Better Launch que seu navegador carrega dos sites deles, o que diz a eles seu endereço IP e seu navegador.
 
-## Why we process it
+## Por que tratamos esses dados
 
-We process account and organization data to provide the service, send transactional email, and provide click analytics. The session cookie is necessary to sign you in. We count page visits with our own cookieless counter to know which pages people read. PostHog runs only with your consent, which you can withdraw at any time from Cookie settings. We ask again after six months. We process technical error reports to keep the service secure and reliable. We check where links point against Google's list of unsafe sites to keep phishing and malware off the service. When you sign up, reset a password, shorten a link from the home page, build a UTM link, or report a link, Cloudflare Turnstile reads signals from your browser and connection to check that a person, not a script, sent the form, to keep automated sign-ups and abuse off the service. We send product news and offers only to people who asked for them; every such email has a link that unsubscribes you at once, and Settings turns each list on or off.
+Tratamos os dados da conta e da organização para prestar o serviço, enviar e-mails transacionais e fornecer as estatísticas de cliques. O cookie de sessão é necessário para você entrar. Contamos as visitas às páginas com nosso próprio contador sem cookies para saber quais páginas as pessoas leem. O PostHog só roda com o seu consentimento, que você pode retirar a qualquer momento nas configurações de cookies. Perguntamos de novo depois de seis meses. Tratamos os relatórios técnicos de erro para manter o serviço seguro e confiável. Conferimos para onde os links apontam na lista de sites inseguros do Google, para manter phishing e malware fora do serviço. Quando você cria uma conta, redefine uma senha, encurta um link na página inicial, monta um link UTM ou denuncia um link, o Cloudflare Turnstile lê sinais do seu navegador e da sua conexão para conferir se uma pessoa, e não um script, enviou o formulário, para manter cadastros automatizados e abusos fora do serviço. Enviamos novidades e ofertas só para quem pediu; todo e-mail desses tem um link que cancela a inscrição na hora, e as Configurações ligam ou desligam cada lista.
 
 ## Cookies
 
-EliLink sets a necessary session cookie. If you accept analytics, PostHog also sets a cookie. Local storage keeps your banner answer, your theme, the organization you last opened, your account details for a fast reload (cleared on sign-out), your setup progress, and whether the home page already showed you a discount; none of it is sent anywhere. We do not use advertising cookies.
+O EliLink grava um cookie de sessão necessário. Se você aceitar as estatísticas, o PostHog também grava um cookie. O armazenamento local guarda sua resposta ao banner, seu tema, a organização que você abriu por último, os dados da sua conta para recarregar rápido (apagados ao sair), seu progresso de configuração e se a página inicial já mostrou um desconto para você; nada disso é enviado para lugar nenhum. Não usamos cookies de publicidade.
 
-## Sub-processors
+## Suboperadores
 
-We use Cloudflare for hosting, storage, and the Turnstile check on forms, Resend for account email (and product news or offers if you asked for them), Polar for billing, PostHog EU for product analytics, Sentry for error monitoring, and Google for sign-in with Google and Web Risk link checks. Google receives the destination address of a link when the link is created or edited, when we check it again each week, and when its traffic jumps, and checks it against Google's list of unsafe sites. It receives nothing about you or the people who click the link.
+Usamos a Cloudflare para hospedagem, armazenamento e a verificação Turnstile nos formulários, a Resend para os e-mails da conta (e novidades ou ofertas, se você pediu), a Polar para cobrança, o PostHog EU para estatísticas do produto, o Sentry para monitoramento de erros e o Google para entrar com o Google e para as verificações de links do Web Risk. O Google recebe o endereço de destino de um link quando o link é criado ou editado, quando o conferimos de novo a cada semana e quando o tráfego dele dispara, e o confere na lista de sites inseguros do Google. Ele não recebe nada sobre você nem sobre quem clica no link.
 
-## Retention and rights
+## Retenção e direitos
 
-We retain account and organization data while your account is active, and click analytics for 400 days. You can access, correct, export, or erase your data, object to or restrict processing, withdraw consent, or delete your account in Settings. If you are in the EU, you may complain to the Italian data protection authority.
+Guardamos os dados da conta e da organização enquanto sua conta estiver ativa, e as estatísticas de cliques por 400 dias. Você pode acessar, corrigir, exportar ou apagar seus dados, se opor ao tratamento ou restringi-lo, retirar o consentimento ou apagar sua conta nas Configurações. Se você estiver na UE, pode reclamar à autoridade italiana de proteção de dados.
 
-For help, email [suporte@primire.com.br](mailto:suporte@primire.com.br).`,
+Para ajuda, escreva para [suporte@primire.com.br](mailto:suporte@primire.com.br).`,
   },
   "/terms": {
-    title: "Terms of service - EliLink URL shortener and QR codes",
+    title: "Termos de uso — encurtador de links e QR codes EliLink",
     description:
-      "The rules for using EliLink: acceptable use for links and QR codes, account and organization responsibilities, billing via Polar, and the self-host license.",
-    markdown: `# Terms of service
+      "As regras para usar o EliLink: uso aceitável, responsabilidades da conta e da organização e cobrança pela Polar.",
+    markdown: `# Termos de uso
 
-These terms govern your use of EliLink. By creating an account or using the service, you agree to them. Last updated 6 November 2026.
+Estes termos regem seu uso do EliLink. Ao criar uma conta ou usar o serviço, você concorda com eles. Última atualização em 6 de novembro de 2026.
 
-## Acceptance and acceptable use
+## Aceitação e uso aceitável
 
-Use EliLink only if you agree to these terms. Do not create links that are illegal, malicious, used for phishing, malware distribution, spam, or other abuse, or that imitate another brand to collect payments or credentials. We may pause or disable a link or account that breaks this rule, block a destination host, and suspend the organizations of a banned account, deleting them 90 days later unless we lift the ban. A pause is not a verdict: we tell the owner why and restore the links if we were wrong.
+Use o EliLink só se concordar com estes termos. Não crie links ilegais, maliciosos, usados para phishing, distribuição de malware, spam ou outro abuso, nem que imitem outra marca para coletar pagamentos ou credenciais. Podemos pausar ou desativar um link ou conta que quebre esta regra, bloquear um host de destino e suspender as organizações de uma conta banida, apagando-as 90 dias depois, a menos que o banimento seja retirado. Uma pausa não é um veredito: dizemos ao dono o porquê e restauramos os links se estivermos errados.
 
-## Reporting abuse and appeals
+## Denúncias de abuso e recursos
 
-Report a link with the [report form](/report). A report alone never suspends a link. On the free plan it shows visitors a warning first, and the link keeps working. To appeal a pause or suspension, email [suporte@primire.com.br](mailto:suporte@primire.com.br) with the name of your organization and what the link is for.
+Denuncie um link pelo [formulário de denúncia](/report). Uma denúncia sozinha nunca suspende um link. No plano grátis, ela mostra primeiro um aviso a quem visita, e o link continua funcionando. Para recorrer de uma pausa ou suspensão, escreva para [suporte@primire.com.br](mailto:suporte@primire.com.br) com o nome da sua organização e para que o link serve.
 
-## Accounts and organizations
+## Contas e organizações
 
-You must keep your account secure and are responsible for activity under organizations you own or administer. Organization owners are responsible for their members.
+Você precisa manter sua conta segura e é responsável pela atividade nas organizações das quais é dono ou administrador. Os donos das organizações são responsáveis pelos membros delas.
 
-## Plans and billing
+## Planos e cobrança
 
-Polar is EliLink's merchant of record for paid plans. Subscriptions renew until you cancel them, and you can manage them in Billing. EliLink is MIT licensed and can be self-hosted from the [public repository](https://github.com/baronunread/rdyrct). Hosted-service terms do not apply to a self-hosted installation.
+A Polar é a comerciante registrada do EliLink para os planos pagos. As assinaturas renovam até você cancelar, e você pode gerenciá-las em Assinatura. O EliLink tem licença MIT e pode ser hospedado por conta própria a partir do [repositório público](https://github.com/baronunread/rdyrct). Os termos do serviço hospedado não valem para uma instalação própria.
 
-Links keep redirecting however many clicks they get. Each plan records a set number of clicks a month for each organization (5,000 on Free, 50,000 on Hobby, 500,000 on Pro). Past that, the rest of that month's clicks are not recorded for analytics; the links themselves keep working.
+Os links continuam redirecionando, recebam quantos cliques receberem. Cada plano registra um número definido de cliques por mês para cada organização (5.000 no Grátis, 50.000 no Hobby, 500.000 no Pro). Passado isso, o restante dos cliques daquele mês não é registrado nas estatísticas; os links em si continuam funcionando.
 
-Every plan includes one organization; higher limits are available by arrangement. Moving to a smaller plan deletes nothing: what no longer fits becomes read-only, and custom domains over the limit keep working for 30 days. Discount codes apply at checkout, on the terms shown with the code. Polar handles refunds and your right to withdraw under its buyer terms.
+Todo plano inclui uma organização; limites maiores são combinados à parte. Mudar para um plano menor não apaga nada: o que não couber mais vira somente leitura, e os domínios próprios acima do limite continuam funcionando por 30 dias. Códigos de desconto valem na finalização da compra, nas condições mostradas com o código. A Polar cuida dos reembolsos e do seu direito de arrependimento pelas condições dela para compradores.
 
-## Service, termination, and law
+## Serviço, encerramento e lei
 
-EliLink is provided as is and as available, without warranties. You may stop using it and delete your account at any time. We may suspend or terminate accounts that break these terms. Italian law governs these terms, without limiting mandatory consumer rights in your country.
+O EliLink é fornecido como está e conforme a disponibilidade, sem garantias. Você pode parar de usar e apagar sua conta a qualquer momento. Podemos suspender ou encerrar contas que quebrem estes termos. A lei italiana rege estes termos, sem limitar os direitos obrigatórios do consumidor no seu país.
 
-## Changes and contact
+## Mudanças e contato
 
-We may update these terms. Continuing to use EliLink after a change takes effect accepts the revised terms. Email [suporte@primire.com.br](mailto:suporte@primire.com.br) with questions.`,
+Podemos atualizar estes termos. Continuar usando o EliLink depois que uma mudança entrar em vigor aceita os termos revisados. Escreva para [suporte@primire.com.br](mailto:suporte@primire.com.br) com suas dúvidas.`,
   },
 } satisfies Record<string, PageMeta>;

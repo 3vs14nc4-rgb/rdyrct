@@ -1,6 +1,6 @@
-# ai.txt: permissions for AI crawlers and assistants on links.primire.com.br
-# See also /robots.txt (Content-Signal + named training-crawler rules) and
-# /llms.txt and /llms-full.txt (what this site is, for an assistant to cite).
+# ai.txt: permissões para rastreadores e assistentes de IA em links.primire.com.br
+# Veja também /robots.txt (Content-Signal + regras nomeadas para rastreadores de treinamento) e
+# /llms.txt e /llms-full.txt (o que este site é, para um assistente citar).
 
 User-agent: *
 Allow: /

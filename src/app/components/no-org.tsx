@@ -65,10 +65,10 @@ export function NoOrgState() {
         <div>
           <h1 className="font-bold">Criar uma organização</h1>
           <p className="mt-1 text-sm text-muted">
-            Links, domains and teammates belong to an organization. Name it whatever you like.
+            Links, domínios e colegas de equipe pertencem a uma organização. Dê o nome que quiser.
           </p>
         </div>
-        <Field label="Name">
+        <Field label="Nome">
           <Input {...register("name")} autoFocus />
         </Field>
         <Button type="submit" variant="primary" disabled={isSubmitting}>

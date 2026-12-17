@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
+import { IconCalendarMonth, IconCalendarStats } from "@tabler/icons-react";
 import { useAwaitWebhook } from "../lib/await-webhook";
 import { settle } from "../lib/route-preload";
 import { NotFound } from "./not-found";
@@ -143,7 +152,7 @@ const PLAN_LABEL = {
   free: "Free",
   hobby: "Hobby",
   pro: "Pro",
-  unlimited: "Unlimited (Self-hosted instance)",
+  unlimited: "Ilimitado (instância autohospedada)",
 } satisfies Record<OrgPlan, string>;
 
 const PLAN_ORDER = ["free", "hobby", "pro"] as const;
@@ -153,14 +162,18 @@ function planFeatures(plan: SellablePlan): string[] {
   const limits = PLAN_LIMITS[plan];
   return [
     `${exactCount(limits.links)} links`,
-    `${limits.members} members`,
+    `${limits.members} membros`,
     ...(limits.domains === 0
       ? []
-      : [limits.domains === 1 ? "1 custom domain" : `${limits.domains} custom domains`]),
-    ...(limits.orgs > 1 ? [`${limits.orgs} organizations`] : []),
-    `${limits.analyticsDays} days of analytics`,
-    `${exactCount(limits.trackedClicks)} clicks a month`,
-    ...(limits.qrCustom ? ["QR logo and colors"] : []),
+      : [
+          limits.domains === 1
+            ? "1 domínio personalizado"
+            : `${limits.domains} domínios personalizados`,
+        ]),
+    ...(limits.orgs > 1 ? [`${limits.orgs} organizações`] : []),
+    `${limits.analyticsDays} dias de estatísticas`,
+    `${exactCount(limits.trackedClicks)} cliques por mês`,
+    ...(limits.qrCustom ? ["Logotipo e cores no QR"] : []),
   ];
 }
 
@@ -170,9 +183,13 @@ function planPrice(plan: SellablePlan, interval: BillingInterval): string {
 }
 
 const INTERVAL_ITEMS = [
-  { id: "month", label: "Monthly" },
-  { id: "year", label: `Yearly, ${YEARLY_DISCOUNT_LABEL.toLowerCase()}` },
-] as const satisfies readonly { id: BillingInterval; label: string }[];
+  { id: "month", label: "Mensal", icon: IconCalendarMonth },
+  { id: "year", label: `Anual, ${YEARLY_DISCOUNT_LABEL.toLowerCase()}`, icon: IconCalendarStats },
+] as const satisfies readonly {
+  id: BillingInterval;
+  label: string;
+  icon: ComponentType<{ size?: number; className?: string }>;
+}[];
 
 function IntervalSwitch({
   interval,
@@ -182,7 +199,12 @@ function IntervalSwitch({
   onChange: (next: BillingInterval) => void;
 }) {
   return (
-    <Segmented label="Billing cycle" items={INTERVAL_ITEMS} value={interval} onChange={onChange} />
+    <Segmented
+      label="Ciclo de cobrança"
+      items={INTERVAL_ITEMS}
+      value={interval}
+      onChange={onChange}
+    />
   );
 }
 
@@ -208,12 +230,12 @@ function PlanCard({
     >
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="font-semibold">{PLAN_LABEL[plan]}</h3>
-        {current && <span className="text-xs text-muted">Your plan</span>}
+        {current && <span className="text-xs text-muted">Seu plano</span>}
       </div>
       <p className="tnum">
         <span className="text-xl font-semibold">{planPrice(plan, interval)}</span>{" "}
         <span className="text-sm text-muted">
-          {plan !== "free" && interval === "year" ? "a month, billed yearly" : "a month"}
+          {plan !== "free" && interval === "year" ? "por mês, cobrado anualmente" : "por mês"}
         </span>
       </p>
       <ul className="flex flex-col gap-1.5 text-sm tnum">
@@ -232,7 +254,7 @@ function PlanCard({
 function CurrentPlanButton() {
   return (
     <Button variant="outline" disabled>
-      Current plan
+      Plano atual
     </Button>
   );
 }
@@ -256,15 +278,17 @@ function FreePlans({
       onAnimationEnd={shake[target].end}
       onClick={() => onUpgrade(target, interval)}
     >
-      <BusyContent busy={checkoutPlan === target}>Upgrade to {PLAN_LABEL[target]}</BusyContent>
+      <BusyContent busy={checkoutPlan === target}>
+        Fazer upgrade para {PLAN_LABEL[target]}
+      </BusyContent>
     </Button>
   );
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <h2 className="text-sm font-medium text-muted">Plans</h2>
-          <p className="text-xs text-muted">Each plan covers one organization.</p>
+          <h2 className="text-sm font-medium text-muted">Planos</h2>
+          <p className="text-xs text-muted">Cada plano cobre uma organização.</p>
         </div>
         <IntervalSwitch interval={interval} onChange={setInterval} />
       </div>
@@ -305,7 +329,7 @@ function ChangePlanDialog({
     const up = PLAN_ORDER.indexOf(plan) > currentRank;
     return (
       <Button variant={up && plan === "pro" ? "primary" : "outline"} onClick={toPortal}>
-        {up ? "Upgrade" : "Switch"} to {PLAN_LABEL[plan]}
+        {up ? "Fazer upgrade para" : "Mudar para"} {PLAN_LABEL[plan]}
       </Button>
     );
   };
@@ -315,14 +339,14 @@ function ChangePlanDialog({
       <CurrentPlanButton />
     ) : (
       <Button variant="primary" onClick={toPortal}>
-        Switch to {interval === "year" ? "yearly" : "monthly"}
+        Mudar para {interval === "year" ? "anual" : "mensal"}
       </Button>
     );
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title="Change plan" size="xl" bare>
+    <Dialog open={open} onOpenChange={onOpenChange} title="Alterar plano" size="xl" bare>
       <div className="flex flex-col gap-4 max-sm:px-5 max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <DialogTitle>Change plan</DialogTitle>
+          <DialogTitle>Alterar plano</DialogTitle>
           <div className="flex items-center gap-3">
             <IntervalSwitch interval={interval} onChange={setInterval} />
             <DialogClose className="-mr-1.5" />
@@ -340,9 +364,10 @@ function ChangePlanDialog({
           ))}
         </div>
         <p className="text-xs text-pretty text-muted">
-          Switching down deletes nothing. Past the new plan's limits you can't add more until you
-          make room, extra organizations go read-only, and extra domains stop after 30 days. Plan
-          changes open in the subscription portal.
+          Mudar para um plano menor não exclui nada. Acima dos limites do novo plano, você não
+          consegue adicionar mais até liberar espaço, organizações extras viram somente leitura e
+          domínios extras param depois de 30 dias. Alterações de plano abrem no portal de
+          assinatura.
         </p>
       </div>
     </Dialog>
@@ -357,8 +382,8 @@ function CancelScheduledNotice({ name, periodEnd }: { name: string; periodEnd: n
   return (
     // Ink, not a caution colour: --butter is under AA as text on cream.
     <p className="text-sm text-text">
-      Your {name} plan is scheduled to cancel on {shortDate(periodEnd)}. Paid features remain
-      available until then.
+      Seu plano {name} está programado para cancelar em {shortDate(periodEnd)}. Os recursos pagos
+      continuam disponíveis até lá.
     </p>
   );
 }
@@ -366,7 +391,7 @@ function CancelScheduledNotice({ name, periodEnd }: { name: string; periodEnd: n
 function ConfirmingPaymentNotice() {
   return (
     <p className="text-sm text-muted">
-      Still confirming your payment. Your plan should activate shortly: refresh in a moment.
+      Ainda confirmando seu pagamento. Seu plano deve ativar em breve: atualize em um instante.
     </p>
   );
 }
@@ -416,8 +441,8 @@ function NoBillingAccountNote({ name, comped }: { name: string; comped: boolean 
       {comped
         ? // Not "nothing to pay": a comp grants the plan and says nothing about a
           // subscription still charging. Only support can see both.
-          `You have ${name} for free, with our thanks. There is no billing account linked, so the subscription portal cannot open. Email support if you want anything changed.`
-        : "No billing account is linked to this plan, so the subscription portal cannot open. Email support and we will link it."}
+          `Você tem o ${name} grátis, com nossos agradecimentos. Não há conta de cobrança vinculada, então o portal de assinatura não pode abrir. Envie um e-mail ao suporte se quiser mudar algo.`
+        : "Nenhuma conta de cobrança está vinculada a este plano, então o portal de assinatura não pode abrir. Envie um e-mail ao suporte e nós a vinculamos."}
     </p>
   );
 }
@@ -430,10 +455,10 @@ function renewalLine(snapshot: PlanActionSnapshot): string | null {
   if (snapshot.plan !== "hobby" && snapshot.plan !== "pro") return null;
   const price =
     snapshot.interval === "year"
-      ? `${PLAN_PRICES_YEARLY[snapshot.plan]} a month, billed yearly`
-      : `${PLAN_PRICES[snapshot.plan]} a month`;
+      ? `${PLAN_PRICES_YEARLY[snapshot.plan]} por mês, cobrado anualmente`
+      : `${PLAN_PRICES[snapshot.plan]} por mês`;
   if (snapshot.cancelAtPeriodEnd || snapshot.periodEnd == null) return price;
-  return `${price}, renews ${MONTH_DAY.format(new Date(snapshot.periodEnd))}`;
+  return `${price}, renova em ${MONTH_DAY.format(new Date(snapshot.periodEnd))}`;
 }
 
 function canCancel(snapshot: PlanActionSnapshot): boolean {
@@ -447,8 +472,8 @@ function canChangePlan(snapshot: PlanActionSnapshot): boolean {
 
 function coversLine(ownedOrgLimit: number): string {
   return ownedOrgLimit > 1
-    ? `Covers up to ${ownedOrgLimit} organizations you own.`
-    : "Covers one organization.";
+    ? `Cobre até ${ownedOrgLimit} organizações suas.`
+    : "Cobre uma organização.";
 }
 
 function PaidPlan({
@@ -476,13 +501,13 @@ function PaidPlan({
         {canChangePlan(snapshot) && (
           <div className="flex items-center gap-2">
             <Button variant="outline" onClick={onChangePlan}>
-              Change plan
+              Alterar plano
             </Button>
             {canCancel(snapshot) && (
-              <Tooltip content="Cancels in the subscription portal. Paid features stay until the period ends.">
+              <Tooltip content="Cancela no portal de assinatura. Os recursos pagos ficam até o período terminar.">
                 <span className="inline-flex">
                   <Button variant="ghost" disabled={snapshot.showPortalOverlay} onClick={onPortal}>
-                    Cancel
+                    Cancelar
                   </Button>
                 </span>
               </Tooltip>
@@ -525,26 +550,26 @@ function PaymentGroups({
   const card = details?.card;
   return (
     <>
-      <SettingsGroup title="Payment">
-        <SettingsRow label="Card" hint={card ? undefined : "Kept by Polar, our payment provider."}>
+      <SettingsGroup title="Pagamento">
+        <SettingsRow
+          label="Cartão"
+          hint={card ? undefined : "Guardado pela Polar, nosso provedor de pagamento."}
+        >
           {card && <CardFace card={card} />}
-          {portalButton("Update")}
+          {portalButton("Atualizar")}
         </SettingsRow>
       </SettingsGroup>
-      <SettingsGroup title="Invoices">
+      <SettingsGroup title="Faturas">
         {details?.invoices.map((invoice) => (
           <InvoiceRow key={invoice.id} invoice={invoice} />
         ))}
         {details?.invoices.length ? (
-          <SettingsRow label="Older invoices and receipts" hint="In the subscription portal.">
-            {portalButton("View invoices")}
+          <SettingsRow label="Faturas e recibos antigos" hint="No portal de assinatura.">
+            {portalButton("Ver faturas")}
           </SettingsRow>
         ) : (
-          <SettingsRow
-            label="Every invoice and receipt"
-            hint="In the subscription portal, as PDFs."
-          >
-            {portalButton("View invoices")}
+          <SettingsRow label="Todas as faturas e recibos" hint="No portal de assinatura, em PDF.">
+            {portalButton("Ver faturas")}
           </SettingsRow>
         )}
       </SettingsGroup>
@@ -570,16 +595,16 @@ function CardFace({ card }: { card: PaymentCard }) {
       <span className="shrink-0 rounded-[5px] bg-surface-2 px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap">
         {brand}
       </span>
-      Ending {card.last4}, expires {mm}/{yy}
+      Final {card.last4}, expira em {mm}/{yy}
     </span>
   );
 }
 
 const INVOICE_STATUS = {
-  paid: { label: "Paid", dot: "bg-accent-2" },
-  open: { label: "Open", dot: "bg-butter" },
-  refunded: { label: "Refunded", dot: "bg-muted" },
-  credit: { label: "Credit", dot: "bg-muted" },
+  paid: { label: "Paga", dot: "bg-accent-2" },
+  open: { label: "Aberta", dot: "bg-butter" },
+  refunded: { label: "Reembolsada", dot: "bg-muted" },
+  credit: { label: "Crédito", dot: "bg-muted" },
 } satisfies Record<Invoice["status"], { label: string; dot: string }>;
 
 function InvoiceRow({ invoice }: { invoice: Invoice }) {
@@ -596,12 +621,12 @@ function InvoiceRow({ invoice }: { invoice: Invoice }) {
         {status.label}
       </span>
       {invoice.pdfUrl ? (
-        <Tooltip content="Download PDF">
+        <Tooltip content="Baixar PDF">
           <a
             href={invoice.pdfUrl}
             target="_blank"
             rel="noreferrer"
-            aria-label={`Download the invoice of ${shortDate(invoice.date)}`}
+            aria-label={`Baixar a fatura de ${shortDate(invoice.date)}`}
             className="grid size-8 place-items-center rounded-md text-muted transition-colors [@media(hover:hover)]:hover:bg-surface-2 [@media(hover:hover)]:hover:text-text"
           >
             <Download size={15} aria-hidden />
@@ -651,7 +676,7 @@ function UsageRow({
         </div>
         <p className="text-right text-sm tnum">
           <span className={cn("font-semibold", over && "text-danger")}>{exactCount(count)}</span>{" "}
-          <span className="text-muted">of {exactCount(limit)}</span>
+          <span className="text-muted">de {exactCount(limit)}</span>
         </p>
       </div>
       {children}
@@ -664,14 +689,14 @@ function ClickUsageRow({ usage }: { usage: ClickUsage }) {
   const now = Date.now();
   return (
     <UsageRow
-      label="Clicks counted"
-      hint={`resets ${resetDay(now)}`}
+      label="Cliques contados"
+      hint={`reinicia em ${resetDay(now)}`}
       count={usage.clicks}
       limit={usage.limit}
     >
       {level !== "under" && (
         <p className="mt-2 max-w-prose text-sm text-pretty">
-          {level === "reached" && <span className="font-semibold">Limit reached. </span>}
+          {level === "reached" && <span className="font-semibold">Limite atingido. </span>}
           {level === "reached" ? reachedSentence(usage.limit, now) : nearSentence(usage.limit, now)}
         </p>
       )}
@@ -696,9 +721,13 @@ function UsageRows({ snapshot, limits }: { snapshot: UsageSnapshot; limits: Plan
   return (
     <>
       <UsageRow label="Links" count={snapshot.linkQuotaCount ?? 0} limit={limits.links} />
-      <UsageRow label="Members" count={snapshot.memberCount} limit={limits.members} />
+      <UsageRow label="Membros" count={snapshot.memberCount} limit={limits.members} />
       {(limits.domains > 0 || snapshot.domainCount > 0) && (
-        <UsageRow label="Custom domains" count={snapshot.domainCount} limit={limits.domains} />
+        <UsageRow
+          label="Domínios personalizados"
+          count={snapshot.domainCount}
+          limit={limits.domains}
+        />
       )}
       {snapshot.clickUsage && <ClickUsageRow usage={snapshot.clickUsage} />}
     </>
@@ -708,22 +737,22 @@ function UsageRows({ snapshot, limits }: { snapshot: UsageSnapshot; limits: Plan
 function EnterpriseTerms({ limits }: { limits: PlanLimits }) {
   return (
     <>
-      <SettingsRow label="Analytics history">
-        <span className="text-sm tnum">{limits.analyticsDays} days</span>
+      <SettingsRow label="Histórico de estatísticas">
+        <span className="text-sm tnum">{limits.analyticsDays} dias</span>
       </SettingsRow>
-      <SettingsRow label="QR logo and colors">
-        <span className="text-sm">{limits.qrCustom ? "Yes" : "No"}</span>
+      <SettingsRow label="Logotipo e cores no QR">
+        <span className="text-sm">{limits.qrCustom ? "Sim" : "Não"}</span>
       </SettingsRow>
-      <SettingsRow label="Change your limits">
+      <SettingsRow label="Alterar seus limites">
         {ELILINK_SITE ? (
           <a
-            href={`mailto:${SUPPORT_EMAIL}?subject=Enterprise limits`}
+            href={`mailto:${SUPPORT_EMAIL}?subject=Limites Enterprise`}
             className="text-sm text-accent hover:underline"
           >
-            Contact us
+            Fale conosco
           </a>
         ) : (
-          <span className="text-sm text-muted">Ask this instance's administrator</span>
+          <span className="text-sm text-muted">Pergunte ao administrador desta instância</span>
         )}
       </SettingsRow>
     </>
@@ -740,7 +769,7 @@ function UsageInPlan({ usage }: { usage: UsageSnapshot }) {
     <>
       <UsageRows snapshot={usage} limits={usage.org.limits} />
       {showsOrgs(usage) && (
-        <UsageRow label="Organizations" count={usage.ownedOrgs} limit={usage.ownedOrgLimit} />
+        <UsageRow label="Organizações" count={usage.ownedOrgs} limit={usage.ownedOrgLimit} />
       )}
     </>
   );
@@ -750,11 +779,11 @@ function UsageGroup({ snapshot }: { snapshot: UsageSnapshot }) {
   if (!snapshot.org) return null;
   const limits = snapshot.org.limits;
   return (
-    <SettingsGroup title="Usage" hint={snapshot.org.name}>
+    <SettingsGroup title="Uso" hint={snapshot.org.name}>
       <UsageRows snapshot={snapshot} limits={limits} />
       {showsOrgs(snapshot) && (
         <UsageRow
-          label="Organizations you own"
+          label="Organizações suas"
           count={snapshot.ownedOrgs}
           limit={snapshot.ownedOrgLimit}
         />
@@ -812,7 +841,7 @@ function CelebrationOverlay({
              so a key press on the card's button closed the overlay. */}
           <button
             type="button"
-            aria-label="Dismiss celebration"
+            aria-label="Dispensar comemoração"
             className="fixed inset-0 cursor-pointer bg-black/55 backdrop-blur-[2px]"
             onClick={onDismiss}
           />
@@ -826,14 +855,14 @@ function CelebrationOverlay({
             <span aria-hidden="true" className="text-5xl">
               🎉
             </span>
-            <p className="text-xl font-bold text-accent">You’re on {PLAN_LABEL[plan]}.</p>
+            <p className="text-xl font-bold text-accent">Você está no {PLAN_LABEL[plan]}.</p>
             {onFirstLink ? (
               <Button variant="primary" onClick={onFirstLink}>
-                Shorten your first link
+                Encurte seu primeiro link
               </Button>
             ) : (
               <p className="text-sm text-muted">
-                You now have access to all {PLAN_LABEL[plan]} features.
+                Agora você tem acesso a todos os recursos do {PLAN_LABEL[plan]}.
               </p>
             )}
           </m.div>
@@ -847,7 +876,7 @@ function useCelebration() {
   const [showCelebration, setShowCelebration] = useState(false);
   const celebrate = useCallback(() => {
     setShowCelebration(true);
-    const colors = ["#cdb9f5", "#b9e6c9", "#f5b8c8", "#f2e3b3", "#b9d9f0"];
+    const colors = ["#f0916a", "#8fd0a4", "#ff9db0", "#f0c66d", "#8fc7e8"];
     for (const angle of [60, 120]) {
       void confetti({
         particleCount: 40,
@@ -1053,7 +1082,7 @@ function billingOverlayState(
 ) {
   return {
     show: checkoutPlan !== null || showPortalOverlay || confirming,
-    message: confirming ? "Confirming your payment with Polar…" : "Redirecting to Polar…",
+    message: confirming ? "Confirmando seu pagamento com a Polar…" : "Redirecionando para a Polar…",
   };
 }
 
@@ -1190,7 +1219,8 @@ export function BillingPage() {
   useSavePendingQrStyle();
   const { data: current } = useCurrentUser();
   const [changingPlan, setChangingPlan] = useState(false);
-  if (current?.user.plan === "unlimited") return <NotFound />;
+  if (current?.user.plan === "unlimited" || (current && !current.user.billingConfigured))
+    return <NotFound />;
 
   // The shell cache is not an authority for plan or billing: its free defaults made the paid page flash first.
   if (model.loading) return <BillingSkeleton plan={current?.user.plan} />;
@@ -1199,12 +1229,14 @@ export function BillingPage() {
   const free = snapshot.plan === "free";
 
   return (
-    <div className="mx-auto w-full max-w-[760px]">
+    <div className="w-full">
       <PageHeader
-        title="Billing"
-        sub={free ? "You’re on Free. Upgrade any time, cancel any time." : undefined}
+        title="Cobrança"
+        sub={
+          free ? "Você está no Free. Faça upgrade quando quiser, cancele quando quiser." : undefined
+        }
       />
-      <div className="flex max-w-[760px] flex-col gap-8">
+      <div className="flex flex-col gap-8">
         {free ? (
           <>
             <PlanStatusNotes snapshot={snapshot} />

@@ -11,7 +11,7 @@ import { escapeHtml, safeUrl } from "./email-html";
 import { madeWith, PAGE_HEADERS, prerenderedPage } from "./not-found-page";
 
 const plainPage = (name: string, title: string, body: string) =>
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(title)}</title></head><body data-page="${name}"><div id="root">${body}</div></body></html>`;
+  `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(title)}</title></head><body data-page="${name}"><div id="root">${body}</div></body></html>`;
 
 const PLAIN_HELD = plainPage(
   "link-held",

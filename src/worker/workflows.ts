@@ -136,10 +136,10 @@ export class NewsletterSendWorkflow extends WorkflowEntrypoint<Env, { sendId: st
         if (people.length === 0) break;
         if (batch >= MAX_BATCHES) {
           throw createError({
-            message: "The send reached the Workflows step limit",
+            message: "O envio atingiu o limite de passos do Workflows",
             status: 500,
-            why: `More than ${MAX_BATCHES} batches; the audience grew after the send was accepted`,
-            fix: "Narrow the filters and send the rest as a new send",
+            why: `Mais de ${MAX_BATCHES} lotes; o público cresceu depois que o envio foi aceito`,
+            fix: "Estreite os filtros e envie o resto como um envio novo",
           });
         }
         await step.do(`batch-${batch}`, BATCH_RETRIES, () =>

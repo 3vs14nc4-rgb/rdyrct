@@ -37,6 +37,6 @@ describe("friendlyAuthError", () => {
   });
 
   test("no code and no message falls back to a generic message", () => {
-    expect(friendlyAuthError({})).toBe("Something went wrong");
+    expect(friendlyAuthError({})).toBe("Algo deu errado");
   });
 });

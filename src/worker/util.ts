@@ -67,6 +67,8 @@ export const RESERVED_SLUGS = new Set([
   "api-keys",
   "admin",
   "audit",
+  "bio",
+  "pagina",
 ]);
 
 export {
@@ -214,7 +216,7 @@ function validateQrLogo(qrLogo: string | undefined, orgId: string) {
   if (!qrLogo) return;
   const prefix = qrLogoUrl(orgId, "");
   const file = qrLogo.startsWith(prefix) ? qrLogo.slice(prefix.length) : "";
-  if (!QR_LOGO_FILE_RE.test(file)) invalidQrField("Logo must be an uploaded image");
+  if (!QR_LOGO_FILE_RE.test(file)) invalidQrField("O logo precisa ser uma imagem enviada");
 }
 
 function validateQrChoice(value: string | undefined, choices: readonly string[], message: string) {
@@ -223,7 +225,7 @@ function validateQrChoice(value: string | undefined, choices: readonly string[],
 
 function validateQrColor(value: string | undefined, label: string) {
   if (value && !HEX_COLOR_RE.test(value)) {
-    invalidQrField(`${label} must be a hex color like #17151f`);
+    invalidQrField(`${label} precisa ser uma cor hexadecimal como #17151f`);
   }
 }
 
@@ -232,23 +234,23 @@ function validateQrBg(value: string | undefined) {
   // transparent is a legacy sentinel kept readable for old data.
   if (value === "transparent") return;
   if (!HEX_COLOR_ALPHA_RE.test(value)) {
-    invalidQrField("QR background must be a hex color like #17151f or #17151f80");
+    invalidQrField("O fundo do QR precisa ser uma cor hexadecimal como #17151f ou #17151f80");
   }
 }
 
 function validateQrLogoSize(value: number | null | undefined) {
   if (value != null && (!Number.isFinite(value) || value < 0.2 || value > 0.7)) {
-    invalidQrField("QR logo size must be a ratio between 0.2 and 0.7");
+    invalidQrField("O tamanho do logo do QR precisa ser uma proporção entre 0,2 e 0,7");
   }
 }
 
 export function validateQrFields(fields: QrFields, orgId: string) {
   validateQrLogo(fields.qrLogo, orgId);
-  validateQrChoice(fields.qrStyle, QR_DOT_STYLES, "Unknown QR dot style");
-  validateQrChoice(fields.qrCorner, QR_CORNER_STYLES, "Unknown QR corner style");
+  validateQrChoice(fields.qrStyle, QR_DOT_STYLES, "Estilo de ponto do QR desconhecido");
+  validateQrChoice(fields.qrCorner, QR_CORNER_STYLES, "Estilo de canto do QR desconhecido");
   validateQrBg(fields.qrBg);
-  validateQrColor(fields.qrColor, "QR color");
-  validateQrColor(fields.qrEyeColor, "QR eye color");
+  validateQrColor(fields.qrColor, "A cor do QR");
+  validateQrColor(fields.qrEyeColor, "A cor do olho do QR");
   validateQrLogoSize(fields.qrLogoSize);
 }
 

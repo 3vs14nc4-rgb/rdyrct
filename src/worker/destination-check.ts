@@ -143,7 +143,7 @@ async function retryWebRiskTomorrow(db: DB, linkId: string): Promise<void> {
  */
 export const WEB_RISK_NOTICE =
   "Google works to provide the most accurate and up-to-date information about unsafe sites, but cannot guarantee that it is complete and free of errors: some risky sites may not be found, and some safe sites may be listed in error.";
-export const WEB_RISK_ADVISORY = `This check uses Google Web Risk. ${WEB_RISK_NOTICE}`;
+export const WEB_RISK_ADVISORY = `Esta verificação usa o Google Web Risk. ${WEB_RISK_NOTICE}`;
 
 /** A link already held is left alone, so a repeat hit is a no-op. */
 async function holdForWebRisk(
@@ -164,7 +164,7 @@ async function holdForWebRisk(
   if (!link || link.suspendedAt !== null) return;
   const { plan } = await orgPlan(db, link.orgId);
   const threats = webRiskThreats(verdict).join(", ");
-  const reason = `Google Web Risk lists the destination (${threats}).`;
+  const reason = `O Google Web Risk lista o destino (${threats}).`;
   const adminPath = `/admin/links?org=${encodeURIComponent(link.orgId)}`;
 
   // The listed link first, so an org-wide hold does not stamp Google's verdict on clean links.
@@ -188,7 +188,7 @@ async function holdForWebRisk(
       db,
       link.orgId,
       null,
-      `Held with its organization: another of its links points at a site Google lists (${threats}).`,
+      `Retido com a organização dele: outro link dela aponta para um site que o Google lista (${threats}).`,
     );
     if (others === 0) await republishLink(env, db, linkId);
     const total = others + 1;
@@ -197,10 +197,10 @@ async function holdForWebRisk(
     ]);
     await notifyAdmin(
       env,
-      "Held: a new free org links to a site Google lists",
+      "Retido: uma organização grátis nova aponta para um site que o Google lista",
       [
         reason,
-        `Organization ${link.orgId} is under seven days old, so all ${total} of its links are held.`,
+        `A organização ${link.orgId} tem menos de sete dias, então todos os ${total} links dela estão retidos.`,
       ],
       adminPath,
     );
@@ -208,8 +208,8 @@ async function holdForWebRisk(
       env,
       db,
       link.orgId,
-      "Your links are on hold",
-      "One of your links points at a site that Google lists as harmful, so we paused your links until somebody has looked.",
+      "Seus links estão em espera",
+      "Um dos seus links aponta para um site que o Google lista como prejudicial, então pausamos seus links até alguém olhar.",
       [WEB_RISK_ADVISORY],
     ).catch(() => {});
     return;
@@ -221,16 +221,19 @@ async function holdForWebRisk(
   captureAlert([{ event: "web_risk_hit", orgId: link.orgId, linkId, scope: "link", links: 1 }]);
   await notifyAdmin(
     env,
-    "Held: a link to a site Google lists",
-    [reason, `Organization ${link.orgId}. Only this link is held; the org is flagged for review.`],
+    "Retido: um link para um site que o Google lista",
+    [
+      reason,
+      `Organização ${link.orgId}. Só este link está retido; a organização está sinalizada para revisão.`,
+    ],
     adminPath,
   );
   await notifyHold(
     env,
     db,
     link.orgId,
-    "A link is on hold",
-    "One of your links points at a site that Google lists as harmful, so we paused it until somebody has looked. If the site is yours, it may have been hacked.",
+    "Um link está em espera",
+    "Um dos seus links aponta para um site que o Google lista como prejudicial, então pausamos ele até alguém olhar. Se o site é seu, ele pode ter sido invadido.",
     [WEB_RISK_ADVISORY],
   ).catch(() => {});
 }

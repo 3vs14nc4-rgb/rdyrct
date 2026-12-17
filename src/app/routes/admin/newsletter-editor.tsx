@@ -75,7 +75,7 @@ const extensions = [
     ClassAttribute: OFF,
   }),
   Placeholder.configure({
-    placeholder: ({ node }) => (node.type.name === "heading" ? "Heading" : "Write the email"),
+    placeholder: ({ node }) => (node.type.name === "heading" ? "Título" : "Escreva o e-mail"),
     includeChildren: true,
   }),
 ];

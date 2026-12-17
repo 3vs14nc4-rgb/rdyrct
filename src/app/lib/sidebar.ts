@@ -52,6 +52,6 @@ export function shellLayout(collapsed: boolean) {
     // Inset 8px from the sheet's top and bottom and 4px from its right, so the scrollbar's
     // square ends stay clear of the rounded corners. The padding makes up the inset.
     scroller:
-      "flex flex-1 flex-col px-4 py-6 md:my-2 md:mr-1 md:min-h-0 md:overflow-y-auto md:overscroll-contain md:py-6 md:pr-9 md:pl-10",
+      "flex flex-1 flex-col px-4 pt-6 pb-24 md:my-2 md:mr-1 md:min-h-0 md:overflow-y-auto md:overscroll-contain md:py-6 md:pr-9 md:pl-10",
   };
 }

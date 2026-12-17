@@ -27,6 +27,8 @@ export type ClickMessage = {
   country: string;
   referrer: string;
   device: string;
+  variant?: string;
+  city?: string;
 };
 
 const BUFFER_NAME = "clicks";
@@ -58,6 +60,9 @@ export async function enqueueClick(c: Context<AppEnv>, hit: KVLink): Promise<voi
       // Hostname only (normalizeReferrer in util.ts, #20).
       referrer: normalizeReferrer(c.req.header("referer") ?? ""),
       device: deviceFromUA(c.req.header("user-agent") ?? ""),
+      variant: hit.variant ?? "",
+      // SAFETY: cf.city vem da Cloudflare quando conhecida.
+      city: (c.req.raw.cf?.city as string) ?? "",
     };
     const buffer = c.env.CLICK_BUFFER.get(c.env.CLICK_BUFFER.idFromName(BUFFER_NAME));
     await buffer.add(message);
@@ -79,6 +84,8 @@ function writeChunk(d1: D1Database, rows: ClickMessage[]): D1PreparedStatement[]
       m.device,
       m.dedupeId,
       m.addressId,
+      m.variant ?? "",
+      m.city ?? "",
     ]),
   );
   return [
@@ -88,8 +95,8 @@ function writeChunk(d1: D1Database, rows: ClickMessage[]): D1PreparedStatement[]
     // WHERE true is SQLite disambiguation before ON CONFLICT.
     d1
       .prepare(
-        `insert into clicks (link_id, org_id, ts, country, referrer, device, dedupe_id, address_id)
-         select value ->> 0, value ->> 1, value ->> 2, value ->> 3, value ->> 4, value ->> 5, value ->> 6, value ->> 7
+        `insert into clicks (link_id, org_id, ts, country, referrer, device, dedupe_id, address_id, variant, city)
+         select value ->> 0, value ->> 1, value ->> 2, value ->> 3, value ->> 4, value ->> 5, value ->> 6, value ->> 7, value ->> 8, value ->> 9
          from json_each(?1) where true
          on conflict do nothing`,
       )

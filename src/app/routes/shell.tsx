@@ -167,6 +167,37 @@ function OrgTrigger({
   );
 }
 
+// Data e hora completas no cabeçalho, 1 linha, atualiza a cada minuto.
+function HeaderClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    const align = setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50);
+    const timer = setInterval(tick, 30_000);
+    return () => {
+      clearTimeout(align);
+      clearInterval(timer);
+    };
+  }, []);
+  const date = new Intl.DateTimeFormat("pt-BR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(now);
+  const time = new Intl.DateTimeFormat("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(now);
+  return (
+    <p className="tnum truncate pb-2 text-right text-xs whitespace-nowrap text-muted">
+      <time dateTime={now.toISOString()}>
+        {date} · {time}
+      </time>
+    </p>
+  );
+}
+
 function OrgSwitcherMenu({
   org,
   orgs,
@@ -295,7 +326,7 @@ function SidebarTop({ collapsed }: { collapsed: boolean }) {
       ) : (
         <Link
           to="/dashboard"
-          aria-label="EliLink, dashboard"
+          aria-label="EliLink, início"
           data-setup-logo
           className="grid size-9 shrink-0 place-items-center rounded-lg"
         >
@@ -409,7 +440,7 @@ function AppSidebar({
       <div className={cn("flex h-full flex-col overflow-hidden", phone && "overflow-y-auto")}>
         {phone ? (
           <div className="flex h-12 shrink-0 items-center px-5 pt-1">
-            <Link to="/dashboard" aria-label="EliLink, dashboard" className="text-base">
+            <Link to="/dashboard" aria-label="EliLink, início" className="text-base">
               <Logo />
             </Link>
           </div>
@@ -431,7 +462,10 @@ function AppSidebar({
 
         <nav data-setup-nav={phone ? undefined : ""} className="flex flex-col gap-0.5 px-3 py-2">
           {appNavItems
-            .filter(({ to }) => to !== "/billing" || user.plan !== "unlimited")
+            .filter(
+              ({ to }) =>
+                to !== "/billing" || (user.billingConfigured && user.plan !== "unlimited"),
+            )
             .map(({ to, icon, label }) => (
               <NavItem
                 key={to}
@@ -782,7 +816,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
           >
             <MorphIcon icon={mobileOpen ? x : menu2} size={20} spring="snappy" />
           </button>
-          <Link to="/dashboard" aria-label="EliLink, dashboard" className="text-base">
+          <Link to="/dashboard" aria-label="EliLink, início" className="text-base">
             <Logo />
           </Link>
           <button
@@ -798,9 +832,32 @@ export function AppShell({ children }: { children?: ReactNode }) {
           <AppSidebar {...sidebarProps} phone />
         </MobileDrawer>
 
+        {/* Barra inferior mobile estilo app: ícone + rótulo, destino ativo em terracota. */}
+        <nav
+          aria-label="Navegação principal"
+          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        >
+          {appNavItems
+            .filter(({ to }) =>
+              ["/dashboard", "/links", "/analytics", "/members", "/settings"].includes(to),
+            )
+            .map(({ to, icon: Icon, label }) => (
+              <Link
+                key={to}
+                to={to}
+                activeOptions={{ exact: false, includeSearch: false }}
+                className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted"
+                activeProps={{ className: "text-accent", "aria-current": "page" }}
+              >
+                <Icon size={20} />
+                {label}
+              </Link>
+            ))}
+        </nav>
         <main className={layout.main}>
           <div data-app-sheet className={layout.scroller}>
             <div className="mx-auto w-full max-w-5xl flex-1">
+              <HeaderClock />
               {/* Above the route so the org state reads the same on every page (#163). */}
               <OverLimitBanner />
               <Suspense fallback={<RouteSkeleton />}>

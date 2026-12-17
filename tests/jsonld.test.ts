@@ -85,7 +85,7 @@ test("the fallback's FAQPage says what the fallback's FAQ says", () => {
   expect(block, "index.html should carry the fallback FAQ block").not.toBeNull();
   const { mainEntity } = v.parse(FaqPage, JSON.parse(block?.[1] ?? ""));
 
-  const faq = html.slice(html.indexOf("<h2>Frequently asked questions</h2>"));
+  const faq = html.slice(html.indexOf("<h2>Perguntas frequentes</h2>"));
   const visible = [...faq.matchAll(/<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map(
     ([, q, a]) => ({ q: plain(q), a: plain(a) }),
   );

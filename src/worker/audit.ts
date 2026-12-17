@@ -32,13 +32,36 @@ export type AdminAction =
   | "user.comp_revoke"
   | "plan.change"
   | "user.limits"
-  | "anon_link.delete";
+  | "anon_link.delete"
+  | "link.create"
+  | "link.update"
+  | "invite.create"
+  | "invite.revoke"
+  | "user.login"
+  | "bio.save"
+  | "bio.delete"
+  | "template.save"
+  | "template.delete"
+  | "tracking.update"
+  | "category.save"
+  | "category.delete";
 
 export interface AdminActionEntry {
   actorUserId: string;
   action: AdminAction;
-  targetType: "link" | "org" | "user" | "anon_link" | "report" | "host";
+  targetType:
+    | "link"
+    | "org"
+    | "user"
+    | "anon_link"
+    | "report"
+    | "host"
+    | "bio"
+    | "template"
+    | "category"
+    | "invite";
   targetId: string;
+  orgId?: string;
   detail?: Record<string, JsonValue>;
 }
 
@@ -59,6 +82,7 @@ export async function recordAdminActions(env: Env, entries: AdminActionEntry[]):
     targetType: entry.targetType,
     targetId: entry.targetId,
     detail: entry.detail ? JSON.stringify(entry.detail) : null,
+    orgId: entry.orgId ?? null,
     createdAt: now,
   }));
   const inserts = [];

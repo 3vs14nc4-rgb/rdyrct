@@ -32,7 +32,7 @@ export function BlockedHosts() {
       await refresh();
       setHost("");
       setReason("");
-      toast("Host blocked.");
+      toast("Host bloqueado.");
     },
     onError: withErrorToast(toast),
   });
@@ -41,7 +41,7 @@ export function BlockedHosts() {
       api(`/admin/links/blocked-hosts/${encodeURIComponent(h)}`, { method: "DELETE" }),
     onSuccess: async () => {
       await refresh();
-      toast("Host unblocked.");
+      toast("Host desbloqueado.");
     },
     onError: withErrorToast(toast),
   });
@@ -60,7 +60,7 @@ export function BlockedHosts() {
           add.mutate();
         }}
       >
-        <Field label="Host" className="w-64" error={missing.host ? "Required" : undefined}>
+        <Field label="Host" className="w-64" error={missing.host ? "Obrigatório" : undefined}>
           <Input
             ref={hostRef}
             value={host}
@@ -68,14 +68,14 @@ export function BlockedHosts() {
               setHost(e.target.value);
               if (e.target.value.trim()) setMissing((m) => ({ ...m, host: false }));
             }}
-            placeholder="scam.example.com"
+            placeholder="golpe.exemplo.com.br"
             inputMode="url"
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
           />
         </Field>
-        <Field label="Reason" className="w-72" error={missing.reason ? "Required" : undefined}>
+        <Field label="Motivo" className="w-72" error={missing.reason ? "Obrigatório" : undefined}>
           <Input
             ref={reasonRef}
             value={reason}
@@ -83,11 +83,11 @@ export function BlockedHosts() {
               setReason(e.target.value);
               if (e.target.value.trim()) setMissing((m) => ({ ...m, reason: false }));
             }}
-            placeholder="Phishing kit, report #412"
+            placeholder="Kit de phishing, denúncia nº 412"
           />
         </Field>
         <Button type="submit" variant="primary" disabled={add.isPending}>
-          <BusyContent busy={add.isPending}>Block host</BusyContent>
+          <BusyContent busy={add.isPending}>Bloquear host</BusyContent>
         </Button>
       </form>
 
@@ -116,7 +116,7 @@ function BlockedTable({
   if (!rows || rows.length === 0)
     return (
       <p className="py-6 text-center text-sm text-muted">
-        No blocked hosts. Banning a user can add the hosts their links used.
+        Nenhum host bloqueado. Banir um usuário pode adicionar os hosts que os links dele usavam.
       </p>
     );
   return (
@@ -124,10 +124,10 @@ function BlockedTable({
       <thead>
         <tr>
           <Th className="w-[34%]">Host</Th>
-          <Th className="w-[40%]">Reason</Th>
-          <Th className="w-[16%]">Blocked</Th>
+          <Th className="w-[40%]">Motivo</Th>
+          <Th className="w-[16%]">Bloqueado em</Th>
           <Th className="w-14 px-2">
-            <span className="sr-only">Actions</span>
+            <span className="sr-only">Ações</span>
           </Th>
         </tr>
       </thead>
@@ -138,12 +138,12 @@ function BlockedTable({
               <Td className="truncate font-mono text-sm font-semibold">{h.host}</Td>
             </OverflowTip>
             <OverflowTip content={h.reason}>
-              <Td className="truncate text-muted">{h.reason || "None given"}</Td>
+              <Td className="truncate text-muted">{h.reason || "Nenhum informado"}</Td>
             </OverflowTip>
             <Td className="tnum text-xs whitespace-nowrap text-muted">{shortDate(h.createdAt)}</Td>
             <Td className="px-2 text-right">
               <IconButton
-                label={`Unblock ${h.host}`}
+                label={`Desbloquear ${h.host}`}
                 danger
                 disabled={pending}
                 onClick={() => onRemove(h.host)}

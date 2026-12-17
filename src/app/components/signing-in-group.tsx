@@ -29,9 +29,9 @@ export function SigningInGroup() {
   const hasPassword = list.some((a) => a.providerId === "credential");
   const googleAccount = list.find((a) => a.providerId === "google");
   return (
-    <SettingsGroup title="Signing in">
+    <SettingsGroup title="Entrada">
       {accounts.isPending ? (
-        <RowSkeleton label="Password" />
+        <RowSkeleton label="Senha" />
       ) : (
         <PasswordRow hasPassword={hasPassword} />
       )}
@@ -59,14 +59,14 @@ function PasswordRow({ hasPassword }: { hasPassword: boolean }) {
   const [open, setOpen] = useState(false);
   if (!hasPassword)
     return (
-      <SettingsRow label="Password" hint="None set. You sign in with Google.">
-        <span className="text-sm text-muted">Not set</span>
+      <SettingsRow label="Senha" hint="Nenhuma definida. Você entra com o Google.">
+        <span className="text-sm text-muted">Não definido</span>
       </SettingsRow>
     );
   return (
-    <SettingsRow label="Password">
+    <SettingsRow label="Senha">
       <Button size="sm" onClick={() => setOpen(true)}>
-        Change password
+        Trocar senha
       </Button>
       <ChangePasswordDialog open={open} onOpenChange={setOpen} />
     </SettingsRow>
@@ -87,7 +87,7 @@ function GoogleRow({
   const [connecting, setConnecting] = useState(false);
   if (!account)
     return (
-      <SettingsRow label="Google" hint="Sign in with your Google account as well.">
+      <SettingsRow label="Google" hint="Entre também com sua conta Google.">
         {canConnect && (
           <Button
             size="sm"
@@ -102,7 +102,7 @@ function GoogleRow({
               }
             }}
           >
-            <BusyContent busy={connecting}>Connect</BusyContent>
+            <BusyContent busy={connecting}>Conectar</BusyContent>
           </Button>
         )}
       </SettingsRow>
@@ -110,10 +110,14 @@ function GoogleRow({
   return (
     <SettingsRow
       label="Google"
-      hint={onlyWayIn ? "Your only way in, so it stays until you set a password." : undefined}
+      hint={
+        onlyWayIn
+          ? "É seu único jeito de entrar, então fica até você definir uma senha."
+          : undefined
+      }
     >
       <span data-testid="google-account" className="min-w-0 truncate text-sm text-muted">
-        {account.email || "Connected"}
+        {account.email || "Conectado"}
       </span>
       {!onlyWayIn && (
         <Button
@@ -122,12 +126,12 @@ function GoogleRow({
           disabled={disconnect.isPending}
           onClick={() =>
             disconnect.mutate(account.id, {
-              onSuccess: () => toast("Google disconnected"),
+              onSuccess: () => toast("Google desconectado"),
               onError: (e) => toast(errorMessage(e), "error"),
             })
           }
         >
-          <BusyContent busy={disconnect.isPending}>Disconnect</BusyContent>
+          <BusyContent busy={disconnect.isPending}>Desconectar</BusyContent>
         </Button>
       )}
     </SettingsRow>
@@ -135,10 +139,10 @@ function GoogleRow({
 }
 
 function sessionsHint(sessions: SessionRow[]): string {
-  if (sessions.length === 0) return "None. Only this browser is signed in.";
+  if (sessions.length === 0) return "Nenhum. Só este navegador está conectado.";
   const [newest] = sessions;
   const line = `${deviceName(newest.userAgent)}, ${relativeDate(newest.updatedAt)}`;
-  return sessions.length === 1 ? line : `${line}, and ${sessions.length - 1} more`;
+  return sessions.length === 1 ? line : `${line}, e mais ${sessions.length - 1}`;
 }
 
 function OtherDevicesRow() {
@@ -148,7 +152,7 @@ function OtherDevicesRow() {
   const list = sessions.data ?? [];
   return (
     <SettingsRow
-      label="Other devices"
+      label="Outros aparelhos"
       hint={
         sessions.isPending ? (
           <span
@@ -167,12 +171,12 @@ function OtherDevicesRow() {
           onClick={() =>
             signOut.mutate(undefined, {
               onSuccess: () =>
-                toast(list.length === 1 ? "Signed out the other device" : "Signed out the others"),
+                toast(list.length === 1 ? "Saiu do outro aparelho" : "Saiu dos outros"),
               onError: (e) => toast(errorMessage(e), "error"),
             })
           }
         >
-          <BusyContent busy={signOut.isPending}>Sign out</BusyContent>
+          <BusyContent busy={signOut.isPending}>Sair</BusyContent>
         </Button>
       )}
     </SettingsRow>
@@ -210,8 +214,8 @@ function ChangePasswordDialog({
     e.preventDefault();
     if (change.isPending) return;
     const found: PasswordErrors = {
-      current: current ? undefined : "Required",
-      next: !next ? "Required" : next.length < 8 ? "At least 8 characters" : undefined,
+      current: current ? undefined : "Obrigatório",
+      next: !next ? "Obrigatório" : next.length < 8 ? "Pelo menos 8 caracteres" : undefined,
     };
     setErrors(found);
     if (found.current) return currentRef.current?.focus();
@@ -220,13 +224,13 @@ function ChangePasswordDialog({
       { currentPassword: current, newPassword: next, revokeOtherSessions: signOutOthers },
       {
         onSuccess: () => {
-          toast("Password changed");
+          toast("Senha trocada");
           close(false);
         },
         onError: (err) => {
           // BetterAuth says "Invalid password" for a wrong current one.
           if (/invalid password/i.test(err.message)) {
-            setErrors({ current: "Not your current password" });
+            setErrors({ current: "Não é sua senha atual" });
             currentRef.current?.focus();
             return;
           }
@@ -237,9 +241,9 @@ function ChangePasswordDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={close} title="Change password" size="sm">
+    <Dialog open={open} onOpenChange={close} title="Trocar senha" size="sm">
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <Field label="Current password" error={errors.current}>
+        <Field label="Senha atual" error={errors.current}>
           <Input
             ref={currentRef}
             type="password"
@@ -253,7 +257,7 @@ function ChangePasswordDialog({
             }}
           />
         </Field>
-        <Field label="New password" error={errors.next}>
+        <Field label="Senha nova" error={errors.next}>
           <Input
             ref={nextRef}
             type="password"
@@ -266,19 +270,19 @@ function ChangePasswordDialog({
           />
         </Field>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-sm">Sign out other devices</span>
+          <span className="text-sm">Sair dos outros aparelhos</span>
           <Switch
-            label="Sign out other devices"
+            label="Sair dos outros aparelhos"
             checked={signOutOthers}
             onCheckedChange={setSignOutOthers}
           />
         </div>
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="ghost" onClick={() => close(false)}>
-            Cancel
+            Cancelar
           </Button>
           <Button type="submit" variant="primary">
-            <BusyContent busy={change.isPending}>Change password</BusyContent>
+            <BusyContent busy={change.isPending}>Trocar senha</BusyContent>
           </Button>
         </div>
       </form>

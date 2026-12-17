@@ -138,7 +138,7 @@ describe("Cloudflare rate limiting", () => {
     expect(response.headers.get("retry-after")).toBe("60");
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(await response.json()).toEqual({
-      message: "Too many requests. Try again shortly.",
+      message: "Pedidos demais. Tente de novo em instantes.",
       code: "rate_limited",
     });
   });

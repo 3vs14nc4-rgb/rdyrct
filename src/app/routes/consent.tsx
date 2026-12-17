@@ -17,10 +17,10 @@ interface PublicClient {
 }
 
 const SCOPE_LABELS = {
-  openid: "Confirm your identity",
-  profile: "Read your name",
-  email: "Read your email address",
-  offline_access: "Stay connected after this session ends",
+  openid: "Confirme sua identidade",
+  profile: "Ler seu nome",
+  email: "Ler seu endereço de e-mail",
+  offline_access: "Continuar conectado depois que esta sessão terminar",
 } satisfies Record<string, string>;
 
 /** Reads the raw query string, not the router's `searchStr`: re-serializing changes `+` vs `%20` and param order,
@@ -56,7 +56,7 @@ async function respond(oauthQuery: string, accept: boolean): Promise<string> {
   // (a redirect url on success, error_description on failure).
   const body = (await res.json()) as { url?: string; error_description?: string };
   if (!res.ok || !body.url)
-    throw new Error(body.error_description ?? "Could not respond to the request.");
+    throw new Error(body.error_description ?? "Não foi possível responder à solicitação.");
   return body.url;
 }
 
@@ -78,8 +78,7 @@ function ConsentDetails({
   return (
     <>
       <p className="text-sm">
-        <span className="font-bold text-accent">{clientName}</span> wants access to your EliLink
-        account
+        <span className="font-bold text-accent">{clientName}</span> quer acesso à sua conta EliLink
         {email && (
           <>
             {" "}
@@ -90,13 +89,13 @@ function ConsentDetails({
       </p>
       {redirectHost && (
         <p className="mt-2 text-xs text-muted">
-          Your answer goes to <span className="font-mono text-text">{redirectHost}</span>.
+          Sua resposta vai para <span className="font-mono text-text">{redirectHost}</span>.
         </p>
       )}
 
       {scopes.length > 0 && (
         <>
-          <p className="mt-4 text-left text-xs text-muted">This will let it:</p>
+          <p className="mt-4 text-left text-xs text-muted">Isso vai permitir que ele:</p>
           <ul className="mt-1.5 flex flex-col gap-1.5 text-left text-sm text-muted">
             {scopes.map((scope) => (
               <li key={scope} className="flex items-center gap-2">
@@ -109,17 +108,17 @@ function ConsentDetails({
       )}
 
       <p className="mt-4 text-xs text-muted">
-        <span className="font-bold text-text">Full account access:</span> it can call the API and
-        MCP tools as you, the same as a scoped API key. Revoke it anytime from the API page's MCP
-        tab.
+        <span className="font-bold text-text">Acesso total à conta:</span> ele pode chamar a API e
+        as ferramentas MCP como você, igual a uma chave de API com escopo. Revogue quando quiser na
+        aba MCP da página de API.
       </p>
 
       <div className="mt-5 flex flex-col gap-2">
         <Button variant="primary" onClick={() => onDecide(true)} disabled={deciding}>
-          Allow
+          Permitir
         </Button>
         <Button variant="outline" onClick={() => onDecide(false)} disabled={deciding}>
-          Deny
+          Negar
         </Button>
       </div>
     </>
@@ -137,7 +136,7 @@ export function ConsentPage() {
       const res = await fetch(
         `/api/auth/oauth2/public-client?client_id=${encodeURIComponent(clientId)}`,
       );
-      if (!res.ok) throw new Error("This connection request is invalid or has expired.");
+      if (!res.ok) throw new Error("Esta solicitação de conexão é inválida ou expirou.");
       return res.json();
     },
     enabled: !!clientId,

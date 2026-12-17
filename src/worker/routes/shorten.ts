@@ -49,7 +49,7 @@ shortenRoutes.post("/", async (c) => {
     }))
   )
     throw new HTTPException(429, {
-      message: "Too many links from here. Try again shortly, or sign up.",
+      message: "Links demais daqui. Tente de novo em instantes, ou crie uma conta.",
     });
 
   const body = parseOptionalBody(
@@ -60,16 +60,16 @@ shortenRoutes.post("/", async (c) => {
   if (!(await spendToken(c.env, "anon-link", body.turnstileToken)))
     // Coded so the browser can solve again and retry once.
     throw new HTTPException(400, {
-      message: "Could not verify you are human. Reload the page and try again.",
+      message: "Não foi possível confirmar que você é humano. Recarregue a página e tente de novo.",
       cause: { code: TURNSTILE_FAILED_CODE },
     });
 
   if (!body.destination.trim())
-    throw new HTTPException(400, { message: "Paste a link to shorten" });
+    throw new HTTPException(400, { message: "Cole um link para encurtar" });
 
   const destination = normalizeUrl(body.destination.trim());
   if (!isValidHttpUrl(destination))
-    throw new HTTPException(400, { message: "That does not look like a web address" });
+    throw new HTTPException(400, { message: "Isso não parece um endereço da web" });
   const db = drizzle(c.env.DB, { schema });
   await assertDestinationAllowed(c.env, db, destination);
   // No org, owner or human review, so a scam-shaped destination is refused outright.
@@ -77,7 +77,7 @@ shortenRoutes.post("/", async (c) => {
   if (holdReasonFor(destination))
     throw new HTTPException(422, {
       message:
-        "That destination looks like a scam page, so it cannot be shortened without an account. Sign up and we will review it.",
+        "Esse destino parece uma página de golpe, então não pode ser encurtado sem uma conta. Crie uma conta e nós revisamos.",
     });
   // Web Risk (#341) is asked before publishing: there is no org to hold, and the redirect path
   // never re-checks an anonymous link. Each uncached URL spends one of this caller's daily
@@ -88,7 +88,7 @@ shortenRoutes.post("/", async (c) => {
   if (webRisk.outcome === "hit")
     throw new HTTPException(422, {
       // Attribution and the advisory notice: Service Specific Terms §47.
-      message: `Google Web Risk lists this site as unsafe, so it cannot be shortened. ${WEB_RISK_NOTICE}`,
+      message: `O Google Web Risk lista este site como inseguro, então ele não pode ser encurtado. ${WEB_RISK_NOTICE}`,
     });
   const now = Date.now();
   const expiresAt = now + ANON_LINK_TTL_MS;
@@ -129,7 +129,7 @@ const CLAIM_TOKEN_HEADER = "x-claim-token";
 // under a `clicks:` key so polling never spends the link-making budget.
 shortenRoutes.get("/clicks", async (c) => {
   const token = c.req.header(CLAIM_TOKEN_HEADER);
-  if (!token) throw new HTTPException(404, { message: "No such link" });
+  if (!token) throw new HTTPException(404, { message: "Link não encontrado" });
   const key = await publicClientKey(c.req.raw, c.env.BETTER_AUTH_SECRET);
   if (
     !(await rateLimitAllows(c.env, "anon_link", `clicks:${key}`, {
@@ -137,7 +137,7 @@ shortenRoutes.get("/clicks", async (c) => {
       method: "GET",
     }))
   )
-    throw new HTTPException(429, { message: "Too many requests. Try again shortly." });
+    throw new HTTPException(429, { message: "Pedidos demais. Tente de novo em instantes." });
   const db = drizzle(c.env.DB, { schema });
   const [row] = await db
     .select({ clicks: schema.anonLinks.clicks, expiresAt: schema.anonLinks.expiresAt })
@@ -145,7 +145,7 @@ shortenRoutes.get("/clicks", async (c) => {
     .where(eq(schema.anonLinks.claimToken, token))
     .limit(1);
   if (!row || row.expiresAt <= Date.now())
-    throw new HTTPException(404, { message: "No such link" });
+    throw new HTTPException(404, { message: "Link não encontrado" });
   return c.json({ clicks: row.clicks });
 });
 
@@ -186,6 +186,7 @@ export async function claimAnonLink(
     slug: anon.slug,
     destination: anon.destination,
     title: "",
+    categoryId: null,
     utmSource: "",
     utmMedium: "",
     utmCampaign: "",
@@ -211,6 +212,20 @@ export async function claimAnonLink(
     warnReason: warning?.warnReason ?? null,
     // Unknown: the anonymous row has no such column, so the weekly rescan (#341) takes it first.
     webRiskCheckedAt: null,
+    passwordHash: null,
+    linkExpiresAt: null,
+    clickLimit: null,
+    ogTitle: "",
+    ogDescription: "",
+    ogImage: "",
+    androidUrl: "",
+    iosUrl: "",
+    countryRules: "",
+    abUrl: "",
+    abSplit: 50,
+    healthStatus: "",
+    healthCheckedAt: null,
+    updatedAt: Date.now(),
   };
   const address = {
     id: uid(),

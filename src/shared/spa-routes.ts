@@ -13,6 +13,7 @@ export const APP_ROUTES: readonly string[] = [
   "/dashboard",
   "/analytics",
   "/links",
+  "/pagina",
   "/links/$slug",
   "/import",
   "/members",
@@ -26,6 +27,7 @@ export const APP_ROUTES: readonly string[] = [
   "/admin/orgs",
   "/admin/users",
   "/admin/audit",
+  "/admin/logs",
   "/admin/newsletter",
 ];
 

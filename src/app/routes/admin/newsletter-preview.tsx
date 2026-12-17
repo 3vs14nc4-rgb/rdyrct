@@ -1,4 +1,5 @@
 /** A frame that runs no script. Light and Dark toggle the email's own prefers-color-scheme rule. */
+import { IconMoon, IconSun } from "@tabler/icons-react";
 import { useState } from "react";
 import { Dialog } from "../../ui/dialog";
 import { Segmented } from "../../ui/segmented";
@@ -6,8 +7,8 @@ import { Segmented } from "../../ui/segmented";
 type Theme = "light" | "dark";
 
 const THEMES = [
-  { id: "light", label: "Light" },
-  { id: "dark", label: "Dark" },
+  { id: "light", label: "Claro", icon: IconSun },
+  { id: "dark", label: "Escuro", icon: IconMoon },
 ] as const;
 
 const DARK_RULE = "@media (prefers-color-scheme: dark)";
@@ -31,19 +32,21 @@ export function PreviewDialog({
     <Dialog
       open={html !== null}
       onOpenChange={(open) => !open && onClose()}
-      title="Preview"
+      title="Pré-visualização"
       size="wide"
     >
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted">As you would get it, with your own unsubscribe link.</p>
-          <Segmented items={THEMES} value={theme} onChange={setTheme} label="Theme" />
+          <p className="text-sm text-muted">
+            Como você receberia, com seu próprio link de cancelamento.
+          </p>
+          <Segmented items={THEMES} value={theme} onChange={setTheme} label="Tema" />
         </div>
         {html !== null && (
           <iframe
             // Same origin so the frame can be measured; no allow-scripts, so nothing in it runs.
             sandbox="allow-same-origin"
-            title={`Preview of ${subject}`}
+            title={`Pré-visualização de ${subject}`}
             srcDoc={themed(html, theme)}
             onLoad={(event) => {
               // The body, not the root: the root is never shorter than the frame and would keep the first guess as a gap.

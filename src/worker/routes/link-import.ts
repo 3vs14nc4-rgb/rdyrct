@@ -48,8 +48,8 @@ const rowsBody = (max: number) =>
   v.object({
     rows: v.pipe(
       v.array(Row),
-      v.minLength(1, "Send at least one row"),
-      v.maxLength(max, `Send at most ${max} rows at once`),
+      v.minLength(1, "Envie pelo menos uma linha"),
+      v.maxLength(max, `Envie no máximo ${max} linhas de uma vez`),
     ),
   });
 
@@ -72,7 +72,7 @@ async function paidPlan(db: DB, orgId: string) {
   const plan = await orgPlan(db, orgId);
   if (plan.plan === "free")
     throw new HTTPException(402, {
-      message: "Importing links needs a paid plan",
+      message: "Importar links precisa de um plano pago",
       cause: { code: "import_locked" },
     });
   return plan;
@@ -102,13 +102,16 @@ async function checkRows(env: Env, db: DB, orgId: string, rows: Row[]): Promise<
   const seen = new Set<string>();
   return rows.map((row, index) => {
     const domain = byHost.get(row.host.toLowerCase());
-    if (!domain) return failed(row, `${row.host} is not one of this organization's domains.`);
+    if (!domain) return failed(row, `${row.host} não é um dos domínios desta organização.`);
     if (domain.lockedAt)
-      return failed(row, `${row.host} is over your plan's domains, so it takes no new links.`);
+      return failed(
+        row,
+        `${row.host} está acima dos domínios do seu plano, então não aceita links novos.`,
+      );
     const problem = slugProblem(row.slug);
     if (problem) return failed(row, problem);
     const key = `${domain.id}/${row.slug}`;
-    if (seen.has(key)) return failed(row, "The same short URL is on an earlier line.");
+    if (seen.has(key)) return failed(row, "A mesma URL curta está numa linha anterior.");
     seen.add(key);
 
     const raw = destinations[index];
@@ -122,7 +125,7 @@ async function checkRows(env: Env, db: DB, orgId: string, rows: Row[]): Promise<
       const same = existing.destination === destination && sameUtm(existing, utm);
       return same
         ? { verdict: { line: row.line, status: "exists" } }
-        : failed(row, `/${row.slug} on ${row.host} already goes somewhere else.`);
+        : failed(row, `/${row.slug} em ${row.host} já vai para outro lugar.`);
     }
     return {
       verdict: { line: row.line, status: "ready" },
@@ -135,22 +138,22 @@ async function checkRows(env: Env, db: DB, orgId: string, rows: Row[]): Promise<
 function slugProblem(slug: string): string | null {
   if (!SLUG_RE.test(slug))
     return slug.length > 64
-      ? "The slug is longer than 64 characters."
-      : `The slug /${slug} uses characters we can't serve. Only letters, numbers, - and _ work here.`;
-  if (RESERVED_SLUGS.has(slug.toLowerCase())) return `/${slug} is reserved here.`;
+      ? "A palavra final tem mais de 64 caracteres."
+      : `A palavra final /${slug} usa caracteres que não conseguimos servir. Só letras, números, - e _ funcionam aqui.`;
+  if (RESERVED_SLUGS.has(slug.toLowerCase())) return `/${slug} é reservado aqui.`;
   return null;
 }
 
 function destinationIssue(env: Env, destination: string, blocked: Set<string>): string | null {
-  if (!isValidHttpUrl(destination)) return "The destination is not a valid http(s) URL.";
+  if (!isValidHttpUrl(destination)) return "O destino não é uma URL http(s) válida.";
   if (isShortenerDestination(destination))
-    return "The destination is another link shortener. Point the link at the final URL.";
+    return "O destino é outro encurtador de links. Aponte o link para a URL final.";
   const host = blockHostOf(destination);
-  if (host && blocked.has(host)) return "That destination is not allowed on EliLink.";
+  if (host && blocked.has(host)) return "Esse destino não é permitido no EliLink.";
   try {
     assertNotOwnShortLink(env, destination);
   } catch {
-    return "A link cannot point at another EliLink short link.";
+    return "Um link não pode apontar para outro link curto do EliLink.";
   }
   return null;
 }
@@ -233,7 +236,7 @@ async function findImport(c: Context<AppEnv>) {
         eq(schema.linkImports.orgId, c.req.param("orgId")!),
       ),
     );
-  if (!job) throw new HTTPException(404, { message: "Import not found" });
+  if (!job) throw new HTTPException(404, { message: "Importação não encontrada" });
   return job;
 }
 
@@ -250,7 +253,7 @@ linkImportRoutes.post("/", requireOrgRole("member"), async (c) => {
     .where(and(eq(schema.linkImports.orgId, orgId), eq(schema.linkImports.status, "running")));
   if (running.length)
     throw new HTTPException(409, {
-      message: "An import is already running for this organization. Wait for it to finish.",
+      message: "Uma importação já está rodando para esta organização. Espere ela terminar.",
     });
   await db
     .update(schema.linkImports)
@@ -280,7 +283,7 @@ linkImportRoutes.post("/:id/rows", requireOrgRole("member"), async (c) => {
   const db = c.var.db;
   const job = await findImport(c);
   if (job.status !== "uploading")
-    throw new HTTPException(409, { message: "This import is no longer taking rows." });
+    throw new HTTPException(409, { message: "Esta importação não está mais recebendo linhas." });
   const { rows } = parseBody(rowsBody(CHECK_CHUNK_ROWS), await c.req.json<JsonValue>());
   const values = rows.map((row) => ({
     importId: job.id,
@@ -316,7 +319,7 @@ linkImportRoutes.post("/:id/start", requireOrgRole("member"), async (c) => {
     .where(eq(schema.linkImportRows.importId, job.id));
   if (n !== job.total)
     throw new HTTPException(409, {
-      message: "Some rows did not arrive. Choose the file again to send the rest.",
+      message: "Algumas linhas não chegaram. Escolha o arquivo de novo para enviar o resto.",
     });
   // Conditional, so two /start calls racing each other start one workflow.
   const moved = await c.env.DB.prepare(
@@ -344,7 +347,9 @@ async function startWorkflow(c: Context<AppEnv>, importId: string, instanceId: s
   } catch (err) {
     c.get("log").error(err instanceof Error ? err : new Error(String(err)));
     await stopImport(c.env, importId);
-    throw new HTTPException(502, { message: "Could not start the import. Try again." });
+    throw new HTTPException(502, {
+      message: "Não foi possível iniciar a importação. Tente de novo.",
+    });
   }
 }
 
@@ -397,7 +402,7 @@ linkImportRoutes.post("/:id/retry", requireOrgRole("member"), async (c) => {
     .bind(job.id)
     .run();
   if (!moved.meta.changes)
-    throw new HTTPException(409, { message: "This import is still running." });
+    throw new HTTPException(409, { message: "Esta importação ainda está rodando." });
   await db
     .update(schema.linkImportRows)
     .set({ status: "pending", reason: "" })
@@ -412,7 +417,7 @@ linkImportRoutes.post("/:id/dismiss", requireOrgRole("member"), async (c) => {
   const db = c.var.db;
   const job = await findImport(c);
   if (job.status === "running")
-    throw new HTTPException(409, { message: "This import is still running." });
+    throw new HTTPException(409, { message: "Esta importação ainda está rodando." });
   await db
     .update(schema.linkImports)
     .set({ status: "dismissed" })
@@ -494,7 +499,7 @@ export async function importNextChunk(env: Env, importId: string): Promise<numbe
       outcomes.push({
         line: row.line,
         status: "failed",
-        reason: "Importing links needs a paid plan.",
+        reason: "Importar links precisa de um plano pago.",
       });
   } else {
     const checked = await checkRows(env, db, job.orgId, rows);
@@ -510,7 +515,7 @@ export async function importNextChunk(env: Env, importId: string): Promise<numbe
         outcomes.push({
           line: verdict.line,
           status: "failed",
-          reason: "Your plan has no room for more links.",
+          reason: "Seu plano não tem espaço para mais links.",
         });
     }
     await enqueueStorage(
@@ -543,7 +548,7 @@ export async function stopImport(env: Env, importId: string): Promise<void> {
   await env.DB.batch([
     env.DB.prepare(
       "update link_import_rows set status = 'failed', reason = ? where import_id = ? and status = 'pending'",
-    ).bind("Something went wrong on our side. Try again.", importId),
+    ).bind("Algo deu errado do nosso lado. Tente de novo.", importId),
     env.DB.prepare(
       "update link_imports set status = 'done', finished_at = ? where id = ? and status = 'running'",
     ).bind(Date.now(), importId),
@@ -611,7 +616,8 @@ async function writeLinks(
     // A unique index refused a row: someone took a slug between check and write. The batch
     // rolled back whole; checking again turns that row into a reason.
     throw new HTTPException(409, {
-      message: "Some of these links changed while importing. Import again to pick up the rest.",
+      message:
+        "Alguns destes links mudaram durante a importação. Importe de novo para pegar o resto.",
     });
   }
   const written = new Map<number, { id: string; destination: string }>();

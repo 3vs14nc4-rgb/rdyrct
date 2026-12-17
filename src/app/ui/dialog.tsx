@@ -43,7 +43,7 @@ export function DialogClose({ className }: { className?: string }) {
         "grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-muted transition-colors focus-visible:outline-2 focus-visible:outline-accent [@media(hover:hover)]:hover:bg-surface-2 [@media(hover:hover)]:hover:text-text",
         className,
       )}
-      aria-label="Close"
+      aria-label="Fechar"
     >
       <X size={16} />
     </BaseDialog.Close>

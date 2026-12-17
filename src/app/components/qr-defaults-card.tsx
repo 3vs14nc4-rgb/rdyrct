@@ -84,7 +84,7 @@ function useQrDefaultsForm(orgId: string, org: Org, tried: QrValues | null = nul
       setSaved(values);
       await qc.invalidateQueries({ queryKey: ["user"] });
       posthog.capture("qr_defaults_saved");
-      toast("QR defaults saved");
+      toast("Padrões do QR salvos");
     } catch (e) {
       toast(errorMessage(e), "error");
     } finally {
@@ -124,7 +124,7 @@ function QrDefaultsEditor({
           look={lookOf(form.values)}
           disabled={!canEdit}
           localLogo={localLogo}
-          logoName={logoName ?? "Your logo"}
+          logoName={logoName ?? "Seu logo"}
           onChange={(patch, fileName) => {
             if (fileName) setLogoName(fileName);
             if (patch.qrLogo === "") setLogoName(undefined);
@@ -150,7 +150,7 @@ function QrDefaultsPreview({ values }: { values: QrValues }) {
   return (
     <div className="rounded-[14px] bg-white p-2.5 smooth-shadow-ring-sm [&_[role=img]]:rounded-none [&_[role=img]]:border-0">
       <QRPreview
-        url={shortUrl("preview", undefined, linkHost)}
+        url={shortUrl("previa", undefined, linkHost)}
         {...qrPreviewProps(values)}
         size={150}
       />
@@ -178,22 +178,22 @@ function QrDefaultsActions({
             disabled={!hasAnyQrValue(form.values)}
             className="cursor-pointer text-xs text-muted underline decoration-from-font underline-offset-2 disabled:cursor-default disabled:no-underline disabled:opacity-50 enabled:[@media(hover:hover)]:hover:text-text"
           >
-            Reset
+            Redefinir
           </button>
           <Button size="sm" onClick={form.save} disabled={!form.dirty || form.savingQr}>
-            <BusyContent busy={form.savingQr}>Save</BusyContent>
+            <BusyContent busy={form.savingQr}>Salvar</BusyContent>
           </Button>
         </div>
       ) : isAdmin ? null : (
         <p className="mt-auto text-center text-xs text-pretty text-muted">
-          Only the owner and admins can change these.
+          Só o dono e os admins podem mudar isso.
         </p>
       )}
     </>
   );
 }
 
-const QR_HINT = "Every new QR code starts like this. Any link can change it.";
+const QR_HINT = "Todo código QR novo começa assim. Qualquer link pode mudar isso.";
 
 /** "Kept": an org that set defaults on a paid plan and went to Free (#162). They still
  * apply, so it is told that rather than offered what it already has. */
@@ -208,33 +208,35 @@ function tryRowCopy({
   isOwner: boolean;
   owner: string;
 }) {
-  const title = kept && !dirty ? "These still apply to every new QR code" : QR_TRY_TITLE;
+  const title = kept && !dirty ? "Isso ainda vale para todo código QR novo" : QR_TRY_TITLE;
   if (!isOwner) {
     const who = owner.charAt(0).toUpperCase() + owner.slice(1);
     return {
       title,
       line:
         kept && !dirty
-          ? `Changing them needs a paid plan. ${who} can upgrade.`
-          : `${who} can save this with a paid plan.`,
+          ? `Mudar isso exige um plano pago. ${who} pode fazer upgrade.`
+          : `${who} pode salvar isso com um plano pago.`,
     };
   }
-  if (dirty) return { title, line: "Not saved yet. Upgrade and it is kept." };
+  if (dirty) return { title, line: "Ainda não salvo. Faça upgrade e fica guardado." };
   return {
     title,
-    line: kept ? "Changing them needs a paid plan." : "Try any style above. A paid plan saves it.",
+    line: kept
+      ? "Mudar isso exige um plano pago."
+      : "Experimente qualquer estilo acima. Um plano pago salva.",
   };
 }
 
-const QR_TRY_TITLE = "Every new QR code starts like this";
+const QR_TRY_TITLE = "Todo código QR novo começa assim";
 
 const PICKER_SAVE = {
-  title: "Save this QR style",
-  why: "Pick a plan. Your style is saved once you've paid.",
+  title: "Salvar este estilo de QR",
+  why: "Escolha um plano. Seu estilo é salvo quando você pagar.",
 };
 const PICKER_TRY = {
-  title: "QR styles come with a paid plan",
-  why: "Your logo, colours and dots on every new QR code.",
+  title: "Estilos de QR vêm com um plano pago",
+  why: "Seu logo, cores e pontos em todo código QR novo.",
 };
 
 function TryQrDefaults({
@@ -255,14 +257,14 @@ function TryQrDefaults({
   return (
     <>
       <SettingsGroup
-        title="QR code defaults"
-        action={<span className="text-xs text-muted">Saving comes with a paid plan</span>}
+        title="Padrões do código QR"
+        action={<span className="text-xs text-muted">Salvar vem com um plano pago</span>}
       >
         <QrDefaultsEditor
           form={form}
           canEdit
           localLogo
-          caption={dirty ? "Preview, not saved" : "Preview"}
+          caption={dirty ? "Pré-visualização, não salva" : "Pré-visualização"}
         >
           <QrContrastNote look={lookOf(form.values)} short />
         </QrDefaultsEditor>
@@ -279,19 +281,19 @@ function TryQrDefaults({
               {dirty ? (
                 <>
                   <Button variant="ghost" onClick={form.revert} className="max-sm:flex-1">
-                    Reset
+                    Redefinir
                   </Button>
                   <Button
                     variant="primary"
                     onClick={() => setPicker(true)}
                     className="max-sm:flex-1"
                   >
-                    Upgrade to save
+                    Faça upgrade para salvar
                   </Button>
                 </>
               ) : (
                 <Button variant="outline" onClick={() => setPicker(true)} className="max-sm:flex-1">
-                  See plans
+                  Ver planos
                 </Button>
               )}
             </div>
@@ -339,7 +341,7 @@ export function QrDefaultsCard() {
 
   const canEdit = isAdmin;
   return (
-    <SettingsGroup title="QR code defaults" hint={QR_HINT}>
+    <SettingsGroup title="Padrões do código QR" hint={QR_HINT}>
       <QrDefaultsEditor form={form} canEdit={canEdit}>
         <QrDefaultsActions form={form} canEdit={canEdit} isAdmin={isAdmin} />
       </QrDefaultsEditor>

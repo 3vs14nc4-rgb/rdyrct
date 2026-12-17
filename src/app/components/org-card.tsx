@@ -11,7 +11,7 @@ const PLAN_LABEL = {
   free: "Free",
   hobby: "Hobby",
   pro: "Pro",
-  unlimited: "Unlimited",
+  unlimited: "Ilimitado",
 } satisfies Record<OrgPlan, string>;
 
 const initial = (text: string) => text.trim().charAt(0).toUpperCase() || "?";
@@ -41,7 +41,7 @@ export function OrgCard({
   return (
     <aside
       data-setup-card
-      aria-label="Your organization"
+      aria-label="Sua organização"
       className={cn(
         "flex flex-col gap-4 rounded-2xl bg-surface p-5 smooth-shadow-ring-xl",
         className,
@@ -59,17 +59,17 @@ export function OrgCard({
             {name}
           </span>
           <span className="text-xs text-muted">
-            {PLAN_LABEL[plan]} · 1 member{invited.length > 0 && `, ${invited.length} invited`}
+            {PLAN_LABEL[plan]} · 1 membro{invited.length > 0 && `, ${invited.length} convidados`}
           </span>
         </span>
       </div>
-      <CardRow label="First link">
+      <CardRow label="Primeiro link">
         <FirstLink link={link} click={firstClick} />
       </CardRow>
-      <CardRow label="Domain">
+      <CardRow label="Domínio">
         <Domain domain={domain} set={domainSet} live={domainLive} paid={plan !== "free"} />
       </CardRow>
-      <CardRow label="Team">
+      <CardRow label="Equipe">
         <Team invited={invited} />
       </CardRow>
     </aside>
@@ -91,7 +91,7 @@ function FirstLink({ link, click }: { link: LinkDTO | null; click: RecentClick |
   if (!link)
     return (
       <div className="grid h-20 place-items-center rounded-[10px] text-xs text-placeholder shadow-[inset_0_0_0_1.5px_var(--border)]">
-        Shows here once made
+        Aparece aqui quando for criado
       </div>
     );
   return (
@@ -105,7 +105,7 @@ function FirstLink({ link, click }: { link: LinkDTO | null; click: RecentClick |
         <span className="text-[11.5px]" aria-live="polite">
           {click ? (
             <span key="click" className="setup-arrive-in inline-block">
-              <span className="font-semibold text-accent-2">1 click</span>
+              <span className="font-semibold text-accent-2">1 clique</span>
               <span className="text-muted">
                 {click.country && click.country !== "unknown"
                   ? ` · ${countryName(click.country)}`
@@ -114,7 +114,7 @@ function FirstLink({ link, click }: { link: LinkDTO | null; click: RecentClick |
             </span>
           ) : opened ? (
             <span className="inline-flex items-center gap-1.5 text-muted">
-              <Spinner className="size-3" /> Counting your click
+              <Spinner className="size-3" /> Contando seu clique
             </span>
           ) : (
             <>
@@ -125,9 +125,9 @@ function FirstLink({ link, click }: { link: LinkDTO | null; click: RecentClick |
                 rel="noreferrer"
                 className="font-semibold text-accent [@media(hover:hover)]:hover:underline"
               >
-                Open it ↗
+                Abrir ↗
               </a>
-              <span className="text-muted"> or scan it</span>
+              <span className="text-muted"> ou leia o QR</span>
             </>
           )}
         </span>
@@ -153,9 +153,9 @@ function Domain({
         {domain}
       </span>
       {!set && !paid && (
-        <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-muted">Paid</span>
+        <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-muted">Pago</span>
       )}
-      {set && <LiveStatus done={live} label={live ? "Live" : "Checking DNS"} />}
+      {set && <LiveStatus done={live} label={live ? "No ar" : "Conferindo o DNS"} />}
     </span>
   );
 }
@@ -171,7 +171,7 @@ function Team({ invited }: { invited: string[] }) {
       {shown.map((email) => (
         <span
           key={email}
-          title={`${email}, invited`}
+          title={`${email}, convidado`}
           className="setup-arrive-in grid size-7 place-items-center rounded-lg bg-accent/15 font-mono text-xs text-accent shadow-[inset_0_0_0_1.5px_var(--accent)]"
         >
           {initial(email)}

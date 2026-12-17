@@ -23,9 +23,9 @@ export function BulkInputs({ bulk }: { bulk: Bulk }) {
   return (
     <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
       <Field
-        label="Website URLs"
+        label="URLs de sites"
         error={bulk.refused && !count ? bulk.refusal : undefined}
-        aside={<span className="tnum">One per line</span>}
+        aside={<span className="tnum">Um por linha</span>}
       >
         <div key={bulk.refused} className={cn(bulk.refused > 0 && "motion-safe:animate-shake")}>
           <Textarea
@@ -34,7 +34,7 @@ export function BulkInputs({ bulk }: { bulk: Bulk }) {
             inputMode="url"
             value={bulk.text}
             onChange={(e) => bulk.changeText(e.target.value)}
-            placeholder={"https://example.com/spring-sale\nhttps://example.com/pricing"}
+            placeholder={"https://example.com/promocao-primavera\nhttps://example.com/precos"}
             autoComplete="off"
             spellCheck={false}
             className="font-mono"
@@ -50,9 +50,9 @@ function Channels({ bulk }: { bulk: Bulk }) {
   return (
     <div className="min-w-0">
       <span className="mb-1.5 flex min-h-4 items-center text-xs text-muted">
-        Channels: one link each
+        Canais: um link para cada um
       </span>
-      <div role="group" aria-label="Channels" className="flex flex-wrap gap-1.5">
+      <div role="group" aria-label="Canais" className="flex flex-wrap gap-1.5">
         {bulk.channels.map((channel) => {
           const on = bulk.picked.has(channelKey(channel));
           return (
@@ -95,7 +95,7 @@ export function BulkOutput({ bulk }: { bulk: Bulk }) {
               {links.length === 1 ? "link" : "links"}
             </>
           ) : (
-            "Paste one link per line to start."
+            "Cole um link por linha para começar."
           )}
         </p>
         <div className="flex shrink-0 items-center gap-1.5 *:whitespace-nowrap max-sm:[&>button]:flex-1">
@@ -104,12 +104,12 @@ export function BulkOutput({ bulk }: { bulk: Bulk }) {
             onClick={() => {
               if (!links.length) return bulk.refuse();
               copyToClipboard(all, toast, {
-                success: `Copied ${links.length} ${links.length === 1 ? "link" : "links"}`,
+                success: `Copiado${links.length === 1 ? "" : "s"} ${links.length} ${links.length === 1 ? "link" : "links"}`,
               }).catch(() => {});
               trackCta("utm_page_bulk_copy");
             }}
           >
-            <Copy size={13} /> Copy all
+            <Copy size={13} /> Copiar tudo
           </Button>
           <Button
             variant="outline"
@@ -119,13 +119,13 @@ export function BulkOutput({ bulk }: { bulk: Bulk }) {
               trackCta("utm_page_bulk_csv");
             }}
           >
-            <Download size={13} /> Download CSV
+            <Download size={13} /> Baixar CSV
           </Button>
         </div>
       </div>
       {links.length > 0 && (
         <ol
-          aria-label="Tagged links"
+          aria-label="Links marcados"
           className="flex max-h-96 flex-col overflow-y-auto overscroll-contain rounded-[9px] bg-surface smooth-shadow-ring-xs"
         >
           {links.map((link) => (
@@ -138,7 +138,7 @@ export function BulkOutput({ bulk }: { bulk: Bulk }) {
               </span>
               <CopyButton
                 text={link.tagged}
-                label={`Copy ${link.tagged}`}
+                label={`Copiar ${link.tagged}`}
                 onCopy={(text) => copyToClipboard(text, toast)}
               />
             </li>

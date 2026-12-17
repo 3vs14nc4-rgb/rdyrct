@@ -13,7 +13,8 @@ function NewKeyShownOnce({ apiKey, onDone }: { apiKey: ApiKeyDTO; onDone: () => 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-pretty">
-        <strong>{apiKey.name}</strong> is ready. Copy the key now: it won't be shown again.
+        <strong>{apiKey.name}</strong> está pronta. Copie a chave agora: ela não será mostrada de
+        novo.
       </p>
       <div className="flex items-center gap-2">
         <code className="min-w-0 flex-1 rounded-lg bg-surface-2 px-3 py-2 font-mono text-xs [overflow-wrap:anywhere]">
@@ -21,13 +22,13 @@ function NewKeyShownOnce({ apiKey, onDone }: { apiKey: ApiKeyDTO; onDone: () => 
         </code>
         <CopyButton
           text={apiKey.key ?? ""}
-          label="Copy key"
+          label="Copiar chave"
           onCopy={(text) => copyToClipboard(text, toast)}
         />
       </div>
       <div className="flex justify-end pt-1">
         <Button variant="primary" onClick={onDone}>
-          Done
+          Pronto
         </Button>
       </div>
     </div>
@@ -44,7 +45,7 @@ function NameForm({ onCreate, creating }: { onCreate: (name: string) => void; cr
     if (creating) return;
     const trimmed = name.trim();
     if (!trimmed) {
-      setError("Required");
+      setError("Obrigatório");
       input.current?.focus();
       return;
     }
@@ -53,7 +54,7 @@ function NameForm({ onCreate, creating }: { onCreate: (name: string) => void; cr
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <Field label="Name" error={error}>
+      <Field label="Nome" error={error}>
         <Input
           ref={input}
           autoFocus
@@ -64,15 +65,15 @@ function NameForm({ onCreate, creating }: { onCreate: (name: string) => void; cr
             setName(e.target.value);
             setError(undefined);
           }}
-          placeholder="Key name, e.g. Claude"
+          placeholder="Nome da chave, ex.: Claude"
         />
       </Field>
       <p className="text-xs text-pretty text-muted">
-        You see the full key once, when you create it.
+        Você vê a chave completa uma vez, ao criá-la.
       </p>
       <div className="flex justify-end pt-1">
         <Button type="submit" variant="primary">
-          <BusyContent busy={creating}>Create key</BusyContent>
+          <BusyContent busy={creating}>Criar chave</BusyContent>
         </Button>
       </div>
     </form>
@@ -96,7 +97,7 @@ export function CreateApiKeyDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={justCreated ? "Copy your key" : "New API key"}
+      title={justCreated ? "Copie sua chave" : "Nova chave de API"}
     >
       {justCreated ? (
         <NewKeyShownOnce apiKey={justCreated} onDone={() => onOpenChange(false)} />

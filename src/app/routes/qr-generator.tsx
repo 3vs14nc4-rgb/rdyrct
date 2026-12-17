@@ -29,11 +29,14 @@ import { registerWebMcpTools, type WebMcpTool } from "../lib/webmcp";
 import { PageHero } from "../components/marketing-kit";
 
 const QR_STEPS = [
-  ["Enter a link or text", "Paste the URL or text you want a phone to open."],
-  ["Choose its look", "Pick dot styles and colors, then add an optional logo from your device."],
+  ["Informe um link ou texto", "Cole a URL ou o texto que você quer que um celular abra."],
   [
-    "Download the code",
-    "Save it as PNG for screens and documents, or SVG when you need to scale it for print.",
+    "Escolha o visual",
+    "Escolha estilos de pontos e cores e adicione um logotipo opcional do seu dispositivo.",
+  ],
+  [
+    "Baixe o código",
+    "Salve como PNG para telas e documentos, ou SVG quando precisar ampliar para impressão.",
   ],
 ] as const;
 import { QR_CORNER_STYLES, QR_DOT_STYLES, type JsonValue } from "@/shared/types";
@@ -84,19 +87,19 @@ function qrDownloadFormat(input: JsonValue): "png" | "svg" | null {
 
 function enabledQrDownloadButton(extension: "png" | "svg"): HTMLButtonElement | null {
   const button = document.querySelector<HTMLButtonElement>(
-    `[aria-label="Download QR code as ${extension.toUpperCase()}"]`,
+    `[aria-label="Baixar código QR como ${extension.toUpperCase()}"]`,
   );
   return button?.disabled ? null : button;
 }
 
 function startQrDownload(input: JsonValue, { encoded }: QrState): string {
   const extension = qrDownloadFormat(input);
-  if (!extension) return "Choose PNG or SVG for the QR download.";
-  if (!encoded) return "Generate a QR code first, then download it.";
+  if (!extension) return "Escolha PNG ou SVG para baixar o QR.";
+  if (!encoded) return "Gere um código QR primeiro e depois baixe.";
   const button = enabledQrDownloadButton(extension);
-  if (!button) return "The visible QR code is not ready to download yet.";
+  if (!button) return "O código QR visível ainda não está pronto para baixar.";
   button.click();
-  return `Started the qr.${extension} download in this browser.`;
+  return `Download de qr.${extension} iniciado neste navegador.`;
 }
 
 const EMPTY_QR: QrValues = {
@@ -110,10 +113,10 @@ const EMPTY_QR: QrValues = {
 };
 
 export const QR_TYPES = [
-  { to: "/qr-code-generator", label: "QR code for a link or text" },
-  { to: "/wifi-qr-code", label: "WiFi QR code" },
-  { to: "/vcard-qr-code", label: "vCard QR code for business cards" },
-  { to: "/whatsapp-qr-code", label: "WhatsApp QR code" },
+  { to: "/qr-code-generator", label: "Código QR para um link ou texto" },
+  { to: "/wifi-qr-code", label: "Código QR de Wi-Fi" },
+  { to: "/vcard-qr-code", label: "Código QR vCard para cartões de visita" },
+  { to: "/whatsapp-qr-code", label: "Código QR de WhatsApp" },
 ] as const;
 
 export type QrTypePath = (typeof QR_TYPES)[number]["to"];
@@ -141,7 +144,7 @@ function CodeStage({
         />
       ) : (
         <div className="grid size-56 place-items-center rounded-2xl text-center text-xs text-muted shadow-[inset_0_0_0_1.5px_var(--border)] sm:size-64">
-          Your code appears here
+          Seu código aparece aqui
         </div>
       )}
       <QrDownloadButtons
@@ -183,7 +186,7 @@ export function QrCard({
           <QrEditorRows
             look={qrLookOf(values)}
             localLogo
-            logoName={logoName ?? "Your logo"}
+            logoName={logoName ?? "Seu logotipo"}
             onChange={(patch, fileName) => {
               if (fileName) setLogoName(fileName);
               if (patch.qrLogo === "") setLogoName(undefined);
@@ -192,8 +195,8 @@ export function QrCard({
           />
         </div>
       </div>
-      <nav aria-label="Other QR codes" className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-        <span className="text-muted">Also free:</span>
+      <nav aria-label="Outros códigos QR" className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <span className="text-muted">Também grátis:</span>
         {QR_TYPES.filter((type) => type.to !== current).map((type) => (
           <MarketingLink
             key={type.to}
@@ -211,14 +214,14 @@ export function QrCard({
 /** Off the network: the page claims nothing you type leaves the browser, so no POST here. */
 function TrackingSection() {
   return (
-    <section className="flex w-full max-w-3xl flex-col gap-3 rounded-2xl border border-dashed border-border p-6 sm:p-8">
-      <h2 className="text-lg font-bold">Want to know if anyone scans it?</h2>
+    <section className="flex w-full flex-col gap-3 rounded-2xl border border-dashed border-border p-6 sm:p-8">
+      <h2 className="text-lg font-bold">Quer saber se alguém escaneia?</h2>
       <p className="text-sm text-muted">
-        A static code stores its destination in the dots, so nothing reports back. Point it at a
-        short link instead and EliLink counts every scan by country, device, and time, without
-        storing an IP address. Start free and upgrade anytime.{" "}
+        Um código estático guarda o destino nos pontos, então nada é reportado de volta. Aponte-o
+        para um link curto e o EliLink conta cada escaneamento por país, dispositivo e hora, sem
+        guardar endereço IP. Comece grátis e faça upgrade quando quiser.{" "}
         <a href="/blog/qr-code-tracking" className="text-accent underline underline-offset-4">
-          How QR code tracking works
+          Como funciona o rastreamento de código QR
         </a>
         .
       </p>
@@ -228,14 +231,14 @@ function TrackingSection() {
           onClick={() => trackCta("qr_page_signup")}
           className={buttonClass({ variant: "primary" })}
         >
-          Start free <ArrowRight size={14} />
+          Comece grátis <ArrowRight size={14} />
         </Link>
         <MarketingLink
           to="/pricing"
           onClick={() => trackCta("qr_page_pricing")}
           className="text-sm text-accent hover:underline"
         >
-          See Hobby and Pro
+          Veja Hobby e Pro
         </MarketingLink>
       </div>
     </section>
@@ -244,10 +247,10 @@ function TrackingSection() {
 
 function OpenSourceNote() {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 border-t border-border pt-8 text-sm text-muted">
-      <h2 className="text-sm font-bold text-text">Free, and built on open source</h2>
+    <div className="flex w-full flex-col gap-3 border-t border-border pt-8 text-sm text-muted">
+      <h2 className="text-sm font-bold text-text">Grátis, e feito com código aberto</h2>
       <p>
-        The codes here are drawn by{" "}
+        Os códigos aqui são desenhados pelo{" "}
         <a
           href="https://github.com/kozakdenys/qr-code-styling"
           target="_blank"
@@ -256,7 +259,7 @@ function OpenSourceNote() {
         >
           qr-code-styling
         </a>
-        , the logos are cleaned up with{" "}
+        , os logotipos são limpos com o{" "}
         <a
           href="https://github.com/svg/svgo"
           target="_blank"
@@ -265,7 +268,7 @@ function OpenSourceNote() {
         >
           SVGO
         </a>{" "}
-        and{" "}
+        e o{" "}
         <a
           href="https://github.com/Donaldcwl/browser-image-compression"
           target="_blank"
@@ -274,20 +277,19 @@ function OpenSourceNote() {
         >
           browser-image-compression
         </a>
-        , and the page itself is React and Tailwind. All of it is open source and runs on your
-        machine.
+        , e a própria página é React e Tailwind. Tudo é de código aberto e roda na sua máquina.
       </p>
       <p>
-        We think tools like this should be free and open source. A QR code is a square of dots:
-        nobody should pay a subscription to draw one, and nobody should have to hand over an email
-        address for a PNG.
+        Achamos que ferramentas como esta deveriam ser grátis e de código aberto. Um código QR é um
+        quadrado de pontos: ninguém deveria pagar uma assinatura para desenhar um, nem precisar
+        entregar um e-mail por um PNG.
       </p>
       <p>
-        EliLink, the team-based link and QR analytics behind this page, is how the work gets paid
-        for. It exists so this generator can stay free, and so the businesses using it can see which
-        poster, flyer or shop window actually brought people in. If that is useful to you,{" "}
+        O EliLink, as estatísticas de links e QR em equipe por trás desta página, é como o trabalho
+        se paga. Ele existe para este gerador continuar grátis e para as empresas que o usam verem
+        qual cartaz, panfleto ou vitrine realmente trouxe pessoas. Se isso for útil para você,{" "}
         <Link to="/signup" className="text-accent hover:underline">
-          it starts free too
+          ele também começa grátis
         </Link>
         .
       </p>
@@ -297,48 +299,48 @@ function OpenSourceNote() {
 
 const qrFaqs = [
   {
-    q: "Is this QR code generator really free?",
-    a: "Yes. No account, no watermark on the image, no expiry, and no limit on how many codes you make. The code is drawn in your browser, so it costs us nothing to give away.",
+    q: "Este gerador de código QR é grátis mesmo?",
+    a: "Sim. Sem conta, sem marca d’água na imagem, sem expiração e sem limite de quantos códigos você cria. O código é desenhado no seu navegador, então não nos custa nada oferecê-lo.",
   },
   {
-    q: "Can I put my logo in the middle of a QR code?",
-    a: "Yes. Drop in a PNG, JPG or SVG and choose how much of the code it covers. The image is prepared in your browser and never uploaded. Keep the logo small and square if the code has to scan from a distance.",
+    q: "Posso colocar meu logotipo no meio de um código QR?",
+    a: "Sim. Solte um PNG, JPG ou SVG e escolha quanto do código ele cobre. A imagem é preparada no seu navegador e nunca é enviada. Mantenha o logotipo pequeno e quadrado se o código precisar ser escaneado de longe.",
   },
   {
-    q: "PNG or SVG?",
-    a: "SVG for anything printed: the QR pattern stays sharp at any size, while a raster logo can blur when enlarged beyond its resolution. PNG for screens, email and slides.",
+    q: "PNG ou SVG?",
+    a: "SVG para qualquer coisa impressa: o padrão QR continua nítido em qualquer tamanho, enquanto um logotipo raster pode borrar ao ser ampliado além da resolução dele. PNG para telas, e-mail e slides.",
   },
   {
-    q: "What is a dynamic QR code, and do I need one?",
-    a: "A dynamic QR code points at a short link you control, so you can change the destination after it is printed and count the scans. A static code stores the destination in the dots: it works forever, but it cannot be redirected or measured. To get one, point the code at a short link you own.",
+    q: "O que é um código QR dinâmico, e eu preciso de um?",
+    a: "Um código QR dinâmico aponta para um link curto que você controla, então dá para mudar o destino depois de impresso e contar os escaneamentos. Um código estático guarda o destino nos pontos: funciona para sempre, mas não pode ser redirecionado nem medido. Para ter um, aponte o código para um link curto seu.",
   },
   {
-    q: "Do QR codes expire?",
-    a: "The image never does. What can expire is whatever it points at, which is the argument for pointing it at a short link you own rather than at a URL somebody else controls.",
+    q: "Códigos QR expiram?",
+    a: "A imagem nunca expira. O que pode expirar é aquilo para onde ela aponta, que é o argumento para apontá-la para um link curto seu, e não para uma URL que outra pessoa controla.",
   },
   {
-    q: "Is there a limit on how many times a QR code can be scanned?",
-    a: "This is a static QR code, so the code itself has no scan limit. It does not report scans. The website or service it points to may have its own limits.",
+    q: "Há um limite de quantas vezes um código QR pode ser escaneado?",
+    a: "Este é um código QR estático, então o próprio código não tem limite de escaneamentos. Ele não reporta escaneamentos. O site ou serviço para onde ele aponta pode ter os próprios limites.",
   },
   {
-    q: "Can I use the QR code in print?",
-    a: "Yes. Download SVG when you need to scale the code for print. PNG is a fixed-size image that works well for screens, documents and smaller print. Scan a proof at its final size before printing a large batch.",
+    q: "Posso usar o código QR impresso?",
+    a: "Sim. Baixe SVG quando precisar ampliar o código para impressão. PNG é uma imagem de tamanho fixo que funciona bem para telas, documentos e impressões menores. Escaneie uma prova no tamanho final antes de imprimir um lote grande.",
   },
   {
-    q: "Does the QR code generator upload my link or logo?",
-    a: "No. The code is made in your browser, and the logo is prepared there too. EliLink does not receive or store the value you enter or the logo you choose.",
+    q: "O gerador de código QR envia meu link ou logotipo?",
+    a: "Não. O código é criado no seu navegador, e o logotipo também é preparado ali. O EliLink não recebe nem guarda o valor que você informa nem o logotipo que escolhe.",
   },
 ];
 
 export function QrFaq({
   faqs = qrFaqs,
-  title = "QR code questions",
+  title = "Perguntas sobre código QR",
 }: {
   faqs?: { q: string; a: string }[];
   title?: string;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-3xl">
+    <div className="flex w-full">
       <FaqList faqs={faqs} title={title} />
     </div>
   );
@@ -362,7 +364,7 @@ export function QrGeneratorPage() {
       {
         name: "generate_qr_code",
         description:
-          "Set the value and optional appearance for a QR code in the visible generator. The person can then download it or read it as an image with get_qr_code.",
+          "Defina o valor e a aparência opcional de um código QR no gerador visível. A pessoa pode então baixá-lo ou lê-lo como imagem com get_qr_code.",
         inputSchema: {
           type: "object",
           properties: {
@@ -385,18 +387,18 @@ export function QrGeneratorPage() {
         execute: async (input) => {
           const parsed = v.safeParse(generateQrInput, input);
           if (!parsed.success)
-            return "That QR value is not valid. Provide non-empty text and try again.";
+            return "Esse valor de QR não é válido. Informe um texto não vazio e tente de novo.";
           const next = { ...qrState.current.values, ...qrAppearance(parsed.output) };
           qrState.current = { encoded: parsed.output.value, values: next };
           setValue(parsed.output.value);
           setValues(next);
-          return "The QR generator now shows that value and appearance. You can download it or read it with get_qr_code.";
+          return "O gerador de QR agora mostra esse valor e essa aparência. Você pode baixá-lo ou lê-lo com get_qr_code.";
         },
       },
       {
         name: "get_qr_code",
         description:
-          "Return the QR code currently visible in the generator as an image data URL (PNG or SVG), so it can be shown or attached directly. Use this instead of download_qr_code when the result must be the image itself rather than a file. Use after generating a QR code.",
+          "Retorne o código QR atualmente visível no gerador como uma URL de dados de imagem (PNG ou SVG), para poder ser mostrado ou anexado diretamente. Use isto em vez de download_qr_code quando o resultado precisar ser a própria imagem, e não um arquivo. Use depois de gerar um código QR.",
         inputSchema: {
           type: "object",
           properties: { format: { type: "string", enum: ["png", "svg"] } },
@@ -405,7 +407,7 @@ export function QrGeneratorPage() {
         execute: async (input) => {
           const parsed = v.safeParse(downloadQrInput, input);
           const extension = (parsed.success ? parsed.output.format : undefined) ?? "png";
-          if (!qrState.current.encoded) return "Generate a QR code first, then read it.";
+          if (!qrState.current.encoded) return "Gere um código QR primeiro e depois leia.";
           const look = resolveLook(qrPreviewProps(qrState.current.values));
           return qrDataUrl(qrState.current.encoded, look, extension);
         },
@@ -413,7 +415,7 @@ export function QrGeneratorPage() {
       {
         name: "download_qr_code",
         description:
-          "Download the QR code currently visible in the generator as a PNG or SVG file. Use after generating a QR code. An agent that needs the image itself should use get_qr_code instead.",
+          "Baixe o código QR atualmente visível no gerador como arquivo PNG ou SVG. Use depois de gerar um código QR. Um agente que precise da própria imagem deve usar get_qr_code.",
         inputSchema: {
           type: "object",
           properties: { format: { type: "string", enum: ["png", "svg"] } },
@@ -433,8 +435,8 @@ export function QrGeneratorPage() {
       <LandingHeader authed={authed} />
 
       <PageHero
-        title="QR code generator with logo"
-        intro="Add your logo and colors, then download a PNG or an SVG. No account, no watermark, no expiry, and nothing you type leaves your browser."
+        title="Gerador de código QR com logotipo"
+        intro="Adicione seu logotipo e suas cores e baixe um PNG ou um SVG. Sem conta, sem marca d’água, sem expiração, e nada do que você digita sai do seu navegador."
       >
         <QrCard
           encoded={encoded}
@@ -442,11 +444,11 @@ export function QrGeneratorPage() {
           setValues={setValues}
           current="/qr-code-generator"
         >
-          <Field label="Link or text">
+          <Field label="Link ou texto">
             <Input
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder="https://example.com/spring-sale"
+              placeholder="https://exemplo.com.br/oferta-de-primavera"
               autoComplete="off"
             />
           </Field>
@@ -455,8 +457,7 @@ export function QrGeneratorPage() {
       <main className="flex flex-col items-center gap-12 py-12">
         <section className="w-full">
           <h2 className="mb-6 text-2xl font-bold tracking-tight sm:text-3xl">
-            How to make a QR code{" "}
-            <span className="text-muted">in three steps, with no account.</span>
+            Como criar um código QR <span className="text-muted">em três passos, sem conta.</span>
           </h2>
           <ol className="grid gap-6 border-t border-border sm:grid-cols-3">
             {QR_STEPS.map(([title, body], index) => (
@@ -469,24 +470,28 @@ export function QrGeneratorPage() {
           </ol>
         </section>
 
-        <section className="flex w-full max-w-3xl flex-col gap-3 text-sm">
-          <h2 className="text-xl font-bold text-balance">Choose PNG or SVG for your QR code</h2>
+        <section className="flex w-full flex-col gap-3 text-sm">
+          <h2 className="text-xl font-bold text-balance">Escolha PNG ou SVG para seu código QR</h2>
           <p className="text-muted">
-            PNG is a fixed-size image for websites, email, documents and slides. SVG is a vector
-            file that keeps the QR pattern sharp when a printer scales it for a poster or package.
-            Raster logos can still blur when enlarged beyond their effective resolution. For print,
-            scan a proof at its intended size before making a large run.
+            PNG é uma imagem de tamanho fixo para sites, e-mail, documentos e slides. SVG é um
+            arquivo vetorial que mantém o padrão QR nítido quando uma gráfica o amplia para um
+            cartaz ou embalagem. Logotipos raster ainda podem borrar ao serem ampliados além da
+            resolução efetiva deles. Para impressão, escaneie uma prova no tamanho pretendido antes
+            de fazer uma tiragem grande.
           </p>
-          <h2 className="pt-3 text-xl font-bold text-balance">Static QR codes and scan tracking</h2>
+          <h2 className="pt-3 text-xl font-bold text-balance">
+            Códigos QR estáticos e rastreamento de escaneamentos
+          </h2>
           <p className="text-muted">
-            This generator makes static QR codes: the link or text is stored in the pattern itself.
-            The code does not expire and has no scan limit, but changing its destination means
-            making a new code. To measure scans or change the destination later, point the code at a
-            short link you manage. The short link can count visits while the QR code stays the same.
+            Este gerador cria códigos QR estáticos: o link ou texto fica guardado no próprio padrão.
+            O código não expira e não tem limite de escaneamentos, mas mudar o destino dele
+            significa criar um novo código. Para medir escaneamentos ou mudar o destino depois,
+            aponte o código para um link curto que você gerencia. O link curto pode contar as
+            visitas enquanto o código QR continua o mesmo.
           </p>
           <p className="text-muted">
-            The QR code and optional logo are processed in your browser. EliLink does not receive or
-            store the value you enter or the logo you choose.
+            O código QR e o logotipo opcional são processados no seu navegador. O EliLink não recebe
+            nem guarda o valor que você informa nem o logotipo que escolhe.
           </p>
         </section>
 
@@ -494,25 +499,26 @@ export function QrGeneratorPage() {
 
         <QrFaq />
 
-        <section className="flex w-full max-w-3xl flex-col gap-3 text-sm">
-          <h2 className="text-xl font-bold text-balance">Prepare your QR code for print</h2>
+        <section className="flex w-full flex-col gap-3 text-sm">
+          <h2 className="text-xl font-bold text-balance">Prepare seu código QR para impressão</h2>
           <p className="text-muted">
-            Check the logo, printed size, and final proof before ordering cards, menus, or posters.
+            Confira o logotipo, o tamanho impresso e a prova final antes de encomendar cartões,
+            cardápios ou cartazes.
           </p>
           <ul className="flex list-disc flex-col gap-2 pl-5">
             <li>
               <a href="/blog/qr-code-logo" className="text-accent underline underline-offset-4">
-                How to add a logo to a QR code
+                Como adicionar um logotipo a um código QR
               </a>
             </li>
             <li>
               <a href="/blog/qr-code-size" className="text-accent underline underline-offset-4">
-                Choose a QR code size for print
+                Escolha um tamanho de código QR para impressão
               </a>
             </li>
             <li>
               <a href="/blog/qr-code-testing" className="text-accent underline underline-offset-4">
-                Test a QR code before publishing
+                Teste um código QR antes de publicar
               </a>
             </li>
           </ul>

@@ -20,7 +20,7 @@ export interface SessionRow {
 
 function unwrap<T>(result: { data: T | null; error: { message?: string } | null }): T {
   if (result.error || result.data === null)
-    throw new Error(result.error?.message || "Something went wrong");
+    throw new Error(result.error?.message || "Algo deu errado");
   return result.data;
 }
 

@@ -40,13 +40,13 @@ export function NewVersionBanner() {
       style={{ "--consent-lift": `${consentLift}px` } as CSSProperties}
       className="fixed bottom-4 left-4 z-[100] flex items-center gap-3 rounded-xl bg-surface/95 py-2.5 pr-2.5 pl-4 text-sm smooth-shadow-ring-xl backdrop-blur max-sm:right-4 max-sm:bottom-[calc(1rem+var(--consent-lift))]"
     >
-      <span className="flex-1 text-text">A new version is available.</span>
+      <span className="flex-1 text-text">Uma nova versão está disponível.</span>
       <Button variant="primary" size="sm" onClick={reloadNow}>
-        Reload
+        Recarregar
       </Button>
       <button
         type="button"
-        aria-label="Dismiss"
+        aria-label="Dispensar"
         onClick={dismissNewVersion}
         className="rounded p-1 text-muted transition-colors duration-150 hover:text-text"
       >

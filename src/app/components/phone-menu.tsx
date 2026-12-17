@@ -23,7 +23,7 @@ export function MenuButton({
       type="button"
       aria-expanded={open}
       aria-controls="phone-menu"
-      aria-label={open ? "Close menu" : "Open menu"}
+      aria-label={open ? "Fechar menu" : "Abrir menu"}
       onClick={onToggle}
       className="relative grid size-9 shrink-0 cursor-pointer rounded-full bg-surface-2 md:hidden"
     >
@@ -65,7 +65,7 @@ export function PhoneMenu({ open, onClose }: { open: boolean; onClose: () => voi
               {/* /blog is the Worker's reverse proxy, not the SPA router. */}
               <a href="/blog" onClick={onClose} className={ROW}>
                 <span className="text-xl font-bold tracking-tight">Blog</span>
-                <span className="text-sm text-muted">Notes and guides</span>
+                <span className="text-sm text-muted">Notas e guias</span>
               </a>
             </li>
           </ul>
@@ -92,7 +92,7 @@ function PhoneMenuActions({ onClose }: { onClose: () => void }) {
           }}
           className={cn(buttonClass({ variant: "primary" }), big, "w-full")}
         >
-          Dashboard
+          Painel
         </Link>
       </span>
       <span data-auth-control="out" className="grid grid-cols-2 gap-2">
@@ -101,7 +101,7 @@ function PhoneMenuActions({ onClose }: { onClose: () => void }) {
           onClick={onClose}
           className={cn(buttonClass({ variant: "outline" }), big)}
         >
-          Log in
+          Entrar
         </Link>
         <Link
           to="/signup"
@@ -111,7 +111,7 @@ function PhoneMenuActions({ onClose }: { onClose: () => void }) {
           }}
           className={cn(buttonClass({ variant: "primary" }), big)}
         >
-          Get started
+          Começar
         </Link>
       </span>
     </div>

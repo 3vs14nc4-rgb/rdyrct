@@ -18,5 +18,5 @@ export async function allocateSharedSlug(db: DB, draw: () => string = randomSlug
       .returning({ slug: schema.issuedSlugs.slug });
     if (issued.length > 0) return slug;
   }
-  throw new HTTPException(503, { message: "Could not allocate a link. Try again." });
+  throw new HTTPException(503, { message: "Não foi possível reservar um link. Tente de novo." });
 }

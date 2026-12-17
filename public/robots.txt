@@ -1,26 +1,26 @@
-# Cloudflare merges this file with its own managed block, which it puts
-# above everything here (see the zone's "Set your preference to block
-# training in robots.txt" setting). That block carries the Content Signals
-# policy, `Content-Signal: search=yes,ai-train=no,use=reference`, and a
-# list of AI training crawlers refused by name that Cloudflare keeps up to
-# date. So none of that belongs here: a second copy is one more thing to
-# forget, and it would go stale the week a new crawler appears.
+# A Cloudflare junta este arquivo com o bloco gerenciado dela, que ela coloca
+# acima de tudo aqui (veja a configuração da zona "Set your preference to block
+# training in robots.txt"). Esse bloco traz a política Content Signals,
+# `Content-Signal: search=yes,ai-train=no,use=reference`, e uma
+# lista de rastreadores de treinamento de IA recusados pelo nome que a Cloudflare mantém
+# atualizada. Então nada disso pertence aqui: uma segunda cópia é mais uma coisa para
+# esquecer, e ficaria velha na semana em que um rastreador novo aparecesse.
 #
-# What is left is the part only this repo knows: which paths are worth
-# crawling, and where the sitemaps are. Fetch https://links.primire.com.br/robots.txt
-# to read the merged result rather than this file alone.
+# O que sobra é a parte que só este repositório sabe: quais caminhos valem
+# rastrear e onde ficam os sitemaps. Busque https://links.primire.com.br/robots.txt
+# para ler o resultado juntado, em vez deste arquivo sozinho.
 #
-# See also /llms.txt and /llms-full.txt (what this site is, for an
-# assistant to read and cite) and /ai.txt.
+# Veja também /llms.txt e /llms-full.txt (o que este site é, para um
+# assistente ler e citar) e /ai.txt.
 
 User-agent: *
 Allow: /
 Disallow: /api/
 
-# The app pages (/dashboard, /links, /api-keys, /admin and the rest) are not
-# listed here on purpose. Disallow stops crawling, not indexing, and hides a
-# page's noindex from the crawler. The Worker sends X-Robots-Tag: noindex on
-# each of them instead (src/worker/noindex.ts).
+# As páginas do app (/dashboard, /links, /api-keys, /admin e o resto) não são
+# listadas aqui de propósito. O Disallow para o rastreamento, não a indexação, e esconde o
+# noindex de uma página do rastreador. Em vez disso, o Worker envia X-Robots-Tag: noindex em
+# cada uma delas (src/worker/noindex.ts).
 
 Sitemap: https://links.primire.com.br/sitemap.xml
 Sitemap: https://links.primire.com.br/blog/sitemap.xml

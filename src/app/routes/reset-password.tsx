@@ -55,7 +55,7 @@ export function ResetPasswordPage() {
         <AuthHeading>Defina uma nova senha</AuthHeading>
         {!token && (
           <p className="text-sm text-danger">
-            This reset link is missing its token. Request a new one from the sign-in page.
+            Este link de redefinição está sem o token. Peça um novo na página de entrada.
           </p>
         )}
         <Field

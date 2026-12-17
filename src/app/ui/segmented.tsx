@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type ComponentType } from "react";
 import { IconLock } from "@tabler/icons-react";
 import { cn } from "./cn";
 import { Tooltip } from "./tooltip";
@@ -10,6 +10,7 @@ export interface SegmentedItem<Id extends string> {
   label: string;
   locked?: boolean;
   hint?: string;
+  icon?: ComponentType<{ size?: number; className?: string }>;
 }
 
 export function Segmented<Id extends string>({
@@ -56,6 +57,7 @@ export function Segmented<Id extends string>({
                 : "text-muted [@media(hover:hover)]:hover:text-text",
             )}
           >
+            {item.icon && <item.icon size={13} />}
             {item.locked && <IconLock aria-hidden size={11} stroke={2} />}
             <StableLabel>{item.label}</StableLabel>
           </button>

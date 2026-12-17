@@ -88,8 +88,8 @@ export async function sweepStaleReportWarnings(env: Env): Promise<number> {
 }
 
 const reportBodySchema = v.object({
-  link: v.pipe(v.string(), v.trim(), v.minLength(1, "Paste the short link"), v.maxLength(300)),
-  reason: v.picklist(REPORT_REASONS, "Pick a reason"),
+  link: v.pipe(v.string(), v.trim(), v.minLength(1, "Cole o link curto"), v.maxLength(300)),
+  reason: v.picklist(REPORT_REASONS, "Escolha um motivo"),
   note: v.pipe(optionalText, v.maxLength(1000)),
   contact: v.pipe(optionalText, v.maxLength(200)),
   turnstileToken: optionalText,
@@ -176,10 +176,10 @@ async function noticeReport(env: Env, db: DB, reportId: string, path: string) {
     );
   await notifyAdmin(
     env,
-    n > 1 ? `${n} links were reported` : "A link was reported",
+    n > 1 ? `${n} links foram denunciados` : "Um link foi denunciado",
     [
-      `New open reports since the last mail: ${n}.`,
-      "At most one of these mails goes out an hour. Admin has every report.",
+      `Denúncias abertas novas desde o último e-mail: ${n}.`,
+      "No máximo um destes e-mails sai por hora. O admin tem todas as denúncias.",
     ],
     path,
   );
@@ -251,12 +251,14 @@ reportRoutes.post("/", async (c) => {
       method: "POST",
     }))
   )
-    throw new HTTPException(429, { message: "Too many reports from here. Try again shortly." });
+    throw new HTTPException(429, {
+      message: "Denúncias demais daqui. Tente de novo em instantes.",
+    });
 
   const body = parseBody(reportBodySchema, await c.req.json<JsonValue>().catch(() => ({})));
   if (!(await spendToken(c.env, "report", body.turnstileToken)))
     throw new HTTPException(400, {
-      message: "Could not verify you are human. Reload the page and try again.",
+      message: "Não foi possível confirmar que você é humano. Recarregue a página e tente de novo.",
       cause: { code: TURNSTILE_FAILED_CODE },
     });
 

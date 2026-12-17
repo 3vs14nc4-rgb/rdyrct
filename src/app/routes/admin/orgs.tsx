@@ -40,14 +40,14 @@ import { OverflowTip } from "@/app/ui/overflow-tip";
 import { Tooltip } from "@/app/ui/tooltip";
 
 function emptyMessage(status: OrgStatus, term: string): string {
-  if (term) return `No organizations match “${term}”.`;
+  if (term) return `Nenhuma organização corresponde a “${term}”.`;
   const none = {
-    all: "No organizations yet.",
-    over: "No organization is over its plan.",
-    locked: "No organizations are locked.",
-    disabled: "No organizations are disabled.",
-    suspended: "No organizations are suspended.",
-    review: "No organizations need review.",
+    all: "Nenhuma organização ainda.",
+    over: "Nenhuma organização está acima do plano.",
+    locked: "Nenhuma organização está bloqueada.",
+    disabled: "Nenhuma organização está desativada.",
+    suspended: "Nenhuma organização está suspensa.",
+    review: "Nenhuma organização precisa de revisão.",
   } satisfies Record<OrgStatus, string>;
   return none[status];
 }
@@ -67,32 +67,32 @@ const matchesSearch = (o: AdminOrgRow, needle: string) =>
   !needle || [o.name, o.ownerName, o.ownerEmail].some((v) => v?.toLowerCase().includes(needle));
 
 const STATUSES = [
-  { id: "all", label: "All" },
-  { id: "over", label: "Over plan" },
-  { id: "locked", label: "Locked" },
-  { id: "disabled", label: "Disabled" },
-  { id: "suspended", label: "Suspended" },
-  { id: "review", label: "Needs review" },
+  { id: "all", label: "Todas" },
+  { id: "over", label: "Acima do plano" },
+  { id: "locked", label: "Bloqueadas" },
+  { id: "disabled", label: "Desativadas" },
+  { id: "suspended", label: "Suspensas" },
+  { id: "review", label: "Precisam de revisão" },
 ] as const;
 type OrgStatus = (typeof STATUSES)[number]["id"];
 
 const DAY_MS = 86_400_000;
 
 function overLabel(org: AdminOrgRow): string {
-  if (org.graceEndsAt == null) return "Over plan";
+  if (org.graceEndsAt == null) return "acima do plano";
   const left = Math.ceil((org.graceEndsAt - Date.now()) / DAY_MS);
-  if (left <= 0) return "Over plan · grace ended";
-  return `Over plan · ${left} ${left === 1 ? "day" : "days"} left`;
+  if (left <= 0) return "acima do plano · carência encerrada";
+  return `acima do plano · faltam ${left} ${left === 1 ? "dia" : "dias"}`;
 }
 
 function orgStates(org: AdminOrgRow, suspendedLabel: string): { tone: StateTone; text: string }[] {
   const states: { tone: StateTone; text: string }[] = [];
-  if (org.disabledAt) states.push({ tone: "bad", text: "disabled" });
+  if (org.disabledAt) states.push({ tone: "bad", text: "desativada" });
   else if (org.linksSuspendedAt) states.push({ tone: "bad", text: suspendedLabel });
-  if (org.domainStoppedAt) states.push({ tone: "warn", text: "Domain stopped" });
-  if (org.lockedAt) states.push({ tone: "warn", text: "Locked" });
+  if (org.domainStoppedAt) states.push({ tone: "warn", text: "domínio parado" });
+  if (org.lockedAt) states.push({ tone: "warn", text: "bloqueada" });
   else if (org.overPlan) states.push({ tone: "warn", text: overLabel(org) });
-  if (org.reviewFlaggedAt) states.push({ tone: "warn", text: "needs review" });
+  if (org.reviewFlaggedAt) states.push({ tone: "warn", text: "precisa de revisão" });
   return states;
 }
 
@@ -103,13 +103,13 @@ function orgDecisions(org: AdminOrgRow) {
 
 function ownerOf(org: AdminOrgRow) {
   return org.ownerId
-    ? { id: org.ownerId, name: org.ownerName ?? org.ownerEmail ?? "the owner" }
+    ? { id: org.ownerId, name: org.ownerName ?? org.ownerEmail ?? "o dono" }
     : null;
 }
 
 function OrgStates({ org, suspendedLabel }: { org: AdminOrgRow; suspendedLabel: string }) {
   const states = orgStates(org, suspendedLabel);
-  if (states.length === 0) return <StateLabel tone="ok">Active</StateLabel>;
+  if (states.length === 0) return <StateLabel tone="ok">Ativa</StateLabel>;
   return (
     <span className="flex flex-wrap gap-x-3 gap-y-1">
       {states.map((st) => (
@@ -136,35 +136,35 @@ function OrgMenu({
 }) {
   const { canRestore, canBan } = orgDecisions(org);
   return (
-    <Menu align="end" label={`Actions for ${org.name}`} trigger={<RowMenuTrigger />}>
+    <Menu align="end" label={`Ações para ${org.name}`} trigger={<RowMenuTrigger />}>
       <MenuItem onClick={onView}>
-        <Eye size={14} /> View details
+        <Eye size={14} /> Ver detalhes
       </MenuItem>
       {org.reviewFlaggedAt && (
         <MenuItem onClick={() => onAct("reviewed")}>
-          <Check size={14} /> Mark reviewed
+          <Check size={14} /> Marcar como revisada
         </MenuItem>
       )}
       {canRestore && (
         <MenuItem onClick={() => onAct("suspend?suspend=0", { reason: "" })}>
-          <Undo2 size={14} /> Restore links
+          <Undo2 size={14} /> Restaurar links
         </MenuItem>
       )}
       <MenuSeparator />
       {canBan && (
         <MenuItem className="text-danger" onClick={onBanOwner}>
-          <Ban size={14} /> Ban owner…
+          <Ban size={14} /> Banir dono…
         </MenuItem>
       )}
       <MenuItem className="text-danger" onClick={onDelete}>
-        <Trash2 size={14} /> Delete organization
+        <Trash2 size={14} /> Excluir organização
       </MenuItem>
     </Menu>
   );
 }
 
 function OrgCell({ org, onView }: { org: AdminOrgRow; onView: () => void }) {
-  const owner = org.ownerName ? `${org.ownerName} · ${org.ownerEmail ?? ""}` : "No owner";
+  const owner = org.ownerName ? `${org.ownerName} · ${org.ownerEmail ?? ""}` : "Sem dono";
   return (
     <span className="flex min-w-0 items-center gap-3">
       <LetterTile name={org.name} />
@@ -183,7 +183,7 @@ function OrgCell({ org, onView }: { org: AdminOrgRow; onView: () => void }) {
             <span className="truncate font-mono text-xs text-muted">{org.ownerEmail}</span>
           </Tooltip>
         ) : (
-          <span className="text-xs text-muted">No owner</span>
+          <span className="text-xs text-muted">Sem dono</span>
         )}
       </span>
     </span>
@@ -210,21 +210,21 @@ function OrgRow({
       </Td>
       <Td
         className={`${org.plan === "free" ? "text-muted" : ""} capitalize ${PHONE.meta}`}
-        data-label="Plan"
+        data-label="Plano"
       >
         {org.plan}
       </Td>
       <Td className={`tnum text-right ${PHONE.meta}`} data-label="Links">
         {fullNumber(org.links)}
       </Td>
-      <Td className={`tnum text-right ${PHONE.meta}`} data-label="Members">
+      <Td className={`tnum text-right ${PHONE.meta}`} data-label="Membros">
         {fullNumber(org.members)}
       </Td>
-      <Td className={`tnum text-right ${PHONE.meta}`} data-label="Clicks">
+      <Td className={`tnum text-right ${PHONE.meta}`} data-label="Cliques">
         {fullNumber(org.clicks30d)}
       </Td>
       <Td className="max-sm:order-3 max-sm:w-full max-sm:border-0 max-sm:p-0">
-        <OrgStates org={org} suspendedLabel="suspended" />
+        <OrgStates org={org} suspendedLabel="suspensa" />
         <HoldReason why={org.linksSuspendedAt ? org.suspendReason : null} />
       </Td>
       <Td className={`px-2 ${PHONE.menu}`}>
@@ -282,13 +282,13 @@ function OrgMembersTable({
 }) {
   return (
     <div>
-      <p className="mb-2 text-xs text-muted">Members</p>
+      <p className="mb-2 text-xs text-muted">Membros</p>
       <Table>
         <thead>
           <tr>
-            <Th>Name</Th>
-            <Th>Email</Th>
-            <Th>Role</Th>
+            <Th>Nome</Th>
+            <Th>E-mail</Th>
+            <Th>Função</Th>
           </tr>
         </thead>
         <tbody>
@@ -298,7 +298,14 @@ function OrgMembersTable({
               <OverflowTip content={m.email}>
                 <Td className="truncate font-mono text-xs text-muted">{m.email}</Td>
               </OverflowTip>
-              <Td className="text-muted capitalize">{m.role}</Td>
+              <Td className="text-muted capitalize">
+                {{
+                  owner: "dono",
+                  admin: "administrador",
+                  member: "membro",
+                  viewer: "visualizador",
+                }[m.role] ?? m.role}
+              </Td>
             </tr>
           ))}
         </tbody>
@@ -324,7 +331,7 @@ function OrgLinksRecap({
         <p className="mt-0.5 text-sm">
           <span className="font-semibold tnum">{fullNumber(links.length)}</span>{" "}
           {links.length === 1 ? "link" : "links"},{" "}
-          <span className="font-semibold tnum">{fullNumber(clicks)}</span> clicks between them
+          <span className="font-semibold tnum">{fullNumber(clicks)}</span> cliques entre eles
         </p>
       </div>
       <HrefLink
@@ -332,7 +339,7 @@ function OrgLinksRecap({
         onClick={onNavigate}
         className={buttonClass({ size: "sm", variant: "outline" })}
       >
-        Open in Links <ArrowRight size={13} />
+        Abrir em Links <ArrowRight size={13} />
       </HrefLink>
     </div>
   );
@@ -347,8 +354,8 @@ function OrgDetailDialog({ org, onClose }: { org: AdminOrgRow | null; onClose: (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <LetterTile name={org.name} />
             <span className="capitalize">{org.plan}</span>
-            <OrgStates org={org} suspendedLabel="links suspended" />
-            <span className="text-xs text-muted">Created {shortDate(org.createdAt)}</span>
+            <OrgStates org={org} suspendedLabel="links suspensos" />
+            <span className="text-xs text-muted">Criada em {shortDate(org.createdAt)}</span>
           </div>
 
           {detail.isLoading || !detail.data ? (
@@ -356,7 +363,7 @@ function OrgDetailDialog({ org, onClose }: { org: AdminOrgRow | null; onClose: (
           ) : (
             <>
               <div>
-                <p className="mb-1 text-xs text-muted">Clicks per day, last 30 days</p>
+                <p className="mb-1 text-xs text-muted">Cliques por dia, últimos 30 dias</p>
                 <AreaChart data={detail.data.series} />
               </div>
 
@@ -395,7 +402,7 @@ export function AdminOrgsPage() {
       void qc.invalidateQueries({ queryKey: ["admin"] });
       void qc.invalidateQueries({ queryKey: ["user"] });
       setDeleting(null);
-      toast("Organization deleted");
+      toast("Organização excluída");
     },
     onError: withErrorToast(toast),
   });
@@ -405,7 +412,7 @@ export function AdminOrgsPage() {
       api(`/admin/links/orgs/${input.orgId}/${input.path}`, { method: "POST", body: input.body }),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["admin"] });
-      toast("Done.");
+      toast("Pronto.");
     },
     onError: withErrorToast(toast),
   });
@@ -434,11 +441,11 @@ export function AdminOrgsPage() {
 
   return (
     <div>
-      <SectionHeading>Organizations</SectionHeading>
+      <SectionHeading>Organizações</SectionHeading>
       <div className="mb-4">
         <FilterBar>
           <FilterRow
-            label="Filter organizations"
+            label="Filtrar organizações"
             items={counts}
             value={status}
             onChange={(next) => {
@@ -452,8 +459,8 @@ export function AdminOrgsPage() {
               setQ(v);
               setPage(0);
             }}
-            placeholder="Search organization or owner"
-            label="Search organizations"
+            placeholder="Buscar organização ou dono"
+            label="Buscar organizações"
           />
         </FilterBar>
       </div>
@@ -463,8 +470,8 @@ export function AdminOrgsPage() {
         <Table fixed minWidth={`sm:min-w-[50rem] ${PHONE.table}`}>
           <thead className={PHONE.head}>
             <tr>
-              <SortTh label="Organization" sortKey="name" sort={sort} onSort={setSort} />
-              <Th className="w-20">Plan</Th>
+              <SortTh label="Organização" sortKey="name" sort={sort} onSort={setSort} />
+              <Th className="w-20">Plano</Th>
               <SortTh
                 label="Links"
                 sortKey="links"
@@ -473,22 +480,22 @@ export function AdminOrgsPage() {
                 className="w-20 text-right"
               />
               <SortTh
-                label="Members"
+                label="Membros"
                 sortKey="members"
                 sort={sort}
                 onSort={setSort}
                 className="w-24 text-right"
               />
               <SortTh
-                label="Clicks · 30d"
+                label="Cliques · 30d"
                 sortKey="clicks"
                 sort={sort}
                 onSort={setSort}
                 className="w-28 text-right"
               />
-              <Th className="w-52">State</Th>
+              <Th className="w-52">Estado</Th>
               <Th className="w-12 px-2">
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">Ações</span>
               </Th>
             </tr>
           </thead>
@@ -510,19 +517,19 @@ export function AdminOrgsPage() {
       <BanDialog user={banning} onClose={() => setBanning(null)} />
 
       <ConfirmDialog
-        title="Delete organization"
+        title="Excluir organização"
         open={!!deleting}
         onClose={() => setDeleting(null)}
         onConfirm={() => deleting && remove.mutate(deleting.id)}
-        confirmLabel="Delete organization"
+        confirmLabel="Excluir organização"
         danger
         pending={remove.isPending}
       >
         {deleting && (
           <>
-            Delete <span className="font-semibold">{deleting.name}</span> with {deleting.links}{" "}
-            links and {deleting.clicks} recorded clicks? All its short links stop working. This
-            cannot be undone.
+            Excluir <span className="font-semibold">{deleting.name}</span> com {deleting.links}{" "}
+            links e {deleting.clicks} cliques registrados? Todos os links curtos dela param de
+            funcionar. Isso não pode ser desfeito.
           </>
         )}
       </ConfirmDialog>

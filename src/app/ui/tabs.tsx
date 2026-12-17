@@ -1,5 +1,5 @@
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
-import { useState, type ReactNode } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import { cn } from "./cn";
 import { StableLabel } from "./stable-label";
 
@@ -17,7 +17,14 @@ export function PanelTabs({
   end,
   className,
 }: {
-  tabs: { value: string; label: string; count?: number; panel: ReactNode; end?: ReactNode }[];
+  tabs: {
+    value: string;
+    label: string;
+    icon?: ComponentType<{ size?: number; className?: string }>;
+    count?: number;
+    panel: ReactNode;
+    end?: ReactNode;
+  }[];
   defaultValue?: string;
   end?: ReactNode;
   className?: string;
@@ -36,8 +43,9 @@ export function PanelTabs({
             <BaseTabs.Tab
               key={tab.value}
               value={tab.value}
-              className="cursor-pointer pb-2.5 text-sm whitespace-nowrap text-muted outline-none focus-visible:text-text data-[active]:font-semibold data-[active]:text-text [@media(hover:hover)]:hover:text-text"
+              className="inline-flex cursor-pointer items-center gap-1.5 pb-2.5 text-sm whitespace-nowrap text-muted outline-none focus-visible:text-text data-[active]:font-semibold data-[active]:text-text [@media(hover:hover)]:hover:text-text"
             >
+              {tab.icon && <tab.icon size={15} aria-hidden />}
               <StableLabel>{tab.label}</StableLabel>
               {tab.count !== undefined && (
                 <span className="tnum ml-1.5 font-normal text-muted">{tab.count}</span>

@@ -4,8 +4,8 @@ function daysLeft(until: number, now = Date.now()): number {
 
 export function graceLabel(until: number, now = Date.now()): string {
   const days = daysLeft(until, now);
-  if (days === 0) return "the grace period has ended";
-  return `${days} ${days === 1 ? "day" : "days"} left`;
+  if (days === 0) return "o período de tolerância acabou";
+  return `restam ${days} ${days === 1 ? "dia" : "dias"}`;
 }
 
 // The copy reads as a promise ("keeps working until X"), so it must not render once X is past.

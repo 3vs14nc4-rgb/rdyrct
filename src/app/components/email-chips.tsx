@@ -116,7 +116,7 @@ export const EmailChips = forwardRef<
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? reasonId : undefined}
-          placeholder={emails.length === 0 ? placeholder : "Add more, separated by commas"}
+          placeholder={emails.length === 0 ? placeholder : "Adicione mais, separados por vírgulas"}
           className="h-7 min-w-[12rem] flex-1 bg-transparent px-1 font-mono text-[13px] text-text outline-none! placeholder:font-sans placeholder:text-sm placeholder:text-placeholder"
         />
       </div>
@@ -138,7 +138,7 @@ function Chip({ email, bad, onRemove }: { email: string; bad: boolean; onRemove:
       </OverflowTip>
       <button
         type="button"
-        aria-label={`Remove ${email}`}
+        aria-label={`Remover ${email}`}
         onClick={onRemove}
         className="relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-[5px] text-muted transition-[background-color,color] duration-150 [@media(hover:hover)]:hover:bg-surface [@media(hover:hover)]:hover:text-text"
       >

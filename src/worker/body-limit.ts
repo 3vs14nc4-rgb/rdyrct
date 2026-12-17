@@ -11,12 +11,12 @@ const BINARY_BODY_LIMIT = QR_LOGO_MAX_BYTES + 4096;
 
 const json = bodyLimit({
   maxSize: DEFAULT_JSON_BODY_LIMIT,
-  onError: (c) => c.json({ message: "Request body too large" }, 413),
+  onError: (c) => c.json({ message: "Corpo da requisição grande demais" }, 413),
 });
 
 const binary = bodyLimit({
   maxSize: BINARY_BODY_LIMIT,
-  onError: (c) => c.json({ message: "File too large" }, 413),
+  onError: (c) => c.json({ message: "Arquivo grande demais" }, 413),
 });
 
 // Ask is this an image, not is this JSON: an unrecognized header must not get the loose ceiling (Application/JSON is valid, and a case-sensitive

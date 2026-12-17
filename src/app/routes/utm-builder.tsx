@@ -1,5 +1,6 @@
 /** The URL is tagged with the code the Worker uses on redirect (src/shared/utm.ts), so the page shows exactly what a short link would send.
  * Nothing leaves the browser until Shorten is pressed. */
+import { IconLink, IconList } from "@tabler/icons-react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ArrowRight, Copy, Plus, X } from "@/app/ui/icons";
 import { EMPTY_UTM, UTM_KEYS } from "@/shared/utm";
@@ -44,133 +45,137 @@ type UtmKey = keyof UtmFields;
 
 const FIELD_COPY = {
   utmSource: {
-    label: "Source",
+    label: "Origem",
     placeholder: "newsletter",
-    tip: "Where the visitor came from: a newsletter, a site, a social network.",
+    tip: "De onde o visitante veio: uma newsletter, um site, uma rede social.",
   },
   utmMedium: {
-    label: "Medium",
+    label: "Mídia",
     placeholder: "email",
-    tip: "The kind of traffic: email, social, cpc, banner.",
+    tip: "O tipo de tráfego: email, social, cpc, banner.",
   },
   utmCampaign: {
-    label: "Campaign",
-    placeholder: "spring-sale",
-    tip: "The campaign, launch or promotion the link belongs to.",
+    label: "Campanha",
+    placeholder: "oferta-primavera",
+    tip: "A campanha, lançamento ou promoção à qual o link pertence.",
   },
   utmTerm: {
-    label: "Term",
+    label: "Termo",
     optional: true,
-    placeholder: "running-shoes",
-    tip: "The keyword a paid search ad was bought for.",
+    placeholder: "tenis-corrida",
+    tip: "A palavra-chave para a qual um anúncio de busca paga foi comprado.",
   },
   utmContent: {
-    label: "Content",
+    label: "Conteúdo",
     optional: true,
-    placeholder: "header-button",
-    tip: "Tells apart two links in the same campaign, such as two ads or two buttons.",
+    placeholder: "botao-cabecalho",
+    tip: "Diferencia dois links na mesma campanha, como dois anúncios ou dois botões.",
   },
 } satisfies Record<UtmKey, { label: string; optional?: true; placeholder: string; tip: string }>;
 
 const FIELDS = UTM_KEYS.map(([param, key]) => ({ param, key, ...FIELD_COPY[key] }));
 
 const PARAMETERS = [
-  ["utm_source", "Where the visitor came from: google, newsletter, linkedin.", "Session source"],
-  ["utm_medium", "The kind of channel: email, social, cpc, banner, qr.", "Session medium"],
+  ["utm_source", "De onde o visitante veio: google, newsletter, linkedin.", "Origem da sessão"],
+  ["utm_medium", "O tipo de canal: email, social, cpc, banner, qr.", "Mídia da sessão"],
   [
     "utm_campaign",
-    "The campaign, promotion or launch, so every link in it reports together.",
-    "Session campaign",
+    "A campanha, promoção ou lançamento, para todos os links dela serem reportados juntos.",
+    "Campanha da sessão",
   ],
-  ["utm_term", "The paid keyword. Most links leave it out.", "Session manual term"],
+  [
+    "utm_term",
+    "A palavra-chave paga. A maioria dos links deixa de fora.",
+    "Termo manual da sessão",
+  ],
   [
     "utm_content",
-    "Tells apart links that point to the same page, such as two buttons in one email.",
-    "Session manual ad content",
+    "Diferencia links que apontam para a mesma página, como dois botões em um e-mail.",
+    "Conteúdo do anúncio manual da sessão",
   ],
   [
     "utm_id",
-    "A campaign ID, the same one you use when you upload campaign data to Google Analytics. This builder does not add it: put it in by hand if you need it.",
-    "Session campaign ID",
+    "Um ID de campanha, o mesmo que você usa ao enviar dados de campanha para o Google Analytics. Este montador não o adiciona: coloque manualmente se precisar.",
+    "ID da campanha da sessão",
   ],
 ] as const;
 
 const NAMING = [
-  "Use lowercase everywhere. Google Analytics treats Email and email as two values.",
-  "Pick one separator, hyphen or underscore, and keep it. Avoid spaces: they turn into %20 or +.",
-  "One source name per platform, such as linkedin and not LinkedIn, linked-in and lnkd.",
-  "One medium name per channel. Reuse email, social and cpc so channels group together.",
-  "Name a campaign once, in the same words your team uses: spring-sale-2026.",
-  "Keep a shared sheet of the names in use, and check it before you invent a new one.",
+  "Use minúsculas em tudo. O Google Analytics trata Email e email como dois valores.",
+  "Escolha um separador, hífen ou sublinhado, e mantenha. Evite espaços: eles viram %20 ou +.",
+  "Um nome de origem por plataforma, como linkedin, e não LinkedIn, linked-in e lnkd.",
+  "Um nome de mídia por canal. Reutilize email, social e cpc para os canais se agruparem.",
+  "Nomeie uma campanha uma vez, com as mesmas palavras que sua equipe usa: oferta-primavera-2026.",
+  "Mantenha uma planilha compartilhada dos nomes em uso e confira antes de inventar um novo.",
 ] as const;
 
 const MISTAKES = [
   [
-    "Tagging links inside your own site",
-    "Google Analytics 4 keeps a visit's first source for the session, but a tagged click inside your site can take the credit for what the visitor does next, such as a sign-up or a sale. Tag links that bring people to your site, never links between your own pages.",
+    "Marcar links dentro do seu próprio site",
+    "O Google Analytics 4 mantém a primeira origem de uma visita durante a sessão, mas um clique marcado dentro do seu site pode levar o crédito pelo que o visitante faz depois, como um cadastro ou uma venda. Marque links que trazem pessoas para o seu site, nunca links entre suas próprias páginas.",
   ],
   [
-    "Mixing upper and lower case",
-    "Newsletter and newsletter, or Spring-Sale and spring-sale, split one campaign into two rows. The builder warns you when a value has a capital or a space.",
+    "Misturar maiúsculas e minúsculas",
+    "Newsletter e newsletter, ou Oferta-Primavera e oferta-primavera, dividem uma campanha em duas linhas. O montador avisa quando um valor tem maiúscula ou espaço.",
   ],
   [
-    "Leaving out source, medium or campaign",
-    "Google says to always use all three. A missing one shows as (not set) in your reports.",
+    "Deixar de fora origem, mídia ou campanha",
+    "O Google diz para usar sempre os três. Um que faltar aparece como (não definido) nos seus relatórios.",
   ],
   [
-    "Putting personal data in a tag",
-    "A tag travels with the link into every tool on the other end. Keep email addresses and names out.",
+    "Colocar dados pessoais em uma tag",
+    "Uma tag viaja com o link para toda ferramenta do outro lado. Deixe e-mails e nomes de fora.",
   ],
   [
-    "Tagging a link that is already tagged",
-    "Paste it in and the builder reads its tags into the fields, so you edit them instead of adding a second set.",
+    "Marcar um link que já está marcado",
+    "Cole aqui e o montador lê as tags dele nos campos, para você editá-las em vez de adicionar um segundo conjunto.",
   ],
 ] as const;
 
 const FAQS = [
   {
-    q: "What is a UTM builder?",
-    a: "A UTM builder adds tracking parameters to a link. You give it a web address and a source, medium and campaign, and it returns the same address with utm_source, utm_medium and utm_campaign added. Analytics tools read those parameters to say which campaign sent each visitor.",
+    q: "O que é um montador de UTM?",
+    a: "Um montador de UTM adiciona parâmetros de rastreamento a um link. Você informa um endereço web e uma origem, mídia e campanha, e ele devolve o mesmo endereço com utm_source, utm_medium e utm_campaign adicionados. Ferramentas de estatísticas leem esses parâmetros para dizer qual campanha enviou cada visitante.",
   },
   {
-    q: "How do I build a UTM link for Google Analytics?",
-    a: "Paste your page address above, fill in source, medium and campaign, and copy the link. Google Analytics 4 reads the three tags with no set-up on your side. Use the link where the visitor will click it: in an email, an ad or a post.",
+    q: "Como monto um link UTM para o Google Analytics?",
+    a: "Cole o endereço da sua página acima, preencha origem, mídia e campanha e copie o link. O Google Analytics 4 lê as três tags sem nenhuma configuração da sua parte. Use o link onde o visitante vai clicar: em um e-mail, um anúncio ou uma postagem.",
   },
   {
-    q: "Which UTM parameters should I use?",
-    a: "Always use utm_source, utm_medium and utm_campaign, as Google advises. Add utm_content when one campaign has several links to tell apart. utm_term is for paid search keywords. utm_id is for matching a campaign to data you upload to Google Analytics.",
+    q: "Quais parâmetros UTM devo usar?",
+    a: "Use sempre utm_source, utm_medium e utm_campaign, como o Google recomenda. Adicione utm_content quando uma campanha tiver vários links para diferenciar. utm_term é para palavras-chave de busca paga. utm_id é para associar uma campanha a dados que você envia para o Google Analytics.",
   },
   {
-    q: "Are UTM parameters case sensitive?",
-    a: "Yes. Google states that parameter values are case sensitive, so utm_source=Google and utm_source=google show as two sources. Use lowercase for every value.",
+    q: "Parâmetros UTM diferenciam maiúsculas de minúsculas?",
+    a: "Sim. O Google afirma que os valores dos parâmetros diferenciam maiúsculas de minúsculas, então utm_source=Google e utm_source=google aparecem como duas origens. Use minúsculas em todos os valores.",
   },
   {
-    q: "Where do I see UTM data in Google Analytics 4?",
-    a: "In the Traffic acquisition report under Reports, then Acquisition. It lists session source, medium and campaign, which come from your utm_source, utm_medium and utm_campaign.",
+    q: "Onde vejo os dados UTM no Google Analytics 4?",
+    a: "No relatório Aquisição de tráfego, em Relatórios, depois Aquisição. Ele lista origem, mídia e campanha da sessão, que vêm dos seus utm_source, utm_medium e utm_campaign.",
   },
   {
-    q: "Should I put UTM tags on links inside my own website?",
-    a: "No. Google Analytics 4 keeps the visit's first source for the session, but the tagged click can give your own site the credit for what happens after it, such as a sale. Use UTM tags only on links that bring people to your site from somewhere else.",
+    q: "Devo colocar tags UTM em links dentro do meu próprio site?",
+    a: "Não. O Google Analytics 4 mantém a primeira origem da visita durante a sessão, mas o clique marcado pode dar ao seu próprio site o crédito pelo que acontece depois, como uma venda. Use tags UTM só em links que trazem pessoas para o seu site de outro lugar.",
   },
   {
-    q: "Can I build UTM links in bulk?",
-    a: "Yes. Choose Many links, paste one address per line and pick the channels. The builder makes one tagged link for each address and channel, up to 500 at once. Copy them all, or download a CSV with each tag in its own column.",
+    q: "Posso montar links UTM em lote?",
+    a: "Sim. Escolha Vários links, cole um endereço por linha e escolha os canais. O montador cria um link marcado para cada endereço e canal, até 500 de uma vez. Copie todos, ou baixe um CSV com cada tag na sua própria coluna.",
   },
   {
-    q: "Is this the same as Google's Campaign URL Builder?",
-    a: "It adds the same utm_source, utm_medium, utm_campaign, utm_term and utm_content tags, so Google Analytics reads the links the same way. It also builds many links at once, saves templates, warns about capitals and spaces, and can shorten the link. It leaves out utm_id, which you can add by hand.",
+    q: "Isso é o mesmo que o Campaign URL Builder do Google?",
+    a: "Ele adiciona as mesmas tags utm_source, utm_medium, utm_campaign, utm_term e utm_content, então o Google Analytics lê os links do mesmo jeito. Ele também monta vários links de uma vez, salva modelos, avisa sobre maiúsculas e espaços e pode encurtar o link. Ele deixa de fora o utm_id, que você pode adicionar manualmente.",
   },
   {
-    q: "Does this UTM builder store my links?",
-    a: "No. The link is built in your browser and nothing is sent unless you press Shorten it. Templates you save stay in this browser. A short link made here works for 24 hours, then someone else can get its address; sign up to keep it for good.",
+    q: "Este montador de UTM guarda meus links?",
+    a: "Não. O link é montado no seu navegador e nada é enviado, a menos que você aperte Encurtar. Modelos que você salvar ficam neste navegador. Um link curto criado aqui funciona por 24 horas, depois outra pessoa pode ficar com o endereço dele; cadastre-se para mantê-lo para sempre.",
   },
 ] as const;
 
 const GUIDES = [
-  ["/blog/build-utm-links", "How to build UTM links"],
-  ["/blog/utm-case-sensitivity", "Why UTM values are case sensitive"],
-  ["/blog/utm-for-social-media", "UTM tags for social media"],
-  ["/blog/click-id-vs-utm", "Click IDs and UTM tags"],
+  ["/blog/build-utm-links", "Como montar links UTM"],
+  ["/blog/utm-case-sensitivity", "Por que valores UTM diferenciam maiúsculas de minúsculas"],
+  ["/blog/utm-for-social-media", "Tags UTM para redes sociais"],
+  ["/blog/click-id-vs-utm", "IDs de clique e tags UTM"],
 ] as const;
 
 function shortenBlocker(authed: boolean, atCap: boolean): "authed" | "cap" | null {
@@ -179,8 +184,8 @@ function shortenBlocker(authed: boolean, atCap: boolean): "authed" | "cap" | nul
 }
 
 const ELSEWHERE = {
-  authed: { href: "/links", label: "Shorten it in the app" },
-  cap: { href: "/signup", label: "Sign up to shorten it" },
+  authed: { href: "/links", label: "Encurte no aplicativo" },
+  cap: { href: "/signup", label: "Cadastre-se para encurtar" },
 } as const;
 
 function Presets({
@@ -194,11 +199,11 @@ function Presets({
   const pill = useSlideTo<HTMLSpanElement>(track, '[aria-pressed="true"]');
   return (
     <div className="min-w-0">
-      <span className="mb-1.5 flex min-h-4 items-center text-xs text-muted">Start from</span>
+      <span className="mb-1.5 flex min-h-4 items-center text-xs text-muted">Comece de</span>
       <div
         ref={track}
         role="group"
-        aria-label="Start from"
+        aria-label="Comece de"
         className="relative flex gap-0.5 rounded-[11px] bg-bg p-0.5 max-sm:flex-wrap sm:w-fit"
       >
         <span
@@ -280,7 +285,7 @@ function Templates({
   const current = trimTags(fields);
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      {templates.length > 0 && <span className="mr-1 text-xs text-muted">Your templates</span>}
+      {templates.length > 0 && <span className="mr-1 text-xs text-muted">Seus modelos</span>}
       {templates.map((template) => {
         const name = templateName(template);
         const on = sameTags(template, current);
@@ -305,14 +310,14 @@ function Templates({
                 {name}
               </button>
             </OverflowTip>
-            <IconButton label={`Remove template ${name}`} onClick={() => removeTemplate(template)}>
+            <IconButton label={`Remover modelo ${name}`} onClick={() => removeTemplate(template)}>
               <X size={12} />
             </IconButton>
           </span>
         );
       })}
       <Button variant="ghost" size="sm" onClick={onSave}>
-        <Plus size={13} /> Save as template
+        <Plus size={13} /> Salvar como modelo
       </Button>
     </div>
   );
@@ -325,19 +330,21 @@ function CaseNote({ fields, onTidy }: { fields: UtmFields; onTidy: () => void })
       {untidy ? (
         <>
           <p className="min-w-0 text-butter">
-            &ldquo;{fields[untidy.key].trim()}&rdquo; and its lowercase twin report as two values.
+            &ldquo;{fields[untidy.key].trim()}&rdquo; e seu gêmeo em minúsculas são reportados como
+            dois valores.
           </p>
           <button
             type="button"
             onClick={onTidy}
             className="relative shrink-0 cursor-pointer font-semibold text-butter after:absolute after:-inset-2.5 [@media(hover:hover)]:hover:underline"
           >
-            Use lowercase and hyphens
+            Usar minúsculas e hífens
           </button>
         </>
       ) : (
         <p className="text-muted">
-          Built in your browser. Nothing you type is sent anywhere unless you shorten it.
+          Montado no seu navegador. Nada do que você digita é enviado para lugar nenhum, a menos que
+          você encurte.
         </p>
       )}
     </div>
@@ -353,19 +360,20 @@ function ShortLinkResult({ link }: { link: AnonLink }) {
           href={link.url}
           target="_blank"
           rel="noreferrer"
-          aria-label="Your short link"
+          aria-label="Seu link curto"
           className="truncate font-mono text-sm text-accent [@media(hover:hover)]:hover:underline"
         >
           {link.url.replace(/^https?:\/\//, "")}
         </a>
         <span className="text-xs text-muted">
-          Works for 24 hours, then someone else can get its address. Sign up to keep it for good.
+          Funciona por 24 horas, depois outra pessoa pode ficar com o endereço. Cadastre-se para
+          mantê-lo para sempre.
         </span>
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
         <CopyButton
           text={link.url}
-          label={`Copy ${link.url}`}
+          label={`Copiar ${link.url}`}
           onCopy={(text) => copyToClipboard(text, toast)}
         />
         <HrefLink
@@ -373,7 +381,7 @@ function ShortLinkResult({ link }: { link: AnonLink }) {
           onClick={() => trackCta("utm_page_signup")}
           className={buttonClass({ variant: "primary", className: "max-sm:flex-1" })}
         >
-          Keep this link <ArrowRight size={14} />
+          Manter este link <ArrowRight size={14} />
         </HrefLink>
       </div>
     </div>
@@ -403,7 +411,7 @@ function useShortener(tagged: string | null, onMade: (link: AnonLink) => void) {
       onMade(link);
       trackCta("utm_page_shorten");
     } catch (error) {
-      toast(errorMessage(error, "Could not shorten that link"), "error");
+      toast(errorMessage(error, "Não deu para encurtar esse link"), "error");
     } finally {
       setBusy(false);
     }
@@ -444,7 +452,7 @@ function ShortenAction({
       disabled={button.disabled}
     >
       <BusyContent busy={button.spinning}>
-        {button.waiting ? CHALLENGE_LABEL : "Shorten it"}
+        {button.waiting ? CHALLENGE_LABEL : "Encurtar"}
       </BusyContent>
     </Button>
   );
@@ -463,24 +471,24 @@ function TaggedOutput({
   return (
     <div className="flex flex-col gap-2 rounded-[14px] bg-bg bg-[radial-gradient(100%_140%_at_0%_0%,color-mix(in_oklab,var(--accent)_8%,transparent),transparent_60%)] p-1.5 pl-4 sm:flex-row sm:items-center">
       <output
-        aria-label="Tagged link"
+        aria-label="Link marcado"
         className="block min-h-10 min-w-0 flex-1 py-2 font-mono text-sm leading-relaxed break-all"
       >
         {tagged ? (
           <TaggedText tagged={tagged} />
         ) : (
-          <span className="font-sans text-muted">Paste a link to start.</span>
+          <span className="font-sans text-muted">Cole um link para começar.</span>
         )}
       </output>
       <div className="flex shrink-0 items-center gap-1.5 max-sm:[&>a]:flex-1 max-sm:[&>button:last-child]:flex-1">
         {tagged ? (
           <CopyButton
             text={tagged}
-            label="Copy link"
+            label="Copiar link"
             onCopy={(text) => copyToClipboard(text, toast)}
           />
         ) : (
-          <IconButton label="Copy link" onClick={onNothing}>
+          <IconButton label="Copiar link" onClick={onNothing}>
             <Copy size={12} />
           </IconButton>
         )}
@@ -491,8 +499,8 @@ function TaggedOutput({
 }
 
 function addressReason(address: string): string | null {
-  if (!address.trim()) return "Paste a link first";
-  return webAddress(address) ? null : "Not a web address";
+  if (!address.trim()) return "Cole um link primeiro";
+  return webAddress(address) ? null : "Não é um endereço web";
 }
 
 function useUtmForm() {
@@ -550,7 +558,7 @@ function AddressField({
   refusal: ReturnType<typeof useAddressRefusal>;
 }) {
   return (
-    <Field label="Website URL" error={refusal.reason ?? undefined}>
+    <Field label="URL do site" error={refusal.reason ?? undefined}>
       <div key={refusal.shakes} className={cn(refusal.reason && "motion-safe:animate-shake")}>
         <Input
           ref={refusal.input}
@@ -561,7 +569,7 @@ function AddressField({
             refusal.clear();
             onChange(e.target.value);
           }}
-          placeholder="https://example.com/spring-sale"
+          placeholder="https://exemplo.com.br/oferta-de-primavera"
           autoComplete="off"
           spellCheck={false}
         />
@@ -571,8 +579,8 @@ function AddressField({
 }
 
 const MODES = [
-  { id: "one", label: "One link" },
-  { id: "many", label: "Many links" },
+  { id: "one", label: "Um link", icon: IconLink },
+  { id: "many", label: "Vários links", icon: IconList },
 ] as const;
 
 type Mode = (typeof MODES)[number]["id"];
@@ -592,15 +600,18 @@ function useTemplateSave(fields: UtmFields) {
       },
     save: () => {
       if (!fields.utmSource.trim()) {
-        setError("Needed for a template");
+        setError("Necessário para um modelo");
         source.current?.focus();
         return;
       }
       if (!saveTemplate(fields)) {
-        toast("Could not save the template: this browser's storage is off or full", "error");
+        toast(
+          "Não deu para salvar o modelo: o armazenamento deste navegador está desligado ou cheio",
+          "error",
+        );
         return;
       }
-      toast("Template saved");
+      toast("Modelo salvo");
       trackCta("utm_page_template");
     },
   };
@@ -650,7 +661,7 @@ function Builder() {
     >
       <div className="flex flex-col gap-4 px-3 pt-3 pb-2 sm:px-3.5">
         <Segmented
-          label="Build"
+          label="Montar"
           items={MODES}
           value={mode}
           onChange={(next) => {
@@ -701,50 +712,50 @@ export function UtmBuilderPage() {
   return (
     <MarketingPage
       path="/utm-builder"
-      title="UTM builder"
-      intro="A UTM builder and campaign URL builder for Google Analytics: tag one link, or many at once, to see which campaign sent each visitor. No account, and nothing leaves your browser until you shorten it."
+      title="Montador de UTM"
+      intro="Um montador de UTM e de URLs de campanha para o Google Analytics: marque um link, ou vários de uma vez, para ver qual campanha enviou cada visitante. Sem conta, e nada sai do seu navegador até você encurtar."
       hero={<Builder />}
     >
       <FramedSections>
-        <FrameSection title="What each UTM parameter is for">
+        <FrameSection title="Para que serve cada parâmetro UTM">
           <dl className="grid max-w-5xl gap-x-10 gap-y-5 text-sm md:grid-cols-2">
             {PARAMETERS.map(([param, meaning, dimension]) => (
               <div key={param} className="flex flex-col gap-1">
                 <dt className="font-mono font-bold">{param}</dt>
                 <dd className="max-w-prose text-muted">{meaning}</dd>
                 <dd className="text-muted">
-                  Google Analytics 4 dimension: <span className="text-text">{dimension}</span>
+                  Dimensão do Google Analytics 4: <span className="text-text">{dimension}</span>
                 </dd>
               </div>
             ))}
           </dl>
         </FrameSection>
 
-        <FrameSection title="How Google Analytics 4 reads your tags">
+        <FrameSection title="Como o Google Analytics 4 lê suas tags">
           <div className="flex max-w-3xl flex-col gap-4 text-sm text-muted">
             <p>
-              When a visitor lands on a page whose address has UTM tags, Google Analytics 4 starts a
-              session and fills its source, medium and campaign from them. Look in Reports, then
-              Acquisition, then Traffic acquisition, and group by Session source / medium or Session
-              campaign.
+              Quando um visitante chega a uma página cujo endereço tem tags UTM, o Google Analytics
+              4 inicia uma sessão e preenche origem, mídia e campanha a partir delas. Veja em
+              Relatórios, depois Aquisição, depois Aquisição de tráfego, e agrupe por Origem/mídia
+              da sessão ou Campanha da sessão.
             </p>
             <p>
-              A tag you leave out shows as (not set). The tags do not show in the page path
-              dimensions: GA4 leaves them out of Page path + query string and keeps them in Page
-              location.
+              Uma tag que você deixar de fora aparece como (não definido). As tags não aparecem nas
+              dimensões de caminho da página: o GA4 as deixa fora de Caminho da página + string de
+              consulta e as mantém em Local da página.
             </p>
             <p>
-              Most other analytics tools read the same tags, so a link tagged here is not tied to
-              Google Analytics.
+              A maioria das outras ferramentas de estatísticas lê as mesmas tags, então um link
+              marcado aqui não fica preso ao Google Analytics.
             </p>
           </div>
         </FrameSection>
 
-        <FrameSection title="Keep one spelling per value">
+        <FrameSection title="Mantenha uma grafia por valor">
           <div className="flex max-w-3xl flex-col gap-4 text-sm text-muted">
             <p>
-              Reports group by the exact text of each value. These habits keep one campaign in one
-              row.
+              Os relatórios agrupam pelo texto exato de cada valor. Estes hábitos mantêm uma
+              campanha em uma linha.
             </p>
             <ul className="flex list-disc flex-col gap-2 pl-5">
               {NAMING.map((rule) => (
@@ -754,7 +765,7 @@ export function UtmBuilderPage() {
           </div>
         </FrameSection>
 
-        <FrameSection title="Common UTM mistakes">
+        <FrameSection title="Erros comuns com UTM">
           <dl className="grid max-w-5xl gap-x-10 gap-y-5 text-sm md:grid-cols-2">
             {MISTAKES.map(([name, why]) => (
               <div key={name} className="flex flex-col gap-1">
@@ -774,15 +785,15 @@ export function UtmBuilderPage() {
           </ul>
         </FrameSection>
 
-        <FrameSection title="UTM builder questions">
+        <FrameSection title="Perguntas sobre o montador de UTM">
           <FaqList faqs={FAQS} />
         </FrameSection>
 
         <FrameRow className="flex flex-col gap-6 px-6 py-12 sm:px-10 md:flex-row md:items-end md:justify-between md:py-16">
           <SplitHeading
             className="text-2xl sm:text-3xl"
-            lead="See which campaign each click came from."
-            rest="Shorten the tagged link with EliLink and every click is counted by campaign, country and device, with no IP address stored."
+            lead="Veja de qual campanha veio cada clique."
+            rest="Encurte o link marcado com o EliLink e cada clique é contado por campanha, país e dispositivo, sem guardar endereço IP."
           />
           <HrefLink
             href={ctaTo}

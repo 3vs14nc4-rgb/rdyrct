@@ -62,56 +62,58 @@ const HeroBackdrop = lazy<ComponentType>(() =>
 
 const faqs = [
   {
-    q: "Is the free plan really free?",
-    a: `Yes: ${PLAN_LIMITS.free.links} links, ${PLAN_LIMITS.free.members} members, and ${PLAN_LIMITS.free.analyticsDays} days of click analytics, forever. No credit card required. Shared-domain links get random slugs; picking your own slug needs a custom domain (paid plans).`,
+    q: "O plano gratuito é grátis mesmo?",
+    a: `Sim: ${PLAN_LIMITS.free.links} links, ${PLAN_LIMITS.free.members} membros e ${PLAN_LIMITS.free.analyticsDays} dias de estatísticas de cliques, para sempre. Sem cartão de crédito. Links no domínio compartilhado ganham slugs aleatórios; escolher seu próprio slug precisa de um domínio personalizado (planos pagos).`,
   },
   {
-    q: "What's the difference between Hobby and Pro?",
-    a: `Hobby (${PLAN_PRICES.hobby}/mo) puts your logo and colors on QR codes (plain ones are free), and adds a custom domain with your own slugs, ${PLAN_LIMITS.hobby.links} links, ${PLAN_LIMITS.hobby.members} team members, and ${PLAN_LIMITS.hobby.analyticsDays}-day analytics for one organization. Pro (${PLAN_PRICES.pro}/mo) raises everything: ${formatNumber(PLAN_LIMITS.pro.links)} links, ${PLAN_LIMITS.pro.members} team members, ${PLAN_LIMITS.pro.domains} custom domains, ${PLAN_LIMITS.pro.analyticsDays}-day analytics, and direct email support. Each plan covers one organization, and only its owner needs a paid plan. Need several organizations or higher limits? Email ${SUPPORT_EMAIL} about Enterprise. Yearly billing saves 10%.`,
+    q: "Qual é a diferença entre Hobby e Pro?",
+    a: `O Hobby (${PLAN_PRICES.hobby}/mês) coloca seu logotipo e suas cores nos códigos QR (os simples são grátis) e adiciona um domínio personalizado com seus próprios slugs, ${PLAN_LIMITS.hobby.links} links, ${PLAN_LIMITS.hobby.members} membros da equipe e estatísticas de ${PLAN_LIMITS.hobby.analyticsDays} dias para uma organização. O Pro (${PLAN_PRICES.pro}/mês) aumenta tudo: ${formatNumber(PLAN_LIMITS.pro.links)} links, ${PLAN_LIMITS.pro.members} membros da equipe, ${PLAN_LIMITS.pro.domains} domínios personalizados, estatísticas de ${PLAN_LIMITS.pro.analyticsDays} dias e suporte direto por e-mail. Cada plano cobre uma organização, e só o dono precisa de um plano pago. Precisa de várias organizações ou limites maiores? Envie um e-mail para ${SUPPORT_EMAIL} sobre o Enterprise. A cobrança anual economiza 10%.`,
   },
   {
-    q: "What happens when my links get more clicks than my plan counts?",
-    a: `They keep redirecting, every one. Each plan counts a set number of clicks a month for each organization: ${exactCount(PLAN_LIMITS.free.trackedClicks)} on Free, ${exactCount(PLAN_LIMITS.hobby.trackedClicks)} on Hobby and ${exactCount(PLAN_LIMITS.pro.trackedClicks)} on Pro. Past that, the rest of the month's clicks are not recorded in your analytics, and the count starts again on the 1st. The owner gets an email at 80% and at 100%.`,
+    q: "O que acontece quando meus links recebem mais cliques do que meu plano conta?",
+    a: `Eles continuam redirecionando, todos. Cada plano conta um número definido de cliques por mês para cada organização: ${exactCount(PLAN_LIMITS.free.trackedClicks)} no Free, ${exactCount(PLAN_LIMITS.hobby.trackedClicks)} no Hobby e ${exactCount(PLAN_LIMITS.pro.trackedClicks)} no Pro. Passando disso, o restante dos cliques do mês não é registrado nas suas estatísticas, e a contagem recomeça no dia 1º. O dono recebe um e-mail aos 80% e aos 100%.`,
   },
   {
-    q: "How is EliLink privacy-friendly?",
-    a: "Click analytics store only country, referrer, device type, and timestamp. Never an IP address, never a precise location, and no cross-site tracking.",
+    q: "Como o EliLink respeita a privacidade?",
+    a: "As estatísticas de cliques guardam apenas país, origem, tipo de dispositivo e data e hora. Nunca um endereço IP, nunca uma localização precisa, e sem rastreamento entre sites.",
   },
   {
-    q: "Can I track campaigns?",
-    a: "Yes. Tag links with the built-in UTM builder, or paste a URL that already has UTM parameters, and EliLink ranks campaigns, sources, and mediums by clicks. The analytics page also shows trends against the previous period, an activity heatmap, and links that have gone quiet, with windows from 24 hours to a year depending on your plan.",
+    q: "Posso rastrear campanhas?",
+    a: "Sim. Marque links com o montador de UTM embutido, ou cole uma URL que já tenha parâmetros UTM, e o EliLink classifica campanhas, origens e mídias por cliques. A página de estatísticas também mostra tendências contra o período anterior, um mapa de calor de atividade e links que ficaram quietos, com janelas de 24 horas a um ano, dependendo do seu plano.",
   },
   {
-    q: "Can I use my own domain?",
-    a: "Yes. Paid plans include custom domains with automatic TLS through Cloudflare for SaaS: point your DNS at us and short links go live under your brand.",
+    q: "Posso usar meu próprio domínio?",
+    a: "Sim. Os planos pagos incluem domínios personalizados com TLS automático pela Cloudflare for SaaS: aponte seu DNS para nós e os links curtos entram no ar com a sua marca.",
   },
   {
-    q: "Is this a free URL shortener?",
-    a: `Yes. The free plan is a working link shortener: ${PLAN_LIMITS.free.links} short links, click tracking, and a free QR code generator, with no card and no trial clock. Paid plans add branded short links on your own domain, custom slugs, and longer analytics history.`,
+    q: "Isto é um encurtador de URL grátis?",
+    a: `Sim. O plano gratuito é um encurtador de links que funciona: ${PLAN_LIMITS.free.links} links curtos, rastreamento de cliques e um gerador de código QR grátis, sem cartão e sem relógio de teste. Os planos pagos adicionam links curtos com a sua marca no seu próprio domínio, slugs personalizados e um histórico de estatísticas mais longo.`,
   },
   {
-    q: "Can I make a QR code with my logo?",
-    a: "Yes, on a paid plan. On every plan, free included, each short link has a QR code: change where it goes after printing, and see how many scans a poster, flyer or packaging insert produced. If you only need a code that never changes, our QR code generator is free and needs no account: pick the dot and corner style, set the colors, drop in a logo, and download a PNG or an SVG. Its codes are fixed, so they cannot be edited or count scans.",
+    q: "Posso fazer um código QR com meu logotipo?",
+    a: "Sim, em um plano pago. Em todos os planos, incluindo o gratuito, cada link curto tem um código QR: mude para onde ele vai depois de imprimir e veja quantos escaneamentos um cartaz, panfleto ou encarte de embalagem produziu. Se você só precisa de um código que nunca muda, nosso gerador de código QR é grátis e não precisa de conta: escolha o estilo dos pontos e dos cantos, defina as cores, solte um logotipo e baixe um PNG ou um SVG. Os códigos dele são fixos, então não podem ser editados nem contar escaneamentos.",
     aNode: (
       <>
-        Yes, on a paid plan. On every plan, free included, each short link has a QR code: change
-        where it goes after printing, and see how many scans a poster, flyer or packaging insert
-        produced. If you only need a code that never changes, our{" "}
+        Sim, em um plano pago. Em todos os planos, incluindo o gratuito, cada link curto tem um
+        código QR: mude para onde ele vai depois de imprimir e veja quantos escaneamentos um cartaz,
+        panfleto ou encarte de embalagem produziu. Se você só precisa de um código que nunca muda,
+        nosso{" "}
         <MarketingLink to="/qr-code-generator" className="text-accent hover:underline">
-          QR code generator
+          gerador de código QR
         </MarketingLink>{" "}
-        is free and needs no account: pick the dot and corner style, set the colors, drop in a logo,
-        and download a PNG or an SVG. Its codes are fixed, so they cannot be edited or count scans.
+        é grátis e não precisa de conta: escolha o estilo dos pontos e dos cantos, defina as cores,
+        solte um logotipo e baixe um PNG ou um SVG. Os códigos dele são fixos, então não podem ser
+        editados nem contar escaneamentos.
       </>
     ),
   },
   {
-    q: "What happens if I stop paying?",
-    a: "Nothing is deleted. Links on rdyr.cc keep working on every plan, free included. Links on your own domain keep working for 30 days, then pause until you upgrade again. The pricing page has the full timeline.",
+    q: "O que acontece se eu parar de pagar?",
+    a: "Nada é excluído. Links em rdyr.cc continuam funcionando em todos os planos, incluindo o gratuito. Links no seu próprio domínio continuam funcionando por 30 dias e depois pausam até você fazer upgrade de novo. A página de preços tem a linha do tempo completa.",
   },
   {
-    q: "Can I self-host instead?",
-    a: "Yes. EliLink is open source and deploys to your own Cloudflare account. There are no plan limits, and support is GitHub issues rather than email.",
+    q: "Posso hospedar por conta própria?",
+    a: "Sim. O EliLink é de código aberto e é implantado na sua própria conta Cloudflare. Não há limites de plano, e o suporte é por issues no GitHub, não por e-mail.",
   },
 ];
 
@@ -160,7 +162,7 @@ function YesCell({ tier }: { tier?: Tier }) {
 function NoCell({ tier }: { tier?: Tier }) {
   return (
     <Cell tier={tier}>
-      <span className="text-muted">No</span>
+      <span className="text-muted">Não</span>
     </Cell>
   );
 }
@@ -243,7 +245,7 @@ function BillingCycleToggle({
               interval === value ? "text-text" : "text-muted hover:text-text",
             )}
           >
-            {value === "month" ? "Monthly" : `Yearly · ${YEARLY_DISCOUNT_LABEL}`}
+            {value === "month" ? "Mensal" : `Anual · ${YEARLY_DISCOUNT_LABEL}`}
           </button>
         ))}
       </div>
@@ -252,7 +254,7 @@ function BillingCycleToggle({
 }
 
 function planPrice(plan: "hobby" | "pro", interval: "month" | "year") {
-  return interval === "year" ? `${PLAN_PRICES_YEARLY[plan]}/mo` : `${PLAN_PRICES[plan]}/mo`;
+  return interval === "year" ? `${PLAN_PRICES_YEARLY[plan]}/mês` : `${PLAN_PRICES[plan]}/mês`;
 }
 
 function PlanName({ name, highlight }: { name: string; highlight?: boolean }) {
@@ -261,7 +263,7 @@ function PlanName({ name, highlight }: { name: string; highlight?: boolean }) {
       {name}
       {highlight && (
         <span className="ml-2 rounded-full border border-accent/40 px-2 py-0.5 text-xs text-accent">
-          Best value
+          Melhor custo-benefício
         </span>
       )}
     </p>
@@ -321,16 +323,16 @@ function MobilePlans({
   const tiers = [
     {
       name: "Free",
-      tagline: "For side projects",
+      tagline: "Para projetos paralelos",
       price: "$0",
       sub: "",
       features: [
         `${PLAN_LIMITS.free.links} links`,
-        `${PLAN_LIMITS.free.members} team members`,
-        `${PLAN_LIMITS.free.analyticsDays}-day click analytics`,
-        `${formatNumber(PLAN_LIMITS.free.trackedClicks)} clicks counted a month`,
-        "QR codes",
-        "Random slugs on the shared domain",
+        `${PLAN_LIMITS.free.members} membros da equipe`,
+        `estatísticas de cliques de ${PLAN_LIMITS.free.analyticsDays} dias`,
+        `${formatNumber(PLAN_LIMITS.free.trackedClicks)} cliques contados por mês`,
+        "Códigos QR",
+        "Slugs aleatórios no domínio compartilhado",
       ],
       cta: (
         <Link
@@ -338,22 +340,22 @@ function MobilePlans({
           onClick={() => trackCta("pricing_free")}
           className={buttonClass({ variant: "outline", size: "sm", className: "w-full" })}
         >
-          Sign up free
+          Cadastre-se grátis
         </Link>
       ),
     },
     {
       name: "Hobby",
-      tagline: "For creators & solo brands",
+      tagline: "Para criadores e marcas solo",
       price: planPrice("hobby", interval),
-      sub: yearly ? "billed yearly" : "",
+      sub: yearly ? "cobrado anualmente" : "",
       features: [
         `${PLAN_LIMITS.hobby.links} links`,
-        `${PLAN_LIMITS.hobby.members} team members`,
-        `${PLAN_LIMITS.hobby.domains} custom domain with your own slugs`,
-        "QR codes with your logo and colors",
-        `${PLAN_LIMITS.hobby.analyticsDays}-day click analytics`,
-        `${formatNumber(PLAN_LIMITS.hobby.trackedClicks)} clicks counted a month`,
+        `${PLAN_LIMITS.hobby.members} membros da equipe`,
+        `${PLAN_LIMITS.hobby.domains} domínio personalizado com seus próprios slugs`,
+        "Códigos QR com seu logotipo e suas cores",
+        `estatísticas de cliques de ${PLAN_LIMITS.hobby.analyticsDays} dias`,
+        `${formatNumber(PLAN_LIMITS.hobby.trackedClicks)} cliques contados por mês`,
       ],
       cta: (
         <HrefLink
@@ -361,23 +363,23 @@ function MobilePlans({
           onClick={() => trackCta("pricing_hobby")}
           className={buttonClass({ variant: "outline", size: "sm", className: "w-full" })}
         >
-          Start Hobby
+          Começar com Hobby
         </HrefLink>
       ),
     },
     {
       name: "Pro",
-      tagline: "For brands & growing teams",
+      tagline: "Para marcas e equipes em crescimento",
       price: planPrice("pro", interval),
-      sub: yearly ? "billed yearly" : "",
+      sub: yearly ? "cobrado anualmente" : "",
       highlight: true,
       features: [
         `${formatNumber(PLAN_LIMITS.pro.links)} links`,
-        `${PLAN_LIMITS.pro.members} team members`,
-        `${PLAN_LIMITS.pro.domains} custom domains`,
-        `${PLAN_LIMITS.pro.analyticsDays}-day click analytics`,
-        `${formatNumber(PLAN_LIMITS.pro.trackedClicks)} clicks counted a month`,
-        "Direct email support",
+        `${PLAN_LIMITS.pro.members} membros da equipe`,
+        `${PLAN_LIMITS.pro.domains} domínios personalizados`,
+        `estatísticas de cliques de ${PLAN_LIMITS.pro.analyticsDays} dias`,
+        `${formatNumber(PLAN_LIMITS.pro.trackedClicks)} cliques contados por mês`,
+        "Suporte direto por e-mail",
       ],
       cta: (
         <HrefLink
@@ -385,7 +387,7 @@ function MobilePlans({
           onClick={() => trackCta("pricing_pro")}
           className={buttonClass({ variant: "primary", size: "sm", className: "w-full" })}
         >
-          Start Pro
+          Começar com Pro
         </HrefLink>
       ),
     },
@@ -397,16 +399,16 @@ function MobilePlans({
         <MobilePlanCard key={tier.name} {...tier} />
       ))}
       <p className="text-center text-xs text-muted">
-        Prefer your own infra? EliLink is open source:{" "}
+        Prefere sua própria infraestrutura? O EliLink é de código aberto:{" "}
         <a
           href={GITHUB_URL}
           target="_blank"
           rel="noreferrer"
           className="text-accent hover:underline"
         >
-          self-host it
+          hospede por conta própria
         </a>{" "}
-        on your Cloudflare account, free, with no plan limits.
+        na sua conta Cloudflare, grátis, sem limites de plano.
       </p>
     </div>
   );
@@ -441,7 +443,7 @@ function PricingTable({
 }) {
   const yearlyTag =
     interval === "year" ? (
-      <span className="ml-1 text-2xs font-normal text-muted">yearly</span>
+      <span className="ml-1 text-2xs font-normal text-muted">anual</span>
     ) : null;
   return (
     <div className={phoneCards ? "hidden sm:block" : undefined}>
@@ -456,31 +458,31 @@ function PricingTable({
             <Th>
               Free
               <span className="mt-0.5 block normal-case tracking-normal text-muted">
-                For side projects
+                Para projetos paralelos
               </span>
             </Th>
             <Th>
               Hobby
               <span className="mt-0.5 block normal-case tracking-normal text-muted">
-                For creators & solo brands
+                Para criadores e marcas solo
               </span>
             </Th>
             <Th className="border-x border-x-accent/25 bg-accent/10">
               <span className="inline-flex items-center gap-2 text-accent">
                 Pro
                 <span className="rounded-full border border-accent/40 px-2 py-0.5 text-xs text-accent">
-                  Best value
+                  Melhor custo-benefício
                 </span>
               </span>
               <span className="mt-0.5 block normal-case tracking-normal text-accent">
-                For brands & growing teams
+                Para marcas e equipes em crescimento
               </span>
             </Th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <Td className="font-bold">Price</Td>
+            <Td className="font-bold">Preço</Td>
             <Td>$0</Td>
             <Td>
               <span className="text-base font-bold">{planPrice("hobby", interval)}</span>
@@ -489,11 +491,13 @@ function PricingTable({
             <Cell tier="pro">
               <span className="text-base font-bold text-accent">{planPrice("pro", interval)}</span>
               {yearlyTag}
-              <span className="block text-xs font-normal text-muted">only the org owner pays</span>
+              <span className="block text-xs font-normal text-muted">
+                só o dono da organização paga
+              </span>
             </Cell>
           </tr>
           <tr>
-            <Td className="font-bold">Organizations</Td>
+            <Td className="font-bold">Organizações</Td>
             <Td>{PLAN_LIMITS.free.orgs}</Td>
             <Td>{PLAN_LIMITS.hobby.orgs}</Td>
             <Cell tier="pro">{PLAN_LIMITS.pro.orgs}</Cell>
@@ -505,46 +509,46 @@ function PricingTable({
             <Cell tier="pro">{formatNumber(PLAN_LIMITS.pro.links)}</Cell>
           </tr>
           <tr>
-            <Td className="font-bold">Custom slugs</Td>
-            <Td className="text-muted">Random only</Td>
-            <Td>On your domain</Td>
-            <Cell tier="pro">On your domains</Cell>
+            <Td className="font-bold">Slugs personalizados</Td>
+            <Td className="text-muted">Só aleatórios</Td>
+            <Td>No seu domínio</Td>
+            <Cell tier="pro">Nos seus domínios</Cell>
           </tr>
           <tr>
-            <Td className="font-bold">Team members</Td>
+            <Td className="font-bold">Membros da equipe</Td>
             <Td>{PLAN_LIMITS.free.members}</Td>
             <Td>{PLAN_LIMITS.hobby.members}</Td>
             <Cell tier="pro">{PLAN_LIMITS.pro.members}</Cell>
           </tr>
           <tr>
-            <Td className="font-bold">QR codes</Td>
+            <Td className="font-bold">Códigos QR</Td>
             <YesCell />
             <YesCell />
             <YesCell tier="pro" />
           </tr>
           <tr>
-            <Td className="font-bold">QR logo, colors, and shapes</Td>
+            <Td className="font-bold">Logotipo, cores e formas no QR</Td>
             <NoCell />
             <YesCell />
             <YesCell tier="pro" />
           </tr>
           <tr>
-            <Td className="font-bold">Custom domains</Td>
-            <Td className="text-muted">No</Td>
+            <Td className="font-bold">Domínios personalizados</Td>
+            <Td className="text-muted">Não</Td>
             <Td>{PLAN_LIMITS.hobby.domains}</Td>
             <Cell tier="pro">{PLAN_LIMITS.pro.domains}</Cell>
           </tr>
           <tr>
-            <Td className="font-bold">Analytics history</Td>
-            <Td>{PLAN_LIMITS.free.analyticsDays} days</Td>
-            <Td>{PLAN_LIMITS.hobby.analyticsDays} days</Td>
-            <Cell tier="pro">{PLAN_LIMITS.pro.analyticsDays} days</Cell>
+            <Td className="font-bold">Histórico de estatísticas</Td>
+            <Td>{PLAN_LIMITS.free.analyticsDays} dias</Td>
+            <Td>{PLAN_LIMITS.hobby.analyticsDays} dias</Td>
+            <Cell tier="pro">{PLAN_LIMITS.pro.analyticsDays} dias</Cell>
           </tr>
           <tr>
             <Td className="font-bold">
-              Clicks counted a month
+              Cliques contados por mês
               <span className="block text-xs font-normal text-muted">
-                links keep redirecting past it
+                os links continuam redirecionando acima disso
               </span>
             </Td>
             <Td>{formatNumber(PLAN_LIMITS.free.trackedClicks)}</Td>
@@ -552,10 +556,10 @@ function PricingTable({
             <Cell tier="pro">{formatNumber(PLAN_LIMITS.pro.trackedClicks)}</Cell>
           </tr>
           <tr>
-            <Td className="font-bold">Support</Td>
-            <Td>GitHub issues</Td>
-            <Td>GitHub issues</Td>
-            <Cell tier="pro">Direct email support</Cell>
+            <Td className="font-bold">Suporte</Td>
+            <Td>Issues no GitHub</Td>
+            <Td>Issues no GitHub</Td>
+            <Cell tier="pro">Suporte direto por e-mail</Cell>
           </tr>
           <tr>
             <Td />
@@ -565,7 +569,7 @@ function PricingTable({
                 onClick={() => trackCta("pricing_free")}
                 className={buttonClass({ variant: "outline", size: "sm", className: "w-full" })}
               >
-                Sign up free
+                Cadastre-se grátis
               </Link>
             </Td>
             <Td>
@@ -574,7 +578,7 @@ function PricingTable({
                 onClick={() => trackCta("pricing_hobby")}
                 className={buttonClass({ variant: "outline", size: "sm", className: "w-full" })}
               >
-                Start Hobby
+                Começar com Hobby
               </HrefLink>
             </Td>
             <Cell tier="pro">
@@ -583,7 +587,7 @@ function PricingTable({
                 onClick={() => trackCta("pricing_pro")}
                 className={buttonClass({ variant: "primary", size: "sm", className: "w-full" })}
               >
-                Start Pro
+                Começar com Pro
               </HrefLink>
             </Cell>
           </tr>
@@ -610,9 +614,9 @@ const SELF_HOST_STEPS = [
 ] as const;
 
 const SELF_HOST_FACTS = [
-  "MIT licensed, with no enterprise edition held back.",
-  "Runs on your own Cloudflare account.",
-  "You are the platform admin, so you set your own plan.",
+  "Licença MIT, sem edição enterprise retida.",
+  "Roda na sua própria conta Cloudflare.",
+  "Você é o administrador da plataforma, então define seu próprio plano.",
 ];
 
 function SelfHostSection() {
@@ -620,7 +624,10 @@ function SelfHostSection() {
     <Section id="self-host" className="py-16 md:py-24">
       <div className="lit grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-3xl border border-border bg-surface md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="flex flex-col gap-6 p-6 sm:p-10">
-          <SplitHeading lead="Run it yourself." rest="The same code, on your own account." />
+          <SplitHeading
+            lead="Rode por conta própria."
+            rest="O mesmo código, na sua própria conta."
+          />
           <ul className="flex flex-col gap-2 text-muted">
             {SELF_HOST_FACTS.map((fact) => (
               <li key={fact} className="flex gap-2.5">
@@ -639,7 +646,7 @@ function SelfHostSection() {
             })}
           >
             <GithubMark size={16} />
-            Read the source on GitHub
+            Leia o código-fonte no GitHub
           </a>
         </div>
         <SelfHostTerminal />
@@ -669,14 +676,14 @@ function SelfHostTerminal() {
         ))}
       </pre>
       <p className="mt-auto border-t border-border px-5 py-4 text-sm text-muted sm:px-6">
-        Setup asks for a domain and your email, and creates the rest. Email and billing are in the{" "}
+        A configuração pede um domínio e seu e-mail e cria o resto. E-mail e cobrança estão no{" "}
         <a
           href={`${GITHUB_URL}#deploy-to-cloudflare-workers`}
           target="_blank"
           rel="noreferrer"
           className="text-accent hover:underline"
         >
-          setup guide
+          guia de configuração
         </a>
         .
       </p>
@@ -715,11 +722,11 @@ function HeroSection({ ctaTo, ctaLabel, authed, ready, name }: HeroProps) {
         </Suspense>
       )}
       <h1 className="max-w-3xl text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-        The link shortener that answers to you.
+        O encurtador de links que responde a você.
       </h1>
       <p className="mt-5 max-w-xl text-base text-pretty text-muted sm:text-lg">
-        A URL shortener and QR code generator on your own domain. Open source, no ad page, and no IP
-        address stored.
+        Um encurtador de URL e gerador de código QR no seu próprio domínio. Código aberto, sem
+        página de anúncio e sem guardar endereço IP.
       </p>
 
       <HeroCta ctaTo={ctaTo} ctaLabel={ctaLabel} hidden={authed} />
@@ -764,10 +771,10 @@ function HeroCta({
       </HrefLink>
       <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted">
         <li className="flex items-center gap-1.5">
-          <Check size={14} className="text-accent-2" /> Free plan forever
+          <Check size={14} className="text-accent-2" /> Plano gratuito para sempre
         </li>
         <li className="flex items-center gap-1.5">
-          <Check size={14} className="text-accent-2" /> No credit card
+          <Check size={14} className="text-accent-2" /> Sem cartão de crédito
         </li>
       </ul>
     </div>
@@ -794,7 +801,7 @@ function AnalyticsAsk() {
       onClick={() => trackCta("analytics_preview")}
       className={buttonClass({ variant: "primary", className: "rounded-full px-4" })}
     >
-      See this on your own links
+      Veja isto nos seus próprios links
     </HrefLink>
   );
 }
@@ -807,23 +814,27 @@ function QrAsk() {
       onClick={() => trackCta("qr_pillar")}
       className={buttonClass({ variant: "outline", className: "rounded-full px-4" })}
     >
-      Make a QR code you can edit
+      Faça um código QR que você pode editar
     </HrefLink>
   );
 }
 
 const PLAN_CHANGE_STEPS = [
-  ["Day 0", "You downgrade", "Nothing is deleted. We email you what is over the new plan."],
-  ["Day 23", "A second email", "A reminder a week before anything changes."],
   [
-    "Day 30",
-    "Custom domain links pause",
-    "Links on your own domain stop until you upgrade again, then come straight back.",
+    "Dia 0",
+    "Você faz downgrade",
+    "Nada é excluído. Enviamos por e-mail o que está acima do novo plano.",
+  ],
+  ["Dia 23", "Um segundo e-mail", "Um lembrete uma semana antes de qualquer mudança."],
+  [
+    "Dia 30",
+    "Links de domínio personalizado pausam",
+    "Links no seu próprio domínio param até você fazer upgrade de novo, depois voltam na hora.",
   ],
   [
-    "Always",
-    "Links on rdyr.cc keep working",
-    "On every plan, paid or free, a code printed with an rdyr.cc link keeps working.",
+    "Sempre",
+    "Links em rdyr.cc continuam funcionando",
+    "Em todos os planos, pagos ou gratuitos, um código impresso com um link rdyr.cc continua funcionando.",
   ],
 ] as const;
 
@@ -831,8 +842,8 @@ export function PlanChangeSection() {
   return (
     <Section className="ink-band flex flex-col gap-10 rounded-3xl px-6 py-14 sm:px-10 md:py-20">
       <SplitHeading
-        lead="Stop paying, and nothing gets deleted."
-        rest="What happens, in order, after you downgrade."
+        lead="Pare de pagar e nada é excluído."
+        rest="O que acontece, em ordem, depois do downgrade."
       />
       <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {PLAN_CHANGE_STEPS.map(([when, head, body], index) => (
@@ -860,7 +871,7 @@ function FaqSection() {
       className="grid scroll-mt-24 gap-8 py-16 md:grid-cols-[1fr_1.6fr] md:gap-12 md:py-24"
     >
       <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-        Frequently asked questions
+        Perguntas frequentes
       </h2>
       <div className="flex flex-col border-b border-border">
         {faqs.map(({ q, a, aNode }) => (
@@ -893,10 +904,10 @@ function FinalCtaSection({ ctaTo, ctaLabel }: { ctaTo: string; ctaLabel: string 
       />
       <div className="flex flex-col items-center gap-6 text-center">
         <h2 className="text-metal max-w-3xl pb-1 text-4xl font-bold tracking-tight text-balance sm:text-6xl">
-          Make your first short link.
+          Crie seu primeiro link curto.
         </h2>
         <p className="max-w-lg text-pretty text-muted">
-          It takes a minute on the free plan. No credit card.
+          Leva um minuto no plano gratuito. Sem cartão de crédito.
         </p>
         <HrefLink
           href={ctaTo}
@@ -967,29 +978,29 @@ function PricingTeaser() {
       name: "Free",
       price: "$0",
       sub: "",
-      pitch: `${PLAN_LIMITS.free.links} links, ${PLAN_LIMITS.free.members} members, QR codes, and ${PLAN_LIMITS.free.analyticsDays}-day click analytics. Slugs on our domain are always random.`,
+      pitch: `${PLAN_LIMITS.free.links} links, ${PLAN_LIMITS.free.members} membros, códigos QR e estatísticas de cliques de ${PLAN_LIMITS.free.analyticsDays} dias. Slugs no nosso domínio são sempre aleatórios.`,
       to: "/signup",
-      cta: "Sign up free",
+      cta: "Cadastre-se grátis",
       variant: "outline" as const,
       onClick: () => trackCta("pricing_free"),
     },
     {
       name: "Hobby",
       price: planPrice("hobby", interval),
-      sub: yearly ? "billed yearly" : "",
-      pitch: `${PLAN_LIMITS.hobby.links} links, a custom domain with your own slugs, QR codes with your logo and colors, ${PLAN_LIMITS.hobby.members} team members, and ${PLAN_LIMITS.hobby.analyticsDays}-day analytics.`,
+      sub: yearly ? "cobrado anualmente" : "",
+      pitch: `${PLAN_LIMITS.hobby.links} links, um domínio personalizado com seus próprios slugs, códigos QR com seu logotipo e cores, ${PLAN_LIMITS.hobby.members} membros da equipe e estatísticas de ${PLAN_LIMITS.hobby.analyticsDays} dias.`,
       to: paidTo("hobby", interval),
-      cta: "Start Hobby",
+      cta: "Começar com Hobby",
       variant: "outline" as const,
       onClick: () => trackCta("pricing_hobby"),
     },
     {
       name: "Pro",
       price: planPrice("pro", interval),
-      sub: yearly ? "billed yearly" : "",
-      pitch: `Everything in Hobby, plus ${formatNumber(PLAN_LIMITS.pro.links)} links, ${PLAN_LIMITS.pro.domains} custom domains, ${PLAN_LIMITS.pro.members} team members, and ${PLAN_LIMITS.pro.analyticsDays}-day analytics.`,
+      sub: yearly ? "cobrado anualmente" : "",
+      pitch: `Tudo do Hobby, mais ${formatNumber(PLAN_LIMITS.pro.links)} links, ${PLAN_LIMITS.pro.domains} domínios personalizados, ${PLAN_LIMITS.pro.members} membros da equipe e estatísticas de ${PLAN_LIMITS.pro.analyticsDays} dias.`,
       to: paidTo("pro", interval),
-      cta: "Start Pro",
+      cta: "Começar com Pro",
       variant: "primary" as const,
       onClick: () => trackCta("pricing_pro"),
       highlight: true,
@@ -1003,10 +1014,10 @@ function PricingTeaser() {
       onEnter={() => posthog.capture(FUNNEL.pricingViewed)}
     >
       <div className="mb-8 text-center">
-        <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Pricing</h2>
+        <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Preços</h2>
         <p className="mx-auto mt-3 max-w-xl text-sm text-muted">
-          Start free. Upgrade when you outgrow the plan, or{" "}
-          <span className="whitespace-nowrap">self-host</span> and pay us nothing.
+          Comece grátis. Faça upgrade quando o plano ficar pequeno, ou{" "}
+          <span className="whitespace-nowrap">hospede por conta própria</span> e não nos pague nada.
         </p>
       </div>
 
@@ -1021,7 +1032,7 @@ function PricingTeaser() {
       <EnterpriseNote className="mt-6 text-center" />
       <p className="mt-2 text-center text-sm">
         <MarketingLink to="/pricing" className="text-accent hover:underline">
-          See the full comparison →
+          Veja a comparação completa →
         </MarketingLink>
       </p>
     </Section>
@@ -1046,7 +1057,7 @@ export function LandingPage() {
             href="#main"
             className="sr-only rounded-md bg-surface px-3 py-2 text-sm focus:not-sr-only focus:absolute focus:top-3 focus:left-6 focus:z-50 focus:outline-2 focus:outline-accent"
           >
-            Skip to content
+            Pular para o conteúdo
           </a>
           <LandingHeader authed={authed} />
           <main id="main">

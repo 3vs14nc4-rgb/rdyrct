@@ -31,10 +31,10 @@ export function AvatarInput({
           size={size}
           className={size > 64 ? "border-2 border-border" : undefined}
         />
-        <Tooltip content="Change picture">
+        <Tooltip content="Trocar foto">
           <button
             type="button"
-            aria-label="Change picture"
+            aria-label="Trocar foto"
             onClick={() => setOpen(true)}
             className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-bg/55 text-text opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none"
           >

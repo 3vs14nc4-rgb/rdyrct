@@ -35,7 +35,7 @@ const ASSISTANTS: readonly Assistant[] = [
   { id: "cursor", label: "Cursor" },
   { id: "vscode", label: "VS Code" },
   { id: "claude-code", label: "Claude Code" },
-  { id: "other", label: "Other" },
+  { id: "other", label: "Outro" },
 ];
 
 export const DEFAULT_ASSISTANT: AssistantId = "claude";
@@ -137,9 +137,9 @@ function Steps({ children }: { children: ReactNode[] }) {
 function ClaudeSteps() {
   return (
     <Steps>
-      <p>In Claude, go to Settings → Connectors and select Add custom connector.</p>
-      <p>Paste the URL above.</p>
-      <p>Select Add. Claude opens this page to sign you in and ask for your approval.</p>
+      <p>No Claude, vá em Settings → Connectors e selecione Add custom connector.</p>
+      <p>Cole a URL acima.</p>
+      <p>Selecione Add. O Claude abre esta página para você entrar e aprovar.</p>
     </Steps>
   );
 }
@@ -148,14 +148,17 @@ function ChatgptSteps() {
   return (
     <Steps>
       <p>
-        In ChatGPT, go to Settings → Apps & Connectors → Advanced settings and turn on Developer
-        mode (Plus, Pro or Enterprise only).
+        No ChatGPT, vá em Settings → Apps & Connectors → Advanced settings e ligue o Developer mode
+        (só Plus, Pro ou Enterprise).
       </p>
       <p>
-        Under Connectors, select Add custom connector, paste the URL above, and choose OAuth as the
-        authentication method.
+        Em Connectors, selecione Add custom connector, cole a URL acima e escolha OAuth como método
+        de autenticação.
       </p>
-      <p>Start a new chat, select + → More → Developer mode, and pick this connector to sign in.</p>
+      <p>
+        Comece um chat novo, selecione + → More → Developer mode e escolha este conector para
+        entrar.
+      </p>
     </Steps>
   );
 }
@@ -164,17 +167,17 @@ function CursorSteps({ url }: { url: string }) {
   return (
     <Steps>
       <>
-        <p>Add the server. Cursor opens and asks you to confirm.</p>
+        <p>Adicione o servidor. O Cursor abre e pede sua confirmação.</p>
         <div>
           <a href={cursorInstallLink(url)} className={buttonClass({ variant: "primary" })}>
-            Add to Cursor
+            Adicionar ao Cursor
           </a>
         </div>
       </>
-      <p>Select Connect next to EliLink, then sign in and approve access on this site.</p>
+      <p>Selecione Connect ao lado de EliLink, depois entre e aprove o acesso neste site.</p>
       <>
-        <p>If the button does nothing, add this to .cursor/mcp.json.</p>
-        <CopyField block value={cursorConfig(url)} label="Copy Cursor config" />
+        <p>Se o botão não fizer nada, adicione isto ao .cursor/mcp.json.</p>
+        <CopyField block value={cursorConfig(url)} label="Copiar configuração do Cursor" />
       </>
     </Steps>
   );
@@ -184,17 +187,17 @@ function VscodeSteps({ url }: { url: string }) {
   return (
     <Steps>
       <>
-        <p>Add the server. VS Code opens and asks you to confirm.</p>
+        <p>Adicione o servidor. O VS Code abre e pede sua confirmação.</p>
         <div>
           <a href={vscodeInstallLink(url)} className={buttonClass({ variant: "primary" })}>
-            Add to VS Code
+            Adicionar ao VS Code
           </a>
         </div>
       </>
-      <p>Select Start on the server when VS Code offers it, then sign in and approve access.</p>
+      <p>Selecione Start no servidor quando o VS Code oferecer, depois entre e aprove o acesso.</p>
       <>
-        <p>If the button does nothing, add this to .vscode/mcp.json.</p>
-        <CopyField block value={vscodeConfig(url)} label="Copy VS Code config" />
+        <p>Se o botão não fizer nada, adicione isto ao .vscode/mcp.json.</p>
+        <CopyField block value={vscodeConfig(url)} label="Copiar configuração do VS Code" />
       </>
     </Steps>
   );
@@ -204,11 +207,11 @@ function ClaudeCodeSteps({ url }: { url: string }) {
   return (
     <Steps>
       <>
-        <p>Run this in your terminal.</p>
-        <CopyField wrap value={claudeCodeCommand(url)} label="Copy command" />
+        <p>Rode isto no seu terminal.</p>
+        <CopyField wrap value={claudeCodeCommand(url)} label="Copiar comando" />
       </>
-      <p>In Claude Code, run /mcp and select EliLink to sign in.</p>
-      <p>Approve access on this site.</p>
+      <p>No Claude Code, rode /mcp e selecione EliLink para entrar.</p>
+      <p>Aprove o acesso neste site.</p>
     </Steps>
   );
 }
@@ -216,13 +219,15 @@ function ClaudeCodeSteps({ url }: { url: string }) {
 function OtherSteps() {
   return (
     <Steps>
-      <p>Find where your tool manages MCP or connector servers.</p>
-      <p>Add a remote server over streamable HTTP with the URL above.</p>
+      <p>Encontre onde sua ferramenta gerencia servidores MCP ou conectores.</p>
+      <p>Adicione um servidor remoto via HTTP streamable com a URL acima.</p>
       <>
-        <p>Sign in when the tool asks. EliLink supports OAuth, so there is no key to paste.</p>
+        <p>
+          Entre quando a ferramenta pedir. O EliLink aceita OAuth, então não há chave para colar.
+        </p>
         <div className="flex flex-wrap items-center gap-2">
           <McpAgentPromptButton />
-          <span className="text-xs text-muted">Or have your agent set it up for you.</span>
+          <span className="text-xs text-muted">Ou peça para seu agente configurar para você.</span>
         </div>
       </>
     </Steps>
@@ -245,22 +250,22 @@ function StepsFor({ id, url }: { id: AssistantId; url: string }) {
 const CAPABILITIES = [
   {
     icon: Link2,
-    title: "Make links",
-    hint: "Shorten a URL, on any of your domains, with a QR code.",
+    title: "Criar links",
+    hint: "Encurte uma URL, em qualquer um dos seus domínios, com código QR.",
   },
-  { icon: Search, title: "Find links", hint: "Search by slug, destination or title." },
+  { icon: Search, title: "Encontrar links", hint: "Busque pelo final, destino ou título." },
   {
     icon: ChartColumn,
-    title: "Read your clicks",
-    hint: "Totals, top links, countries, referrers and devices.",
+    title: "Ler seus cliques",
+    hint: "Totais, links principais, países, referências e aparelhos.",
   },
-  { icon: Pencil, title: "Change where a link goes", hint: "Point it at a new destination." },
+  { icon: Pencil, title: "Mudar para onde um link vai", hint: "Aponte para um destino novo." },
 ] as const;
 
 function Capabilities() {
   return (
     <div>
-      <p className="text-sm font-semibold">What it can do</p>
+      <p className="text-sm font-semibold">O que ele pode fazer</p>
       <ul className="mt-3 flex flex-col gap-3.5">
         {CAPABILITIES.map(({ icon: Icon, title, hint }) => (
           <li key={title} className="flex gap-3">
@@ -294,7 +299,7 @@ function WaitRow({
     return (
       <div>
         <Button variant="outline" onClick={onStart}>
-          I've added the server
+          Já adicionei o servidor
         </Button>
       </div>
     );
@@ -307,16 +312,16 @@ function WaitRow({
         <LiveStatus
           done={false}
           announce={false}
-          label="Waiting for the connection"
+          label="Esperando a conexão"
           className="text-sm font-semibold"
         />
         <p className="text-xs text-pretty text-muted">
-          Finish signing in and approving access in your AI tool. It shows up under Connected on its
-          own.
+          Conclua o login e aprove o acesso na sua ferramenta de IA. Ele aparece sozinho em
+          Conectados.
         </p>
       </div>
       <Button variant="ghost" size="sm" onClick={onCancel}>
-        Cancel
+        Cancelar
       </Button>
     </div>
   );
@@ -343,13 +348,13 @@ export function McpConnectWizard({
 
   return (
     <section
-      aria-label="Connect an assistant"
+      aria-label="Conectar um assistente"
       className="grid gap-6 rounded-2xl bg-surface p-4 smooth-shadow-ring-xs sm:p-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-8"
     >
       <div className="flex min-w-0 flex-col gap-5">
         <div
           role="group"
-          aria-label="AI assistant"
+          aria-label="Assistente de IA"
           className="grid grid-cols-3 gap-1.5 sm:grid-cols-6"
         >
           {ASSISTANTS.map((a) => (
@@ -363,8 +368,8 @@ export function McpConnectWizard({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <p className="text-xs text-muted">MCP server URL</p>
-          <CopyField value={url} label="Copy URL" />
+          <p className="text-xs text-muted">URL do servidor MCP</p>
+          <CopyField value={url} label="Copiar URL" />
         </div>
 
         <StepsFor id={current.id} url={url} />

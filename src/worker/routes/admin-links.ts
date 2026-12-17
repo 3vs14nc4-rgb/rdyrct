@@ -74,7 +74,7 @@ function suspensionPatch(suspend: boolean, actorId: string, reason: string | nul
 
 function checkReason(raw: string, required: boolean): string {
   const reason = raw.trim().slice(0, 500);
-  if (required && !reason) throw new HTTPException(400, { message: "A reason is required" });
+  if (required && !reason) throw new HTTPException(400, { message: "Um motivo é obrigatório" });
   return reason;
 }
 
@@ -102,7 +102,7 @@ const clickCount = linkClicksTotal;
 async function requireLink(db: DB, linkId: string) {
   const rows = await db.select().from(schema.links).where(eq(schema.links.id, linkId));
   const link = rows[0];
-  if (!link) throw new HTTPException(404, { message: "Link not found" });
+  if (!link) throw new HTTPException(404, { message: "Link não encontrado" });
   return link;
 }
 
@@ -234,7 +234,7 @@ async function assertOrgsNotDisabled(db: DB, orgs: SQL): Promise<void> {
     .limit(1);
   if (disabled.length > 0)
     throw new HTTPException(409, {
-      message: "Its owner is banned. Unban them to bring the links back.",
+      message: "O dono dele está banido. Desbana para trazer os links de volta.",
     });
 }
 
@@ -247,7 +247,7 @@ async function setSuspended(
   const db = c.var.db;
   const rows = await db.select().from(schema.links).where(eq(schema.links.id, linkId));
   const link = rows[0];
-  if (!link) throw new HTTPException(404, { message: "Link not found" });
+  if (!link) throw new HTTPException(404, { message: "Link não encontrado" });
   if (!suspend) await assertOrgsNotDisabled(db, eq(schema.orgs.id, link.orgId));
 
   await db
@@ -284,7 +284,7 @@ adminLinkRoutes.patch("/:linkId", async (c) => {
     await c.req.json<JsonValue>().catch(() => ({})),
   );
   if (body.suspended == null)
-    throw new HTTPException(400, { message: "Say whether to suspend or restore this link" });
+    throw new HTTPException(400, { message: "Diga se é para suspender ou restaurar este link" });
   const reason = body.suspended ? checkReason(body.reason, true) : null;
   return c.json(await setSuspended(c, c.req.param("linkId")!, body.suspended, reason));
 });
@@ -295,10 +295,10 @@ adminLinkRoutes.patch("/:linkId/warning", async (c) => {
     await c.req.json<JsonValue>().catch(() => ({})),
   );
   if (body.warned == null)
-    throw new HTTPException(400, { message: "Say whether to warn or clear this link" });
+    throw new HTTPException(400, { message: "Diga se é para avisar ou limpar o aviso deste link" });
   const { db, linkId, link } = await routeLink(c);
   if (body.warned && link.suspendedAt !== null)
-    throw new HTTPException(409, { message: "This link is suspended. Restore it first." });
+    throw new HTTPException(409, { message: "Este link está suspenso. Restaure primeiro." });
   const changed = body.warned
     ? (await warnLink(c.env, db, linkId, WARN_REASON.admin)) || (await adoptWarning(db, linkId))
     : await clearLinkWarning(c.env, db, linkId);
@@ -347,7 +347,7 @@ adminLinkRoutes.post("/reports/:id/dismiss", async (c) => {
     .set({ status: "dismissed" })
     .where(eq(schema.linkReports.id, id))
     .returning({ linkId: schema.linkReports.linkId });
-  if (done.length === 0) throw new HTTPException(404, { message: "Report not found" });
+  if (done.length === 0) throw new HTTPException(404, { message: "Denúncia não encontrada" });
   // The last open report on a link takes its warning with it, if a report is
   // what put the warning there. An admin's own warning stays.
   const linkId = done[0]?.linkId;
@@ -391,10 +391,10 @@ adminLinkRoutes.post("/blocked-hosts", async (c) => {
   const body = parseBody(blockedHostBodySchema, await c.req.json<JsonValue>().catch(() => ({})));
   const host = blockHostOf(body.host.includes("://") ? body.host : `https://${body.host.trim()}`);
   if (!host || !host.includes("."))
-    throw new HTTPException(400, { message: "Enter a host such as scam.example.com" });
+    throw new HTTPException(400, { message: "Digite um host como golpe.exemplo.com" });
   if (!blockable(host))
     throw new HTTPException(422, {
-      message: `${host} is a site everyone uses, so it cannot be blocked.`,
+      message: `${host} é um site que todo mundo usa, então não pode ser bloqueado.`,
     });
   const reason = checkReason(body.reason, true);
   await c.var.db
@@ -417,7 +417,7 @@ adminLinkRoutes.delete("/blocked-hosts/:host", async (c) => {
     .delete(schema.blockedHosts)
     .where(eq(schema.blockedHosts.host, host))
     .returning({ host: schema.blockedHosts.host });
-  if (done.length === 0) throw new HTTPException(404, { message: "Host not found" });
+  if (done.length === 0) throw new HTTPException(404, { message: "Host não encontrado" });
   await recordAdminAction(c.env, {
     actorUserId: c.var.user!.id,
     action: "host.unblock",
@@ -436,7 +436,7 @@ adminLinkRoutes.post("/orgs/:orgId/reviewed", async (c) => {
     .set({ reviewFlaggedAt: null, clearedAt: Date.now() })
     .where(eq(schema.orgs.id, orgId))
     .returning({ id: schema.orgs.id });
-  if (done.length === 0) throw new HTTPException(404, { message: "Organization not found" });
+  if (done.length === 0) throw new HTTPException(404, { message: "Organização não encontrada" });
   // Reviewed means those reports were read. Left open, the next report on the
   // same link would count past the threshold and flag the org again at once.
   await c.var.db
@@ -482,7 +482,8 @@ adminLinkRoutes.post("/restore", async (c) => {
     .from(schema.links)
     .where(picked);
   // Every id or none: a missing one restores nothing, like a banned owner.
-  if (links.length < new Set(ids).size) throw new HTTPException(404, { message: "Link not found" });
+  if (links.length < new Set(ids).size)
+    throw new HTTPException(404, { message: "Link não encontrado" });
 
   await db
     .update(schema.links)
@@ -658,7 +659,7 @@ adminLinkRoutes.delete("/anonymous/:id", async (c) => {
   log.set({ anonLinkId: id });
   const rows = await db.select().from(schema.anonLinks).where(eq(schema.anonLinks.id, id));
   const anon = rows[0];
-  if (!anon) throw new HTTPException(404, { message: "Link not found" });
+  if (!anon) throw new HTTPException(404, { message: "Link não encontrado" });
 
   await db.delete(schema.anonLinks).where(eq(schema.anonLinks.id, id));
   // The row is gone, so this makes the KV key's removal immediate rather than eventual.

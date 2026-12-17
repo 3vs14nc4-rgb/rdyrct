@@ -25,6 +25,7 @@ export interface LinkPageParams {
   q: string;
   domain: string;
   filter: LinkFilter;
+  category: string;
 }
 
 // The limit is capped: it decides how much work one request can ask for.
@@ -43,6 +44,7 @@ export function readLinkPageParams(url: URL): LinkPageParams {
     q: (url.searchParams.get("q") ?? "").trim(),
     domain: (url.searchParams.get("domain") ?? "").trim(),
     filter: oneOf(LINK_FILTERS, url.searchParams.get("filter") ?? "", "all"),
+    category: (url.searchParams.get("category") ?? "").trim(),
   };
 }
 
@@ -120,13 +122,13 @@ export function attentionNote(
   clicks: number,
   now = Date.now(),
 ): string | null {
-  if (link.warnedAt !== null) return "Visitors see a warning";
+  if (link.warnedAt !== null) return "Quem visita vê um aviso";
   const before = spark.slice(0, 7).reduce((a, b) => a + b, 0);
   const after = spark.slice(7).reduce((a, b) => a + b, 0);
   if (after === 0 && link.createdAt < now - 7 * DAY_MS)
-    return clicks === 0 ? "No clicks yet" : "No clicks in 7 days";
+    return clicks === 0 ? "Nenhum clique ainda" : "Nenhum clique em 7 dias";
   if (before >= DROP_FLOOR && 2 * after < before)
-    return `${Math.round((1 - after / before) * 100)}% fewer clicks`;
+    return `${Math.round((1 - after / before) * 100)}% menos cliques`;
   return null;
 }
 
@@ -182,6 +184,10 @@ function filters(params: LinkPageParams): (SQL | undefined)[] {
     params.domain === "shared" ? sql`${schema.links.domainId} is null` : undefined,
     params.domain && params.domain !== "shared" && params.domain !== "all"
       ? eq(schema.domains.hostname, params.domain)
+      : undefined,
+    params.category === "sem" ? sql`${schema.links.categoryId} is null` : undefined,
+    params.category && params.category !== "sem" && params.category !== "all"
+      ? eq(schema.links.categoryId, params.category)
       : undefined,
   ];
 }

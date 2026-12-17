@@ -33,7 +33,7 @@ export function UserAvatar({
     <img
       src={avatarSrc(user, failed)}
       onError={() => setFailed(user.image)}
-      alt={user.name || user.email || "avatar"}
+      alt={user.name || user.email || "foto de perfil"}
       width={size}
       height={size}
       className={cn("shrink-0 rounded-full object-cover image-outline", className)}

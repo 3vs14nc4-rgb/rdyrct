@@ -16,7 +16,7 @@ function OtherAddresses({ orgId, linkId, url }: { orgId: string; linkId: string;
   if (!others.length) return null;
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-x-2">
-      Also at
+      Também em
       <ul className="contents">
         {others.map((a) => (
           <li key={a.id} className="flex min-w-0 items-center text-text">
@@ -28,7 +28,7 @@ function OtherAddresses({ orgId, linkId, url }: { orgId: string; linkId: string;
             />
             <CopyButton
               text={a.url}
-              label={`Copy ${a.url}`}
+              label={`Copiar ${a.url}`}
               onCopy={(text) => copyToClipboard(text, toast)}
             />
           </li>

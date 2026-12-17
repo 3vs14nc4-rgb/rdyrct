@@ -16,21 +16,21 @@ const EdgeLight = lazy<ComponentType<EdgeLightProps>>(() =>
 const VIEWS = [
   {
     key: "dashboard",
-    label: "Dashboard",
+    label: "Painel",
     Icon: GridIcon,
-    caption: "See this week's clicks, your best links and what changed, on one page.",
+    caption: "Veja os cliques da semana, seus melhores links e o que mudou, numa página só.",
   },
   {
     key: "analytics",
-    label: "Analytics",
+    label: "Estatísticas",
     Icon: ChartIcon,
-    caption: "See where every click came from: country, website, campaign and device.",
+    caption: "Veja de onde veio cada clique: país, site, campanha e aparelho.",
   },
   {
     key: "links",
     label: "Links",
     Icon: LinkIcon,
-    caption: "Keep every link on your own domain, each with its QR code and click count.",
+    caption: "Todos os links no seu domínio, cada um com QR e contagem de cliques.",
   },
 ] as const;
 

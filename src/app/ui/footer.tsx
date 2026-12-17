@@ -39,10 +39,10 @@ function ThemeSwitch() {
       aria-label="Theme"
       className="theme-switch flex w-fit rounded-full border border-border p-0.5"
     >
-      <button type="button" aria-label="Light theme" data-mode="light" onClick={toggleTheme}>
+      <button type="button" aria-label="Tema claro" data-mode="light" onClick={toggleTheme}>
         <Sun size={14} />
       </button>
-      <button type="button" aria-label="Dark theme" data-mode="dark" onClick={toggleTheme}>
+      <button type="button" aria-label="Tema escuro" data-mode="dark" onClick={toggleTheme}>
         <Moon size={14} />
       </button>
     </div>
@@ -104,7 +104,7 @@ function FazierBadge({ tabIndex }: BadgeProps) {
         src={FAZIER_BADGE("light")}
         width={103}
         height={44}
-        alt="Fazier badge"
+        alt="Selo Fazier"
         loading="lazy"
         className={cn(img, "[:root[data-theme=dark]_&]:hidden")}
       />
@@ -112,7 +112,7 @@ function FazierBadge({ tabIndex }: BadgeProps) {
         src={FAZIER_BADGE("dark")}
         width={103}
         height={44}
-        alt="Fazier badge"
+        alt="Selo Fazier"
         loading="lazy"
         className={cn(img, "hidden [:root[data-theme=dark]_&]:block")}
       />
@@ -293,8 +293,8 @@ export function Footer({ featured = false }: { featured?: boolean }) {
               <Logo />
             </MarketingLink>
             <p className="max-w-xs">
-              Short links and QR codes for teams, on your own domain. Visitor IP addresses are never
-              stored.
+              Links curtos e QR codes para equipes, no seu próprio domínio. O IP de quem visita
+              nunca é guardado.
             </p>
             <a
               href={GITHUB_URL}
@@ -302,11 +302,11 @@ export function Footer({ featured = false }: { featured?: boolean }) {
               rel="noreferrer"
               className={`${linkClass} py-1 max-sm:hidden`}
             >
-              Open source on GitHub
+              Código aberto no GitHub
             </a>
           </div>
 
-          <Column title="Product">
+          <Column title="Produto">
             <li>
               <MarketingLink to="/qr-code-generator" className={linkClass}>
                 QR generator
@@ -329,25 +329,25 @@ export function Footer({ featured = false }: { featured?: boolean }) {
             </li>
             <li>
               <MarketingLink to="/pricing" className={linkClass}>
-                Pricing
+                Preços
               </MarketingLink>
             </li>
             {/* Down here rather than in the header: the header's three slots belong to the pages that sell. */}
             <li>
               <MarketingLink to="/roadmap" className={linkClass}>
-                Roadmap
+                Planos futuros
               </MarketingLink>
             </li>
             <li>
               <MarketingLink to="/docs" className={linkClass}>
-                Docs
+                Documentação
               </MarketingLink>
             </li>
           </Column>
 
           {/* The blog is a separate Worker behind the /blog* route, so its link is a plain anchor:
              a client-side Link would try to render a path the SPA does not have. */}
-          <Column title="Company">
+          <Column title="Empresa">
             <li>
               <a href="/blog" className={linkClass}>
                 Blog
@@ -355,17 +355,17 @@ export function Footer({ featured = false }: { featured?: boolean }) {
             </li>
             <li>
               <MarketingLink to="/changelog" className={linkClass}>
-                Changelog
+                Novidades
               </MarketingLink>
             </li>
             <li>
               <a href={`mailto:${SUPPORT_EMAIL}`} className={linkClass}>
-                Support
+                Suporte
               </a>
             </li>
             <li>
               <MarketingLink to="/report" className={linkClass}>
-                Report a link
+                Denunciar um link
               </MarketingLink>
             </li>
             {/* Not on a phone: the header's GitHub icon covers it there, and dropping this one
@@ -377,45 +377,45 @@ export function Footer({ featured = false }: { featured?: boolean }) {
             </li>
           </Column>
 
-          <Column title="Compare" wide>
+          <Column title="Comparar" wide>
             <li>
               <MarketingLink to="/bitly-alternative" className={linkClass}>
-                Bitly alternative
+                Alternativa ao Bitly
               </MarketingLink>
             </li>
             <li>
               <MarketingLink to="/rebrandly-alternative" className={linkClass}>
-                Rebrandly alternative
+                Alternativa ao Rebrandly
               </MarketingLink>
             </li>
             <li>
               <MarketingLink to="/short-io-alternative" className={linkClass}>
-                Short.io alternative
+                Alternativa ao Short.io
               </MarketingLink>
             </li>
             <li>
               <MarketingLink to="/dub-alternative" className={linkClass}>
-                Dub alternative
+                Alternativa ao Dub
               </MarketingLink>
             </li>
             <li>
               <MarketingLink to="/tinyurl-alternative" className={linkClass}>
-                TinyURL alternative
+                Alternativa ao TinyURL
               </MarketingLink>
             </li>
             <li>
               <MarketingLink to="/flowcode-alternative" className={linkClass}>
-                Flowcode alternative
+                Alternativa ao Flowcode
               </MarketingLink>
             </li>
             <li>
               <MarketingLink to="/qr-code-monkey-alternative" className={linkClass}>
-                QR Code Monkey alternative
+                Alternativa ao QR Code Monkey
               </MarketingLink>
             </li>
             <li>
               <MarketingLink to="/compare" className={linkClass}>
-                All comparisons
+                Todas as comparações
               </MarketingLink>
             </li>
           </Column>

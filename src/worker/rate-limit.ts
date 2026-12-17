@@ -84,7 +84,7 @@ export async function rateLimitAllows(
 function rateLimitedResponse(c: Context<AppEnv>, group: RateLimitGroup) {
   return c.json(
     {
-      message: "Too many requests. Try again shortly.",
+      message: "Pedidos demais. Tente de novo em instantes.",
       code: "rate_limited",
     },
     429,

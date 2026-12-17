@@ -14,7 +14,9 @@ import {
   GlobeIcon,
   GridIcon,
   KeyIcon,
+  LayersIcon,
   LinkIcon,
+  PageIcon,
   UsersIcon,
 } from "./nav-icons";
 
@@ -153,7 +155,7 @@ export function EmptyState({
 // An error is not an answer: drawn as "nothing here yet", an outage reads as lost data (#487).
 export function LoadError({
   title,
-  hint = "Your data is fine. Try again in a moment, or check your connection.",
+  hint = "Seus dados estão bem. Tente de novo em instantes ou confira sua conexão.",
   onRetry,
   retrying,
 }: {
@@ -169,7 +171,7 @@ export function LoadError({
         hint={hint}
         action={
           <Button variant="outline" onClick={onRetry} aria-busy={retrying || undefined}>
-            <BusyContent busy={retrying}>Retry</BusyContent>
+            <BusyContent busy={retrying}>Tentar de novo</BusyContent>
           </Button>
         }
       />
@@ -183,6 +185,7 @@ const PAGE_ICONS = {
   Estatísticas: ChartIcon,
   Analytics: ChartIcon,
   Links: LinkIcon,
+  Página: PageIcon,
   Domínios: GlobeIcon,
   Domains: GlobeIcon,
   Equipe: UsersIcon,
@@ -194,6 +197,9 @@ const PAGE_ICONS = {
   Billing: CardIcon,
   Ajustes: GearIcon,
   Settings: GearIcon,
+  Importar: LinkIcon,
+  Plataforma: LayersIcon,
+  Platform: LayersIcon,
 };
 
 /** Texto explicativo mora aqui: '?' com tooltip, nunca solto na tela. */
@@ -223,12 +229,12 @@ export function PageHeader({
   help?: string;
 }) {
   // SAFETY: unknown titles yield undefined and render no icon.
-  const Icon = PAGE_ICONS[title as keyof typeof PAGE_ICONS];
+  const Icon = PAGE_ICONS[title as keyof typeof PAGE_ICONS] ?? LinkIcon;
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight whitespace-nowrap">
-          {Icon && <Icon aria-hidden className="size-5 shrink-0 text-accent" />}
+          <Icon aria-hidden className="size-5 shrink-0 text-accent" />
           {title}
           {help && <Helptip text={help} label={`Ajuda: ${title}`} />}
         </h1>

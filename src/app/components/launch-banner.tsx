@@ -31,7 +31,7 @@ export function LaunchBanner() {
           </a>
           <button
             type="button"
-            aria-label="Close"
+            aria-label="Fechar"
             onClick={closeBanner}
             className="absolute top-1/2 right-1 grid sm:right-4 size-7 -translate-y-1/2 place-items-center rounded-md text-muted transition-colors hover:bg-surface hover:text-text focus-visible:outline-2 focus-visible:outline-accent"
           >

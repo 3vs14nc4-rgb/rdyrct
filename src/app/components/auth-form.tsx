@@ -3,22 +3,22 @@ import { Tooltip } from "../ui/tooltip";
 import { passwordScore, passwordTips } from "../lib/password-strength";
 
 const METER = [
-  { label: "Too short", fill: "bg-danger" },
-  { label: "Weak", fill: "bg-danger" },
-  { label: "Okay", fill: "bg-butter" },
-  { label: "Good", fill: "bg-mint" },
-  { label: "Strong", fill: "bg-mint" },
+  { label: "Curta demais", fill: "bg-danger" },
+  { label: "Fraca", fill: "bg-danger" },
+  { label: "Razoável", fill: "bg-butter" },
+  { label: "Boa", fill: "bg-mint" },
+  { label: "Forte", fill: "bg-mint" },
 ] as const;
 
 export function PasswordMeter({ password }: { password: string }) {
-  if (!password) return <>8+ characters</>;
+  if (!password) return <>8+ caracteres</>;
   const score = passwordScore(password);
   const { label, fill } = METER[score];
   const filled = Math.max(score, 1);
   const tips = passwordTips(password);
   // Below the minimum the hard rule is the tip that matters; it replaces the
   // softer 12+ one (always first in the list while under 12).
-  if (password.length < 8) tips[0] = "Use at least 8 characters.";
+  if (password.length < 8) tips[0] = "Use pelo menos 8 caracteres.";
   return (
     <Tooltip
       content={
@@ -29,13 +29,13 @@ export function PasswordMeter({ password }: { password: string }) {
             ))}
           </ul>
         ) : (
-          "Strong password. Nothing to add."
+          "Senha forte. Nada a acrescentar."
         )
       }
     >
       <span className="flex cursor-help items-center gap-2">
         {/* The level is aria-only: screen readers hear "Strength Weak", sighted users read the fill. */}
-        <span className="shrink-0 underline decoration-dotted underline-offset-2">Strength</span>
+        <span className="shrink-0 underline decoration-dotted underline-offset-2">Força</span>
         <span className="sr-only">{label}</span>
         <span aria-hidden className="flex flex-1 items-center gap-1">
           {[1, 2, 3, 4].map((i) => (

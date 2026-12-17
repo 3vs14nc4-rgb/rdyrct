@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { IconPlus } from "@tabler/icons-react";
+import { IconAlertTriangle, IconClick, IconPlus, IconUsers } from "@tabler/icons-react";
 import { dashboardView } from "./dashboard-view";
 import { HrefLink } from "../lib/router-search";
 import type { QueryClient } from "@tanstack/react-query";
@@ -119,7 +119,7 @@ function DashboardBody({
   days: number;
 }) {
   const attention = [
-    ...s.decayingLinks.map((l) => ({ ...l, suffix: `${l.drop}% fewer clicks` })),
+    ...s.decayingLinks.map((l) => ({ ...l, suffix: `${l.drop}% menos cliques` })),
     ...s.deadLinks.map((l) => ({ ...l, suffix: "Sem cliques há 30 dias" })),
   ];
   const hourly = s.bucket === "hour";
@@ -144,13 +144,14 @@ function DashboardBody({
         <PanelTabs
           end={
             <HrefLink href="/links" className="[@media(hover:hover)]:hover:text-text">
-              All links
+              Todos os links
             </HrefLink>
           }
           tabs={[
             {
               value: "top",
               label: "Links mais clicados",
+              icon: IconClick,
               panel: (
                 <BarList
                   empty="Seus links mais acessados aparecem aqui quando começarem a receber cliques."
@@ -169,6 +170,7 @@ function DashboardBody({
             {
               value: "attention",
               label: "Precisa de atenção",
+              icon: IconAlertTriangle,
               count: attention.length > 0 ? attention.length : undefined,
               panel: <AttentionList rows={attention.slice(0, 6)} />,
             },
@@ -179,11 +181,13 @@ function DashboardBody({
             {
               value: "clicks",
               label: "Cliques recentes",
+              icon: IconClick,
               panel: <RecentClicks clicks={data.clicks} />,
             },
             {
               value: "team",
               label: "Atividade da equipe",
+              icon: IconUsers,
               panel: <TeamActivity links={data.recentLinks} creatorName={data.creatorName} />,
             },
           ]}
@@ -249,7 +253,7 @@ function ReadOnlyNewLinkButton() {
         className="cursor-not-allowed opacity-45"
         onClick={(e) => e.preventDefault()}
       >
-        <IconPlus size={15} aria-hidden /> New link
+        <IconPlus size={15} aria-hidden /> Novo link
         <Kbd tone="primary" className="ml-0.5 max-sm:hidden">
           C
         </Kbd>
@@ -331,7 +335,7 @@ function FirstRun({ onCreate }: { onCreate: () => void }) {
         Os cliques e o QR code dele aparecem aqui.
       </p>
       <Button variant="primary" className="mt-6" onClick={onCreate}>
-        <IconPlus size={15} aria-hidden /> Create link
+        <IconPlus size={15} aria-hidden /> Criar link
       </Button>
     </section>
   );
@@ -388,7 +392,7 @@ function TeamActivity({
   if (!links.length)
     return (
       <p className="py-2 text-sm text-pretty text-muted">
-        New links show here, with who made them.
+        Links novos aparecem aqui, com quem os criou.
       </p>
     );
   return (
@@ -400,7 +404,7 @@ function TeamActivity({
         >
           <span className="min-w-0 truncate">
             <span className="font-medium">{creatorName(l.createdBy)}</span>
-            <span className="text-muted"> created </span>
+            <span className="text-muted"> criou </span>
             <HrefLink
               href={linkPagePath(l)}
               className="font-mono text-[13px] [@media(hover:hover)]:hover:underline"
@@ -421,7 +425,7 @@ function AttentionList({ rows }: { rows: (StatsLinkRef & { suffix: string })[] }
   if (!rows.length)
     return (
       <p className="py-2 text-sm text-pretty text-muted">
-        No link lost half its clicks or went quiet.
+        Nenhum link perdeu metade dos cliques ou ficou quieto.
       </p>
     );
   return (

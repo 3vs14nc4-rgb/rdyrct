@@ -50,7 +50,7 @@ export function useLinkCreateFlow() {
   const start = (destination: string) => {
     const value = destination.trim();
     if (!v.safeParse(destinationSchema, { destination: value }).success) {
-      toast("Enter a valid URL", "error");
+      toast("Digite uma URL válida", "error");
       return;
     }
     setStarting(true);
@@ -60,7 +60,7 @@ export function useLinkCreateFlow() {
   const dialogs = (
     <>
       <LinkPreviewDialog
-        title="Link created"
+        title="Link criado"
         link={created}
         loading={starting}
         orgQr={orgQr}
@@ -95,14 +95,14 @@ export function useInviteFlow(close: () => void): (email: string) => void {
     onSuccess: ({ failed, reused }, email) => {
       void qc.invalidateQueries({ queryKey: ["invites", org?.id] });
       if (reused.length)
-        toast(`${email} already has an invite`, "info", {
-          detail: "Send it again from Members.",
+        toast(`${email} já tem um convite`, "info", {
+          detail: "Envie de novo em Membros.",
         });
       else if (failed.length)
-        toast(`Couldn't email ${email}`, "error", {
-          detail: "The invite is saved. Send it again from Members.",
+        toast(`Não foi possível enviar e-mail para ${email}`, "error", {
+          detail: "O convite está salvo. Envie de novo em Membros.",
         });
-      else toast(`Invite sent to ${email}`);
+      else toast(`Convite enviado para ${email}`);
     },
     onError: withErrorToast(toast),
   });

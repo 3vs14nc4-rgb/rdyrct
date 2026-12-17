@@ -83,7 +83,7 @@ apiKeyRoutes.delete("/:keyId", requireOrgRole("owner"), async (c) => {
         isNull(schema.apiKeys.revokedAt),
       ),
     );
-  if (result.meta.changes === 0) throw new HTTPException(404, { message: "Key not found" });
+  if (result.meta.changes === 0) throw new HTTPException(404, { message: "Chave não encontrada" });
 
   log.audit({
     action: "api_key.revoke",

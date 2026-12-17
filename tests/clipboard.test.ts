@@ -13,14 +13,14 @@ describe("copyToClipboard", () => {
     stubClipboard(async () => {});
     const toast = mock();
     await copyToClipboard("hello", toast);
-    expect(toast).toHaveBeenCalledWith("Copied to clipboard");
+    expect(toast).toHaveBeenCalledWith("Copiado");
   });
 
   test("names a copied URL, without its scheme", async () => {
     stubClipboard(async () => {});
     const toast = mock();
     await copyToClipboard("https://go.example.com/menu", toast);
-    expect(toast).toHaveBeenCalledWith("Copied", "info", { code: "go.example.com/menu" });
+    expect(toast).toHaveBeenCalledWith("Copiado", "info", { code: "go.example.com/menu" });
   });
 
   test("uses a custom success message when given", async () => {
@@ -36,7 +36,7 @@ describe("copyToClipboard", () => {
     });
     const toast = mock();
     await expect(copyToClipboard("hello", toast)).rejects.toThrow("denied");
-    expect(toast).toHaveBeenCalledWith("Could not copy to clipboard", "error");
+    expect(toast).toHaveBeenCalledWith("Não deu para copiar", "error");
   });
 
   test("uses a custom error message when given", async () => {

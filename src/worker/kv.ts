@@ -12,6 +12,23 @@ export interface KVLink {
   expiresAt: number | null;
   // Absent means redirect straight away (older values and unwarned links).
   warn?: true;
+  // Recursos 1.0.1 (ausente = desligado, valores antigos seguem valendo).
+  passwordHash?: string;
+  linkExpiresAt?: number | null;
+  clickLimit?: number | null;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  androidUrl?: string;
+  iosUrl?: string;
+  countryRules?: string;
+  abUrl?: string;
+  abSplit?: number;
+  metaPixelId?: string;
+  googleTagId?: string;
+  title?: string;
+  // Variante escolhida nesta visita (a/b/android/ios/pais), só em memória.
+  variant?: string;
 }
 
 // A held link keeps a KV key so the redirect path answers under review with no D1 read. It carries no destination:

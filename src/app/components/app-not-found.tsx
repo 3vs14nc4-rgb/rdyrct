@@ -11,11 +11,11 @@ export function AppNotFound() {
       <span className="font-mono text-[0.8125rem] text-muted">404</span>
       <h1 className="text-[22px] font-semibold text-balance">Esta página não existe</h1>
       <p className="text-pretty text-muted">
-        The address may be mistyped, or the page moved. Your links and data are fine.
+        O endereço pode estar digitado errado, ou a página mudou. Seus links e dados estão bem.
       </p>
       <div className="mt-1.5 flex flex-wrap justify-center gap-2">
         <Link to="/dashboard" className={buttonClass({ variant: "primary" })}>
-          Go to the dashboard
+          Ir para o painel
         </Link>
         <button
           type="button"
@@ -23,7 +23,7 @@ export function AppNotFound() {
           className={buttonClass({ variant: "ghost" })}
         >
           <Search size={15} aria-hidden />
-          Search
+          Buscar
           <Shortcut keys={[MOD_KEY, "K"]} className="gap-0.5 max-md:hidden" />
         </button>
       </div>

@@ -26,7 +26,7 @@ export function BanDialog({
   onClose: () => void;
 }) {
   return (
-    <Dialog open={!!user} onOpenChange={(open) => !open && onClose()} title="Ban user">
+    <Dialog open={!!user} onOpenChange={(open) => !open && onClose()} title="Banir usuário">
       {user && <BanForm key={user.id} user={user} onClose={onClose} />}
     </Dialog>
   );
@@ -53,14 +53,17 @@ function BanForm({ user, onClose }: { user: { id: string; name: string }; onClos
     onSuccess: async (done) => {
       await qc.invalidateQueries({ queryKey: ["admin"] });
       toast(
-        [`${user.name} is banned.`, orgsLine(done.orgsDisabled), hostsLine(done.hostsBlocked)]
+        [`${user.name} foi banido.`, orgsLine(done.orgsDisabled), hostsLine(done.hostsBlocked)]
           .filter(Boolean)
           .join(" "),
       );
       if (!done.subscriptionEnded)
-        toast("Polar did not cancel their subscription. Cancel it in Polar.", "error");
+        toast("A Polar não cancelou a assinatura dele. Cancele na Polar.", "error");
       if (done.hostsFailed)
-        toast("The hosts were not blocked. Add them on the blocklist page.", "error");
+        toast(
+          "Os hosts não foram bloqueados. Adicione-os na página da lista de bloqueio.",
+          "error",
+        );
       onClose();
     },
     onError: withErrorToast(toast),
@@ -89,18 +92,22 @@ function BanForm({ user, onClose }: { user: { id: string; name: string }; onClos
       }}
     >
       <p className="text-sm text-pretty">
-        Ban <span className="font-semibold">{user.name}</span>? They are signed out now and cannot
-        sign back in.
+        Banir <span className="font-semibold">{user.name}</span>? Ele é desconectado agora e não
+        consegue entrar de novo.
       </p>
       <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-pretty text-muted">
-        <li>Every link in the organizations they own shows a page saying it is disabled.</li>
+        <li>Todo link nas organizações dele mostra uma página dizendo que está desativado.</li>
         <li>
-          Those organizations are deleted in 90 days, with their links and clicks. Unbanning before
-          then brings them back.
+          Essas organizações são excluídas em 90 dias, com os links e cliques delas. Desbanir antes
+          disso as traz de volta.
         </li>
-        <li>A paid subscription is cancelled.</li>
+        <li>Uma assinatura paga é cancelada.</li>
       </ul>
-      <Field label="Reason" hint="Goes in the audit log." error={missing ? "Required" : undefined}>
+      <Field
+        label="Motivo"
+        hint="Vai para o registro de auditoria."
+        error={missing ? "Obrigatório" : undefined}
+      >
         <Input
           ref={reasonRef}
           value={reason}
@@ -108,17 +115,17 @@ function BanForm({ user, onClose }: { user: { id: string; name: string }; onClos
             setReason(event.target.value);
             if (event.target.value.trim()) setMissing(false);
           }}
-          placeholder="Phishing pages posing as PhonePe"
+          placeholder="Páginas de phishing se passando pelo PhonePe"
           autoFocus
         />
       </Field>
       <HostPicker hosts={hosts.data} loading={hosts.isPending} picked={picked} onToggle={toggle} />
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>
-          Cancel
+          Cancelar
         </Button>
         <Button type="submit" variant="danger" disabled={ban.isPending}>
-          <BusyContent busy={ban.isPending}>Ban user</BusyContent>
+          <BusyContent busy={ban.isPending}>Banir usuário</BusyContent>
         </Button>
       </div>
     </form>
@@ -147,7 +154,7 @@ function HostPicker({
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1.5 text-xs text-muted">
-        Also block for everyone (only if the site will come back)
+        Também bloquear para todos (só se o site for voltar)
       </legend>
       <div className="flex max-h-48 flex-col overflow-y-auto rounded-lg bg-surface-2 px-3 py-1">
         {hosts.map(({ host, blockable }) => (
@@ -167,7 +174,7 @@ function HostPicker({
             />
             <span className="min-w-0 font-mono break-words">{breakAtDots(host)}</span>
             {!blockable && (
-              <span className="ml-auto shrink-0 text-xs text-muted">Never blocked</span>
+              <span className="ml-auto shrink-0 text-xs text-muted">Nunca bloqueado</span>
             )}
           </label>
         ))}
@@ -177,9 +184,9 @@ function HostPicker({
 }
 
 const orgsLine = (n: number) =>
-  n === 1 ? "1 organization disabled." : `${n} organizations disabled.`;
+  n === 1 ? "1 organização desativada." : `${n} organizações desativadas.`;
 const hostsLine = (n: number) =>
-  n === 0 ? "" : n === 1 ? "1 host blocked." : `${n} hosts blocked.`;
+  n === 0 ? "" : n === 1 ? "1 host bloqueado." : `${n} hosts bloqueados.`;
 
 const breakAtDots = (host: string) =>
   host.split(".").flatMap((part, i) => (i === 0 ? [part] : [<wbr key={i} />, `.${part}`]));

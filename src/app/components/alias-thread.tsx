@@ -27,9 +27,9 @@ function byUrgency(a: AddressDTO, b: AddressDTO): number {
 
 function timeLeft(expiresAt: number, now = Date.now()): string {
   const ms = expiresAt - now;
-  if (ms <= 0) return "Expired";
+  if (ms <= 0) return "Expirado";
   const hours = Math.ceil(ms / HOUR);
-  return hours <= 48 ? `${hours}h left` : `${Math.floor(hours / 24)}d left`;
+  return hours <= 48 ? `faltam ${hours}h` : `faltam ${Math.floor(hours / 24)}d`;
 }
 
 const ICON =
@@ -79,7 +79,9 @@ function AliasRow({
           />
           {temp && (
             <>
-              <Tooltip content={`Temporary. Stops working ${shortDate(address.expiresAt!)}.`}>
+              <Tooltip
+                content={`Temporário. Para de funcionar em ${shortDate(address.expiresAt!)}.`}
+              >
                 <span className="inline-flex shrink-0 items-center gap-1 text-xs whitespace-nowrap text-butter">
                   <Clock size={12} aria-hidden />
                   {timeLeft(address.expiresAt!)}
@@ -89,10 +91,10 @@ function AliasRow({
                 type="button"
                 onClick={onKeep}
                 disabled={pending}
-                aria-label={`Keep ${address.slug} for good`}
+                aria-label={`Manter ${address.slug} de vez`}
                 className="relative -mx-0.5 -my-1 shrink-0 cursor-pointer rounded-md px-1.5 py-1 text-xs font-semibold text-accent transition-[background-color] duration-150 after:absolute after:-inset-1.5 disabled:cursor-default disabled:opacity-50 [@media(hover:hover)]:enabled:hover:bg-accent/12"
               >
-                Keep
+                Manter
               </button>
             </>
           )}
@@ -101,7 +103,7 @@ function AliasRow({
       <Td className="hidden lg:table-cell" />
       <Td className="hidden xl:table-cell" />
       <Tooltip
-        content={`${clicks.toLocaleString("pt-BR")} click${clicks === 1 ? "" : "s"} in the last 7 days`}
+        content={`${clicks.toLocaleString("pt-BR")} clique${clicks === 1 ? "" : "s"} nos últimos 7 dias`}
       >
         <Td className="tnum py-1.5 text-end text-[13px] whitespace-nowrap text-muted max-sm:px-1">
           {clicks > 0 && clicks.toLocaleString("pt-BR")}
@@ -113,7 +115,7 @@ function AliasRow({
       <Td className="py-1 pr-2 pl-0 max-sm:py-0">
         <div className="flex items-center justify-end gap-0.5">
           <span className={cn("max-sm:hidden", REVEAL)}>
-            <CopyButton text={address.url} label={`Copy ${address.url}`} onCopy={copy} />
+            <CopyButton text={address.url} label={`Copiar ${address.url}`} onCopy={copy} />
           </span>
           <span
             className={cn(
@@ -124,7 +126,7 @@ function AliasRow({
           >
             <Menu
               align="end"
-              label={`Actions for ${address.slug}`}
+              label={`Ações para ${address.slug}`}
               trigger={
                 <span className={ICON}>
                   <Ellipsis size={16} aria-hidden />
@@ -132,19 +134,19 @@ function AliasRow({
               }
             >
               <MenuItem onClick={() => void copy()}>
-                <Copy size={14} aria-hidden /> Copy address
+                <Copy size={14} aria-hidden /> Copiar endereço
               </MenuItem>
               {temp && (
                 <MenuItem onClick={onKeep} disabled={pending}>
-                  <Clock size={14} aria-hidden /> Keep for good
+                  <Clock size={14} aria-hidden /> Manter de vez
                 </MenuItem>
               )}
               <MenuItem onClick={onPromote} disabled={pending}>
-                <Star size={14} aria-hidden /> Make primary
+                <Star size={14} aria-hidden /> Tornar principal
               </MenuItem>
               <MenuSeparator />
               <MenuItem className="text-danger" onClick={onRemove} disabled={pending}>
-                <Trash2 size={14} aria-hidden /> Remove
+                <Trash2 size={14} aria-hidden /> Remover
               </MenuItem>
             </Menu>
           </span>
@@ -196,13 +198,13 @@ export function AliasThread({ orgId, link }: { orgId: string; link: LinkDTO }) {
           pending={pending}
           onKeep={() =>
             keepForever.mutate(address.id, {
-              onSuccess: () => toast(`Kept ${address.slug}`),
+              onSuccess: () => toast(`${address.slug} mantido`),
               onError: withErrorToast(toast),
             })
           }
           onPromote={() =>
             promote.mutate(address.id, {
-              onSuccess: () => toast("Primary address updated"),
+              onSuccess: () => toast("Endereço principal atualizado"),
               onError: withErrorToast(toast),
             })
           }
@@ -211,17 +213,17 @@ export function AliasThread({ orgId, link }: { orgId: string; link: LinkDTO }) {
       ))}
 
       <ConfirmDialog
-        title="Remove this address?"
+        title="Remover este endereço?"
         open={!!removing}
         onClose={() => setRemoving(null)}
         danger
         pending={remove.isPending}
-        confirmLabel="Remove now"
+        confirmLabel="Remover agora"
         onConfirm={() => {
           if (!removing) return;
           remove.mutate(removing.id, {
             onSuccess: () => {
-              toast("Address removed");
+              toast("Endereço removido");
               setRemoving(null);
             },
             onError: withErrorToast(toast),
@@ -233,7 +235,7 @@ export function AliasThread({ orgId, link }: { orgId: string; link: LinkDTO }) {
             <p className="max-w-full rounded-lg border border-border bg-surface-2 px-3 py-2 font-mono text-xs wrap-break-word">
               {removing.url}
             </p>
-            <p>will stop resolving immediately. This can't be undone.</p>
+            <p>vai parar de resolver imediatamente. Isso não pode ser desfeito.</p>
           </div>
         )}
       </ConfirmDialog>

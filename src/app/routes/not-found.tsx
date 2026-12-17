@@ -34,7 +34,7 @@ export function NotFound() {
     <NotFoundView
       back={
         <Link to="/" className={HOME_LINK}>
-          Go home
+          Ir para o início
         </Link>
       }
     />

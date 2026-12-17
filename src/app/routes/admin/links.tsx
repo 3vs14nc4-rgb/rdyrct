@@ -62,7 +62,7 @@ function SlugAndDestinationHeaders({ sort, onSort }: { sort: Sort; onSort: (s: S
   return (
     <>
       <SortTh label="Link" sortKey="slug" sort={sort} onSort={onSort} className={COL.link} />
-      <SortTh label="Destination" sortKey="destination" sort={sort} onSort={onSort} />
+      <SortTh label="Destino" sortKey="destination" sort={sort} onSort={onSort} />
     </>
   );
 }
@@ -110,7 +110,7 @@ function RowMenu({
   children: React.ReactNode;
 }) {
   return (
-    <Menu align="end" label={`Actions for ${slug}`} trigger={<RowMenuTrigger />}>
+    <Menu align="end" label={`Ações para ${slug}`} trigger={<RowMenuTrigger />}>
       <MenuNote>
         {note.split(" · ").map((fact) => (
           <span key={fact} className="block">
@@ -120,7 +120,7 @@ function RowMenu({
       </MenuNote>
       <MenuSeparator />
       <MenuItem onClick={() => window.open(destination, "_blank", "noopener,noreferrer")}>
-        <ExternalLink size={14} /> Open destination
+        <ExternalLink size={14} /> Abrir destino
       </MenuItem>
       {children}
     </Menu>
@@ -153,11 +153,11 @@ function DeleteLinkDialog({
 }) {
   return (
     <ConfirmDialog
-      title="Delete this link?"
+      title="Excluir este link?"
       open={!!link}
       onClose={onClose}
       onConfirm={() => link && onConfirm(link.id)}
-      confirmLabel="Delete link"
+      confirmLabel="Excluir link"
       danger
       pending={pending}
     >
@@ -174,7 +174,7 @@ function SuspendDialog({ link, onClose }: { link: AdminLinkRow | null; onClose: 
     <Dialog
       open={!!link}
       onOpenChange={(open) => !open && onClose()}
-      title={named ? `Suspend ${linkDisplayTitle(named.url)}?` : "Suspend this link?"}
+      title={named ? `Suspender ${linkDisplayTitle(named.url)}?` : "Suspender este link?"}
     >
       {link && <SuspendForm key={link.id} link={link} onClose={onClose} />}
     </Dialog>
@@ -197,7 +197,7 @@ function SuspendForm({ link, onClose }: { link: AdminLinkRow; onClose: () => voi
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["admin", "links"] });
       await qc.invalidateQueries({ queryKey: ["admin", "audit"] });
-      toast("Link suspended. It stops redirecting everywhere within a minute.");
+      toast("Link suspenso. Ele para de redirecionar em todo lugar em um minuto.");
       onClose();
     },
     onError: withErrorToast(toast),
@@ -219,10 +219,14 @@ function SuspendForm({ link, onClose }: { link: AdminLinkRow; onClose: () => voi
       }}
     >
       <p className="text-sm text-pretty text-muted">
-        The redirect stops within a minute everywhere, and stays stopped after the owner edits the
-        link. Nothing is deleted: the link and its clicks survive, and you can restore it.
+        O redirecionamento para em um minuto em todo lugar e continua parado depois que o dono edita
+        o link. Nada é excluído: o link e os cliques dele sobrevivem, e você pode restaurá-lo.
       </p>
-      <Field label="Reason" hint="Goes in the audit log." error={missing ? "Required" : undefined}>
+      <Field
+        label="Motivo"
+        hint="Vai para o registro de auditoria."
+        error={missing ? "Obrigatório" : undefined}
+      >
         <Input
           ref={reasonRef}
           value={reason}
@@ -230,16 +234,16 @@ function SuspendForm({ link, onClose }: { link: AdminLinkRow; onClose: () => voi
             setReason(event.target.value);
             if (event.target.value.trim()) setMissing(false);
           }}
-          placeholder="Phishing report, ticket 412"
+          placeholder="Denúncia de phishing, chamado 412"
           autoFocus
         />
       </Field>
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>
-          Cancel
+          Cancelar
         </Button>
         <Button type="submit" variant="danger" disabled={suspend.isPending}>
-          <BusyContent busy={suspend.isPending}>Suspend link</BusyContent>
+          <BusyContent busy={suspend.isPending}>Suspender link</BusyContent>
         </Button>
       </div>
     </form>
@@ -259,7 +263,7 @@ function WarnMenuItem({
   return (
     <MenuItem disabled={warning} onClick={() => onWarn(link)}>
       {warning ? <Spinner /> : <TriangleAlert size={14} />}{" "}
-      {link.warnedAt ? "Remove warning" : "Show a warning"}
+      {link.warnedAt ? "Remover aviso" : "Mostrar um aviso"}
     </MenuItem>
   );
 }
@@ -268,11 +272,11 @@ function ReportsCell({ count }: { count: number }) {
   if (count === 0)
     return (
       <Td className={`pl-2 text-right text-muted ${PHONE.hide}`}>
-        <span aria-label="No reports">–</span>
+        <span aria-label="Sem denúncias">–</span>
       </Td>
     );
   return (
-    <Td className={`pl-2 text-right tnum ${PHONE.meta}`} data-label="Reports">
+    <Td className={`pl-2 text-right tnum ${PHONE.meta}`} data-label="Denúncias">
       {fullNumber(count)}
     </Td>
   );
@@ -289,7 +293,7 @@ function LinkRow({
         <Td className="pr-0 max-sm:order-0 max-sm:border-0 max-sm:p-0">
           <input
             type="checkbox"
-            aria-label={`Select ${link.slug}`}
+            aria-label={`Selecionar ${link.slug}`}
             checked={actions.selected}
             onChange={() => actions.onSelect(link)}
             className="size-4 cursor-pointer accent-accent"
@@ -320,7 +324,7 @@ function LinkRow({
         </OverflowTip>
       </Td>
       <ReportsCell count={link.reportCount} />
-      <Td className={`pl-2 text-right tnum ${PHONE.meta}`} data-label="Clicks">
+      <Td className={`pl-2 text-right tnum ${PHONE.meta}`} data-label="Cliques">
         {fullNumber(link.clicks)}
       </Td>
       <Td className="max-sm:order-3 max-sm:w-full max-sm:border-0 max-sm:p-0">
@@ -346,21 +350,21 @@ function LinkActions({
   return (
     <RowMenu slug={link.slug} destination={link.destination} note={linkStateDetail(link)}>
       <MenuItem disabled={rescoring} onClick={() => onRescore(link)}>
-        {rescoring ? <Spinner /> : <ShieldQuestionMark size={14} />} Re-check destination
+        {rescoring ? <Spinner /> : <ShieldQuestionMark size={14} />} Conferir o destino de novo
       </MenuItem>
       <WarnMenuItem link={link} warning={warning} onWarn={onWarn} />
       <MenuSeparator />
       {link.suspendedAt ? (
         <MenuItem onClick={() => onRestore(link)}>
-          <Undo2 size={14} /> Restore link
+          <Undo2 size={14} /> Restaurar link
         </MenuItem>
       ) : (
         <MenuItem className="text-danger" onClick={() => onSuspend(link)}>
-          <Ban size={14} /> Suspend link
+          <Ban size={14} /> Suspender link
         </MenuItem>
       )}
       <MenuItem className="text-danger" onClick={() => onDelete(link)}>
-        <Trash2 size={14} /> Delete link
+        <Trash2 size={14} /> Excluir link
       </MenuItem>
     </RowMenu>
   );
@@ -401,7 +405,7 @@ function LinksTable({
 }) {
   if (isPending) return <TableSkeleton rows={6} testId="admin-links-rows-skeleton" />;
   if (rows.length === 0)
-    return <p className="py-6 text-center text-sm text-muted">No links match that.</p>;
+    return <p className="py-6 text-center text-sm text-muted">Nenhum link corresponde a isso.</p>;
 
   return (
     // Fixed layout: in an auto-layout table a long destination sets the column width and pushes past the card, and `max-w` on the cell is ignored.
@@ -412,7 +416,7 @@ function LinksTable({
             <Th className={COL.check}>
               <input
                 type="checkbox"
-                aria-label="Select all links on this page"
+                aria-label="Selecionar todos os links desta página"
                 checked={rows.length > 0 && rows.every((l) => selectedIds.has(l.id))}
                 onChange={(e) => onSelectAll(e.target.checked)}
                 className="size-4 cursor-pointer accent-accent"
@@ -421,29 +425,35 @@ function LinksTable({
           )}
           <SlugAndDestinationHeaders sort={sort} onSort={onSort} />
           <SortTh
-            label="Organization"
+            label="Organização"
             sortKey="orgName"
             sort={sort}
             onSort={onSort}
             className={COL.org}
           />
           <SortTh
-            label="Reports"
+            label="Denúncias"
             sortKey="reportCount"
             sort={sort}
             onSort={onSort}
             className={COL.reports}
           />
           <SortTh
-            label="Clicks"
+            label="Cliques"
             sortKey="clicks"
             sort={sort}
             onSort={onSort}
             className={COL.clicks}
           />
-          <SortTh label="State" sortKey="state" sort={sort} onSort={onSort} className={COL.state} />
+          <SortTh
+            label="Estado"
+            sortKey="state"
+            sort={sort}
+            onSort={onSort}
+            className={COL.state}
+          />
           <Th className={COL.actions}>
-            <span className="sr-only">Actions</span>
+            <span className="sr-only">Ações</span>
           </Th>
         </tr>
       </thead>
@@ -483,32 +493,37 @@ function AnonymousLinksTable({
   onDelete: (l: AdminAnonLinkRow) => void;
 }) {
   if (isPending) return <TableSkeleton rows={6} testId="admin-links-rows-skeleton" />;
-  if (rows.length === 0)
-    return <p className="py-6 text-center text-sm text-muted">Nothing here.</p>;
+  if (rows.length === 0) return <p className="py-6 text-center text-sm text-muted">Nada aqui.</p>;
   return (
     <Table fixed minWidth={`sm:min-w-[52rem] ${PHONE.table}`}>
       <thead className={PHONE.head}>
         <tr>
           <SlugAndDestinationHeaders sort={sort} onSort={onSort} />
-          <Th className="w-28">Organization</Th>
-          <SortTh label="State" sortKey="state" sort={sort} onSort={onSort} className={COL.state} />
-          <Th className={COL.clicks}>Clicks</Th>
+          <Th className="w-28">Organização</Th>
           <SortTh
-            label="Created"
+            label="Estado"
+            sortKey="state"
+            sort={sort}
+            onSort={onSort}
+            className={COL.state}
+          />
+          <Th className={COL.clicks}>Cliques</Th>
+          <SortTh
+            label="Criado em"
             sortKey="createdAt"
             sort={sort}
             onSort={onSort}
             className={COL.date}
           />
           <SortTh
-            label="Expires"
+            label="Expira em"
             sortKey="expiresAt"
             sort={sort}
             onSort={onSort}
             className={COL.date}
           />
           <Th className={COL.actions}>
-            <span className="sr-only">Actions</span>
+            <span className="sr-only">Ações</span>
           </Th>
         </tr>
       </thead>
@@ -525,22 +540,22 @@ function AnonymousLinksTable({
                 {link.destination}
               </Td>
             </OverflowTip>
-            <Td className={`text-muted ${PHONE.hide}`}>none</Td>
+            <Td className={`text-muted ${PHONE.hide}`}>nenhuma</Td>
             <Td className="pr-2 max-sm:order-3 max-sm:border-0 max-sm:p-0">
               <LinkStateBadge link={link} />
             </Td>
-            <Tooltip content="Anonymous links record no clicks">
-              <Td className={`pl-2 text-right text-muted ${PHONE.hide}`}>none</Td>
+            <Tooltip content="Links anônimos não registram cliques">
+              <Td className={`pl-2 text-right text-muted ${PHONE.hide}`}>nenhum</Td>
             </Tooltip>
             <Td
               className={`tnum text-xs whitespace-nowrap text-muted ${PHONE.meta}`}
-              data-label="Made"
+              data-label="Criado em"
             >
               {shortDate(link.createdAt)}
             </Td>
             <Td
               className={`tnum text-xs whitespace-nowrap text-muted ${PHONE.meta}`}
-              data-label="Expires"
+              data-label="Expira em"
             >
               {shortDate(link.expiresAt)}
             </Td>
@@ -548,7 +563,7 @@ function AnonymousLinksTable({
               <RowMenu slug={link.slug} destination={link.destination} note={linkStateDetail(link)}>
                 <MenuSeparator />
                 <MenuItem className="text-danger" onClick={() => onDelete(link)}>
-                  <Trash2 size={14} /> Delete link
+                  <Trash2 size={14} /> Excluir link
                 </MenuItem>
               </RowMenu>
             </Td>
@@ -570,7 +585,7 @@ function AnonymousLinks() {
     mutationFn: (id: string) => api(`/admin/links/anonymous/${id}`, { method: "DELETE" }),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["admin", "anon-links"] });
-      toast("Anonymous link deleted.");
+      toast("Link anônimo excluído.");
       setDeleting(null);
     },
     onError: withErrorToast(toast),
@@ -600,8 +615,8 @@ function AnonymousLinks() {
       <SearchInput
         value={query}
         onChange={search}
-        placeholder="Search slug or destination"
-        label="Search anonymous links"
+        placeholder="Buscar slug ou destino"
+        label="Buscar links anônimos"
       />
       <AnonymousLinksTable
         rows={rows}
@@ -618,7 +633,7 @@ function AnonymousLinks() {
         onClose={() => setDeleting(null)}
         onConfirm={remove.mutate}
       >
-        stops redirecting within a minute. It would have expired on its own within 24 hours.
+        para de redirecionar em um minuto. Ele expiraria sozinho em 24 horas.
       </DeleteLinkDialog>
     </div>
   );
@@ -627,14 +642,14 @@ function AnonymousLinks() {
 function ReportOrg({ report: r }: { report: AdminReportRow }) {
   if (!r.orgId && r.anonymous)
     return (
-      <Tooltip content="Made on the landing page with no account. Listed under Anonymous">
-        <span className="text-muted">anonymous</span>
+      <Tooltip content="Criado na página inicial sem conta. Listado em Anônimos">
+        <span className="text-muted">anônimo</span>
       </Tooltip>
     );
   if (!r.orgId)
     return (
-      <Tooltip content="The address matched no link">
-        <span className="text-muted">no match</span>
+      <Tooltip content="O endereço não correspondeu a nenhum link">
+        <span className="text-muted">sem correspondência</span>
       </Tooltip>
     );
   return (
@@ -671,16 +686,16 @@ function ReportRow({
         <ReportOrg report={r} />
       </Td>
       <Td className={`first-letter:uppercase ${PHONE.meta} max-sm:before:content-none`}>
-        {r.reason}
+        {r.reason === "other" ? "outro" : r.reason}
       </Td>
       <OverflowTip content={r.note}>
         <Td className="truncate text-muted max-sm:order-3 max-sm:w-full max-sm:border-0 max-sm:p-0 max-sm:whitespace-normal">
-          {r.note || "none"}
+          {r.note || "nenhuma"}
         </Td>
       </OverflowTip>
       <OverflowTip content={r.contact}>
-        <Td className={`truncate text-muted ${PHONE.meta}`} data-label="From">
-          {r.contact || "none"}
+        <Td className={`truncate text-muted ${PHONE.meta}`} data-label="De">
+          {r.contact || "nenhum"}
         </Td>
       </OverflowTip>
       <Td
@@ -690,7 +705,7 @@ function ReportRow({
       </Td>
       <Td className={`px-2 text-right ${PHONE.menu} max-sm:w-auto`}>
         <Button size="sm" variant="ghost" disabled={pending} onClick={() => onDismiss(r.id)}>
-          Dismiss
+          Descartar
         </Button>
       </Td>
     </tr>
@@ -706,26 +721,26 @@ function Reports() {
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["admin", "reports"] });
       await qc.invalidateQueries({ queryKey: ["admin", "links"] });
-      toast("Report dismissed.");
+      toast("Denúncia descartada.");
     },
     onError: withErrorToast(toast),
   });
   if (isPending) return <TableSkeleton rows={4} testId="admin-reports-rows-skeleton" />;
   const rows: AdminReportRow[] = data ?? [];
   if (rows.length === 0)
-    return <p className="py-6 text-center text-sm text-muted">No open reports.</p>;
+    return <p className="py-6 text-center text-sm text-muted">Nenhuma denúncia aberta.</p>;
   return (
     <Table fixed minWidth={`sm:min-w-[56rem] ${PHONE.table}`}>
       <thead className={PHONE.head}>
         <tr>
           <Th className="w-[14%]">Link</Th>
-          <Th className={COL.org}>Organization</Th>
-          <Th className="w-28">Reason</Th>
-          <Th>Note</Th>
-          <Th className="w-[16%]">Contact</Th>
-          <Th className={COL.date}>When</Th>
+          <Th className={COL.org}>Organização</Th>
+          <Th className="w-28">Motivo</Th>
+          <Th>Observação</Th>
+          <Th className="w-[16%]">Contato</Th>
+          <Th className={COL.date}>Quando</Th>
           <Th className="w-24 px-2">
-            <span className="sr-only">Actions</span>
+            <span className="sr-only">Ações</span>
           </Th>
         </tr>
       </thead>
@@ -752,7 +767,7 @@ function useOwnedLinkActions(onRestored: () => void, onDeleted: () => void) {
       api(`/admin/links/${id}`, { method: "PATCH", body: { suspended: false } }),
     onSuccess: async () => {
       await refresh();
-      toast("Link restored.");
+      toast("Link restaurado.");
       onRestored();
     },
     onError: withErrorToast(toast),
@@ -762,7 +777,7 @@ function useOwnedLinkActions(onRestored: () => void, onDeleted: () => void) {
     mutationFn: (id: string) => api(`/admin/links/${id}`, { method: "DELETE" }),
     onSuccess: async () => {
       await refresh();
-      toast("Link deleted.");
+      toast("Link excluído.");
       onDeleted();
     },
     onError: withErrorToast(toast),
@@ -773,7 +788,7 @@ function useOwnedLinkActions(onRestored: () => void, onDeleted: () => void) {
       api<{ count: number }>("/admin/links/restore", { method: "POST", body: { ids } }),
     onSuccess: async ({ count }) => {
       await refresh();
-      toast(`${count} ${count === 1 ? "link" : "links"} restored.`);
+      toast(`${count} ${count === 1 ? "link restaurado" : "links restaurados"}.`);
     },
     onError: withErrorToast(toast),
   });
@@ -800,8 +815,8 @@ function useOwnedLinkActions(onRestored: () => void, onDeleted: () => void) {
       await refresh();
       toast(
         warned
-          ? "Warning on. Visitors see where the link goes before they continue."
-          : "Warning removed. The link redirects straight away.",
+          ? "Aviso ligado. Os visitantes veem para onde o link vai antes de continuar."
+          : "Aviso removido. O link redireciona direto.",
       );
     },
     onError: withErrorToast(toast),
@@ -812,9 +827,10 @@ function useOwnedLinkActions(onRestored: () => void, onDeleted: () => void) {
 
 /** "Unscored" is reported as such, never as clean: the provider was unreachable or unrecognised (#68). */
 function rescoreResult(result: { scored: boolean; score: number | null }): [string, "error"?] {
-  if (!result.scored) return ["No answer from the checker. The link is still unscored.", "error"];
-  if (result.score && result.score >= 100) return ["Checked: the destination is blocked."];
-  return ["Checked: nothing known against the destination."];
+  if (!result.scored)
+    return ["Sem resposta do verificador. O link continua sem pontuação.", "error"];
+  if (result.score && result.score >= 100) return ["Conferido: o destino está bloqueado."];
+  return ["Conferido: nada conhecido contra o destino."];
 }
 
 function RestoreLinkDialog({
@@ -830,26 +846,26 @@ function RestoreLinkDialog({
 }) {
   return (
     <ConfirmDialog
-      title="Restore this link?"
+      title="Restaurar este link?"
       open={!!link}
       onClose={onClose}
       onConfirm={() => link && onConfirm(link.id)}
-      confirmLabel="Restore link"
+      confirmLabel="Restaurar link"
       pending={pending}
     >
       <p className="text-sm text-muted">
-        <span className="font-mono font-bold text-text">/{link?.slug}</span> starts redirecting
-        again within a minute.
+        <span className="font-mono font-bold text-text">/{link?.slug}</span> volta a redirecionar em
+        um minuto.
       </p>
     </ConfirmDialog>
   );
 }
 
 function ClearOrgFilterButton({ orgName, onClear }: { orgName?: string; onClear: () => void }) {
-  const label = `Clear filter: ${orgName ?? "one organization"}`;
+  const label = `Limpar filtro: ${orgName ?? "uma organização"}`;
   return (
     <Button variant="outline" onClick={onClear} aria-label={label} className="max-w-60">
-      <span className="truncate">{orgName ?? "Organization"}</span>
+      <span className="truncate">{orgName ?? "Organização"}</span>
       <X size={14} className="shrink-0 text-muted" />
     </Button>
   );
@@ -899,30 +915,30 @@ function RestoreSelectedBar({
   return (
     <div className="ml-auto flex items-center gap-2 text-sm">
       <span className="text-muted">
-        <span className="font-bold tnum text-text">{count}</span> suspended selected
+        <span className="font-bold tnum text-text">{count}</span> suspensos selecionados
       </span>
       <Button variant="ghost" size="sm" onClick={onClear}>
-        Clear
+        Limpar
       </Button>
       <Button size="sm" disabled={pending} onClick={onRestore}>
-        {pending && <Spinner />} Restore selected
+        {pending && <Spinner />} Restaurar selecionados
       </Button>
     </div>
   );
 }
 
 const FILTERS = [
-  { id: "all", label: "All" },
-  { id: "reported", label: "Reported" },
-  { id: "flagged", label: "Flagged", title: "Flagged by Google Web Risk" },
-  { id: "suspended", label: "Suspended" },
-  { id: "warned", label: "Warning" },
+  { id: "all", label: "Todos" },
+  { id: "reported", label: "Denunciados" },
+  { id: "flagged", label: "Sinalizados", title: "Sinalizados pelo Google Web Risk" },
+  { id: "suspended", label: "Suspensos" },
+  { id: "warned", label: "Com aviso" },
 ] as const satisfies readonly { id: AdminLinkFilter; label: string; title?: string }[];
 
 const LISTS = [
-  { id: "reports", label: "Open reports" },
-  { id: "blocked", label: "Blocked hosts" },
-  { id: "anonymous", label: "Anonymous" },
+  { id: "reports", label: "Denúncias abertas" },
+  { id: "blocked", label: "Hosts bloqueados" },
+  { id: "anonymous", label: "Anônimos" },
 ] as const;
 type List = (typeof LISTS)[number]["id"];
 type View = AdminLinkFilter | List;
@@ -941,7 +957,7 @@ function ViewRow({
   lists: Partial<Record<List, number>>;
 }) {
   return (
-    <div role="group" aria-label="Link lists" className="flex w-max items-center gap-0.5 px-1">
+    <div role="group" aria-label="Listas de links" className="flex w-max items-center gap-0.5 px-1">
       {FILTERS.map((f) =>
         f.id === "warned" && !counts.warned && view !== "warned" ? null : (
           <FilterPill
@@ -987,8 +1003,8 @@ function LinkSearch({
       <SearchInput
         value={query}
         onChange={onSearch}
-        placeholder="Search links"
-        label="Search links"
+        placeholder="Buscar links"
+        label="Buscar links"
         className="min-w-0 flex-1 sm:w-48 sm:flex-none"
       />
     </div>
@@ -1065,8 +1081,8 @@ function OwnedLinks({
         onClose={() => setDeleting(null)}
         onConfirm={remove.mutate}
       >
-        and its clicks are removed for good. Suspending stops a link without losing the evidence,
-        and can be undone; this cannot.
+        e os cliques dele são removidos para sempre. Suspender para um link sem perder a evidência e
+        pode ser desfeito; isto não pode.
       </DeleteLinkDialog>
     </div>
   );

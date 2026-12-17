@@ -84,7 +84,7 @@ function sizeFor(slot: HTMLElement | null): "flexible" | "compact" {
   return width >= FLEXIBLE_MIN_WIDTH ? "flexible" : "compact";
 }
 
-export const CHALLENGE_LABEL = "Tick the box above";
+export const CHALLENGE_LABEL = "Marque a caixa acima";
 
 // It stays pressable while a challenge shows: a press queues the submission, which goes
 // ahead once the box is ticked, so no press is lost.

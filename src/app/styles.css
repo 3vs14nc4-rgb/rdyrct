@@ -43,39 +43,39 @@
 }
 
 /* ---------------------------------------------------------------- */
-/* Theme tokens: paper / dark pastel pair                            */
+/* Theme tokens: sage / deep forest pair (Primire, 1.0.1)                            */
 /*                                                                   */
 /* Light is the base, dark is the override, so a page that renders    */
 /* before the inline theme bootstrap runs (or without it) is light.   */
 /* ---------------------------------------------------------------- */
 
 :root {
-  --bg: #f4f0e8;
+  --bg: #eef2ec;
   --surface: #ffffff;
-  --surface-2: #efe7da;
-  --border: #e1d9ce;
-  --text: #33261f;
+  --surface-2: #e2eae0;
+  --border: #c9d4c6;
+  --text: #1a2b22;
   /* Secondary text, so it is held to APCA 75 (body threshold) on the worst
      ground it ever sits on, --surface-2. The old #6e6880 measured APCA 64
      there and WCAG 4.43, under AA. Now 75-87 / 6.57-7.87. */
-  --muted: #5d4f45;
+  --muted: #43584b;
   /* Placeholders, held at 3:1 on --bg (the input's own ground): visible, but
      clearly not filled in. They used to ride on --muted, which was raised to
      body-text legibility, so a hint sat at 7.17:1 and read as real text. */
-  --placeholder: #8d8993;
+  --placeholder: #64766a;
 
-  --pink: #c2607f;
-  --mint: #4f6b4a;
+  --pink: #b4233a;
+  --mint: #2f6b45;
   /* Link and label colour, held to WCAG AA 4.5 on all three grounds. The old
      #7a5fc2 was 4.13 on --surface-2. Darkened just enough, hue kept. */
-  --lavender: #9c4a34;
-  --butter: #a8842c;
-  --sky: #4f7fae;
+  --lavender: #a63d22;
+  --butter: #8a5a00;
+  --sky: #256d8f;
 
   --accent: var(--lavender);
   --accent-2: var(--mint);
-  --chart: #a75943;
-  --danger: #c2607f;
+  --chart: #c0522f;
+  --danger: #b4233a;
 
   /* sugar-high's token colours (docs.tsx code blocks), aliased onto the
      tokens above instead of a separate palette: var() resolves against
@@ -94,9 +94,9 @@
 
   /* The landing's lit surfaces (EliLink-design, "Light on the marketing
      pages"): a hairline of light along a panel's top edge and a long soft
-     shadow under it, warm on cream. */
+     shadow under it, warm on sage. */
   --lit-top: rgb(255 255 255 / 0.9);
-  --lit-drop: rgb(80 50 30 / 0.32);
+  --lit-drop: rgb(26 43 34 / 0.30);
 
   /* The edge on a picture (image-outline): ink at 8%, so a photo with a
      pale or a dark border still ends where its frame does. */
@@ -105,7 +105,7 @@
   color-scheme: light;
 }
 
-/* Barras de rolagem na cor do projeto (Primire: terracota sobre creme). */
+/* Barras de rolagem na cor do projeto (EliLink: terracota sobre sálvia). */
 * {
   scrollbar-color: var(--accent) transparent;
   scrollbar-width: thin;
@@ -124,30 +124,30 @@
 }
 
 [data-theme="dark"] {
-  --bg: #1d1512;
-  --surface: #271c17;
-  --surface-2: #31241d;
-  --border: #453229;
-  --text: #f5ede4;
+  --bg: #0f1713;
+  --surface: #17211b;
+  --surface-2: #1f2c23;
+  --border: #33463a;
+  --text: #edf4ee;
   /* Light-on-dark scores far worse under APCA than WCAG suggests: the old
      #9d95b3 read as a comfortable 6.35 WCAG but only APCA 44, which is why
      dark mode felt as hard to read as light. Raised to APCA 68-70, still a
      clear step below --text. */
-  --muted: #d8c6b8;
+  --muted: #bccabd;
   /* 3.52:1 on --bg. Light-on-dark needs a touch more than the light theme's
      3.12 to read as present at all at 14px. */
-  --placeholder: #6f6c79;
+  --placeholder: #849687;
 
-  --pink: #f5b8c8;
-  --mint: #b7c9a8;
-  --lavender: #e8a583;
-  --butter: #f2e3b3;
-  --sky: #b9d9f0;
+  --pink: #ff9db0;
+  --mint: #8fd0a4;
+  --lavender: #f0916a;
+  --butter: #f0c66d;
+  --sky: #8fc7e8;
 
   /* chart mark color: deeper than the UI accent so it passes the
      lightness/chroma band on dark surfaces (validated) */
-  --chart: #d98a68;
-  --danger: #f5b8c8;
+  --chart: #e07a4e;
+  --danger: #ff9db0;
 
   color-scheme: dark;
 
@@ -207,14 +207,14 @@
    everything inside it, so the components in it are the ordinary ones: the
    dark theme's palette on cream, and a step darker than the page on dark. */
 @utility ink-band {
-  --bg: #1d1512;
-  --surface: #271c17;
-  --surface-2: #31241d;
-  --border: #453229;
-  --text: #f5ede4;
-  --muted: #d8c6b8;
-  --accent: #e8a583;
-  --lavender: #e8a583;
+  --bg: #0f1713;
+  --surface: #17211b;
+  --surface-2: #1f2c23;
+  --border: #33463a;
+  --text: #edf4ee;
+  --muted: #bccabd;
+  --accent: #f0916a;
+  --lavender: #f0916a;
   --lit-top: rgb(255 255 255 / 0.07);
   --lit-drop: rgb(0 0 0 / 0.7);
   background:
@@ -228,8 +228,8 @@
   color-scheme: dark;
 }
 [data-theme="dark"] .ink-band {
-  --bg: #0e0c14;
-  --surface: #1a1726;
+  --bg: #0a100d;
+  --surface: #121a15;
 }
 
 /* The column every public page sits in, the stand-in shown while a page
@@ -240,7 +240,7 @@
   position: relative;
   margin-inline: auto;
   min-height: 100dvh;
-  max-width: 84rem;
+  max-width: 64rem; /* mesma largura do painel (max-w-5xl) em todas as telas */
   padding-inline: 1.5rem;
 }
 

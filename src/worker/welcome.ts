@@ -26,23 +26,23 @@ export async function sendWelcomeOnce(
     await sendEmail(
       env,
       user.email,
-      "Welcome to EliLink",
+      "Bem-vindo ao EliLink",
       renderEmail(
         {
-          preheader: "You can shorten links for free now.",
-          heading: "Thanks for signing up",
+          preheader: "Você já pode encurtar links de graça.",
+          heading: "Obrigado por criar sua conta",
           paragraphs: [
-            "I'm Andrea, the founder of EliLink, and I'm glad you're here.",
-            "You can shorten links for free now.",
+            "Sou a Andrea, fundadora do EliLink, e fico feliz de você estar aqui.",
+            "Você já pode encurtar links de graça.",
           ],
           hero: {
             sample: {
-              long: "https://example.com/a/very/long/link?utm_source=news",
-              short: `${env.SHARED_LINK_HOST || new URL(env.APP_URL).host}/hello`,
+              long: "https://example.com/um/link/bem/longo?utm_source=noticias",
+              short: `${env.SHARED_LINK_HOST || new URL(env.APP_URL).host}/ola`,
             },
           },
-          cta: { label: "Shorten a link", url: `${env.APP_URL}/dashboard` },
-          note: "P.S. Got something to say? Reply to this email. I read every one.",
+          cta: { label: "Encurtar um link", url: `${env.APP_URL}/dashboard` },
+          note: "P.S. Quer dizer alguma coisa? Responda a este e-mail. Eu leio todos.",
           footer: false,
         },
         env.APP_URL,

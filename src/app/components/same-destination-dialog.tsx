@@ -10,12 +10,12 @@ import type { LinkDTO } from "@/shared/types";
 /** Offers to add the new address to a matching link instead of forking a duplicate (#38). */
 const COPY = {
   one: {
-    title: "This destination already has a link",
-    body: "This destination already belongs to a link. Add this address to it so its settings and analytics stay together.",
+    title: "Este destino já tem um link",
+    body: "Este destino já pertence a um link. Adicione este endereço a ele para as configurações e análises ficarem juntas.",
   },
   many: {
-    title: "This destination already has links",
-    body: "This destination already belongs to these links. Add this address to one of them so its settings and analytics stay together.",
+    title: "Este destino já tem links",
+    body: "Este destino já pertence a estes links. Adicione este endereço a um deles para as configurações e análises ficarem juntas.",
   },
 };
 
@@ -38,11 +38,11 @@ function MatchChoice({
   return (
     <Field label="Link">
       <MenuSelect
-        label="Existing link"
+        label="Link existente"
         value={selectedId}
         onChange={onSelect}
         options={[
-          { value: "", label: "Choose a link…" },
+          { value: "", label: "Escolha um link…" },
           ...matchedLinks.map((l) => ({ value: l.id, label: l.url })),
         ]}
       />
@@ -84,10 +84,10 @@ export function SameDestinationDialog({
       <div className="flex flex-col gap-4">
         <p className="flex items-start gap-1.5 text-sm">
           {copy.body}
-          <Tooltip content="Adding UTM parameters instead tracks each link on its own. A plain alias shares its clicks with the link you add it to.">
+          <Tooltip content="Adicionar parâmetros UTM, em vez disso, acompanha cada link separadamente. Um alias simples compartilha os cliques com o link ao qual você o adiciona.">
             <button
               type="button"
-              aria-label="Alias vs. UTM parameters"
+              aria-label="Alias ou parâmetros UTM"
               className="relative mt-0.5 shrink-0 cursor-help text-muted after:absolute after:-inset-1.5 hover:text-text"
             >
               <Info size={13} />
@@ -99,17 +99,17 @@ export function SameDestinationDialog({
 
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose} disabled={pending}>
-            Cancel
+            Cancelar
           </Button>
           <Button variant="outline" onClick={onCreateSeparate} disabled={pending}>
-            Create separate link
+            Criar link separado
           </Button>
           <Button
             variant="primary"
             disabled={pending || !selected}
             onClick={() => selected && onAddToExisting(selected)}
           >
-            Add
+            Adicionar
           </Button>
         </div>
       </div>

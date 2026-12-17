@@ -19,58 +19,58 @@ import {
 } from "@/shared/types";
 
 const STAGE_LABELS = {
-  any: "Everyone",
-  new: "New",
-  active: "Active",
-  slipping: "Slipping away",
+  any: "Todos",
+  new: "Novos",
+  active: "Ativos",
+  slipping: "Se afastando",
 } satisfies Record<AudienceStage, string>;
 
 const STAGE_OPTIONS = {
-  any: "Everyone",
-  new: "New: no link yet",
-  active: `Active: back in the last ${ACTIVE_WITHIN_DAYS} days`,
-  slipping: `Slipping away: not back for ${ACTIVE_WITHIN_DAYS} days`,
+  any: "Todos",
+  new: "Novos: ainda sem link",
+  active: `Ativos: voltaram nos últimos ${ACTIVE_WITHIN_DAYS} dias`,
+  slipping: `Se afastando: sem voltar há ${ACTIVE_WITHIN_DAYS} dias`,
 } satisfies Record<AudienceStage, string>;
 
-const PLAN_LABELS = { any: "Any plan", free: "Free", paid: "Paid" } satisfies Record<
+const PLAN_LABELS = { any: "Qualquer plano", free: "Free", paid: "Pago" } satisfies Record<
   AudiencePlan,
   string
 >;
 
 const STAGE_WORDS = {
   any: null,
-  new: "have not made a link yet",
-  active: `made a link and came back in the last ${ACTIVE_WITHIN_DAYS} days`,
-  slipping: `made a link but have not been back for ${ACTIVE_WITHIN_DAYS} days`,
+  new: "ainda não criaram um link",
+  active: `criaram um link e voltaram nos últimos ${ACTIVE_WITHIN_DAYS} dias`,
+  slipping: `criaram um link, mas não voltam há ${ACTIVE_WITHIN_DAYS} dias`,
 } satisfies Record<AudienceStage, string | null>;
 const PLAN_WORDS = {
   any: null,
-  free: "are on Free",
-  paid: "are on a paid plan",
+  free: "estão no Free",
+  paid: "estão em um plano pago",
 } satisfies Record<AudiencePlan, string | null>;
 
 const PLAN_NOUN = {
-  any: "accounts",
-  free: "Free accounts",
-  paid: "paid accounts",
+  any: "contas",
+  free: "contas Free",
+  paid: "contas pagas",
 } satisfies Record<AudiencePlan, string>;
 const STAGE_SUFFIX = {
   any: "",
-  new: " with no link yet",
-  active: ` back in the last ${ACTIVE_WITHIN_DAYS} days`,
-  slipping: ` not back for ${ACTIVE_WITHIN_DAYS} days`,
+  new: " ainda sem link",
+  active: ` de volta nos últimos ${ACTIVE_WITHIN_DAYS} dias`,
+  slipping: ` sem voltar há ${ACTIVE_WITHIN_DAYS} dias`,
 } satisfies Record<AudienceStage, string>;
 
 function audienceSummary(list: MarketingList, filter: AudienceFilter): string {
   const everyone = filter.stage === "any" && filter.plan === "any";
-  const who = everyone ? "everyone" : `${PLAN_NOUN[filter.plan]}${STAGE_SUFFIX[filter.stage]}`;
+  const who = everyone ? "todo mundo" : `${PLAN_NOUN[filter.plan]}${STAGE_SUFFIX[filter.stage]}`;
   return `${MARKETING_LIST_LABELS[list]} · ${who}`;
 }
 
 export function audienceTail(n: number, list: MarketingList, filter: AudienceFilter): string {
   const clauses = [PLAN_WORDS[filter.plan], STAGE_WORDS[filter.stage]].filter(Boolean);
-  const who = clauses.length > 0 ? ` who ${clauses.join(" and ")}` : "";
-  return `${n === 1 ? "person" : "people"} on ${MARKETING_LIST_LABELS[list]}${who}`;
+  const who = clauses.length > 0 ? ` que ${clauses.join(" e ")}` : "";
+  return `${n === 1 ? "pessoa" : "pessoas"} em ${MARKETING_LIST_LABELS[list]}${who}`;
 }
 
 export function filterLabels(filter: AudienceFilter): string[] {
@@ -102,7 +102,7 @@ export function AudienceField({
   return (
     <div className="flex min-w-0 flex-col">
       <span id={labelId} className="mb-1.5 text-xs text-muted">
-        Audience
+        Público
       </span>
       <Popover.Root>
         <div className="flex min-h-10 items-center justify-between gap-3 rounded-lg bg-surface py-1 pr-1 pl-3 smooth-shadow-ring-xs">
@@ -114,14 +114,14 @@ export function AudienceField({
             aria-describedby={summaryId}
             className={buttonClass({ variant: "ghost", size: "sm" })}
           >
-            Edit audience
+            Editar público
           </Popover.Trigger>
         </div>
         <Popover.Portal>
           <Popover.Positioner sideOffset={8} align="end" collisionPadding={8} className="z-50">
             <Popover.Popup className="flex w-[min(320px,calc(100vw-1.5rem))] origin-[var(--transform-origin)] flex-col gap-3 rounded-xl bg-surface p-4 smooth-shadow-ring-xl transition-[opacity,scale,filter] duration-150 ease-out data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[ending-style]:blur-[4px] data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 motion-reduce:transition-none">
-              <Popover.Title className="sr-only">Audience</Popover.Title>
-              <Field label="List">
+              <Popover.Title className="sr-only">Público</Popover.Title>
+              <Field label="Lista">
                 <Select
                   value={list}
                   onChange={(e) => onList(oneOf(MARKETING_LISTS, e.target.value, list))}
@@ -133,7 +133,7 @@ export function AudienceField({
                   ))}
                 </Select>
               </Field>
-              <Field label="Stage">
+              <Field label="Etapa">
                 <Select
                   value={filter.stage}
                   onChange={(e) =>
@@ -150,7 +150,7 @@ export function AudienceField({
                   ))}
                 </Select>
               </Field>
-              <Field label="Plan">
+              <Field label="Plano">
                 <Select
                   value={filter.plan}
                   onChange={(e) =>
@@ -168,10 +168,11 @@ export function AudienceField({
                 </Select>
               </Field>
               <Popover.Description className="text-xs text-pretty text-muted">
-                Only people who opted in to the list, verified their address and are not banned.
+                Só pessoas que aceitaram entrar na lista, verificaram o endereço e não estão
+                banidas.
               </Popover.Description>
               <Popover.Close className={buttonClass({ variant: "outline", className: "w-full" })}>
-                Done
+                Pronto
               </Popover.Close>
             </Popover.Popup>
           </Popover.Positioner>

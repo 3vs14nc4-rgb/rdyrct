@@ -1,9 +1,17 @@
-import { useEffect, useEffectEvent, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type FormEvent,
+  type ComponentType,
+  type ReactNode,
+} from "react";
+import { IconCalendarMonth, IconCalendarStats } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as v from "valibot";
 import {
   PLAN_LIMITS,
-  YEARLY_DISCOUNT_LABEL,
   type DomainDTO,
   INVITABLE_ROLES,
   type InvitableRole,
@@ -114,7 +122,7 @@ export function SetupFlow({
         org={org}
         invited={invited}
         onInvited={(sent) => setInvited((was) => [...was, ...sent])}
-        doneLabel={step === steps.at(-1) ? "Open EliLink" : "Continue"}
+        doneLabel={step === steps.at(-1) ? "Abrir o EliLink" : "Continuar"}
         onNext={next}
       />
     ),
@@ -205,7 +213,7 @@ function exampleHost(email: string, userName: string, name: string): string {
   const work = workDomain(email);
   if (work) return `go.${work}`;
   const chosen = name.trim() !== defaultOrgName(email, userName);
-  return `go.${(chosen && compact(name)) || "yourbrand"}.com`;
+  return `go.${(chosen && compact(name)) || "suamarca"}.com`;
 }
 
 const compact = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -215,7 +223,7 @@ function Pips({ steps, at }: { steps: FlowStep[]; at: number }) {
     <span
       className="absolute left-1/2 flex -translate-x-1/2 gap-1.5"
       role="img"
-      aria-label={`Step ${at + 1} of ${steps.length}`}
+      aria-label={`Etapa ${at + 1} de ${steps.length}`}
     >
       {steps.map((s, i) => (
         <span
@@ -244,7 +252,7 @@ function Actions({ children }: { children: ReactNode }) {
   return <div className="mt-4 flex flex-wrap items-center gap-2">{children}</div>;
 }
 
-function SkipButton({ onClick, label = "Skip" }: { onClick: () => void; label?: string }) {
+function SkipButton({ onClick, label = "Pular" }: { onClick: () => void; label?: string }) {
   return (
     <Button variant="ghost" onClick={onClick}>
       {label}
@@ -275,7 +283,7 @@ function NameStep({
       await qc.invalidateQueries({ queryKey: ["user"] });
       onNext();
     },
-    onError: (err) => setError(reasonFrom(err, "Could not save it")),
+    onError: (err) => setError(reasonFrom(err, "Não foi possível salvar")),
   });
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -289,11 +297,11 @@ function NameStep({
   };
   return (
     <form onSubmit={submit} noValidate className="flex flex-col">
-      <StepHead title="What should we call your organization?">
-        Teammates see it in invites, and you see it in the corner. Settings can change it later.
+      <StepHead title="Como devemos chamar sua organização?">
+        Colegas de equipe veem nos convites, e você vê no canto. Dá para mudar depois em Ajustes.
       </StepHead>
       <div className="mt-6">
-        <Field label="Name" error={error}>
+        <Field label="Nome" error={error}>
           <Input
             value={name}
             autoFocus
@@ -307,7 +315,7 @@ function NameStep({
       </div>
       <Actions>
         <Button type="submit" variant="primary" disabled={save.isPending}>
-          <BusyContent busy={save.isPending}>Continue</BusyContent>
+          <BusyContent busy={save.isPending}>Continuar</BusyContent>
         </Button>
         <SkipButton
           onClick={() => {
@@ -341,7 +349,7 @@ function LinkStep({
     if (link || create.isPending) return;
     const value = destination.trim();
     if (!value) {
-      setError("Paste a link first");
+      setError("Cole um link primeiro");
       return;
     }
     create.mutate(
@@ -351,22 +359,22 @@ function LinkStep({
           onLink(made);
           window.setTimeout(onNext, LINK_BEAT);
         },
-        onError: (err) => setError(reasonFrom(err, "Could not shorten it")),
+        onError: (err) => setError(reasonFrom(err, "Não foi possível encurtar")),
       },
     );
   };
   return (
     <form onSubmit={submit} noValidate className="flex flex-col">
-      <StepHead title="Shorten your first link">
-        Paste any long URL. It gets a short link and a QR code.
+      <StepHead title="Encurte seu primeiro link">
+        Cole qualquer URL longa. Ela ganha um link curto e um código QR.
       </StepHead>
       <div className="mt-6">
-        <Field label="Long link" error={error}>
+        <Field label="Link longo" error={error}>
           <Input
             value={destination}
             autoFocus
             readOnly={!!link}
-            placeholder="https://example.com/launch"
+            placeholder="https://example.com/lancamento"
             onChange={(e) => {
               setDestination(e.target.value);
               setError(undefined);
@@ -384,10 +392,10 @@ function LinkStep({
           {link ? (
             <span className="flex items-center gap-1.5">
               <Check size={15} stroke={2.6} className="welcome-check" />
-              Link created
+              Link criado
             </span>
           ) : (
-            <BusyContent busy={create.isPending}>Create link</BusyContent>
+            <BusyContent busy={create.isPending}>Criar link</BusyContent>
           )}
         </Button>
         {!link && <SkipButton onClick={onNext} />}
@@ -404,7 +412,7 @@ function useUpgrade() {
       { plan: intent.target, interval: intent.interval, from: "welcome" },
       {
         onSuccess: ({ url }) => window.location.assign(url),
-        onError: () => toast("Checkout did not open. Try again.", "error"),
+        onError: () => toast("O checkout não abriu. Tente de novo.", "error"),
       },
     );
   return { start, busy: checkout.isPending || checkout.isSuccess };
@@ -419,9 +427,9 @@ function chosenSlug(destination: string | undefined): string {
       .replace(/[^a-z0-9-]+/g, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 24);
-    return slug || "launch";
+    return slug || "lancamento";
   } catch {
-    return "launch";
+    return "lancamento";
   }
 }
 
@@ -479,28 +487,33 @@ function DomainStep({
 function PaymentDone({ tier }: { tier: AccountTier }) {
   return (
     <div className="flex flex-col">
-      <StepHead title={`${TIER_LABEL[tier]} is on`}>Thanks. Next, your team.</StepHead>
+      <StepHead title={`${TIER_LABEL[tier]} está ativo`}>Obrigado. Agora, sua equipe.</StepHead>
     </div>
   );
 }
 
 function upsellTitle(confirming: boolean, slow: boolean): string {
-  if (slow) return "Still waiting on Polar";
-  if (confirming) return "Confirming your payment with Polar";
-  return "Use your own domain";
+  if (slow) return "Ainda esperando a Polar";
+  if (confirming) return "Confirmando seu pagamento com a Polar";
+  return "Use seu próprio domínio";
 }
 
 function upsellLine(cancelled: boolean, confirming: boolean, slow: boolean): string {
-  if (slow) return "Polar has not confirmed the payment yet. This step goes on the moment it does.";
-  if (confirming) return "Polar tells us when the payment goes through, usually within seconds.";
-  if (cancelled) return "No payment went through. Your domain is still here when you want it.";
-  return "On your own domain you choose the slug. Domains come with Hobby and Pro.";
+  if (slow)
+    return "A Polar ainda não confirmou o pagamento. Esta etapa avança assim que confirmar.";
+  if (confirming) return "A Polar avisa quando o pagamento passa, geralmente em segundos.";
+  if (cancelled) return "Nenhum pagamento passou. Seu domínio continua aqui quando você quiser.";
+  return "No seu próprio domínio, você escolhe o final do link. Domínios vêm com Hobby e Pro.";
 }
 
 const INTERVALS = [
-  { id: "month", label: "Monthly" },
-  { id: "year", label: `Yearly, ${YEARLY_DISCOUNT_LABEL.toLowerCase()}` },
-] as const satisfies readonly { id: PlanIntent["interval"]; label: string }[];
+  { id: "month", label: "Mensal", icon: IconCalendarMonth },
+  { id: "year", label: `Anual, economize 10%`, icon: IconCalendarStats },
+] as const satisfies readonly {
+  id: PlanIntent["interval"];
+  label: string;
+  icon: ComponentType<{ size?: number; className?: string }>;
+}[];
 
 const OTHER = { hobby: "pro", pro: "hobby" } as const;
 
@@ -544,7 +557,7 @@ function DomainUpsell({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (typed && !HOSTNAME.test(typed)) {
-      setError("Not a domain");
+      setError("Não é um domínio");
       return;
     }
     keepForCheckout(orgId, typed, plan);
@@ -556,7 +569,7 @@ function DomainUpsell({
         {upsellLine(cancelled, confirming, slow)}
       </StepHead>
       <div className="mt-6">
-        <Field label="Domain" error={error}>
+        <Field label="Domínio" error={error}>
           <Input
             value={hostname}
             autoFocus={!confirming}
@@ -570,12 +583,12 @@ function DomainUpsell({
         </Field>
       </div>
       <div className="mt-3 flex flex-col gap-2">
-        {link && <Address label="Now" address={shortUrl(link)} />}
-        <Address label="On your domain" address={`${valid ? typed : host}/${slug}`} accent />
+        {link && <Address label="Agora" address={shortUrl(link)} />}
+        <Address label="No seu domínio" address={`${valid ? typed : host}/${slug}`} accent />
       </div>
       <div className="mt-4">
         <Segmented
-          label="Billing cycle"
+          label="Ciclo de cobrança"
           items={INTERVALS}
           value={plan.interval}
           onChange={(interval) => setPlan({ ...plan, interval })}
@@ -586,30 +599,30 @@ function DomainUpsell({
         <Button type="submit" variant="primary" disabled={busy}>
           <BusyContent busy={busy}>
             {valid
-              ? `Add ${typed} with ${PLAN_NAME[plan.target]}`
+              ? `Adicionar ${typed} com ${PLAN_NAME[plan.target]}`
               : `${PLAN_NAME[plan.target]}, ${priceLine(plan)}`}
           </BusyContent>
         </Button>
-        <SkipButton onClick={onNext} label="Not now" />
+        <SkipButton onClick={onNext} label="Agora não" />
       </Actions>
     </form>
   );
 }
 
-const PRO_FACTS = `${PLAN_LIMITS.pro.domains} domains, ${PLAN_LIMITS.pro.members} members`;
+const PRO_FACTS = `${PLAN_LIMITS.pro.domains} domínios, ${PLAN_LIMITS.pro.members} membros`;
 
 function PlanSwitch({ plan, onPlan }: { plan: PlanIntent; onPlan: (plan: PlanIntent) => void }) {
   const pro = plan.target === "pro";
   const other = { ...plan, target: OTHER[plan.target] };
   return (
     <p className="mt-2.5 text-xs text-pretty text-muted">
-      {pro ? `Pro: ${PRO_FACTS}. ` : "Need more than one domain? "}
+      {pro ? `Pro: ${PRO_FACTS}. ` : "Precisa de mais de um domínio? "}
       <button
         type="button"
         onClick={() => onPlan(other)}
         className="cursor-pointer text-accent underline decoration-accent/40 underline-offset-2 [@media(hover:hover)]:hover:decoration-accent"
       >
-        {pro ? "Back to Hobby" : "Pro"}, {priceLine(other)}
+        {pro ? "Voltar ao Hobby" : "Pro"}, {priceLine(other)}
       </button>
       {pro ? "" : `: ${PRO_FACTS}.`}
     </p>
@@ -661,7 +674,7 @@ function DomainForm({
         setAdded(domain);
         onAdded(domain.hostname);
       },
-      onError: (err) => setError(reasonFrom(err, "Could not add it")),
+      onError: (err) => setError(reasonFrom(err, "Não foi possível adicionar")),
     });
   // Back from checkout with a domain typed before it: add that one, unless a reload already did.
   const existing = kept ? domains.data?.find((d) => d.hostname === kept) : undefined;
@@ -675,8 +688,8 @@ function DomainForm({
   if (kept && !error)
     return (
       <div className="flex flex-col">
-        <StepHead title={`Adding ${kept}`}>
-          You are on {TIER_LABEL[org.tier]}. This takes a few seconds.
+        <StepHead title={`Adicionando ${kept}`}>
+          Você está no plano {TIER_LABEL[org.tier]}. Isso leva alguns segundos.
         </StepHead>
       </div>
     );
@@ -684,18 +697,18 @@ function DomainForm({
     e.preventDefault();
     const value = hostname.trim().toLowerCase();
     if (!HOSTNAME.test(value)) {
-      setError("Not a domain");
+      setError("Não é um domínio");
       return;
     }
     addHost(value);
   };
   return (
     <form onSubmit={submit} noValidate className="flex flex-col">
-      <StepHead title="Use your own domain">
-        Links on it read as yours, with the slug you choose.
+      <StepHead title="Use seu próprio domínio">
+        Os links nele aparecem como seus, com o final que você escolher.
       </StepHead>
       <div className="mt-6">
-        <Field label="Domain" error={error}>
+        <Field label="Domínio" error={error}>
           <Input
             value={hostname}
             autoFocus
@@ -712,9 +725,9 @@ function DomainForm({
       </div>
       <Actions>
         <Button type="submit" variant="primary" disabled={add.isPending}>
-          <BusyContent busy={add.isPending}>Add domain</BusyContent>
+          <BusyContent busy={add.isPending}>Adicionar domínio</BusyContent>
         </Button>
-        <SkipButton onClick={onNext} label="Not now" />
+        <SkipButton onClick={onNext} label="Agora não" />
       </Actions>
     </form>
   );
@@ -725,7 +738,7 @@ const TIER_LABEL = {
   hobby: "Hobby",
   pro: "Pro",
   enterprise: "Enterprise",
-  unlimited: "Unlimited",
+  unlimited: "Ilimitado",
 } satisfies Record<AccountTier, string>;
 
 function DomainAdded({
@@ -739,20 +752,20 @@ function DomainAdded({
 }) {
   return (
     <div className="setup-screen flex flex-col">
-      <StepHead title={`${domain.hostname} is yours`}>
-        You are on {TIER_LABEL[org.tier]}. Add the record below where you manage its DNS, and links
-        on it work.
+      <StepHead title={`${domain.hostname} é seu`}>
+        Você está no plano {TIER_LABEL[org.tier]}. Adicione o registro abaixo onde você gerencia o
+        DNS dele, e os links nele funcionam.
       </StepHead>
       <div className="mt-6">
         <DnsRecords orgId={org.id} domain={domain} />
       </div>
       <p className="mt-2.5 text-xs text-pretty text-muted">
-        Usually live within an hour. You can keep going: we check on our own, and Domains says when
-        it is live.
+        Geralmente entra no ar em até uma hora. Você pode continuar: nós conferimos por conta
+        própria, e Domínios avisa quando estiver no ar.
       </p>
       <Actions>
         <Button variant="primary" onClick={onNext}>
-          Continue
+          Continuar
         </Button>
       </Actions>
     </div>
@@ -792,12 +805,12 @@ function TeamStep({
       onInvited(addresses.filter((a) => !missed.has(a)));
       setEmails(failed);
       if (failed.length) {
-        setError("Couldn't email these. Try again");
+        setError("Não foi possível enviar e-mail para estes. Tente de novo");
         chips.current?.focus();
       }
     },
     onError: (err) => {
-      setError(reasonFrom(err, "Could not invite them"));
+      setError(reasonFrom(err, "Não foi possível convidar"));
       chips.current?.focus();
     },
   });
@@ -815,13 +828,13 @@ function TeamStep({
   const count = emails.length + splitEmails(draft).length;
   return (
     <form onSubmit={send} noValidate className="flex flex-col">
-      <StepHead title="Invite your team">
-        {seatsLine(org)} Type their addresses, or share a link.
+      <StepHead title="Convide sua equipe">
+        {seatsLine(org)} Digite os endereços ou compartilhe um link.
       </StepHead>
       <div className="mt-6">
         <EmailChips
           ref={chips}
-          label="Emails"
+          label="E-mails"
           emails={emails}
           onChange={(next) => {
             setEmails(next);
@@ -833,13 +846,13 @@ function TeamStep({
             setError(undefined);
           }}
           error={error}
-          placeholder="sam@example.com"
+          placeholder="maria@empresa.com.br"
         />
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <div className="w-32">
           <MenuSelect
-            label="Role"
+            label="Papel"
             value={role}
             onChange={(next) => setRole(oneOf(INVITABLE_ROLES, next, "member"))}
             options={ROLE_OPTIONS}
@@ -847,7 +860,7 @@ function TeamStep({
         </div>
         <Button type="submit" variant="outline" disabled={invite.isPending}>
           <BusyContent busy={invite.isPending}>
-            {count > 1 ? `Send ${count} invites` : "Send invite"}
+            {count > 1 ? `Enviar ${count} convites` : "Enviar convite"}
           </BusyContent>
         </Button>
       </div>
@@ -861,23 +874,23 @@ function TeamStep({
       </div>
       <p className="mt-2.5 min-h-4 text-xs text-muted tabular-nums" aria-live="polite">
         {invited.length > 0 &&
-          `${invited.length} ${invited.length === 1 ? "invite" : "invites"} sent.`}
+          `${invited.length} ${invited.length === 1 ? "convite enviado" : "convites enviados"}.`}
       </p>
       <Actions>
         <Button variant="primary" onClick={onNext}>
-          {invited.length || copied ? doneLabel : "Continue"}
+          {invited.length || copied ? doneLabel : "Continuar"}
         </Button>
-        {!invited.length && !copied && <SkipButton onClick={onNext} label="Not now" />}
+        {!invited.length && !copied && <SkipButton onClick={onNext} label="Agora não" />}
       </Actions>
     </form>
   );
 }
 
 function emailsProblem(all: string[]): string | undefined {
-  if (!all.length) return "Add an email";
+  if (!all.length) return "Adicione um e-mail";
   const bad = all.filter((a) => !isEmail(a));
-  if (bad.length === 1) return `Not an email: ${bad[0]}`;
-  if (bad.length) return `${bad.length} are not emails`;
+  if (bad.length === 1) return `Não é um e-mail: ${bad[0]}`;
+  if (bad.length) return `${bad.length} não são e-mails`;
   return undefined;
 }
 
@@ -902,11 +915,11 @@ function InviteLinkButton({
       const token = invites[0]?.token;
       if (!token) return;
       await copyToClipboard(`${window.location.origin}/invite/${token}`, toast, {
-        success: "Invite link copied",
+        success: "Link de convite copiado",
       }).catch(() => {});
       onCopied();
     },
-    onError: (err) => toast(reasonFrom(err, "Could not make the link"), "error"),
+    onError: (err) => toast(reasonFrom(err, "Não foi possível criar o link"), "error"),
   });
   return (
     <Button
@@ -914,7 +927,7 @@ function InviteLinkButton({
       className="-ml-2.5"
       disabled={link.isPending}
       onClick={() => link.mutate()}
-      title="Makes a single-use link, valid 7 days, and copies it"
+      title="Cria um link de uso único, válido por 7 dias, e copia"
     >
       <BusyContent busy={link.isPending}>
         <span className="inline-flex items-center gap-1.5">
@@ -923,7 +936,7 @@ function InviteLinkButton({
           ) : (
             <LinkIcon size={15} aria-hidden />
           )}
-          {copied ? "Copied" : "Copy invite link"}
+          {copied ? "Copiado" : "Copiar link de convite"}
         </span>
       </BusyContent>
     </Button>
@@ -946,34 +959,37 @@ function EmailStep({ onNext }: { onNext: () => void }) {
     const lists = kind === "continue" ? choice : already;
     set.mutate(
       { source: "onboarding", ...lists },
-      { onSuccess: onNext, onError: (err) => toast(reasonFrom(err, "Could not save it"), "error") },
+      {
+        onSuccess: onNext,
+        onError: (err) => toast(reasonFrom(err, "Não foi possível salvar"), "error"),
+      },
     );
   };
   return (
     <div className="flex flex-col">
-      <StepHead title="What should we email you about?">
-        Pick any or none. You can change this in Settings.
+      <StepHead title="Sobre o que devemos te enviar e-mail?">
+        Escolha qualquer um ou nenhum. Você pode mudar isso em Ajustes.
       </StepHead>
       <div className="mt-6 overflow-hidden rounded-xl bg-surface smooth-shadow-ring-xs [&>*+*]:shadow-[inset_0_1px_0_var(--border)]">
         <ListRow
-          label="Product news"
-          hint="New features and tips"
+          label="Novidades do produto"
+          hint="Novidades e dicas"
           checked={choice.news}
           onChange={(news) => setChoice((c) => ({ ...c, news }))}
         />
         <ListRow
-          label="Offers"
-          hint="Deals on paid plans"
+          label="Ofertas"
+          hint="Ofertas nos planos pagos"
           checked={choice.offers}
           onChange={(offers) => setChoice((c) => ({ ...c, offers }))}
         />
       </div>
       <Actions>
         <Button variant="primary" disabled={set.isPending} onClick={() => answer("continue")}>
-          <BusyContent busy={set.isPending && pressed === "continue"}>Continue</BusyContent>
+          <BusyContent busy={set.isPending && pressed === "continue"}>Continuar</BusyContent>
         </Button>
         <Button variant="ghost" disabled={set.isPending} onClick={() => answer("skip")}>
-          <BusyContent busy={set.isPending && pressed === "skip"}>Skip</BusyContent>
+          <BusyContent busy={set.isPending && pressed === "skip"}>Pular</BusyContent>
         </Button>
       </Actions>
     </div>
@@ -982,5 +998,5 @@ function EmailStep({ onNext }: { onNext: () => void }) {
 
 const seatsLine = (org: UserOrg) =>
   org.tier === "unlimited"
-    ? "Invite as many as you like."
-    : `${TIER_LABEL[org.tier]} includes ${org.limits.members} members.`;
+    ? "Convide quantas pessoas quiser."
+    : `${TIER_LABEL[org.tier]} inclui ${org.limits.members} membros.`;

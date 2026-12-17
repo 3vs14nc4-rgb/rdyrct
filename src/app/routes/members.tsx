@@ -32,6 +32,7 @@ import { ROLE_OPTIONS } from "../lib/members-data";
 import { SplitButton } from "../components/split-button";
 import { UserAvatar } from "../components/user-avatar";
 import { Table, Th, Td, PageHeader, LoadError } from "../ui/misc";
+import { ListPager, usePaged } from "../ui/pagination";
 import { HrefLink } from "../lib/router-search";
 import { TableSkeleton } from "../ui/skeleton";
 import { MembersSkeleton } from "../components/skeletons";
@@ -45,8 +46,18 @@ import { shortDate } from "../lib/dates";
 import { ROLE_LABEL, expiresLabel, lastActiveLabel, type InviteRowData } from "../lib/members-data";
 import posthog from "../lib/posthog";
 import { OverflowTip } from "@/app/ui/overflow-tip";
+import { CategoryBadge, CategorySelect, useCategories } from "../components/categories";
+import { Select } from "../ui/field";
 
 const inviteUrl = (token: string) => `${window.location.origin}/invite/${token}`;
+
+const TIER_LABEL = {
+  free: "Free",
+  hobby: "Hobby",
+  pro: "Pro",
+  enterprise: "Enterprise",
+  unlimited: "Ilimitado",
+} satisfies Record<UserOrg["tier"], string>;
 
 function useMemberManagement(orgId: string, canManage: boolean) {
   const qc = useQueryClient();
@@ -67,6 +78,18 @@ function useMemberManagement(orgId: string, canManage: boolean) {
     onError: withErrorToast(toast),
   });
 
+  const setMemberCategory = useMutation({
+    mutationFn: ({ userId, categoryId }: { userId: string; categoryId: string | null }) =>
+      api(`/orgs/${orgId}/members/${userId}`, { method: "PATCH", body: { categoryId } }),
+    onSuccess: invalidateMembers,
+    onError: withErrorToast(toast),
+  });
+  const setInviteCategory = useMutation({
+    mutationFn: ({ token, categoryId }: { token: string; categoryId: string | null }) =>
+      api(`/orgs/${orgId}/invites/${token}`, { method: "PATCH", body: { categoryId } }),
+    onSuccess: invalidateInvites,
+    onError: withErrorToast(toast),
+  });
   const removeMember = useMutation({
     mutationFn: (userId: string) => api(`/orgs/${orgId}/members/${userId}`, { method: "DELETE" }),
     onSuccess: () => {
@@ -78,8 +101,8 @@ function useMemberManagement(orgId: string, canManage: boolean) {
 
   const copyInvite = (text: string) =>
     copyToClipboard(text, toast, {
-      success: "Invite link copied",
-      error: "Could not copy invite link",
+      success: "Link de convite copiado",
+      error: "Não foi possível copiar o link de convite",
     });
 
   const createInvite = useMutation({
@@ -135,6 +158,7 @@ function useMemberManagement(orgId: string, canManage: boolean) {
   );
 
   return {
+    orgId,
     members,
     invites,
     inviteOpen,
@@ -145,6 +169,8 @@ function useMemberManagement(orgId: string, canManage: boolean) {
     setSort,
     sorted,
     setRole,
+    setMemberCategory,
+    setInviteCategory,
     removeMember,
     createInvite,
     sendEmailInvites,
@@ -245,20 +271,26 @@ const rowActions =
 type Columns = { actions: boolean };
 
 function MemberRow({
+  orgId,
   member,
   columns,
   canManage,
   isSelf,
   onSetRole,
+  onSetCategory,
   onRemove,
 }: {
+  orgId: string;
   member: MemberDTO;
   columns: Columns;
   canManage: boolean;
   isSelf: boolean;
   onSetRole: (role: string) => void;
+  onSetCategory: (categoryId: string | null) => void;
   onRemove: () => void;
 }) {
+  const categories = useCategories(orgId, "equipe");
+  const category = (categories.data ?? []).find((c) => c.id === member.categoryId);
   const editable = canManage && member.role !== "owner";
   return (
     <tr className="group/row">
@@ -285,6 +317,22 @@ function MemberRow({
         ) : (
           <span className="pl-2.5 text-sm text-muted">{ROLE_LABEL[member.role]}</span>
         )}
+      </Td>
+      <Td className="py-2">
+        <div className="flex min-w-36 flex-col gap-1">
+          {category && <CategoryBadge category={category} />}
+          {canManage ? (
+            <CategorySelect
+              orgId={orgId}
+              module="equipe"
+              value={member.categoryId ?? null}
+              onChange={onSetCategory}
+              label={`Categoria de ${member.name}`}
+            />
+          ) : (
+            !category && <span className="text-sm text-muted">Sem categoria</span>
+          )}
+        </div>
       </Td>
       <Td className="tnum hidden text-sm whitespace-nowrap text-muted sm:table-cell">
         <LastActive ts={member.lastActiveAt} />
@@ -320,24 +368,30 @@ function LastActive({ ts }: { ts: number | null }) {
 }
 
 function InviteRow({
+  orgId,
   invite,
   columns,
   copyInvite,
+  onSetCategory,
   onRevoke,
 }: {
+  orgId: string;
   invite: InviteRowData;
   columns: Columns;
   copyInvite: (text: string) => Promise<void>;
+  onSetCategory: (categoryId: string | null) => void;
   onRevoke: () => void;
 }) {
+  const categories = useCategories(orgId, "equipe");
+  const category = (categories.data ?? []).find((c) => c.id === invite.categoryId);
   const url = inviteUrl(invite.token);
   const copy = () => void copyInvite(url).catch(() => {});
   return (
     <tr className="text-muted">
       <Td className="py-3">
         <PersonCell
-          title={invite.email ? "Invited" : "Invite link"}
-          detail={invite.email ?? "Single use, not opened yet"}
+          title={invite.email ? "Convidado" : "Link de convite"}
+          detail={invite.email ?? "Uso único, ainda não aberto"}
           avatar={<PendingAvatar />}
         />
       </Td>
@@ -345,7 +399,7 @@ function InviteRow({
         <span className="hidden pl-2.5 text-sm sm:inline">{ROLE_LABEL[invite.role]}</span>
         <div className="group/role inline-block sm:hidden">
           <Menu
-            label={`Invite actions for ${invite.email ?? "invite link"}`}
+            label={`Ações do convite de ${invite.email ?? "link de convite"}`}
             trigger={
               <span className={roleFace}>
                 {ROLE_LABEL[invite.role]}
@@ -353,23 +407,35 @@ function InviteRow({
               </span>
             }
           >
-            <MenuNote>Invite sent. {expiresLabel(invite.expiresAt)}.</MenuNote>
+            <MenuNote>Convite enviado. {expiresLabel(invite.expiresAt)}.</MenuNote>
             <MenuItem onClick={copy}>
-              <Copy size={14} /> Copy invite link
+              <Copy size={14} /> Copiar link de convite
             </MenuItem>
             <MenuSeparator />
             <MenuItem className="text-danger" onClick={onRevoke}>
-              <Trash2 size={14} /> Revoke invite
+              <Trash2 size={14} /> Revogar convite
             </MenuItem>
           </Menu>
         </div>
       </Td>
-      <Td className="hidden text-sm whitespace-nowrap sm:table-cell">Not yet</Td>
+      <Td className="py-2">
+        <div className="flex min-w-36 flex-col gap-1">
+          {category && <CategoryBadge category={category} />}
+          <CategorySelect
+            orgId={orgId}
+            module="equipe"
+            value={invite.categoryId ?? null}
+            onChange={onSetCategory}
+            label="Categoria do convite"
+          />
+        </div>
+      </Td>
+      <Td className="hidden text-sm whitespace-nowrap sm:table-cell">Ainda não</Td>
       <Td className="hidden whitespace-nowrap sm:table-cell">
         <div className="flex flex-col gap-0.5">
           <span className="inline-flex items-center gap-1.5 text-sm text-text">
             <span aria-hidden className="size-1.5 rounded-full bg-butter" />
-            {invite.email ? "Invite sent" : "Link made"}
+            {invite.email ? "Convite enviado" : "Link criado"}
           </span>
           <span className="text-xs tnum">{expiresLabel(invite.expiresAt)}</span>
         </div>
@@ -377,10 +443,10 @@ function InviteRow({
       {columns.actions && (
         <Td className="hidden py-1.5 sm:table-cell">
           <div className="flex justify-end gap-0.5">
-            <IconButton label="Copy invite link" onClick={copy}>
+            <IconButton label="Copiar link de convite" onClick={copy}>
               <Copy size={15} />
             </IconButton>
-            <IconButton label="Revoke invite" danger onClick={onRevoke}>
+            <IconButton label="Revogar convite" danger onClick={onRevoke}>
               <Trash2 size={15} />
             </IconButton>
           </div>
@@ -400,73 +466,132 @@ function MemberTable({
   meId: string | undefined;
 }) {
   const { sorted, sort, setSort } = management;
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const categories = useCategories(management.orgId, "equipe");
   const invites: InviteRowData[] = canManage ? (management.invites.data ?? []) : [];
+  const rows = useMemo(
+    () => [
+      ...sorted
+        .filter(
+          (m) =>
+            categoryFilter === "all" ||
+            (categoryFilter === "sem" ? !m.categoryId : m.categoryId === categoryFilter),
+        )
+        .map((member) => ({ kind: "member" as const, member })),
+      ...invites
+        .filter(
+          (i) =>
+            categoryFilter === "all" ||
+            (categoryFilter === "sem" ? !i.categoryId : i.categoryId === categoryFilter),
+        )
+        .map((invite) => ({ kind: "invite" as const, invite })),
+    ],
+    [sorted, invites, categoryFilter],
+  );
+  const paged = usePaged(rows, 10);
   if (management.members.isLoading) return <TableSkeleton rows={4} />;
   if (membersFailed(management, canManage))
     return (
       <LoadError
-        title="Could not load the members"
+        title="Não foi possível carregar os membros"
         onRetry={() => void retryMembers(management, canManage)}
         retrying={management.members.isFetching || management.invites.isFetching}
       />
     );
   const columns: Columns = { actions: canManage };
   return (
-    <Table fixed>
-      <thead>
-        <tr>
-          <SortTh label="Person" sortKey="name" sort={sort} onSort={setSort} />
-          <SortTh
-            label="Role"
-            sortKey="role"
-            sort={sort}
-            onSort={setSort}
-            className="w-32 sm:w-36"
-          />
-          <SortTh
-            label="Last active"
-            sortKey="lastActiveAt"
-            sort={sort}
-            onSort={setSort}
-            className="hidden sm:table-cell sm:w-36"
-          />
-          <SortTh
-            label="Joined"
-            sortKey="createdAt"
-            sort={sort}
-            onSort={setSort}
-            className="hidden sm:table-cell sm:w-36"
-          />
-          {columns.actions && (
-            <Th className="hidden sm:table-cell sm:w-24">
-              <span className="sr-only">Actions</span>
-            </Th>
+    <div className="flex flex-col gap-2">
+      <div className="w-56 max-w-full">
+        <Select
+          aria-label="Filtro de categoria"
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+        >
+          <option value="all">Todas as categorias</option>
+          <option value="sem">Sem categoria</option>
+          {(categories.data ?? []).map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.icon} {c.name} ({c.count})
+            </option>
+          ))}
+        </Select>
+      </div>
+      <Table fixed>
+        <thead>
+          <tr>
+            <SortTh label="Pessoa" sortKey="name" sort={sort} onSort={setSort} />
+            <SortTh
+              label="Papel"
+              sortKey="role"
+              sort={sort}
+              onSort={setSort}
+              className="w-32 sm:w-36"
+            />
+            <Th className="w-44">Categoria</Th>
+            <SortTh
+              label="Última atividade"
+              sortKey="lastActiveAt"
+              sort={sort}
+              onSort={setSort}
+              className="hidden sm:table-cell sm:w-36"
+            />
+            <SortTh
+              label="Entrou em"
+              sortKey="createdAt"
+              sort={sort}
+              onSort={setSort}
+              className="hidden sm:table-cell sm:w-36"
+            />
+            {columns.actions && (
+              <Th className="hidden sm:table-cell sm:w-24">
+                <span className="sr-only">Ações</span>
+              </Th>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {paged.slice.map((row) =>
+            row.kind === "member" ? (
+              <MemberRow
+                key={row.member.userId}
+                orgId={management.orgId}
+                member={row.member}
+                columns={columns}
+                canManage={canManage}
+                isSelf={row.member.userId === meId}
+                onSetRole={(role) => management.setRole.mutate({ userId: row.member.userId, role })}
+                onSetCategory={(categoryId) =>
+                  management.setMemberCategory.mutate({ userId: row.member.userId, categoryId })
+                }
+                onRemove={() =>
+                  management.setRemoving({ userId: row.member.userId, name: row.member.name })
+                }
+              />
+            ) : (
+              <InviteRow
+                key={row.invite.token}
+                orgId={management.orgId}
+                invite={row.invite}
+                columns={columns}
+                copyInvite={management.copyInvite}
+                onSetCategory={(categoryId) =>
+                  management.setInviteCategory.mutate({ token: row.invite.token, categoryId })
+                }
+                onRevoke={() => management.revokeInvite.mutate(row.invite.token)}
+              />
+            ),
           )}
-        </tr>
-      </thead>
-      <tbody>
-        {sorted.map((m) => (
-          <MemberRow
-            key={m.userId}
-            member={m}
-            columns={columns}
-            canManage={canManage}
-            isSelf={m.userId === meId}
-            onSetRole={(role) => management.setRole.mutate({ userId: m.userId, role })}
-            onRemove={() => management.setRemoving({ userId: m.userId, name: m.name })}
-          />
-        ))}
-        {invites.map((inv) => (
-          <InviteRow
-            key={inv.token}
-            invite={inv}
-            columns={columns}
-            copyInvite={management.copyInvite}
-            onRevoke={() => management.revokeInvite.mutate(inv.token)}
-          />
-        ))}
-      </tbody>
-    </Table>
+        </tbody>
+      </Table>
+      <ListPager
+        page={paged.page}
+        pageSize={paged.pageSize}
+        rows={paged.slice.length}
+        total={paged.total}
+        onPage={paged.setPage}
+        className="rounded-xl bg-surface smooth-shadow-ring-xs"
+      />
+    </div>
   );
 }
 
@@ -515,10 +640,10 @@ function seatSummary(org: UserOrg, management: MemberManagement): SeatSummary {
 
 function seatLine(org: UserOrg, canManage: boolean, seats: SeatSummary, members: number): string {
   if (org.plan === "unlimited" || !canManage) {
-    return members === 1 ? "1 person" : `${members.toLocaleString("pt-BR")} people`;
+    return members === 1 ? "1 pessoa" : `${members.toLocaleString("pt-BR")} pessoas`;
   }
-  const line = `${seats.taken} of ${seats.limit} on your plan`;
-  return seats.taken > seats.limit ? `${line} (over the limit)` : line;
+  const line = `${seats.taken} de ${seats.limit} no seu plano`;
+  return seats.taken > seats.limit ? `${line} (acima do limite)` : line;
 }
 
 function InviteButton({
@@ -535,14 +660,14 @@ function InviteButton({
       onClick={() => management.setInviteOpen(true)}
       disabled={seats.left === 0}
       title={fullSeatsHint(org, seats.limit)}
-      menuLabel="More ways to invite"
+      menuLabel="Mais formas de convidar"
       menu={
         <>
           <MenuItem onClick={() => management.setInviteOpen(true)}>
-            <Plus size={14} className="text-muted" /> Invite by email
+            <Plus size={14} className="text-muted" /> Convidar por e-mail
           </MenuItem>
           <MenuSeparator />
-          <MenuNote>Copy a single-use invite link for a</MenuNote>
+          <MenuNote>Copie um link de convite de uso único para</MenuNote>
           {ROLE_OPTIONS.map((o) => (
             <MenuItem
               key={o.value}
@@ -557,7 +682,7 @@ function InviteButton({
         </>
       }
     >
-      <Plus size={15} aria-hidden /> Invite
+      <Plus size={15} aria-hidden /> Convidar
     </SplitButton>
   );
 }
@@ -575,7 +700,8 @@ function MembersHeader({
 }) {
   return (
     <PageHeader
-      title="Members"
+      title="Equipe"
+      help="Quem tem acesso a esta organização e convites pendentes. Convite vale 7 dias e uso único."
       sub={
         // No count from a list that failed: "0 of 3" would be wrong.
         membersFailed(management, canManage) ? undefined : (
@@ -697,15 +823,15 @@ function SeatsFullNotice({
   return (
     <p className="-mt-3 mb-4 max-w-prose text-xs text-pretty text-muted">
       {over
-        ? `This organization has more people or open invites than the ${org.tier} plan allows (${memberLimit}). Nobody was removed. Remove a member or revoke an invite to make room, or upgrade to keep everyone. `
-        : `Every seat on the ${org.tier} plan is taken (${memberLimit}, counting open invites). Remove someone, or upgrade to invite more. `}
+        ? `Esta organização tem mais pessoas ou convites abertos do que o plano ${TIER_LABEL[org.tier]} permite (${memberLimit}). Ninguém foi removido. Remova um membro ou revogue um convite para abrir espaço, ou faça upgrade para manter todo mundo. `
+        : `Todas as vagas do plano ${TIER_LABEL[org.tier]} estão ocupadas (${memberLimit}, contando convites abertos). Remova alguém ou faça upgrade para convidar mais. `}
       <HrefLink href="/billing" className="text-accent underline-offset-2 hover:underline">
-        See plans
+        Ver planos
       </HrefLink>
     </p>
   );
 }
 
 function fullSeatsHint(org: UserOrg, memberLimit: number): string {
-  return `The ${org.tier} plan allows ${memberLimit} members, counting open invites`;
+  return `O plano ${TIER_LABEL[org.tier]} permite ${memberLimit} membros, contando convites abertos`;
 }

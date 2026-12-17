@@ -98,9 +98,16 @@ export function clicksPerLink(s: OrgStats): { value: number; delta: DeltaValue |
   return { value, delta };
 }
 
-export const deviceLabel = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
+const DEVICE_LABELS = new Map([
+  ["mobile", "Celular"],
+  ["desktop", "Computador"],
+  ["tablet", "Tablet"],
+  ["unknown", "Desconhecido"],
+]);
+export const deviceLabel = (key: string) =>
+  DEVICE_LABELS.get(key.toLowerCase()) ?? key.charAt(0).toUpperCase() + key.slice(1);
 
-export const sourceLabel = (key: string) => (key === "direct" ? "Direct" : key);
+export const sourceLabel = (key: string) => (key === "direct" ? "Direto" : key);
 
 // "www." and "m." do not count: they would make half the list a W.
 export function siteLetter(host: string): string {
@@ -112,7 +119,7 @@ export function siteLetter(host: string): string {
 export function shortAgo(ts: number, now = Date.now()): string {
   const diff = Math.max(0, now - ts);
   const min = Math.floor(diff / 60_000);
-  if (min < 1) return "now";
+  if (min < 1) return "agora";
   if (min < 60) return `${min}m`;
   const hours = Math.floor(min / 60);
   if (hours < 24) return `${hours}h`;

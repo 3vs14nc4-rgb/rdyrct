@@ -26,6 +26,7 @@ async function currentUserFor(
   db: AppEnv["Variables"]["db"],
   user: NonNullable<AppEnv["Variables"]["user"]>,
   marketingOffered: boolean,
+  billingConfigured: boolean,
 ): Promise<CurrentUser> {
   // An org's effective plan is its OWNER's, so join through the owner membership.
   const ownerMember = alias(schema.orgMembers, "owner_member");
@@ -108,6 +109,7 @@ async function currentUserFor(
         billingRows[0] ?? { newsOptInAt: null, offersOptInAt: null, marketingAskedAt: null },
       ),
       marketingOffered,
+      billingConfigured,
     },
     orgs,
   };
@@ -116,7 +118,14 @@ async function currentUserFor(
 userRoutes.get("/user", requireUser, async (c) => {
   const log = c.get("log");
   log.set({ userId: c.var.user!.id });
-  return c.json(await currentUserFor(c.var.db, c.var.user!, newsletterConfigured(c.env)));
+  return c.json(
+    await currentUserFor(
+      c.var.db,
+      c.var.user!,
+      newsletterConfigured(c.env),
+      Boolean(c.env.POLAR_ACCESS_TOKEN || c.env.BILLING),
+    ),
+  );
 });
 
 // Consent is personal data, so every change is audited, never with the address.

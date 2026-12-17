@@ -45,7 +45,7 @@ function CodeBlock({
       <div className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
         <CopyButton
           text={children}
-          label="Copy code"
+          label="Copiar código"
           onCopy={(text) => copyToClipboard(text, toast)}
         />
       </div>
@@ -67,8 +67,8 @@ function Chapter({ id, title, children }: { id: string; title: string; children:
 
 const CHAPTERS = [
   { id: "api", label: "REST API" },
-  { id: "mcp", label: "MCP server" },
-  ...(ELILINK_SITE ? [{ id: "domains", label: "Custom domains" }] : []),
+  { id: "mcp", label: "Servidor MCP" },
+  ...(ELILINK_SITE ? [{ id: "domains", label: "Domínios personalizados" }] : []),
 ];
 
 function ChapterNav({ className, pills }: { className?: string; pills?: boolean }) {
@@ -108,31 +108,39 @@ interface Tool {
 const TOOLS: Tool[] = [
   {
     name: "create_link",
-    does: "Shorten a URL, optionally with a chosen slug or custom domain",
+    does: "Encurta uma URL, opcionalmente com um slug escolhido ou domínio personalizado",
     role: "member",
   },
   {
     name: "update_link",
-    does: "Point an existing link (found by slug or destination) at a new destination or title",
+    does: "Aponta um link existente (achado pelo slug ou destino) para um novo destino ou título",
     role: "member",
   },
-  { name: "delete_link", does: "Delete a link, found by slug or destination", role: "member" },
-  { name: "list_links", does: "Search or list an org's links with click counts", role: "viewer" },
+  { name: "delete_link", does: "Exclui um link, achado pelo slug ou destino", role: "member" },
+  {
+    name: "list_links",
+    does: "Busca ou lista os links de uma organização com contagens de cliques",
+    role: "viewer",
+  },
   {
     name: "get_link_stats",
-    does: "One link's clicks, countries, referrers and devices",
+    does: "Cliques, países, origens e dispositivos de um link",
     role: "viewer",
   },
   {
     name: "get_org_stats",
-    does: "Totals, top links, and links with no clicks in 30 days",
+    does: "Totais, links principais e links sem cliques em 30 dias",
     role: "viewer",
   },
-  { name: "get_plan_usage", does: "The org's link cap and how much of it is used", role: "viewer" },
-  { name: "invite_member", does: "Invite someone to the org by email", role: "admin" },
+  {
+    name: "get_plan_usage",
+    does: "O limite de links da organização e quanto dele é usado",
+    role: "viewer",
+  },
+  { name: "invite_member", does: "Convida alguém para a organização por e-mail", role: "admin" },
   {
     name: "generate_qr_code",
-    does: "A plain QR code (PNG) for any URL, no org needed",
+    does: "Um código QR simples (PNG) para qualquer URL, sem precisar de organização",
     role: "none",
   },
 ];
@@ -155,8 +163,8 @@ export function DocsPage() {
 
           <main className="pb-4">
             <PageHero
-              title="Developer docs"
-              intro="The REST API and the MCP server: how to authenticate, and what each one can do. Both are free on every plan."
+              title="Documentação para desenvolvedores"
+              intro="A API REST e o servidor MCP: como autenticar e o que cada um pode fazer. Os dois são grátis em todos os planos."
             />
 
             <div className="mt-12 flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12">
@@ -166,47 +174,49 @@ export function DocsPage() {
                 <ChapterNav className="sticky top-20 flex flex-col gap-0.5" />
               </aside>
 
-              <div className="min-w-0 max-w-3xl flex-1">
+              <div className="min-w-0 flex-1">
                 <Chapter id="api" title="REST API">
                   <p>
-                    Every organization route under{" "}
-                    <code className="font-mono">/api/orgs/:orgId</code> answers to an API key the
-                    same way it answers to a signed-in browser: create, read, update and delete
-                    links, read click analytics, manage domains and members. A key acts as the
-                    account that made it, in every organization that account belongs to, with the
-                    role it has in each.
+                    Toda rota de organização em <code className="font-mono">/api/orgs/:orgId</code>{" "}
+                    responde a uma chave de API do mesmo jeito que responde a um navegador
+                    conectado: criar, ler, atualizar e excluir links, ler estatísticas de cliques,
+                    gerenciar domínios e membros. Uma chave age como a conta que a criou, em todas
+                    as organizações das quais essa conta faz parte, com a função que ela tem em cada
+                    uma.
                   </p>
 
-                  <h3 className="mt-2 font-bold">Getting a key</h3>
+                  <h3 className="mt-2 font-bold">Obtendo uma chave</h3>
                   <p>
-                    While signed in, create one for an organization you own from{" "}
+                    Conectado, crie uma para uma organização sua em{" "}
                     <a href="/api-keys" className="text-accent hover:underline">
-                      API keys
+                      Chaves de API
                     </a>
-                    , or directly: <code className="font-mono">POST /api/orgs/:orgId/api-keys</code>{" "}
-                    with <code className="font-mono">{`{"name": "..."}`}</code>. The response
-                    carries the raw key once.
+                    , ou diretamente:{" "}
+                    <code className="font-mono">POST /api/orgs/:orgId/api-keys</code> com{" "}
+                    <code className="font-mono">{`{"name": "..."}`}</code>. A resposta traz a chave
+                    bruta uma única vez.
                   </p>
                   <p>
-                    Revoke one with{" "}
+                    Revogue uma com{" "}
                     <code className="font-mono">DELETE /api/orgs/:orgId/api-keys/:keyId</code>. A
-                    revoked key's next request gets a 401 at once, wherever it is used.
+                    próxima solicitação de uma chave revogada recebe um 401 na hora, onde quer que
+                    ela seja usada.
                   </p>
 
-                  <h3 className="mt-2 font-bold">Authenticating a request</h3>
+                  <h3 className="mt-2 font-bold">Autenticando uma solicitação</h3>
                   <CodeBlock>{`GET /api/orgs/org_id/links
 Authorization: Bearer EliLink_live_...`}</CodeBlock>
                   <p>
-                    The key resolves to your account, so the usual role check applies: reading needs
-                    at least <code className="font-mono">viewer</code>, most writes need{" "}
-                    <code className="font-mono">member</code>. Plan caps still apply underneath, the
-                    same way they do in the app.
+                    A chave resolve para a sua conta, então a verificação de função usual se aplica:
+                    ler precisa de pelo menos <code className="font-mono">viewer</code>, a maioria
+                    das escritas precisa de <code className="font-mono">member</code>. Os limites do
+                    plano continuam valendo por baixo, do mesmo jeito que no aplicativo.
                   </p>
                 </Chapter>
 
-                <Chapter id="mcp" title="MCP server">
+                <Chapter id="mcp" title="Servidor MCP">
                   <p>
-                    A hosted{" "}
+                    Um{" "}
                     <a
                       href="https://modelcontextprotocol.io"
                       target="_blank"
@@ -215,31 +225,32 @@ Authorization: Bearer EliLink_live_...`}</CodeBlock>
                     >
                       MCP
                     </a>{" "}
-                    endpoint, for an AI chatbot's connectors. It answers to OAuth, which is the way
-                    to use it: no key to copy or lose, and every current MCP client supports it.
+                    hospedado, para os conectores de um chatbot de IA. Ele responde a OAuth, que é o
+                    jeito de usá-lo: sem chave para copiar ou perder, e todo cliente MCP atual o
+                    suporta.
                   </p>
 
                   <h3 className="mt-2 font-bold">Endpoint</h3>
                   <CodeBlock mcpUrl="endpoint">{endpoint}</CodeBlock>
                   <p>
-                    One address, stateless: nothing to establish before calling a tool, nothing to
-                    carry between calls.
+                    Um endereço, sem estado: nada para estabelecer antes de chamar uma ferramenta,
+                    nada para carregar entre chamadas.
                   </p>
 
                   <h3 className="mt-2 font-bold">OAuth</h3>
                   <p>
-                    EliLink is a full OAuth 2.1 authorization server for this endpoint: point an MCP
-                    client at it and it discovers the flow itself from{" "}
+                    O EliLink é um servidor de autorização OAuth 2.1 completo para este endpoint:
+                    aponte um cliente MCP para ele e ele descobre o fluxo sozinho a partir de{" "}
                     <code className="font-mono">/.well-known/oauth-protected-resource/api/mcp</code>
-                    . Signing in shows a consent screen naming the client and what it's asking for;
-                    revoke it any time from the{" "}
+                    . Entrar mostra uma tela de consentimento nomeando o cliente e o que ele está
+                    pedindo; revogue a qualquer momento na aba MCP da página{" "}
                     <a href="/api-keys" className="text-accent hover:underline">
                       API
-                    </a>{" "}
-                    page's MCP tab.
+                    </a>
+                    .
                   </p>
                   <p>
-                    Client identity is a URL (a{" "}
+                    A identidade do cliente é uma URL (um{" "}
                     <a
                       href="https://better-auth.com/docs/plugins/cimd"
                       target="_blank"
@@ -248,31 +259,32 @@ Authorization: Bearer EliLink_live_...`}</CodeBlock>
                     >
                       Client ID Metadata Document
                     </a>
-                    ), not a pre-registered id: current MCP clients handle this automatically. Or
-                    tell your agent to set it up for you:
+                    ), não um id pré-registrado: clientes MCP atuais cuidam disso automaticamente.
+                    Ou peça ao seu agente para configurar para você:
                   </p>
                   <div>
                     <McpAgentPromptButton />
                   </div>
 
-                  <h3 className="mt-2 font-bold">Access requirements</h3>
+                  <h3 className="mt-2 font-bold">Requisitos de acesso</h3>
                   <p>
-                    Any EliLink account works, on any plan. Sign in with OAuth or authenticate with
-                    an API key, no region or extra approval needed. A tool call can only see or
-                    change what the signed-in account has permission for: reading needs at least a{" "}
-                    <code className="font-mono">viewer</code> role on the organization, most writes
-                    need <code className="font-mono">member</code>. What a tool can do is capped by
-                    the org's plan limits (links, domains, members), the same limits that apply in
-                    the app itself.
+                    Qualquer conta EliLink funciona, em qualquer plano. Entre com OAuth ou
+                    autentique com uma chave de API, sem região nem aprovação extra. Uma chamada de
+                    ferramenta só pode ver ou mudar o que a conta conectada tem permissão: ler
+                    precisa de pelo menos a função <code className="font-mono">viewer</code> na
+                    organização, a maioria das escritas precisa de{" "}
+                    <code className="font-mono">member</code>. O que uma ferramenta pode fazer é
+                    limitado pelos limites do plano da organização (links, domínios, membros), os
+                    mesmos limites que valem no próprio aplicativo.
                   </p>
 
-                  <h3 className="mt-2 font-bold">Tools</h3>
+                  <h3 className="mt-2 font-bold">Ferramentas</h3>
                   <Table>
                     <thead>
                       <tr>
-                        <Th>Tool</Th>
-                        <Th>Does</Th>
-                        <Th>Minimum role</Th>
+                        <Th>Ferramenta</Th>
+                        <Th>O que faz</Th>
+                        <Th>Função mínima</Th>
                       </tr>
                     </thead>
                     <tbody>
@@ -280,35 +292,46 @@ Authorization: Bearer EliLink_live_...`}</CodeBlock>
                         <tr key={tool.name}>
                           <Td className="font-mono">{tool.name}</Td>
                           <Td className="text-muted">{tool.does}</Td>
-                          <Td>{tool.role}</Td>
+                          <Td>
+                            {{
+                              member: "membro",
+                              viewer: "visualizador",
+                              admin: "administrador",
+                              none: "nenhuma",
+                            }[tool.role] ?? tool.role}
+                          </Td>
                         </tr>
                       ))}
                     </tbody>
                   </Table>
                   <p>
-                    Every tool but <code className="font-mono">generate_qr_code</code> takes an
-                    optional <code className="font-mono">org_id</code>. Left out, it assumes your
-                    sole organization, and asks which one you mean if you belong to more than one.
+                    Toda ferramenta, exceto <code className="font-mono">generate_qr_code</code>,
+                    aceita um <code className="font-mono">org_id</code> opcional. Se ficar de fora,
+                    ela assume sua única organização e pergunta qual você quer dizer se fizer parte
+                    de mais de uma.
                   </p>
 
-                  <h3 className="mt-2 font-bold">Example prompts</h3>
-                  <p>Once connected, an assistant can act on these directly:</p>
+                  <h3 className="mt-2 font-bold">Exemplos de pedidos</h3>
+                  <p>Depois de conectado, um assistente pode agir nestes diretamente:</p>
                   <ul className="list-disc pl-5 text-muted">
-                    <li>"Shorten this URL and tag it 'launch': https://example.com/blog/post"</li>
-                    <li>"Make a QR code for our menu page"</li>
-                    <li>"How many clicks has my 'launch' link gotten, by country?"</li>
-                    <li>"How many links does my plan allow, and how many are left?"</li>
-                    <li>"Invite jane@company.com to my org as a member"</li>
+                    <li>
+                      "Encurte esta URL e marque como 'lancamento':
+                      https://exemplo.com.br/blog/post"
+                    </li>
+                    <li>"Faça um código QR para nossa página de cardápio"</li>
+                    <li>"Quantos cliques meu link 'lancamento' recebeu, por país?"</li>
+                    <li>"Quantos links meu plano permite, e quantos restam?"</li>
+                    <li>"Convide joana@empresa.com.br para minha organização como membro"</li>
                   </ul>
 
-                  <h3 className="mt-2 font-bold">API key (alternative to OAuth)</h3>
+                  <h3 className="mt-2 font-bold">Chave de API (alternativa ao OAuth)</h3>
                   <p>
-                    For a client that takes a static bearer token instead of doing OAuth itself, use
-                    an{" "}
+                    Para um cliente que aceita um token bearer estático em vez de fazer OAuth
+                    sozinho, use uma{" "}
                     <a href="/api-keys" className="text-accent hover:underline">
-                      API key
+                      chave de API
                     </a>{" "}
-                    the same way the REST API does above:
+                    do mesmo jeito que a API REST acima:
                   </p>
                   <CodeBlock mcpUrl="setup">{`URL: ${endpoint}
 Header: Authorization: Bearer YOUR_API_KEY`}</CodeBlock>
@@ -322,40 +345,41 @@ Accept: application/json, text/event-stream`}</CodeBlock>
   "method": "tools/call",
   "params": {
     "name": "create_link",
-    "arguments": { "destination": "https://example.com/blog/post" }
+    "arguments": { "destination": "https://exemplo.com.br/blog/post" }
   }
 }`}</CodeBlock>
                 </Chapter>
 
                 {ELILINK_SITE && (
-                  <Chapter id="domains" title="Custom domains">
+                  <Chapter id="domains" title="Domínios personalizados">
                     <p>
-                      Custom domains come with the paid plans: {PLAN_LIMITS.hobby.domains} on Hobby,{" "}
-                      {PLAN_LIMITS.pro.domains} on Pro. The free plan uses the shared domain.
+                      Domínios personalizados vêm com os planos pagos: {PLAN_LIMITS.hobby.domains}{" "}
+                      no Hobby, {PLAN_LIMITS.pro.domains} no Pro. O plano gratuito usa o domínio
+                      compartilhado.
                     </p>
                     <ol className="list-decimal pl-5 text-muted">
                       <li>
-                        An owner or admin adds a hostname you own, such as{" "}
-                        <code className="font-mono">go.yourbrand.com</code>, on the{" "}
+                        Um dono ou administrador adiciona um nome de host seu, como{" "}
+                        <code className="font-mono">go.suamarca.com</code>, na página{" "}
                         <a href="/domains" className="text-accent hover:underline">
-                          Domains
-                        </a>{" "}
-                        page.
+                          Domínios
+                        </a>
+                        .
                       </li>
                       <li>
-                        At the domain's DNS provider, add a CNAME from{" "}
-                        <code className="font-mono">go.yourbrand.com</code> to{" "}
-                        <code className="font-mono">links.primire.com.br</code> (the Domains page
-                        shows it too). Nothing to set up in Cloudflare.
+                        No provedor de DNS do domínio, adicione um CNAME de{" "}
+                        <code className="font-mono">go.suamarca.com</code> para{" "}
+                        <code className="font-mono">links.primire.com.br</code> (a página Domínios
+                        também mostra). Nada para configurar na Cloudflare.
                       </li>
                       <li>
-                        EliLink sees the record, usually within minutes, and issues the TLS
-                        certificate. Then links on that domain take any slug you choose.
+                        O EliLink vê o registro, geralmente em minutos, e emite o certificado TLS.
+                        Depois, os links nesse domínio aceitam qualquer slug que você escolher.
                       </li>
                     </ol>
-                    <p>The same steps through the REST API, with an admin's key:</p>
+                    <p>Os mesmos passos pela API REST, com a chave de um administrador:</p>
                     <CodeBlock>{`POST /api/orgs/:orgId/domains
-{"hostname": "go.yourbrand.com"}
+{"hostname": "go.suamarca.com"}
 
 GET /api/orgs/:orgId/domains/:id/records`}</CodeBlock>
                   </Chapter>

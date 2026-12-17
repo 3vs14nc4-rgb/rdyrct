@@ -1,20 +1,9 @@
-import { useDeferredValue, useMemo, useRef, useState } from "react";
-import { IconArrowDown, IconArrowUp, IconSearch } from "@tabler/icons-react";
+import { useCallback, useDeferredValue, useRef, useState, type ComponentType } from "react";
+import { IconArrowDown, IconArrowUp, IconSearch, IconWorld, IconMapPin } from "@tabler/icons-react";
 import { HrefLink } from "../lib/router-search";
 import { Flag } from "./source-tile";
 import type { ReactNode, UIEvent } from "react";
-import { areaY, defineChart, lineY } from "@tanstack/charts";
-import { d3Curve } from "@tanstack/charts/d3/shape";
-import { scaleLinear } from "@tanstack/charts/scales/linear";
-import { scalePoint } from "@tanstack/charts/scales/point";
-import { curveMonotoneX } from "d3-shape";
-import { crosshair } from "@tanstack/charts/crosshair";
-import { focusNearestX } from "@tanstack/charts/focus";
-import { motion } from "@tanstack/charts/motion";
-import { chartMotion } from "../lib/chart-motion";
-import { RendererChart } from "@tanstack/react-charts/tooltip";
-import { seriesTooltip } from "./chart-tooltip";
-import { ClicksTip } from "./clicks-tip";
+import { chartTooltip, EChart, type ChartColors } from "./echart";
 import type { SeriesPoint, DeltaValue, TopEntry } from "@/shared/types";
 import { CountryMap } from "./country-map";
 import { PanelTabs } from "../ui/tabs";
@@ -25,28 +14,9 @@ import { countryName } from "../lib/places";
 import { linkPagePath } from "../lib/link-display";
 import { formatNumber } from "../lib/numbers";
 
-// Monotone: never draws a peak or trough the data does not have.
-const smoothCurve = d3Curve(curveMonotoneX);
-
-const areaChartMotion = motion<SeriesPoint, string, number>(chartMotion);
-
 const defaultTickFormat = (day: string) => day.slice(5);
 
-function evenTicks<T>(values: T[]): T[] {
-  if (values.length <= 8) return values;
-  const last = values.length - 1;
-  return [0, 1, 2, 3, 4].flatMap((i) => {
-    const v = values[Math.round((i * last) / 4)];
-    return v === undefined ? [] : [v];
-  });
-}
-
-function yTop(max: number): number {
-  const nice = scaleLinear().domain([0, max]).nice(4).domain()[1];
-  const top = Math.max(2, Math.ceil(nice));
-  return top % 2 === 0 ? top : top + 1;
-}
-
+// Cliques por dia em Apache ECharts: linha suave + área, tooltip PT-BR.
 export function AreaChart({
   data,
   height = 180,
@@ -56,81 +26,144 @@ export function AreaChart({
   height?: number;
   tickFormat?: (day: string) => string;
 }) {
-  // Definition identity is the update boundary: recreate only when data or formatter change.
-  const definition = useMemo(() => {
-    const top = yTop(Math.max(1, ...data.map((d) => d.clicks)));
-    return defineChart({
-      marks: [
-        areaY(data, {
-          x: "day",
-          y: "clicks",
-          key: "day",
-          fill: "var(--chart)",
-          fillOpacity: 0.14,
-          curve: smoothCurve,
-        }),
-        lineY(data, {
-          x: "day",
-          y: "clicks",
-          key: "day",
-          stroke: "var(--chart)",
-          strokeWidth: 2,
-          curve: smoothCurve,
-        }),
-        crosshair({
-          x: true,
-          y: false,
-          strokeDasharray: "3 3",
-          // No animation: a spring chases a target that moves every frame, so the dot lags the cursor.
-          motion: false,
-          stroke: "var(--placeholder)",
-          strokeWidth: 1,
-        }),
-      ],
-      scales: {
-        x: {
-          scale: scalePoint<string>().domain(data.map((d) => d.day)),
-          grid: false,
-          // Charts 0.8: the tick formatter lives under `axis.ticks`. At the axis root it is ignored
-          // and the axis prints whole ISO strings.
-          axis: {
-            line: false,
-            ticks: { format: tickFormat, size: 0, values: evenTicks(data.map((d) => d.day)) },
-          },
-        },
-        y: {
-          scale: scaleLinear().domain([0, top]),
-          side: "right",
-          grid: true,
-          axis: {
-            line: false,
-            ticks: { values: [0, top / 2, top], size: 0, format: (v: number) => formatNumber(v) },
-          },
+  const option = useCallback(
+    (c: ChartColors) => ({
+      animationDuration: 450,
+      grid: { left: 6, right: 34, top: 12, bottom: 4, containLabel: false },
+      tooltip: {
+        ...chartTooltip(c),
+        formatter: (params: { axisValue: string; value: number }[]) => {
+          const p = params[0];
+          if (!p) return "";
+          const clicks = formatNumber(p.value);
+          return `${tickFormat(p.axisValue)}<br/><strong>${clicks}</strong> ${p.value === 1 ? "clique" : "cliques"}`;
         },
       },
-      theme: { foreground: "var(--text)", muted: "var(--muted)", grid: "var(--border)" },
-      focus: focusNearestX,
-      maxFocusDistance: Infinity,
-      focusRing: false,
-      tooltip: seriesTooltip,
-    });
-  }, [data, tickFormat]);
+      xAxis: {
+        type: "category" as const,
+        data: data.map((d) => d.day),
+        boundaryGap: false,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: {
+          color: c.muted,
+          fontSize: 11,
+          formatter: (day: string) => tickFormat(day),
+          hideOverlap: true,
+        },
+      },
+      yAxis: {
+        type: "value" as const,
+        position: "right" as const,
+        minInterval: 1,
+        splitNumber: 2,
+        axisLabel: {
+          color: c.muted,
+          fontSize: 11,
+          formatter: (v: number) => formatNumber(v),
+        },
+        splitLine: { lineStyle: { color: c.border, type: "dashed" as const } },
+      },
+      series: [
+        {
+          name: "Cliques",
+          type: "line" as const,
+          data: data.map((d) => d.clicks),
+          smooth: 0.35,
+          symbol: "circle",
+          symbolSize: 7,
+          showSymbol: false,
+          lineStyle: { color: c.chart, width: 2 },
+          itemStyle: { color: c.chart, borderColor: c.surface, borderWidth: 2 },
+          areaStyle: { color: c.chart, opacity: 0.14 },
+          emphasis: { focus: "series" as const },
+        },
+      ],
+    }),
+    [data, tickFormat],
+  );
 
   if (!data.length) return null;
+  return <EChart option={option} height={height} ariaLabel="Cliques por dia" />;
+}
 
-  return (
-    <RendererChart
-      definition={definition}
-      renderer={areaChartMotion}
-      height={height}
-      ariaLabel="Clicks per day"
-      renderTooltipBody={({ points }) => {
-        const datum = points[0]?.datum;
-        if (!datum) return null;
-        return <ClicksTip label={tickFormat(datum.day)} clicks={datum.clicks} />;
-      }}
-    />
+// Rosca de participação (dispositivos, navegadores etc.) em ECharts.
+export function DonutChart({
+  items,
+  height = 180,
+  ariaLabel,
+}: {
+  items: { key: string; clicks: number }[];
+  height?: number;
+  ariaLabel: string;
+}) {
+  const option = useCallback(
+    (c: ChartColors) => {
+      const palette = [c.accent, c.accent2, c.sky, c.butter, c.danger, c.chart];
+      const total = items.reduce((sum, i) => sum + i.clicks, 0);
+      return {
+        animationDuration: 450,
+        color: palette,
+        tooltip: {
+          ...chartTooltip(c),
+          trigger: "item" as const,
+          formatter: (p: { name: string; value: number; percent: number }) =>
+            `${p.name}<br/><strong>${formatNumber(p.value)}</strong> ${p.value === 1 ? "clique" : "cliques"} · ${p.percent}%`,
+        },
+        legend: {
+          bottom: 0,
+          icon: "circle",
+          itemWidth: 8,
+          itemHeight: 8,
+          textStyle: { color: c.muted, fontSize: 11 },
+        },
+        series: [
+          {
+            name: ariaLabel,
+            type: "pie" as const,
+            radius: ["52%", "78%"],
+            center: ["50%", "44%"],
+            avoidLabelOverlap: true,
+            label: { show: false },
+            itemStyle: { borderColor: c.surface, borderWidth: 2, borderRadius: 4 },
+            data: items.map((i) => ({ name: i.key, value: i.clicks })),
+          },
+        ],
+        graphic:
+          total > 0
+            ? [
+                {
+                  type: "text" as const,
+                  left: "center",
+                  top: "38%",
+                  style: {
+                    text: formatNumber(total),
+                    fill: c.text,
+                    fontSize: 20,
+                    fontWeight: 600,
+                    textAlign: "center" as const,
+                  },
+                },
+                {
+                  type: "text" as const,
+                  left: "center",
+                  top: "52%",
+                  style: {
+                    text: total === 1 ? "clique" : "cliques",
+                    fill: c.muted,
+                    fontSize: 11,
+                    textAlign: "center" as const,
+                  },
+                },
+              ]
+            : [],
+      };
+    },
+    [items, ariaLabel],
   );
+
+  if (!items.length) return null;
+  return <EChart option={option} height={height} ariaLabel={ariaLabel} />;
 }
 
 interface BarListProps {
@@ -172,7 +205,7 @@ export function BarList({
   items,
   formatKey = (k) => k,
   lead,
-  empty = "Nothing recorded in this period yet.",
+  empty = "Nada registrado neste período ainda.",
   head,
   limit,
 }: Omit<BarListProps, "searchBy"> & {
@@ -256,13 +289,13 @@ function BarListDialog({
             ref={search}
             type="search"
             value={query}
-            placeholder={`Search ${title.toLowerCase()}`}
-            aria-label={`Search ${title.toLowerCase()}`}
+            placeholder={`Buscar ${title.toLowerCase()}`}
+            aria-label={`Buscar ${title.toLowerCase()}`}
             className="pl-9"
             onChange={(e) => setQuery(e.target.value)}
           />
         </span>
-        <BarList {...list} items={shown} empty={`Nothing matches “${query.trim()}”.`} />
+        <BarList {...list} items={shown} empty={`Nada corresponde a “${query.trim()}”.`} />
       </div>
     </Dialog>
   );
@@ -277,7 +310,7 @@ function ShowAll({ title, ...list }: BarListProps & { title: string }) {
         onClick={() => setOpen(true)}
         className="cursor-pointer rounded text-xs text-muted transition-colors duration-150 ease-out [@media(hover:hover)]:hover:text-text"
       >
-        Show all {list.items.length}
+        Mostrar tudo {list.items.length}
       </button>
       <BarListDialog title={title} open={open} onOpenChange={setOpen} {...list} />
     </>
@@ -287,13 +320,20 @@ function ShowAll({ title, ...list }: BarListProps & { title: string }) {
 export function listTab({
   value,
   label,
+  icon,
   limit,
   ...list
-}: BarListProps & { value: string; label: string; limit?: number }) {
+}: BarListProps & {
+  value: string;
+  label: string;
+  icon?: ComponentType<{ size?: number; className?: string }>;
+  limit?: number;
+}) {
   const more = limit !== undefined && list.items.length > limit;
   return {
     value,
     label,
+    icon,
     panel: <BarList {...list} limit={limit} />,
     end: more ? <ShowAll title={label} {...list} /> : undefined,
   };
@@ -373,23 +413,26 @@ const MAP_ROWS = { desk: 9, phone: 7 };
 
 export function PlacesPanel({
   countries,
+  cities = [],
   period,
   className,
 }: {
   countries: TopEntry[];
+  cities?: TopEntry[];
   period?: string;
   className?: string;
 }) {
   const phone = usePhone();
   const list = listTab({
     value: "countries",
-    label: "Countries",
+    label: "Países",
+    icon: IconWorld,
     items: countries,
     formatKey: placeName,
     searchBy: placeName,
     lead: (code) => <Flag code={code} />,
     limit: phone ? MAP_ROWS.phone : MAP_ROWS.desk,
-    empty: "The country each click came from appears here. No IP address is stored.",
+    empty: "O país de onde veio cada clique aparece aqui. Nenhum endereço IP é guardado.",
   });
   return (
     <PanelTabs
@@ -410,6 +453,15 @@ export function PlacesPanel({
             list.panel
           ),
         },
+        listTab({
+          value: "cities",
+          label: "Cidades",
+          icon: IconMapPin,
+          items: cities,
+          limit: phone ? MAP_ROWS.phone : MAP_ROWS.desk,
+          empty:
+            "A cidade aproximada de cada clique aparece aqui quando a rede informa. Nenhum endereço IP é guardado.",
+        }),
       ]}
     />
   );

@@ -22,7 +22,9 @@ export function TurnstileSlot({
         }
       />
       <p role="status" className="sr-only">
-        {challenge.needsClick ? "Cloudflare needs one click to check you are human." : ""}
+        {challenge.needsClick
+          ? "A Cloudflare precisa de um clique para confirmar que você é humano."
+          : ""}
       </p>
     </>
   );

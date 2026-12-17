@@ -21,7 +21,7 @@ export function LegalPageLayout({
       <LandingHeader authed={authed} />
       <main>
         <PageHero title={title} intro={intro} />
-        <div className="mx-auto flex max-w-3xl flex-col gap-8 py-12 text-sm">{children}</div>
+        <div className="mx-auto flex max-w-5xl flex-col gap-8 py-12 text-sm">{children}</div>
       </main>
       <Footer />
     </div>

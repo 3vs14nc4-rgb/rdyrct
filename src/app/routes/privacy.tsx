@@ -18,17 +18,17 @@ export function PrivacyPage() {
   return (
     <LegalPageLayout
       authed={authed}
-      title="Privacy policy"
-      intro="This policy explains what data EliLink collects, why, the legal basis for it, and how you can exercise your rights. Last updated 6 November 2026."
+      title="Política de privacidade"
+      intro="Esta política explica quais dados o EliLink coleta, por quê, a base legal disso e como você pode exercer seus direitos. Última atualização: 6 de novembro de 2026."
     >
       <WebMcpMarketingTools />
 
       <section>
-        <h2 className="mb-2 font-bold">Data controller</h2>
+        <h2 className="mb-2 font-bold">Controlador dos dados</h2>
         <p className="text-muted">
-          The data controller for EliLink is <span className="text-text">{BUSINESS.name}</span>,{" "}
-          {BUSINESS.address}, P.IVA {BUSINESS.vatNumber}. For any privacy request or question,
-          contact{" "}
+          O controlador dos dados do EliLink é <span className="text-text">{BUSINESS.name}</span>,{" "}
+          {BUSINESS.address}, P.IVA {BUSINESS.vatNumber}. Para qualquer pedido ou dúvida sobre
+          privacidade, fale com{" "}
           <a href={`mailto:${SUPPORT_EMAIL}`} className="text-accent hover:underline">
             {SUPPORT_EMAIL}
           </a>
@@ -37,66 +37,70 @@ export function PrivacyPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 font-bold">Data we collect</h2>
+        <h2 className="mb-2 font-bold">Dados que coletamos</h2>
         <p className="text-muted">
-          We collect your account email address and name, and the organizations, links, domains, and
-          settings you create. If you sign in with Google, Google tells us your email address and
-          name. If you upload a profile picture or a logo for your QR codes, we store the image. If
-          you connect an AI assistant or create an API key, we store which app or key it is and when
-          it was last used. A file you import from another link shortener is read in your browser,
-          and only the links in it reach us. For click analytics on your links we store only an
-          approximate country, the referrer host, device type, and a timestamp for each click: we
-          explicitly do <span className="text-text">not</span> store the IP address of the people
-          who click your links, their precise location, or any data that would allow cross-site
-          tracking. If you report a link, we store the address you report, your reason and note, and
-          the email you choose to give. We do not store your IP address. To tell one reporter from
-          another we keep a code made from your connection and that link, which cannot be turned
-          back into your IP address. Separately, if you accept analytics in the cookie banner, we
-          use PostHog to understand how the product itself is used: which features you use and app
-          events such as signing in or creating a link, tied to your account email and name. We turn
-          off autocapture and session recording, so PostHog never records what you type or a replay
-          of your screen. Nothing is sent to PostHog, and no PostHog cookie is set, unless you
-          accept. Until you answer the banner, a few steps you take on the current page (such as
-          viewing it or clicking a button) are held in your browser&apos;s memory: accepting sends
-          them, with the time they happened; rejecting or leaving the page discards them. We also
-          use Sentry to receive technical error reports from the app. These reports include
-          technical diagnostic data such as the error, browser, and page path. We remove page query
-          strings before sending them. If you choose to get product news or offers by email, we
-          record which lists you joined, when, and where you said so (while setting up your account,
-          in the app, or in Settings).
+          Coletamos o e-mail e o nome da sua conta, e as organizações, links, domínios e ajustes que
+          você cria. Se você entrar com o Google, o Google nos informa seu e-mail e seu nome. Se
+          você enviar uma foto de perfil ou um logotipo para seus códigos QR, guardamos a imagem. Se
+          você conectar um assistente de IA ou criar uma chave de API, guardamos qual é o aplicativo
+          ou a chave e quando foi usado pela última vez. Um arquivo que você importa de outro
+          encurtador de links é lido no seu navegador, e só os links dele chegam até nós. Para as
+          estatísticas de cliques dos seus links, guardamos apenas um país aproximado, o host de
+          origem, o tipo de dispositivo e a data e hora de cada clique: explicitamente{" "}
+          <span className="text-text">não</span> guardamos o endereço IP de quem clica nos seus
+          links, a localização precisa dessas pessoas nem qualquer dado que permita rastreamento
+          entre sites. Se você denunciar um link, guardamos o endereço denunciado, o motivo e a
+          observação, e o e-mail que você decidir informar. Não guardamos seu endereço IP. Para
+          diferenciar um denunciante de outro, mantemos um código feito a partir da sua conexão e
+          daquele link, que não pode ser convertido de volta no seu endereço IP. Separadamente, se
+          você aceitar as estatísticas no aviso de cookies, usamos o PostHog para entender como o
+          próprio produto é usado: quais recursos você usa e eventos do aplicativo, como entrar ou
+          criar um link, ligados ao e-mail e ao nome da sua conta. Desativamos a captura automática
+          e a gravação de sessão, então o PostHog nunca grava o que você digita nem uma reprodução
+          da sua tela. Nada é enviado ao PostHog, e nenhum cookie do PostHog é criado, a menos que
+          você aceite. Até você responder ao aviso, alguns passos que você dá na página atual (como
+          vê-la ou clicar em um botão) ficam na memória do seu navegador: aceitar os envia, com a
+          hora em que aconteceram; recusar ou sair da página os descarta. Também usamos o Sentry
+          para receber relatórios técnicos de erro do aplicativo. Esses relatórios incluem dados
+          técnicos de diagnóstico, como o erro, o navegador e o caminho da página. Removemos os
+          parâmetros de consulta da página antes de enviá-los. Se você optar por receber novidades
+          do produto ou ofertas por e-mail, registramos em quais listas você entrou, quando e onde
+          disse isso (ao configurar sua conta, no aplicativo ou em Ajustes).
         </p>
         <p className="mt-2 text-muted">
-          On links.primire.com.br, a page-view counter we run ourselves (Plausible) counts visits:
-          the page, the site you came from, your browser, device type, and country. It sets no
-          cookie and keeps no IP address, so it cannot tell that two visits came from the same
-          person. The footer of our homepage shows badges from Fazier, PeerPush, Launchstag and
-          Better Launch that your browser loads from their sites. Like any image from another site,
-          that request tells them your IP address and browser.
+          Em links.primire.com.br, um contador de visualizações que nós mesmos operamos (Plausible)
+          conta as visitas: a página, o site de onde você veio, seu navegador, o tipo de dispositivo
+          e o país. Ele não cria cookie nem guarda endereço IP, então não consegue saber que duas
+          visitas vieram da mesma pessoa. O rodapé da nossa página inicial mostra selos de Fazier,
+          PeerPush, Launchstag e Better Launch que seu navegador carrega dos sites deles. Como
+          qualquer imagem de outro site, essa solicitação informa a eles seu endereço IP e seu
+          navegador.
         </p>
       </section>
 
       <section>
-        <h2 className="mb-2 font-bold">Why we process it (legal basis)</h2>
+        <h2 className="mb-2 font-bold">Por que tratamos esses dados (base legal)</h2>
         <p className="text-muted">
-          Under the GDPR, we process account and organization data to provide the service you sign
-          up for (performance of a contract), send transactional email such as verification codes
-          and team invites (contract), and produce click analytics for your own links (our
-          legitimate interest in offering a useful product). The session cookie is strictly
-          necessary and requires no consent. We count page visits with our own cookieless counter
-          for our legitimate interest in knowing which pages people read. Product usage analytics
-          through PostHog runs only on your consent, given or withdrawn at any time through the
-          cookie banner. Reopen it with{" "}
-          <CookieSettingsButton className="text-accent hover:underline" />, here or at the foot of
-          any public page. We ask again after six months. We process technical error reports through
-          Sentry for our legitimate interest in keeping the service secure and reliable. Sentry does
-          not set a cookie in EliLink. We check where links point against Google&apos;s list of
-          unsafe sites for our legitimate interest in keeping phishing and malware off the service.
-          When you sign up, reset a password, shorten a link from the home page, build a UTM link,
-          or report a link, Cloudflare Turnstile reads signals from your browser and connection to
-          check that a person, not a script, sent the form. We use it for our legitimate interest in
-          keeping automated sign-ups and abuse off the service. We send product news and offers only
-          to people who asked for them (consent). Every such email has a link that unsubscribes you
-          at once, and Settings lets you turn each list on or off at any time.
+          Conforme o GDPR, tratamos dados da conta e da organização para prestar o serviço em que
+          você se cadastra (execução de um contrato), enviar e-mails transacionais, como códigos de
+          verificação e convites para a equipe (contrato), e gerar estatísticas de cliques dos seus
+          próprios links (nosso interesse legítimo em oferecer um produto útil). O cookie de sessão
+          é estritamente necessário e não exige consentimento. Contamos as visitas às páginas com
+          nosso próprio contador sem cookies, pelo nosso interesse legítimo em saber quais páginas
+          as pessoas leem. As estatísticas de uso do produto pelo PostHog só funcionam com seu
+          consentimento, dado ou retirado a qualquer momento pelo aviso de cookies. Reabra-o com{" "}
+          <CookieSettingsButton className="text-accent hover:underline" />, aqui ou no rodapé de
+          qualquer página pública. Perguntamos de novo depois de seis meses. Tratamos os relatórios
+          técnicos de erro pelo Sentry pelo nosso interesse legítimo em manter o serviço seguro e
+          confiável. O Sentry não cria cookie no EliLink. Conferimos para onde os links apontam na
+          lista de sites inseguros do Google, pelo nosso interesse legítimo em manter phishing e
+          malware fora do serviço. Quando você se cadastra, redefine uma senha, encurta um link na
+          página inicial, monta um link UTM ou denuncia um link, o Cloudflare Turnstile lê sinais do
+          seu navegador e da sua conexão para conferir se foi uma pessoa, e não um script, que
+          enviou o formulário. Usamos isso pelo nosso interesse legítimo em manter cadastros
+          automatizados e abusos fora do serviço. Só enviamos novidades do produto e ofertas para
+          quem pediu (consentimento). Cada e-mail desse tipo tem um link que cancela sua inscrição
+          na hora, e em Ajustes você pode ligar ou desligar cada lista a qualquer momento.
         </p>
       </section>
 
@@ -105,56 +109,59 @@ export function PrivacyPage() {
       <section id="cookies">
         <h2 className="mb-2 font-bold">Cookies</h2>
         <p className="text-muted">
-          EliLink sets a strictly-necessary session cookie to keep you signed in. If you accept
-          analytics in the cookie banner, PostHog also sets a cookie to recognize you across visits;
-          if you reject or ignore the banner, that cookie is never set. Your answer to the banner is
-          kept in your browser&apos;s local storage for six months. Local storage also keeps a few
-          things on your own device so the site works as you left it: your theme, the organization
-          you last opened, your account details so a reload draws the app at once (cleared when you
-          sign out), how far you got in setting up, and, if the home page showed you a discount,
-          that it did, so it does not show again for 30 days. None of these are sent to anyone. We
-          do not use advertising cookies of any kind.
+          O EliLink cria um cookie de sessão estritamente necessário para manter você conectado. Se
+          você aceitar as estatísticas no aviso de cookies, o PostHog também cria um cookie para
+          reconhecer você entre visitas; se você recusar ou ignorar o aviso, esse cookie nunca é
+          criado. Sua resposta ao aviso fica guardada no armazenamento local do seu navegador por
+          seis meses. O armazenamento local também guarda algumas coisas no seu próprio dispositivo
+          para o site funcionar como você o deixou: seu tema, a organização que você abriu por
+          último, os dados da sua conta para uma recarga desenhar o aplicativo na hora (apagados
+          quando você sai), até onde você foi na configuração e, se a página inicial mostrou um
+          desconto para você, que ela mostrou, para não mostrar de novo por 30 dias. Nada disso é
+          enviado para ninguém. Não usamos cookies de publicidade de nenhum tipo.
         </p>
       </section>
 
       <section>
-        <h2 className="mb-2 font-bold">Sub-processors</h2>
+        <h2 className="mb-2 font-bold">Suboperadores</h2>
         <p className="text-muted">
-          We rely on a small number of sub-processors to run the service: Cloudflare (hosting, the
-          D1 database, KV storage, R2 storage for uploaded images, and the Turnstile check on
-          forms), Resend (account email, and product news or offers if you asked for them), Polar
-          (billing, acting as merchant of record), PostHog, EU region (product usage analytics),
-          Sentry (technical error monitoring), and Google (sign-in with Google, if you use it, and
-          Web Risk). Google receives the destination address of a link when the link is created or
-          edited, when we check it again each week, and when its traffic jumps, and checks it
-          against Google&apos;s list of unsafe sites. It receives nothing about you or the people
-          who click the link. Some may process data outside the EU/EEA; where they do, transfers are
-          covered by the appropriate safeguards, such as the EU Standard Contractual Clauses.
+          Contamos com um número pequeno de suboperadores para operar o serviço: Cloudflare
+          (hospedagem, o banco de dados D1, o armazenamento KV, o armazenamento R2 para imagens
+          enviadas e a verificação Turnstile nos formulários), Resend (e-mail da conta e novidades
+          do produto ou ofertas, se você pediu), Polar (cobrança, atuando como comerciante
+          registrado), PostHog, região da UE (estatísticas de uso do produto), Sentry (monitoramento
+          técnico de erros) e Google (entrar com o Google, se você usar, e Web Risk). O Google
+          recebe o endereço de destino de um link quando o link é criado ou editado, quando o
+          conferimos de novo a cada semana e quando o tráfego dele dispara, e o confere na lista de
+          sites inseguros do Google. Ele não recebe nada sobre você nem sobre quem clica no link.
+          Alguns podem tratar dados fora da UE/EEE; quando isso acontece, as transferências são
+          cobertas pelas salvaguardas adequadas, como as Cláusulas Contratuais Padrão da UE.
         </p>
       </section>
 
       <section>
-        <h2 className="mb-2 font-bold">Data retention</h2>
+        <h2 className="mb-2 font-bold">Retenção de dados</h2>
         <p className="text-muted">
-          We retain account and organization data for as long as your account is active. Click
-          analytics are kept for 400 days, then deleted. The record of your email choices is kept
-          while your account exists, so we can show when you agreed or declined. Deleting your
-          account (Settings → Delete account) removes your personal data within a reasonable period;
-          billing records may be retained where required by law.
+          Mantemos os dados da conta e da organização enquanto sua conta estiver ativa. As
+          estatísticas de cliques são mantidas por 400 dias e depois apagadas. O registro das suas
+          escolhas de e-mail é mantido enquanto sua conta existir, para podermos mostrar quando você
+          concordou ou recusou. Excluir sua conta (Ajustes → Excluir conta) remove seus dados
+          pessoais em um prazo razoável; registros de cobrança podem ser mantidos quando a lei
+          exigir.
         </p>
       </section>
 
       <section>
-        <h2 className="mb-2 font-bold">Your rights</h2>
+        <h2 className="mb-2 font-bold">Seus direitos</h2>
         <p className="text-muted">
-          You have the right to access, correct, export, or erase your data, to object to or
-          restrict processing, and to withdraw consent where it applies. You can delete your account
-          and its data yourself at any time from Settings, or contact us at{" "}
+          Você tem o direito de acessar, corrigir, exportar ou apagar seus dados, de se opor ao
+          tratamento ou restringi-lo e de retirar o consentimento quando ele se aplicar. Você pode
+          excluir sua conta e os dados dela a qualquer momento em Ajustes, ou falar conosco em{" "}
           <a href={`mailto:${SUPPORT_EMAIL}`} className="text-accent hover:underline">
             {SUPPORT_EMAIL}
           </a>
-          . If you are in the EU you also have the right to lodge a complaint with a supervisory
-          authority, in Italy, the Garante per la protezione dei dati personali.
+          . Se você estiver na UE, também tem o direito de apresentar uma reclamação a uma
+          autoridade supervisora, na Itália, o Garante per la protezione dei dati personali.
         </p>
       </section>
     </LegalPageLayout>

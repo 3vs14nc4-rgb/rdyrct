@@ -23,7 +23,7 @@ export function useBulkLinks(fields: UtmFields, templates: readonly UtmFields[])
     refused,
     result: bulkLinks(text, chosen, fields),
     typedNote: typedChannelNote(chosen, fields),
-    refusal: text.trim() ? "Not a web address" : "Paste a link first",
+    refusal: text.trim() ? "Não é um endereço web" : "Cole um link primeiro",
     changeText: (value: string) => {
       setText(value);
       setRefused(0);

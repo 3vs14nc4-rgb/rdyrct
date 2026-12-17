@@ -6,9 +6,11 @@ export function Unreachable({ onRetry, retrying }: { onRetry: () => void; retryi
   return (
     <main className="grid min-h-dvh place-items-center bg-bg px-6 text-center">
       <div role="alert" className="flex max-w-[440px] flex-col items-center gap-3">
-        <h1 className="text-[22px] font-semibold text-balance">Could not reach EliLink</h1>
+        <h1 className="text-[22px] font-semibold text-balance">
+          Não foi possível alcançar o EliLink
+        </h1>
         <p className="text-pretty text-muted">
-          Your links and data are fine. Try again in a moment, or check your connection.
+          Seus links e dados estão bem. Tente de novo em instantes ou confira sua conexão.
         </p>
         <Button
           variant="primary"
@@ -16,7 +18,7 @@ export function Unreachable({ onRetry, retrying }: { onRetry: () => void; retryi
           onClick={onRetry}
           aria-busy={retrying || undefined}
         >
-          <BusyContent busy={retrying}>Retry</BusyContent>
+          <BusyContent busy={retrying}>Tentar de novo</BusyContent>
         </Button>
       </div>
     </main>

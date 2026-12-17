@@ -15,13 +15,13 @@ avatarRoutes.use(
   "*",
   bodyLimit({
     maxSize: AVATAR_MAX_BYTES + 4096,
-    onError: (c) => c.json({ message: "File too large" }, 413),
+    onError: (c) => c.json({ message: "Arquivo grande demais" }, 413),
   }),
 );
 
 function requireUser(c: { var: AppEnv["Variables"] }) {
   const user = c.var.user;
-  if (!user) throw new HTTPException(401, { message: "Not signed in" });
+  if (!user) throw new HTTPException(401, { message: "Você não entrou" });
   return user;
 }
 
@@ -84,7 +84,7 @@ function dimensions(b: Uint8Array, type: ImageType): Size {
 avatarRoutes.post("/", async (c) => {
   if (!c.env.MEDIA)
     throw new HTTPException(503, {
-      message: "Avatars are unavailable: R2 storage is not configured",
+      message: "Fotos de perfil indisponíveis: o armazenamento R2 não está configurado",
     });
   const log = c.get("log");
   const user = requireUser(c);
@@ -92,16 +92,17 @@ avatarRoutes.post("/", async (c) => {
 
   const body = await c.req.arrayBuffer();
   const bytes = new Uint8Array(body);
-  if (bytes.byteLength === 0) throw new HTTPException(400, { message: "Empty file" });
+  if (bytes.byteLength === 0) throw new HTTPException(400, { message: "Arquivo vazio" });
   if (bytes.byteLength > AVATAR_MAX_BYTES)
-    throw new HTTPException(400, { message: "Picture too large (max 256 KB)" });
+    throw new HTTPException(400, { message: "Foto grande demais (máximo 256 KB)" });
   const type = sniff(bytes);
-  if (!type) throw new HTTPException(400, { message: "Picture must be a JPEG, PNG or WebP image" });
+  if (!type)
+    throw new HTTPException(400, { message: "A foto precisa ser uma imagem JPEG, PNG ou WebP" });
   const size = dimensions(bytes, type);
-  if (!size) throw new HTTPException(400, { message: "Could not read this image" });
+  if (!size) throw new HTTPException(400, { message: "Não foi possível ler esta imagem" });
   if (size[0] > AVATAR_MAX_DIMENSION || size[1] > AVATAR_MAX_DIMENSION)
     throw new HTTPException(400, {
-      message: `Picture must be at most ${AVATAR_MAX_DIMENSION}px on a side`,
+      message: `A foto pode ter no máximo ${AVATAR_MAX_DIMENSION}px de lado`,
     });
 
   await c.env.MEDIA.put(`${AVATAR_PREFIX}${user.id}`, body, {
@@ -153,7 +154,7 @@ export async function serveAvatar(c: Context<AppEnv>, userId: string): Promise<R
     return c.body(null, 503, { "Retry-After": "2", "Cache-Control": "no-store" });
   }
   log.set({ avatarFound: Boolean(obj) });
-  if (!obj) throw new HTTPException(404, { message: "No avatar" });
+  if (!obj) throw new HTTPException(404, { message: "Sem foto de perfil" });
 
   const headers = new Headers();
   obj.writeHttpMetadata(headers);

@@ -126,7 +126,7 @@ export function markdownPage(url: URL, accept: string | null | undefined): Respo
   );
 }
 
-const FALLBACK_NAV = `<nav aria-label="Footer"><a href="/">Home</a> <a href="/pricing">Pricing</a> <a href="/docs">API and MCP docs</a> <a href="/qr-code-generator">QR code generator</a> <a href="/wifi-qr-code">WiFi QR code generator</a> <a href="/vcard-qr-code">vCard QR code generator</a> <a href="/whatsapp-qr-code">WhatsApp QR code generator</a> <a href="/utm-builder">UTM builder</a> <a href="/branded-link-shortener">Custom URL shortener</a> <a href="/google-url-shortener">Google URL shortener (goo.gl)</a> <a href="/roadmap">Roadmap</a> <a href="/privacy">Privacy policy</a> <a href="/terms">Terms of service</a> <a href="/signup">Sign up</a></nav>`;
+const FALLBACK_NAV = `<nav aria-label="Rodapé"><a href="/">Início</a> <a href="/pricing">Preços</a> <a href="/docs">Documentação da API e do MCP</a> <a href="/qr-code-generator">Gerador de QR codes</a> <a href="/wifi-qr-code">Gerador de QR code Wi-Fi</a> <a href="/vcard-qr-code">Gerador de QR code vCard</a> <a href="/whatsapp-qr-code">Gerador de QR code do WhatsApp</a> <a href="/utm-builder">Gerador de UTM</a> <a href="/branded-link-shortener">Encurtador de URL personalizado</a> <a href="/google-url-shortener">Encurtador de URL do Google (goo.gl)</a> <a href="/roadmap">Roteiro</a> <a href="/privacy">Política de privacidade</a> <a href="/terms">Termos de uso</a> <a href="/signup">Criar conta</a></nav>`;
 
 // Without this, /pricing served the homepage body to every crawler and AI fetcher. Clipped like the original,
 // so screen readers still reach it until React replaces it.

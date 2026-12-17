@@ -9,7 +9,7 @@ const serverSnapshot = () => false;
 function audienceCta(authed: boolean) {
   return authed
     ? { ctaTo: "/dashboard", ctaLabel: "Open dashboard" }
-    : { ctaTo: "/signup", ctaLabel: "Get started free" };
+    : { ctaTo: "/signup", ctaLabel: "Começar grátis" };
 }
 
 function resolveAuth(authHint: boolean, currentUser: ReturnType<typeof useCurrentUser>) {

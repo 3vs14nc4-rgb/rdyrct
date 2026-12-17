@@ -30,7 +30,7 @@ export function DnsRecords({
     return (
       <div className="flex flex-col gap-1.5" aria-busy>
         <p className="text-sm text-muted">
-          Cloudflare is preparing the records for {domain.hostname}. This takes a few seconds.
+          A Cloudflare está preparando os registros de {domain.hostname}. Isso leva alguns segundos.
         </p>
         <Skeleton className="h-11 w-full rounded-[10px]" />
         <Skeleton className="h-11 w-full rounded-[10px]" />
@@ -83,8 +83,10 @@ export function RecordLine({
         </code>
       </div>
       <CopyButton
-        text={`Type: ${type}\nName: ${name}\nValue: ${value}`}
-        label="Copy the record"
+        text={`Tipo: ${type}
+Nome: ${name}
+Valor: ${value}`}
+        label="Copiar o registro"
         onCopy={onCopy}
       />
     </div>
