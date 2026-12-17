@@ -9,7 +9,10 @@ import type { OrgPlan } from "@/shared/types";
 export interface Env {
   DB: D1Database;
   LINKS: KVNamespace;
-  MEDIA: R2Bucket;
+  // Optional in this fork: without R2, QR logos/avatars degrade with a clear notice.
+  MEDIA?: R2Bucket;
+  // var: unset/"closed" = public sign-up closed (invite/admin only); "open" reopens it.
+  SIGNUP_MODE?: string;
   ASSETS: Fetcher;
 
   STORAGE_QUEUE: Queue<StorageMessage>;
