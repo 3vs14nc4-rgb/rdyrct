@@ -329,6 +329,8 @@ function buildAuth(env: Env) {
     },
     emailAndPassword: {
       enabled: true,
+      // Fork hardening: public sign-up closed unless SIGNUP_MODE=open.
+      disableSignUp: env.SIGNUP_MODE !== "open",
       requireEmailVerification: emailConfigured(env),
       // Native on Workers, unlike the default scrypt, which burns CPU budget.
       password: {
