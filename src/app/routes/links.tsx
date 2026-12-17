@@ -187,7 +187,7 @@ function buildOnSave({
         onSuccess: () => {
           posthog.capture("link_updated", linkFeatures(data));
           closeEditor();
-          toast("Link updated");
+          toast("Link atualizado");
         },
         onError: (e: Error) => {
           setSaveError(e);
@@ -201,8 +201,8 @@ function buildOnSave({
 
 function linkLimitHint(count: number, limit: number): string | undefined {
   if (count > limit)
-    return `This plan allows ${limit} links. The extras still work, and you can delete some or upgrade.`;
-  if (count === limit) return "Link limit reached: upgrade for more links";
+    return `Este plano permite ${limit} links. Os extras continuam funcionando; apague alguns ou suba de plano.`;
+  if (count === limit) return "Limite de links atingido: suba de plano para ter mais";
   return undefined;
 }
 
@@ -222,7 +222,7 @@ function LinkCountLabel({
     <>
       {n(count)} {what} of {n(limit)}
       <span className="max-sm:hidden"> on your plan</span>
-      {count > limit ? " (over the limit)" : ""}
+      {count > limit ? " (acima do limite)" : ""}
     </>
   );
 }
@@ -500,7 +500,7 @@ function LinksBrowser({
       await onDownloadQr(ticked);
       posthog.capture("qr_codes_bulk_downloaded", { count: ticked.length });
     } catch {
-      toast("Could not make the QR codes. Try again.", "error");
+      toast("Não deu para gerar os QR codes. Tente de novo.", "error");
     } finally {
       setDownloading(false);
     }
@@ -778,7 +778,7 @@ function useExportLinks(orgId: string) {
       const { blob, filename } = await fetchDownload(`/orgs/${orgId}/link-export`);
       downloadBlob(filename, blob);
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Could not export your links", "error");
+      toast(e instanceof Error ? e.message : "Não deu para exportar seus links", "error");
     } finally {
       setBusy(false);
     }

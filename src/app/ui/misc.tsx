@@ -5,6 +5,18 @@ import { cn } from "./cn";
 import { BusyContent } from "./spinner";
 import { OverflowTip } from "./overflow-tip";
 import { useScrollFade } from "./scroll-fade";
+import { Tooltip } from "./tooltip";
+import {
+  BuildingIcon,
+  CardIcon,
+  ChartIcon,
+  GearIcon,
+  GlobeIcon,
+  GridIcon,
+  KeyIcon,
+  LinkIcon,
+  UsersIcon,
+} from "./nav-icons";
 
 const badgeColors = {
   muted: "border-border text-muted",
@@ -165,19 +177,61 @@ export function LoadError({
   );
 }
 
+const PAGE_ICONS = {
+  Início: GridIcon,
+  Dashboard: GridIcon,
+  Estatísticas: ChartIcon,
+  Analytics: ChartIcon,
+  Links: LinkIcon,
+  Domínios: GlobeIcon,
+  Domains: GlobeIcon,
+  Equipe: UsersIcon,
+  Members: UsersIcon,
+  Organização: BuildingIcon,
+  Organization: BuildingIcon,
+  API: KeyIcon,
+  Plano: CardIcon,
+  Billing: CardIcon,
+  Ajustes: GearIcon,
+  Settings: GearIcon,
+};
+
+/** Texto explicativo mora aqui: '?' com tooltip, nunca solto na tela. */
+export function Helptip({ text, label = "Ajuda" }: { text: string; label?: string }) {
+  return (
+    <Tooltip content={text}>
+      <button
+        type="button"
+        aria-label={label}
+        className="grid size-5 shrink-0 cursor-help place-items-center rounded-full text-2xs font-bold text-muted ring-1 ring-border transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        ?
+      </button>
+    </Tooltip>
+  );
+}
+
 export function PageHeader({
   title,
   sub,
   action,
+  help,
 }: {
   title: string;
   sub?: ReactNode;
   action?: ReactNode;
+  help?: string;
 }) {
+  // SAFETY: unknown titles yield undefined and render no icon.
+  const Icon = PAGE_ICONS[title as keyof typeof PAGE_ICONS];
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-balance">{title}</h1>
+        <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight whitespace-nowrap">
+          {Icon && <Icon aria-hidden className="size-5 shrink-0 text-accent" />}
+          {title}
+          {help && <Helptip text={help} label={`Ajuda: ${title}`} />}
+        </h1>
         {sub && <p className="mt-1 text-sm text-pretty text-muted">{sub}</p>}
       </div>
       {action}

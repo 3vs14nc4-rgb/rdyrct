@@ -105,6 +105,24 @@
   color-scheme: light;
 }
 
+/* Barras de rolagem na cor do projeto (Primire: terracota sobre creme). */
+* {
+  scrollbar-color: var(--accent) transparent;
+  scrollbar-width: thin;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--accent) 55%, transparent);
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 [data-theme="dark"] {
   --bg: #1d1512;
   --surface: #271c17;

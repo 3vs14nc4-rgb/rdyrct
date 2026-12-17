@@ -42,23 +42,23 @@ export function resetDay(ms: number): string {
 export function moreClicksLine(plan: OrgPlan): string | null {
   const hobby = exactCount(PLAN_LIMITS.hobby.trackedClicks);
   const pro = exactCount(PLAN_LIMITS.pro.trackedClicks);
-  if (plan === "free") return `Hobby counts ${hobby} clicks a month, and Pro ${pro}.`;
-  if (plan === "hobby") return `Pro counts ${pro} clicks a month.`;
+  if (plan === "free") return `O Hobby conta ${hobby} cliques por mês, e o Pro ${pro}.`;
+  if (plan === "hobby") return `O Pro conta ${pro} cliques por mês.`;
   return null;
 }
 
 function writeForMoreLine(isOwner: boolean): string {
   return isOwner
-    ? `For more, write to ${SUPPORT_EMAIL}.`
-    : `The owner can write to ${SUPPORT_EMAIL} for more.`;
+    ? `Para mais, escreva para ${SUPPORT_EMAIL}.`
+    : `O dono pode escrever para ${SUPPORT_EMAIL} pedindo mais.`;
 }
 
 export function reachedSentence(limit: number, now: number): string {
-  return `Your links still work. Clicks past ${exactCount(limit)} this month are not counted until ${resetDay(now)}.`;
+  return `Seus links continuam funcionando. Cliques acima de ${exactCount(limit)} neste mês não são contados até ${resetDay(now)}.`;
 }
 
 export function nearSentence(limit: number, now: number): string {
-  return `Past ${exactCount(limit)}, your links keep working, but their clicks are not counted until ${resetDay(now)}.`;
+  return `Acima de ${exactCount(limit)}, seus links continuam funcionando, mas os cliques não são contados até ${resetDay(now)}.`;
 }
 
 /** Says "this organization", not a name: the default "jane's links" reads badly. */
@@ -76,13 +76,13 @@ export function clickCapNotice(
   const next = !more
     ? ` ${writeForMoreLine(isOwner)}`
     : isOwner
-      ? " Upgrade to count them."
-      : " The owner can upgrade to count them.";
+      ? " Suba de plano para contá-los."
+      : " O dono pode subir de plano para contá-los.";
   const text =
     level === "reached"
       ? // The cap, not the count: after a downgrade the count can be far past
         // it, and "recorded its 5,000" would then be false.
-        `This organization has reached the ${limit} clicks its plan counts in ${monthName(now)}. ${reachedSentence(usage.limit, now)}${next}`
-      : `This organization has recorded ${exactCount(usage.clicks)} of the ${limit} clicks its plan counts this month. ${nearSentence(usage.limit, now)}`;
+        `Esta organização atingiu os ${limit} cliques que o plano conta em ${monthName(now)}. ${reachedSentence(usage.limit, now)}${next}`
+      : `Esta organização registrou ${exactCount(usage.clicks)} dos ${limit} cliques que o plano conta neste mês. ${nearSentence(usage.limit, now)}`;
   return { text, offerUpgrade: more && isOwner };
 }

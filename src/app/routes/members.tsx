@@ -205,7 +205,7 @@ function RoleSelect({
   return (
     <div className="group/role inline-block">
       <Menu
-        label={`Change role for ${member.name}`}
+        label={`Mudar papel de ${member.name}`}
         trigger={
           <span className={roleFace}>
             {ROLE_LABEL[member.role]}
@@ -230,7 +230,7 @@ function RoleSelect({
           <>
             <MenuSeparator />
             <MenuItem className="text-danger" onClick={onRemove}>
-              <Trash2 size={14} /> Remove {member.name}
+              <Trash2 size={14} /> Remover {member.name}
             </MenuItem>
           </>
         )}
@@ -296,7 +296,7 @@ function MemberRow({
         <Td className="hidden py-1.5 sm:table-cell">
           {editable && !isSelf && (
             <div className={rowActions}>
-              <IconButton label={`Remove ${member.name}`} danger onClick={onRemove}>
+              <IconButton label={`Remover ${member.name}`} danger onClick={onRemove}>
                 <Trash2 size={15} />
               </IconButton>
             </div>
@@ -309,7 +309,7 @@ function MemberRow({
 
 function LastActive({ ts }: { ts: number | null }) {
   const label = lastActiveLabel(ts);
-  if (label === "Online now")
+  if (label === "Online agora")
     return (
       <span className="inline-flex items-center gap-1.5 text-text">
         <span aria-hidden className="size-1.5 rounded-full bg-accent-2" />

@@ -205,6 +205,7 @@ function AnalyticsReport({
     <div>
       <PageHeader
         title="Estatísticas"
+        help="Cliques por período, origem e aparelho. As setas comparam com o período anterior de mesma duração."
         sub={rangeSub(s)}
         action={
           <div className="flex flex-wrap items-center gap-2">
@@ -327,6 +328,7 @@ function NoClicksYet({
     <div>
       <PageHeader
         title="Estatísticas"
+        help="Cliques por período, origem e aparelho. As setas comparam com o período anterior de mesma duração."
         sub={rangeSub(s)}
         action={
           <RangeControl

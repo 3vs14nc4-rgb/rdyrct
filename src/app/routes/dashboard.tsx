@@ -278,6 +278,7 @@ function DashboardScreen({
     <div>
       <PageHeader
         title="Início"
+        help="Cliques e links da organização. As setas comparam com o período anterior de mesma duração: ↑ verde subiu, ↓ vermelha caiu, amarelo sem mudança."
         action={
           <div className="flex flex-wrap items-center gap-2">
             <NewLinkAction canCreate={canCreate} locked={!!org?.locked} onOpen={openNewLink} />

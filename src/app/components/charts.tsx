@@ -351,10 +351,13 @@ export function StatsChart({ figures, children }: { figures: ChartFigure[]; chil
 function DeltaBadge({ pct }: { pct: number }) {
   const up = pct > 0;
   const flat = pct === 0;
-  const color = flat ? "text-muted" : up ? "text-accent-2" : "text-danger";
+  const color = flat ? "text-butter" : up ? "text-accent-2" : "text-danger";
   const Arrow = up ? IconArrowUp : IconArrowDown;
   return (
-    <span className={`tnum inline-flex items-center gap-0.5 text-xs font-medium ${color}`}>
+    <span
+      title="Comparado ao período anterior, mesma duração"
+      className={`tnum inline-flex items-center gap-0.5 text-xs font-medium ${color}`}
+    >
       {!flat && <Arrow aria-hidden size={12} stroke={2.25} />}
       <span className="sr-only">{flat ? "Sem mudança" : up ? "Subiu" : "Caiu"}</span>
       {Math.abs(pct)}%

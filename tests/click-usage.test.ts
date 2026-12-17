@@ -28,7 +28,7 @@ describe("the tracked-click caps (#387)", () => {
     expect(monthKey(NOV_1)).toBe("2026-11");
     expect(nextMonthStart(OCT_31_LATE)).toBe(NOV_1);
     expect(nextMonthStart(Date.UTC(2026, 11, 15))).toBe(Date.UTC(2027, 0, 1));
-    expect(resetDay(OCT_31_LATE)).toBe("November 1");
+    expect(resetDay(OCT_31_LATE)).toBe("1 de novembro");
   });
 
   test("warn from 80% and stop at 100%", () => {
@@ -39,8 +39,8 @@ describe("the tracked-click caps (#387)", () => {
   });
 
   test("offer more only where a plan counts more", () => {
-    expect(moreClicksLine("free")).toBe("Hobby counts 50,000 clicks a month, and Pro 500,000.");
-    expect(moreClicksLine("hobby")).toBe("Pro counts 500,000 clicks a month.");
+    expect(moreClicksLine("free")).toBe("O Hobby conta 50.000 cliques por mês, e o Pro 500.000.");
+    expect(moreClicksLine("hobby")).toBe("O Pro conta 500.000 cliques por mês.");
     expect(moreClicksLine("pro")).toBeNull();
     expect(moreClicksLine("unlimited")).toBeNull();
   });
@@ -61,7 +61,7 @@ describe("clickCapNotice", () => {
   test("at the cap, says the links still work before anything else", () => {
     const notice = clickCapNotice(org, { clicks: 5_000, limit: 5_000 }, Date.UTC(2026, 9, 24));
     expect(notice).toEqual({
-      text: "This organization has reached the 5,000 clicks its plan counts in October. Your links still work. Clicks past 5,000 this month are not counted until November 1. Upgrade to count them.",
+      text: "Esta organização atingiu os 5.000 cliques que o plano conta em outubro. Seus links continuam funcionando. Cliques acima de 5.000 neste mês não são contados até 1 de novembro. Suba de plano para contá-los.",
       offerUpgrade: true,
     });
     expect(notice?.text).not.toContain("—");
@@ -69,8 +69,8 @@ describe("clickCapNotice", () => {
 
   test("after a downgrade, names the cap rather than claiming the org recorded only that many", () => {
     const notice = clickCapNotice(org, { clicks: 100_000, limit: 5_000 }, OCT_31_LATE);
-    expect(notice?.text).toContain("has reached the 5,000 clicks its plan counts in October.");
-    expect(notice?.text).not.toContain("recorded its 5,000");
+    expect(notice?.text).toContain("atingiu os 5.000 cliques que o plano conta em outubro.");
+    expect(notice?.text).not.toContain("registrou seus 5.000");
   });
 
   test("tells somebody who is not the owner who can upgrade, and offers them no button", () => {
@@ -79,7 +79,7 @@ describe("clickCapNotice", () => {
       { clicks: 5_000, limit: 5_000 },
       OCT_31_LATE,
     );
-    expect(notice?.text).toContain("The owner can upgrade");
+    expect(notice?.text).toContain("O dono pode subir de plano");
     expect(notice?.offerUpgrade).toBe(false);
   });
 
@@ -89,7 +89,7 @@ describe("clickCapNotice", () => {
       { clicks: 500_000, limit: 500_000 },
       OCT_31_LATE,
     );
-    expect(notice?.text).not.toContain("pgrade");
+    expect(notice?.text).not.toContain("Suba de plano");
     expect(notice?.offerUpgrade).toBe(false);
   });
 
@@ -97,33 +97,33 @@ describe("clickCapNotice", () => {
     const pro = { ...org, plan: "pro" as const };
     const usage = { clicks: 500_000, limit: 500_000 };
     expect(clickCapNotice(pro, usage, OCT_31_LATE)?.text).toMatch(
-      /Your links still work\..* For more, write to support@mail\.rdyrct\.com\.$/,
+      /Seus links continuam funcionando\..* Para mais, escreva para support@mail\.rdyrct\.com\.$/,
     );
     expect(clickCapNotice({ ...pro, role: "admin" }, usage, OCT_31_LATE)?.text).toMatch(
-      / The owner can write to support@mail\.rdyrct\.com for more\.$/,
+      / O dono pode escrever para support@mail\.rdyrct\.com pedindo mais\.$/,
     );
     expect(
       clickCapNotice(pro, { clicks: 400_000, limit: 500_000 }, OCT_31_LATE)?.text,
-    ).not.toContain("write to");
+    ).not.toContain("escreva para");
   });
 
   test("offers Free and Hobby an upgrade, not a mail to us", () => {
     const free = clickCapNotice(org, { clicks: 5_000, limit: 5_000 }, OCT_31_LATE);
-    expect(free?.text).not.toContain("write to");
+    expect(free?.text).not.toContain("escreva para");
     expect(free?.offerUpgrade).toBe(true);
     const hobby = clickCapNotice(
       { ...org, plan: "hobby" },
       { clicks: 50_000, limit: 50_000 },
       OCT_31_LATE,
     );
-    expect(hobby?.text).not.toContain("write to");
-    expect(hobby?.text).toContain("Upgrade to count them.");
+    expect(hobby?.text).not.toContain("escreva para");
+    expect(hobby?.text).toContain("Suba de plano para contá-los.");
     expect(hobby?.offerUpgrade).toBe(true);
   });
 
   test("near the cap, gives the exact count", () => {
     const notice = clickCapNotice(org, { clicks: 4_132, limit: 5_000 }, OCT_31_LATE);
-    expect(notice?.text).toContain("4,132 of the 5,000");
+    expect(notice?.text).toContain("4.132 dos 5.000");
   });
 });
 

@@ -249,10 +249,8 @@ async function sendExistingAccountNotice(env: Env, email: string) {
  * gets an email with no code and no session. better-auth's own disguise mailed a working
  * code and signed the visitor into the existing account.
  */
-// A valid invite is the proof of address in this fork: the free mail plan
-// only reaches verified recipients, so an invitee's OTP would never arrive.
-// guardSignUp records the address here; the user-create hook in the same
-// request marks it verified. Entries expire with the request's usefulness.
+// A valid invite is the proof of address here: free mail only reaches
+// verified recipients, so an invitee's OTP would never arrive.
 const inviteVerifiedEmails = new Map<string, number>();
 
 async function hasOpenInvite(db: Db, email: string, token: string | null): Promise<boolean> {
