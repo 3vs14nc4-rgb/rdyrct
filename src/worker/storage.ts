@@ -332,7 +332,7 @@ export async function deleteR2Prefix(env: Env, prefix: string): Promise<void> {
   for (;;) {
     const page = await env.MEDIA.list({ prefix, limit: R2_LIST_LIMIT });
     if (!page.objects.length) return;
-    await env.MEDIA.delete(page.objects.map((object) => object.key));
+    await env.MEDIA?.delete(page.objects.map((object) => object.key));
   }
 }
 
@@ -409,7 +409,7 @@ export async function storeUserAvatar(
 
   try {
     const key = `${AVATAR_PREFIX}${userId}`;
-    await env.MEDIA.put(key, body, { httpMetadata: { contentType: type } });
+    await env.MEDIA?.put(key, body, { httpMetadata: { contentType: type } });
   } catch {
     return null;
   }
@@ -417,7 +417,7 @@ export async function storeUserAvatar(
 }
 
 export async function deleteUserAvatar(env: Env, userId: string): Promise<void> {
-  await env.MEDIA.delete(`${AVATAR_PREFIX}${userId}`);
+  await env.MEDIA?.delete(`${AVATAR_PREFIX}${userId}`);
   await enqueueStorage(env, [{ op: "r2_delete_prefix", prefix: `${AVATAR_PREFIX}${userId}` }]);
 }
 
@@ -454,7 +454,7 @@ export async function sweepOrphanQrLogos(env: Env): Promise<number> {
         : [],
     );
     if (orphans.length) {
-      await env.MEDIA.delete(orphans);
+      await env.MEDIA?.delete(orphans);
       deleted += orphans.length;
     }
     if (!page.truncated) return deleted;
@@ -473,7 +473,7 @@ export async function applyStorageMessage(
       await kvSync(env, db, message.key);
       return;
     case "r2_delete":
-      await env.MEDIA.delete(message.key);
+      await env.MEDIA?.delete(message.key);
       return;
     case "r2_delete_prefix":
       await deleteR2Prefix(env, message.prefix);
