@@ -1,4 +1,5 @@
 import type { InviteDTO, OrgRole } from "@/shared/types";
+import { formatMonthDay } from "@/shared/format";
 
 export type InviteRowData = InviteDTO & {
   invitedByName?: string | null;
@@ -14,8 +15,6 @@ export const ROLE_LABEL = {
 const DAY_MS = 86_400_000;
 const ONLINE_MS = 5 * 60_000;
 
-const MONTH_DAY = new Intl.DateTimeFormat("pt-BR", { month: "short", day: "numeric" });
-
 function startOfDay(ts: number): number {
   const d = new Date(ts);
   d.setHours(0, 0, 0, 0);
@@ -29,11 +28,11 @@ export function lastActiveLabel(ts: number | null, now = Date.now()): string {
   if (days <= 0) return "Hoje";
   if (days === 1) return "Ontem";
   if (days < 7) return `há ${days} dias`;
-  return MONTH_DAY.format(new Date(ts));
+  return formatMonthDay(ts);
 }
 
 export function expiresLabel(ts: number): string {
-  return `Expira em ${MONTH_DAY.format(new Date(ts))}`;
+  return `Expira em ${formatMonthDay(ts)}`;
 }
 
 export function splitEmails(text: string): string[] {

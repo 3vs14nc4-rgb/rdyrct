@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 (2026-12-17)
+
+- Título, rótulo e botão em 1 linha só (trunca com …), no computador e no celular.
+- Ícone consistente em todo botão de ação.
+- Formatação PT-BR centralizada: número, data, hora, moeda R$ e percentual.
+- Design system de verdade: tokens únicos e componentes únicos (docs/design-system.md).
+
 ## 1.0.1 (2026-12-17)
 
 - Cores novas do painel: sálvia e verde-floresta, terracota mais forte, contraste AA no claro e no escuro.

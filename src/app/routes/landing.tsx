@@ -1,5 +1,6 @@
 // fallow-ignore-file code-duplication -- pricing table rows share structural pattern
 import type { ReactNode } from "react";
+import { formatNumber } from "@/shared/format";
 import { Link } from "@tanstack/react-router";
 import { HrefLink } from "../lib/router-search";
 import { EnterpriseNote } from "../components/enterprise-note";
@@ -47,7 +48,6 @@ import {
 } from "../components/landing-pillars";
 import { FrameRow, SplitHeading } from "../components/marketing-kit";
 import { AnonLinkBar } from "../components/anon-link-bar";
-import { formatNumber } from "../lib/numbers";
 import { exactCount } from "@/shared/click-usage";
 import { cn } from "../ui/cn";
 import { hasWebGpu } from "../lib/webgpu";

@@ -1,4 +1,5 @@
 import { IconPrinter, IconQrcode, IconTrash, IconX } from "@tabler/icons-react";
+import { formatInt } from "@/shared/format";
 import { Spinner } from "../ui/spinner";
 import { cn } from "../ui/cn";
 
@@ -35,7 +36,7 @@ export function BulkBar({
         <IconX size={15} stroke={2} aria-hidden />
       </button>
       <span className="tnum" aria-live="polite">
-        <b className="font-semibold">{count.toLocaleString("pt-BR")}</b> selecionados
+        <b className="font-semibold">{formatInt(count)}</b> selecionados
       </span>
       <span className="flex-1" />
       <button type="button" onClick={onDownloadQr} disabled={downloading} className={ACTION}>

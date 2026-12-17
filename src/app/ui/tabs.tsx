@@ -1,4 +1,5 @@
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
+import { formatInt } from "@/shared/format";
 import { useState, type ComponentType, type ReactNode } from "react";
 import { cn } from "./cn";
 import { StableLabel } from "./stable-label";
@@ -48,7 +49,7 @@ export function PanelTabs({
               {tab.icon && <tab.icon size={15} aria-hidden />}
               <StableLabel>{tab.label}</StableLabel>
               {tab.count !== undefined && (
-                <span className="tnum ml-1.5 font-normal text-muted">{tab.count}</span>
+                <span className="tnum ml-1.5 font-normal text-muted">{formatInt(tab.count)}</span>
               )}
             </BaseTabs.Tab>
           ))}

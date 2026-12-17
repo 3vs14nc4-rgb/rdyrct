@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { formatNumber, formatPercentPoints } from "@/shared/format";
 import { IconAlertTriangle, IconClick, IconPlus, IconUsers } from "@tabler/icons-react";
 import { dashboardView } from "./dashboard-view";
 import { HrefLink } from "../lib/router-search";
@@ -25,7 +26,6 @@ import { useNewLink, NewLinkButton } from "../components/new-link-host";
 import { RangeControl } from "../components/range-control";
 import { Flag } from "../components/source-tile";
 import { PanelTabs } from "../ui/tabs";
-import { formatNumber } from "../lib/numbers";
 import { DashboardSkeleton } from "../components/skeletons";
 import { NoOrgState } from "../components/no-org";
 import { ClickCapBanner } from "../components/over-limit";
@@ -119,7 +119,10 @@ function DashboardBody({
   days: number;
 }) {
   const attention = [
-    ...s.decayingLinks.map((l) => ({ ...l, suffix: `${l.drop}% menos cliques` })),
+    ...s.decayingLinks.map((l) => ({
+      ...l,
+      suffix: `${formatPercentPoints(l.drop)} menos cliques`,
+    })),
     ...s.deadLinks.map((l) => ({ ...l, suffix: "Sem cliques há 30 dias" })),
   ];
   const hourly = s.bucket === "hour";

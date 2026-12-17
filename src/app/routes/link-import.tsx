@@ -1,6 +1,7 @@
 /** Import from another service (#383). Rows go to the Worker in chunks, first checked, then stored for a workflow.
  * Closing the page changes nothing: coming back shows how far it got. */
 import { IconFileSpreadsheet, IconLink } from "@tabler/icons-react";
+import { formatInt, formatMonthDay, formatPercentPoints } from "@/shared/format";
 import {
   useEffect,
   useMemo,
@@ -336,7 +337,7 @@ function ImportForm({ orgId, role }: { orgId: string; role: OrgRole }) {
 
   const serviceName = SERVICE_TABS.find((s) => s.id === service)?.label ?? "CSV";
   const info = IMPORT_SERVICES.find((s) => s.id === service);
-  const n = (v: number) => v.toLocaleString("pt-BR");
+  const n = formatInt;
 
   if (sending)
     return (
@@ -519,8 +520,7 @@ function tallyOf(
 
 function openTable(name: string, table: string[][]): FileState | { error: string } {
   if (!table.length) return { error: "Esse arquivo não tem linhas" };
-  if (table.length - 1 > MAX_ROWS)
-    return { error: `Mais de ${MAX_ROWS.toLocaleString("pt-BR")} links` };
+  if (table.length - 1 > MAX_ROWS) return { error: `Mais de ${formatInt(MAX_ROWS)} links` };
   return { name, table, map: detectColumns(table[0]), hasHeader: true };
 }
 
@@ -612,7 +612,7 @@ function Counts({
   error?: string;
   unlimited: boolean;
 }) {
-  const n = (v: number) => v.toLocaleString("pt-BR");
+  const n = formatInt;
   if (error) return <span className="text-sm text-danger">{error}</span>;
   if (check.kind === "checking")
     return (
@@ -712,8 +712,8 @@ function DropZone({
           <Check size={20} className="text-accent-2" aria-hidden />
           <span className="font-mono text-sm break-all">{file.name}</span>
           <span className="tnum text-xs text-muted">
-            {found.toLocaleString("pt-BR")} {found === 1 ? "link encontrado" : "links encontrados"}.
-            Escolha outro arquivo para substituir.
+            {formatInt(found)} {found === 1 ? "link encontrado" : "links encontrados"}. Escolha
+            outro arquivo para substituir.
           </span>
         </>
       ) : (
@@ -726,7 +726,7 @@ function DropZone({
           </span>
           <span className="text-xs text-muted">
             ou <span className="text-text underline underline-offset-2">escolha um arquivo</span>.
-            CSV, até {MAX_ROWS.toLocaleString("pt-BR")} links.
+            CSV, até {formatInt(MAX_ROWS)} links.
           </span>
         </>
       )}
@@ -756,8 +756,8 @@ function PastImports({ orgId, shown }: { orgId: string; shown?: string }) {
             >
               <span className="truncate font-semibold">{serviceTabName(item.service)}</span>
               <span className="tnum truncate text-muted">
-                {total.toLocaleString("pt-BR")} {total === 1 ? "link" : "links"}
-                {skips ? `, ${skips.toLocaleString("pt-BR")} pulados` : ""}
+                {formatInt(total)} {total === 1 ? "link" : "links"}
+                {skips ? `, ${formatInt(skips)} pulados` : ""}
               </span>
               <span className="tnum text-muted max-sm:hidden">{tableDate(item.finishedAt)}</span>
               <span
@@ -879,7 +879,7 @@ function HostRow({
             {host}
           </span>
           <span className="tnum text-xs text-pretty text-muted">
-            {links.toLocaleString("pt-BR")} {links === 1 ? "link" : "links"}
+            {formatInt(links)} {links === 1 ? "link" : "links"}
             {" · "}
             {hostNote(plan)}
             {records && (
@@ -951,8 +951,7 @@ function hostNote(plan: HostPlan): string {
     : "seguem quando entrar no ar";
 }
 
-const shortDate = (ms: number) =>
-  new Date(ms).toLocaleDateString("pt-BR", { month: "short", day: "numeric" });
+const shortDate = (ms: number) => formatMonthDay(ms);
 
 function HostAction({
   orgId,
@@ -1094,11 +1093,11 @@ function Progress({ done, total, label }: { done: number; total: number; label: 
         <p className="tnum">
           <span className="font-medium">{label}:</span>{" "}
           <span className="text-muted">
-            {done.toLocaleString("pt-BR")} de {total.toLocaleString("pt-BR")}
+            {formatInt(done)} de {formatInt(total)}
           </span>
         </p>
         <span className="tnum text-xs text-muted" aria-hidden>
-          {share}%
+          {formatPercentPoints(share)}
         </span>
       </div>
       <div
@@ -1111,7 +1110,7 @@ function Progress({ done, total, label }: { done: number; total: number; label: 
       >
         <div
           className="h-full rounded-full bg-accent transition-[width] duration-300 ease-out"
-          style={{ width: `${share}%` }}
+          style={{ width: `${formatPercentPoints(share)}` }}
         />
       </div>
     </div>
@@ -1128,7 +1127,7 @@ function Totals({ items }: { items: { label: string; value: number }[] }) {
         <div key={item.label} className="flex flex-col justify-between gap-0.5 px-3 py-3 sm:px-4">
           <dt className="text-xs text-pretty text-muted">{item.label}</dt>
           <dd className="tnum text-xl font-semibold tracking-tight sm:text-2xl">
-            {item.value.toLocaleString("pt-BR")}
+            {formatInt(item.value)}
           </dd>
         </div>
       ))}
@@ -1179,7 +1178,7 @@ function Problems({
       </Table>
       {total > shown.length && (
         <p className="tnum text-sm text-muted">
-          E mais {(total - shown.length).toLocaleString("pt-BR")} como estes.
+          E mais {formatInt(total - shown.length)} como estes.
         </p>
       )}
     </div>
@@ -1291,7 +1290,7 @@ function JobView({
             {job.failed > 0 && (
               <Button variant="outline" disabled={!!busy} onClick={() => act("retry")}>
                 <BusyContent busy={busy === "retry"}>
-                  Tentar aqueles {job.failed.toLocaleString("pt-BR")} de novo
+                  Tentar aqueles {formatInt(job.failed)} de novo
                 </BusyContent>
               </Button>
             )}

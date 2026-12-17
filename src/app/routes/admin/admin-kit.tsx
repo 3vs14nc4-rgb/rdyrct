@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
+import { formatInt } from "@/shared/format";
 import { Ellipsis } from "@/app/ui/icons";
 import { cn } from "../../ui/cn";
 import { StableLabel } from "../../ui/stable-label";
 import { OverflowTip } from "@/app/ui/overflow-tip";
 import { Tooltip } from "@/app/ui/tooltip";
 
-const COUNT = new Intl.NumberFormat("pt-BR");
-
-export const fullNumber = (n: number) => COUNT.format(n);
+export const fullNumber = formatInt;
 
 /** The count is aria-hidden so the button's name stays the bare label. */
 export function FilterRow<Id extends string>({

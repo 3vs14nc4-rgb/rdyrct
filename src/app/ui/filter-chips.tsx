@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { formatInt } from "@/shared/format";
 import { cn } from "./cn";
 import { useScrollFade } from "./scroll-fade";
 import { StableLabel } from "./stable-label";
@@ -46,7 +47,7 @@ export function FilterChips<Id extends string>({
             <StableLabel>{item.label}</StableLabel>
             {item.count !== undefined && (
               <span className={cn("tnum font-medium", on ? "text-muted" : "text-placeholder")}>
-                {item.count.toLocaleString("pt-BR")}
+                {formatInt(item.count)}
               </span>
             )}
           </button>

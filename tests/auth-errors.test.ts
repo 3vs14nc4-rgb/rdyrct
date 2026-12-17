@@ -4,29 +4,27 @@ import { friendlyAuthError } from "../src/app/lib/auth-errors";
 describe("friendlyAuthError", () => {
   test("password too short", () => {
     expect(friendlyAuthError({ code: "PASSWORD_TOO_SHORT" })).toBe(
-      "Password must be at least 8 characters.",
+      "A senha precisa de pelo menos 8 caracteres.",
     );
   });
 
   test("password too long", () => {
-    expect(friendlyAuthError({ code: "PASSWORD_TOO_LONG" })).toBe("Password is too long.");
+    expect(friendlyAuthError({ code: "PASSWORD_TOO_LONG" })).toBe("A senha é longa demais.");
   });
 
   test("invalid or expired reset token", () => {
     expect(friendlyAuthError({ code: "INVALID_TOKEN" })).toBe(
-      "This reset link is invalid or expired. Request a new one from the sign-in page.",
+      "Este link de redefinição é inválido ou expirou. Peça um novo na tela de entrar.",
     );
   });
 
   test("invalid email domain", () => {
-    expect(friendlyAuthError({ code: "INVALID_EMAIL_DOMAIN" })).toBe(
-      "Enter a valid email address.",
-    );
+    expect(friendlyAuthError({ code: "INVALID_EMAIL_DOMAIN" })).toBe("Digite um e-mail válido.");
   });
 
   test("raw schema error mentioning the email field", () => {
     expect(friendlyAuthError({ message: "[body.email] Invalid input" })).toBe(
-      "Enter a valid email address.",
+      "Digite um e-mail válido.",
     );
   });
 

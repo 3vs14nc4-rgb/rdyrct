@@ -1,4 +1,5 @@
 import { MarketingPage } from "../components/marketing-page";
+
 import { GITHUB_URL } from "../ui/footer";
 import { formatReleaseDate, inlinePieces, parseChangelog } from "../lib/changelog";
 import changelogSource from "../../../CHANGELOG.md?raw";

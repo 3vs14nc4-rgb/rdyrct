@@ -4,6 +4,7 @@ import { buttonClass } from "../ui/button-class";
 import { HrefLink } from "../lib/router-search";
 import { trackCta } from "../lib/track-cta";
 import { clicksLabel, useAnonClicks } from "../lib/shorten-anon";
+import { ActionIcon } from "@/app/ui/action-icon";
 import {
   anonLinksSnapshot,
   storedAnonLinks,
@@ -84,7 +85,7 @@ export function AnonLinkBar() {
         onClick={() => trackCta("anon_link_bar")}
         className={buttonClass({ variant: "primary", size: "sm", className: "shrink-0" })}
       >
-        Manter, grátis
+        <ActionIcon label="Manter" /> Manter, grátis
       </HrefLink>
       <button
         type="button"

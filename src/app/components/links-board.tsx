@@ -1,4 +1,5 @@
 import { IconArrowDown, IconArrowUp, IconMinus } from "@tabler/icons-react";
+import { formatInt, formatPercentPoints } from "@/shared/format";
 import type { LinkListItem } from "@/shared/types";
 import { cn } from "../ui/cn";
 import { CategoryBadge, useCategories } from "./categories";
@@ -30,7 +31,7 @@ export function SparkDelta({ spark }: { spark: number[] }) {
     >
       <Arrow size={13} aria-hidden />
       {up ? "+" : ""}
-      {pct}% · período
+      {formatPercentPoints(pct)} · período
     </span>
   );
 }
@@ -110,9 +111,7 @@ export function LinksBoard({
                   ) : null;
                 })()}
                 <span className="mt-2 flex items-center justify-between gap-2">
-                  <span className="tnum text-xs text-muted">
-                    {row.clicks.toLocaleString("pt-BR")} cliques
-                  </span>
+                  <span className="tnum text-xs text-muted">{formatInt(row.clicks)} cliques</span>
                   <SparkDelta spark={row.spark} />
                 </span>
               </button>
@@ -156,7 +155,7 @@ export function LinksByDestination({
               {group.length} {group.length === 1 ? "link" : "links"}
             </span>
             <span className="tnum shrink-0 text-xs font-medium text-muted">
-              {group.reduce((n, r) => n + r.clicks, 0).toLocaleString("pt-BR")} cliques
+              {formatInt(group.reduce((n, r) => n + r.clicks, 0))} cliques
             </span>
           </h2>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -184,9 +183,7 @@ export function LinksByDestination({
                   )}
                   <span className="mt-2 flex flex-wrap items-center gap-2">
                     {category && <CategoryBadge category={category} />}
-                    <span className="tnum text-xs text-muted">
-                      {row.clicks.toLocaleString("pt-BR")} cliques
-                    </span>
+                    <span className="tnum text-xs text-muted">{formatInt(row.clicks)} cliques</span>
                     <SparkDelta spark={row.spark} />
                   </span>
                 </button>

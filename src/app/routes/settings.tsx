@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { formatDate } from "@/shared/format";
 import { IconMoon, IconSun } from "@tabler/icons-react";
 import { settle } from "../lib/route-preload";
 import { dataUrlOf } from "@/app/lib/data-url";
@@ -24,7 +25,7 @@ import { Segmented } from "../ui/segmented";
 import { Switch } from "../ui/switch";
 import { useSetMarketing } from "../lib/marketing";
 import { SigningInGroup } from "../components/signing-in-group";
-import { PageHeader } from "../ui/misc";
+import { Helptip, PageHeader } from "../ui/misc";
 import { SettingsGroup, SettingsRow } from "../ui/settings-rows";
 import { BusyContent } from "../ui/spinner";
 import { useToast } from "../ui/toast";
@@ -352,14 +353,28 @@ export function SettingsPage() {
           <SettingsRow label={`${APP_NAME} ${APP_VERSION}`} hint="Versão instalada">
             <span className="tnum text-sm text-muted">v{APP_VERSION}</span>
           </SettingsRow>
+          <SettingsRow label="Design system" hint="Tokens e componentes únicos">
+            <Helptip
+              label="Ajuda: design system"
+              text="Cores, espaços, raios, sombras e fontes vêm de tokens únicos; botão, card, campo, selo e tabela são componentes únicos. Título, rótulo e botão ficam em 1 linha, com ícone em toda ação e formatação PT-BR centralizada."
+            />
+          </SettingsRow>
           {CHANGELOG.map((entry) => (
-            <SettingsRow
-              key={entry.version}
-              label={`Novidades ${entry.version}`}
-              hint={entry.notes.join(" · ")}
-            >
-              <span className="tnum text-sm text-muted">{entry.date}</span>
-            </SettingsRow>
+            <div key={entry.version} className="px-4 py-3">
+              <p className="flex items-baseline justify-between gap-3">
+                <span className="truncate text-sm font-medium whitespace-nowrap">
+                  Novidades {entry.version}
+                </span>
+                <span className="tnum shrink-0 text-sm whitespace-nowrap text-muted">
+                  {formatDate(entry.date)}
+                </span>
+              </p>
+              <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-sm text-muted">
+                {entry.notes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            </div>
           ))}
         </SettingsGroup>
         <DeleteAccountGroup

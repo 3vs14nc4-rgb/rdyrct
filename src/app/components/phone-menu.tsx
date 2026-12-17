@@ -5,6 +5,7 @@ import { MAIN_LINKS, PRODUCT_LINKS } from "./marketing-nav";
 import { trackCta } from "../lib/track-cta";
 import { buttonClass } from "../ui/button-class";
 import { cn } from "../ui/cn";
+import { ActionIcon } from "@/app/ui/action-icon";
 
 export function MenuButton({
   open,
@@ -92,7 +93,7 @@ function PhoneMenuActions({ onClose }: { onClose: () => void }) {
           }}
           className={cn(buttonClass({ variant: "primary" }), big, "w-full")}
         >
-          Painel
+          <ActionIcon label="Ir para o painel" /> Painel
         </Link>
       </span>
       <span data-auth-control="out" className="grid grid-cols-2 gap-2">
@@ -101,7 +102,7 @@ function PhoneMenuActions({ onClose }: { onClose: () => void }) {
           onClick={onClose}
           className={cn(buttonClass({ variant: "outline" }), big)}
         >
-          Entrar
+          <ActionIcon label="Entrar" /> Entrar
         </Link>
         <Link
           to="/signup"
@@ -111,7 +112,7 @@ function PhoneMenuActions({ onClose }: { onClose: () => void }) {
           }}
           className={cn(buttonClass({ variant: "primary" }), big)}
         >
-          Começar
+          <ActionIcon label="Começar" /> Começar
         </Link>
       </span>
     </div>

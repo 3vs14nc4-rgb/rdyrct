@@ -1,4 +1,5 @@
 import { linkFieldError } from "../lib/link-field-errors";
+import { formatDateTime, formatNumber } from "@/shared/format";
 import { useEffect, useState } from "react";
 import { morphKey, morphPart, setMorphLink } from "../lib/link-morph";
 import { useNavigate, useParams } from "@tanstack/react-router";
@@ -44,7 +45,6 @@ import { PanelTabs } from "../ui/tabs";
 import { cn } from "../ui/cn";
 import { useToast } from "../ui/toast";
 import { copyToClipboard } from "../lib/clipboard";
-import { formatNumber } from "../lib/numbers";
 import { linkDisplayTitle } from "../lib/link-display";
 import { qrFallbacks, resolveQrLook, type OrgQr } from "../lib/org-qr";
 import {
@@ -353,28 +353,18 @@ function LinkPanels({ s, link }: { s: LinkStats; link: LinkDTO | null }) {
                         : "Ativo"}
                   </dd>
                   <dt className="text-muted">Criado em</dt>
-                  <dd>{new Date(s.createdAt).toLocaleString("pt-BR")}</dd>
+                  <dd>{formatDateTime(s.createdAt)}</dd>
                   <dt className="text-muted">Atualizado em</dt>
-                  <dd>
-                    {link?.updatedAt
-                      ? new Date(link.updatedAt).toLocaleString("pt-BR")
-                      : "Sem registro"}
-                  </dd>
+                  <dd>{link?.updatedAt ? formatDateTime(link.updatedAt) : "Sem registro"}</dd>
                   <dt className="text-muted">Último clique</dt>
-                  <dd>
-                    {s.lastClick ? new Date(s.lastClick).toLocaleString("pt-BR") : "Ainda nenhum"}
-                  </dd>
+                  <dd>{s.lastClick ? formatDateTime(s.lastClick) : "Ainda nenhum"}</dd>
                   <dt className="text-muted">Cliques</dt>
                   <dd className="tnum">
                     {formatNumber(s.totalClicks)}
                     {link?.clickLimit ? ` de ${formatNumber(link.clickLimit)}` : ""}
                   </dd>
                   <dt className="text-muted">Validade</dt>
-                  <dd>
-                    {link?.expiresAt
-                      ? new Date(link.expiresAt).toLocaleString("pt-BR")
-                      : "Sem validade"}
-                  </dd>
+                  <dd>{link?.expiresAt ? formatDateTime(link.expiresAt) : "Sem validade"}</dd>
                   <dt className="text-muted">Senha</dt>
                   <dd>{link?.hasPassword ? "Com senha" : "Sem senha"}</dd>
                   <dt className="text-muted">Destino</dt>
@@ -384,7 +374,7 @@ function LinkPanels({ s, link }: { s: LinkStats; link: LinkDTO | null }) {
                   {link?.healthCheckedAt && (
                     <>
                       <dt className="text-muted">Saúde conferida</dt>
-                      <dd>{new Date(link.healthCheckedAt).toLocaleString("pt-BR")}</dd>
+                      <dd>{formatDateTime(link.healthCheckedAt)}</dd>
                     </>
                   )}
                 </dl>

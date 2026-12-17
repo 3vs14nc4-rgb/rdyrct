@@ -1,4 +1,5 @@
 import { useEffect, useState, type ComponentType, type KeyboardEvent } from "react";
+import { formatNumber } from "@/shared/format";
 import { useNavigate } from "@tanstack/react-router";
 import * as v from "valibot";
 import {
@@ -35,7 +36,6 @@ import { useCurrentOrg } from "../lib/current-org";
 import { useDebounced } from "../lib/use-debounced";
 import { useTheme } from "../lib/theme";
 import { GO_KEYS } from "../lib/go-shortcuts";
-import { formatNumber } from "../lib/numbers";
 import { useToast } from "../ui/toast";
 import { copyToClipboard } from "../lib/clipboard";
 import { cn } from "../ui/cn";

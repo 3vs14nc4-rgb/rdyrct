@@ -1,4 +1,5 @@
 import { linkFieldError } from "../lib/link-field-errors";
+import { formatInt } from "@/shared/format";
 import { useState, type ReactNode } from "react";
 import { lookup } from "@/shared/lookup";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -234,7 +235,7 @@ function LinkCountLabel({
   limit: number;
   unlimited: boolean;
 }) {
-  const n = (v: number) => v.toLocaleString("pt-BR");
+  const n = formatInt;
   const what = count === 1 ? "link curto" : "links curtos";
   if (unlimited) return <>{`${n(count)} ${what}`}</>;
   return (

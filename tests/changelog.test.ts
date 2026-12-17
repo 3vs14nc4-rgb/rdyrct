@@ -77,7 +77,7 @@ describe("release headings", () => {
   });
 
   test("format the date in words", () => {
-    expect(formatReleaseDate("2026-10-09")).toBe("9 October 2026");
+    expect(formatReleaseDate("2026-10-09")).toBe("9 de outubro de 2026");
   });
 });
 

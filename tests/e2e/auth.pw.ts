@@ -144,7 +144,7 @@ test.describe("authentication forms", () => {
     await expect(page.getByLabel("Password")).toHaveValue("password");
     await expect(page.getByLabel("Email")).toHaveAttribute("aria-invalid", "true");
     await expect(page.getByLabel("Email")).toBeFocused();
-    await expect(page.getByText("Not a valid email")).toBeVisible();
+    await expect(page.getByText("E-mail inválido")).toBeVisible();
     expect(authRequests.count).toBe(0);
   });
 
@@ -176,7 +176,7 @@ test.describe("authentication forms", () => {
     await page.getByLabel("Email").fill("person@localhost");
     await page.getByRole("button", { name: "Send reset link" }).click();
     await expect(page.getByLabel("Email")).toHaveAttribute("aria-invalid", "true");
-    await expect(page.getByText("Not a valid email")).toBeVisible();
+    await expect(page.getByText("E-mail inválido")).toBeVisible();
     expect(authRequests.count).toBe(0);
 
     await page.unroute("**/api/auth/**");

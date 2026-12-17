@@ -16,6 +16,7 @@ import {
   type RefObject,
 } from "react";
 import { useInView, useReducedMotion } from "motion/react";
+import { formatInt, formatPercentPoints } from "@/shared/format";
 import { MarketingLink } from "./marketing-link";
 import { FrameRow, SplitHeading } from "./marketing-kit";
 import { buttonClass } from "../ui/button-class";
@@ -526,10 +527,10 @@ function TrendScene({ step }: { step: number }) {
         <span className="text-xs text-muted">Últimos 14 dias</span>
         <Reveal at={2} step={step} className="tnum text-xs text-accent-2">
           {change >= 0 ? "+" : ""}
-          {change}% contra a semana anterior
+          {formatPercentPoints(change)} contra a semana anterior
         </Reveal>
       </div>
-      <p className="tnum text-lg font-bold">{total.toLocaleString("pt-BR")} cliques</p>
+      <p className="tnum text-lg font-bold">{formatInt(total)} cliques</p>
       <div className="flex h-16 items-end gap-1">
         {DAYS.map((day, index) => (
           <span
@@ -565,7 +566,7 @@ function SourcesScene({ step }: { step: number }) {
             />
           </span>
           <Reveal at={2} step={step} className="tnum text-right">
-            {source.clicks.toLocaleString("pt-BR")}
+            {formatInt(source.clicks)}
           </Reveal>
         </div>
       ))}

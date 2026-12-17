@@ -4,6 +4,7 @@ import { buttonClass } from "../ui/button-class";
 import { Shortcut } from "../ui/kbd";
 import { MOD_KEY } from "../lib/shortcut";
 import { openCommandMenu } from "../lib/shortcut";
+import { ActionIcon } from "@/app/ui/action-icon";
 
 export function AppNotFound() {
   return (
@@ -15,7 +16,7 @@ export function AppNotFound() {
       </p>
       <div className="mt-1.5 flex flex-wrap justify-center gap-2">
         <Link to="/dashboard" className={buttonClass({ variant: "primary" })}>
-          Ir para o painel
+          <ActionIcon label="Ir para o painel" /> Ir para o painel
         </Link>
         <button
           type="button"

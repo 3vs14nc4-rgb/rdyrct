@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { formatNumber } from "@/shared/format";
 import { Link } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { valibotResolver } from "@hookform/resolvers/valibot";
@@ -14,7 +15,6 @@ import { useOrgLimits } from "../lib/org-limits";
 import { ApiError } from "../lib/api";
 import { withErrorToast } from "../lib/mutation-toast";
 import { destinationSchema } from "../lib/schemas";
-import { formatNumber } from "../lib/numbers";
 import { HrefLink } from "../lib/router-search";
 import { buttonClass } from "../ui/button-class";
 import { Skeleton, SkeletonStatus } from "../ui/skeleton";
@@ -32,7 +32,7 @@ function NoOrgYet() {
         to="/dashboard"
         className={buttonClass({ variant: "primary", size: "sm", className: "self-start" })}
       >
-        Create an organization <ArrowRight size={14} />
+        Criar organização <ArrowRight size={14} />
       </Link>
     </div>
   );
@@ -125,7 +125,7 @@ function Made({ link, existing, orgName }: { link: LinkDTO; existing: boolean; o
             href={linkHref(link)}
             className={buttonClass({ variant: "outline", size: "sm" })}
           >
-            Edit
+            Editar
           </HrefLink>
         }
       />

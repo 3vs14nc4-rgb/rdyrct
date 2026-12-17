@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { errorMessage } from "@/app/lib/error-message";
+import { formatDateLong, formatTime, formatWeekday } from "@/shared/format";
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m } from "motion/react";
@@ -179,16 +180,8 @@ function HeaderClock() {
       clearInterval(timer);
     };
   }, []);
-  const date = new Intl.DateTimeFormat("pt-BR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(now);
-  const time = new Intl.DateTimeFormat("pt-BR", {
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(now);
+  const date = `${formatWeekday(now)}, ${formatDateLong(now)}`;
+  const time = formatTime(now);
   return (
     <p className="tnum truncate pb-2 text-right text-xs whitespace-nowrap text-muted">
       <time dateTime={now.toISOString()}>
@@ -307,7 +300,7 @@ function SidebarTop({ collapsed }: { collapsed: boolean }) {
         <Tooltip
           grouped
           side="right"
-          content={<span className="flex items-center gap-2">Expand sidebar {foldKey}</span>}
+          content={<span className="flex items-center gap-2">Expandir menu {foldKey}</span>}
         >
           <button
             type="button"
@@ -337,7 +330,7 @@ function SidebarTop({ collapsed }: { collapsed: boolean }) {
         <Tooltip
           grouped
           side="right"
-          content={<span className="flex items-center gap-2">Collapse sidebar {foldKey}</span>}
+          content={<span className="flex items-center gap-2">Recolher menu {foldKey}</span>}
         >
           <button
             type="button"
@@ -377,7 +370,7 @@ function AccountMenu({
       <MenuSeparator />
       {extra}
       <MenuItem onClick={() => void navigate({ to: "/settings" })}>
-        <Settings size={15} className="text-muted" /> Settings
+        <Settings size={15} className="text-muted" /> Ajustes
       </MenuItem>
       <MenuItem closeOnClick={false} onClick={onToggleTheme}>
         <MorphIcon
@@ -389,7 +382,7 @@ function AccountMenu({
         {theme === "dark" ? "Tema claro" : "Tema escuro"}
       </MenuItem>
       <MenuItem onClick={openCommandMenu}>
-        <Search size={15} className="text-muted" /> Search and commands
+        <Search size={15} className="text-muted" /> Buscar e comandos
         <Shortcut keys={[MOD_KEY, "K"]} className="ml-auto gap-0.5 max-md:hidden" />
       </MenuItem>
       <MenuSeparator />
@@ -677,7 +670,7 @@ function NewOrgDialog({
         {line && <p className="text-xs text-muted tabular-nums">{line}</p>}
         <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-            Cancel
+            Cancelar
           </Button>
           <Button type="submit" variant="primary" disabled={pending}>
             <BusyContent busy={pending}>Criar organização</BusyContent>

@@ -30,7 +30,9 @@ const WIDTHS = {
 
 export function DialogTitle({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <BaseDialog.Title className={cn("text-base font-semibold text-balance", className)}>
+    <BaseDialog.Title
+      className={cn("min-w-0 truncate text-base font-semibold whitespace-nowrap", className)}
+    >
       {children}
     </BaseDialog.Title>
   );

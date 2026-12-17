@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { formatNumber, formatPercentPoints } from "@/shared/format";
 import { settle } from "../lib/route-preload";
 import {
   IconArrowBackUp,
@@ -37,7 +38,6 @@ import { PanelTabs } from "../ui/tabs";
 import { Button } from "../ui/button";
 import { cn } from "../ui/cn";
 import { useToast } from "../ui/toast";
-import { formatNumber } from "../lib/numbers";
 import { copyToClipboard } from "../lib/clipboard";
 import { linkDisplayTitle } from "../lib/link-display";
 import { AnalyticsSkeleton } from "../components/skeletons";
@@ -166,7 +166,10 @@ function LinksPanel({ s }: { s: OrgStats }) {
           label: "Caindo",
           icon: IconTrendingDown,
           panel: linkList(
-            s.decayingLinks.map((l) => ({ ...l, suffix: `${l.drop}% menos cliques` })),
+            s.decayingLinks.map((l) => ({
+              ...l,
+              suffix: `${formatPercentPoints(l.drop)} menos cliques`,
+            })),
             "Nenhum link perdeu metade dos cliques esta semana.",
           ),
         },

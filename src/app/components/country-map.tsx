@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from "react";
+import { formatNumber } from "@/shared/format";
 import { feature } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
 import { whereNumeric } from "iso-3166-1";
 import type { TopEntry } from "@/shared/types";
 import worldTopology from "../data/world-110m.json";
 import { chartTooltip, echarts, EChart, type ChartColors } from "./echart";
-import { formatNumber } from "../lib/numbers";
 import { countryName } from "../lib/places";
 
 const worldJson: unknown = worldTopology;

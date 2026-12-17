@@ -1,4 +1,5 @@
 import { useCallback, useDeferredValue, useRef, useState, type ComponentType } from "react";
+import { formatNumber, formatPercentPoints } from "@/shared/format";
 import { IconArrowDown, IconArrowUp, IconSearch, IconWorld, IconMapPin } from "@tabler/icons-react";
 import { HrefLink } from "../lib/router-search";
 import { Flag } from "./source-tile";
@@ -12,7 +13,6 @@ import { Input } from "../ui/field";
 import { cn } from "../ui/cn";
 import { countryName } from "../lib/places";
 import { linkPagePath } from "../lib/link-display";
-import { formatNumber } from "../lib/numbers";
 
 const defaultTickFormat = (day: string) => day.slice(5);
 
@@ -108,7 +108,7 @@ export function DonutChart({
           ...chartTooltip(c),
           trigger: "item" as const,
           formatter: (p: { name: string; value: number; percent: number }) =>
-            `${p.name}<br/><strong>${formatNumber(p.value)}</strong> ${p.value === 1 ? "clique" : "cliques"} · ${p.percent}%`,
+            `${p.name}<br/><strong>${formatNumber(p.value)}</strong> ${p.value === 1 ? "clique" : "cliques"} · ${formatPercentPoints(p.percent, 1)}`,
         },
         legend: {
           bottom: 0,
@@ -400,7 +400,7 @@ function DeltaBadge({ pct }: { pct: number }) {
     >
       {!flat && <Arrow aria-hidden size={12} stroke={2.25} />}
       <span className="sr-only">{flat ? "Sem mudança" : up ? "Subiu" : "Caiu"}</span>
-      {Math.abs(pct)}%
+      {formatPercentPoints(Math.abs(pct))}
     </span>
   );
 }

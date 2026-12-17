@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from "react";
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m } from "motion/react";
+import { formatMonthDay } from "@/shared/format";
 import * as v from "valibot";
 import { Check, Ellipsis, Pencil, Plus } from "@/app/ui/icons";
 import type { QueryClient } from "@tanstack/react-query";
@@ -70,8 +71,7 @@ const TONE_CLASS = {
   bad: "text-danger",
 } satisfies Record<Tone, string>;
 
-const MONTH_DAY = new Intl.DateTimeFormat("pt-BR", { month: "short", day: "numeric" });
-const monthDay = (ts: number) => MONTH_DAY.format(new Date(ts));
+const monthDay = formatMonthDay;
 
 const transitional = (status: DomainDTO["status"]) =>
   status === "checking_dns" || status === "issuing_tls";

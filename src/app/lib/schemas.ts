@@ -7,7 +7,7 @@ export const orgNameSchema = v.object({
   name: v.pipe(
     v.string(),
     v.trim(),
-    v.minLength(1, "Enter an organization name"),
+    v.minLength(1, "Digite o nome da organização"),
     v.maxLength(100),
   ),
 });
@@ -16,8 +16,8 @@ export const accountNameSchema = v.object({
   name: v.pipe(
     v.string(),
     v.trim(),
-    v.minLength(1, "Enter your name"),
-    v.maxLength(100, "Name must be 100 characters or fewer"),
+    v.minLength(1, "Digite seu nome"),
+    v.maxLength(100, "O nome precisa de até 100 caracteres"),
   ),
 });
 
@@ -35,29 +35,33 @@ export const destinationSchema = v.object({
 export const hostnameSchema = v.object({
   hostname: v.pipe(
     v.string(),
-    v.minLength(1, "Enter a hostname"),
+    v.minLength(1, "Digite um domínio"),
     v.regex(
       /^([a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/,
-      "Enter a valid hostname (e.g. links.example.com)",
+      "Digite um domínio válido (ex.: links.exemplo.com.br)",
     ),
   ),
 });
 
 export const inviteEmailSchema = v.object({
-  email: v.pipe(v.string(), v.email("Enter a valid email address")),
+  email: v.pipe(v.string(), v.email("Digite um e-mail válido")),
   role: v.picklist(INVITABLE_ROLES),
 });
 
-const authEmail = v.pipe(v.string(), v.nonEmpty("Required"), v.email("Not a valid email"));
+const authEmail = v.pipe(v.string(), v.nonEmpty("Obrigatório"), v.email("E-mail inválido"));
 
 export const loginSchema = v.object({
   email: authEmail,
-  password: v.pipe(v.string(), v.nonEmpty("Required")),
+  password: v.pipe(v.string(), v.nonEmpty("Obrigatório")),
 });
 
 export const signupSchema = v.object({
   email: authEmail,
-  password: v.pipe(v.string(), v.nonEmpty("Required"), v.minLength(8, "At least 8 characters")),
+  password: v.pipe(
+    v.string(),
+    v.nonEmpty("Obrigatório"),
+    v.minLength(8, "Pelo menos 8 caracteres"),
+  ),
 });
 
 export const forgotSchema = v.object({
@@ -65,7 +69,7 @@ export const forgotSchema = v.object({
 });
 
 export const otpSchema = v.object({
-  otp: v.pipe(v.string(), v.length(6, "Enter a 6-digit code")),
+  otp: v.pipe(v.string(), v.length(6, "Digite o código de 6 dígitos")),
 });
 
 const qrField = v.optional(v.string(), "");

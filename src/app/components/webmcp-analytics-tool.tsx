@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { formatPercentPoints } from "@/shared/format";
 import { useNavigate } from "@tanstack/react-router";
 import * as v from "valibot";
 import type { OrgStats, TopEntry } from "@/shared/types";
@@ -49,7 +50,7 @@ function linkHealth(stats: OrgStats): string {
     .join(", ");
   const decaying = stats.decayingLinks
     .slice(0, 10)
-    .map(({ slug, drop }) => `${slug}: ${drop}% down`)
+    .map(({ slug, drop }) => `${slug}: ${formatPercentPoints(drop)} down`)
     .join(", ");
   return `Link health, last ${stats.rangeDays} days. No-click links: ${dead || "none"}. Links with a 50%+ week-over-week drop: ${decaying || "none"}.`;
 }

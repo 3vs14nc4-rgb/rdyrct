@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
+import { formatInt } from "@/shared/format";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { Button } from "./button";
 import { cn } from "./cn";
 
-const n = (v: number) => v.toLocaleString("pt-BR");
+const n = formatInt;
 
 /** Paginação de lista no cliente: página, fatia e total, presa ao intervalo válido. */
 export function usePaged<T>(items: readonly T[], pageSize = 10) {

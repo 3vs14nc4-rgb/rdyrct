@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { formatDayTick, formatPercentPoints } from "@/shared/format";
 import {
   IconAlertTriangle,
   IconBuilding,
@@ -23,12 +24,7 @@ import { adminUsageQuery, useAdminUsageRange, type AdminUsageData } from "../../
 import { SectionHeading, fullNumber } from "./admin-kit";
 import { rangeDays, usageDaysFrom, useUsageRange } from "./usage-range";
 
-const dayTick = (day: string) =>
-  new Date(`${day.slice(0, 10)}T00:00:00Z`).toLocaleDateString("pt-BR", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
+const dayTick = formatDayTick;
 
 function Chart({ data, height }: { data: SeriesPoint[]; height?: number }) {
   return <AreaChart data={data} tickFormat={dayTick} height={height} />;
@@ -82,7 +78,11 @@ function kpis(s: AdminUsageData, days: number): Kpi[] {
       id: "paid",
       label: "Pagos",
       value: s.payingUsers,
-      note: <span className="text-xs font-medium text-muted">{paidShare}% dos usuários</span>,
+      note: (
+        <span className="text-xs font-medium text-muted">
+          {formatPercentPoints(paidShare)} dos usuários
+        </span>
+      ),
       series: s.paidSeries?.slice(-days) ?? null,
       per: "Pessoas pagando, por dia",
     },
@@ -196,7 +196,8 @@ function PlanMix({ s }: { s: AdminUsageData }) {
                 <span className="tnum">{fullNumber(s.compedUsers)}</span> com cortesia.{" "}
                 {s.paidConversionRate !== null && (
                   <>
-                    <span className="tnum">{s.paidConversionRate}%</span> pagam.{" "}
+                    <span className="tnum">{formatPercentPoints(s.paidConversionRate, 1)}</span>{" "}
+                    pagam.{" "}
                   </>
                 )}
                 <span className="tnum">{fullNumber(s.payingSubscribers)}</span>{" "}
@@ -381,7 +382,8 @@ function CapCell({ pct, label }: { pct: number; label: string }) {
     >
       <span className="flex items-center justify-end gap-2">
         <span className={cn("tnum text-sm", over ? "font-semibold text-danger" : "text-muted")}>
-          {fullNumber(pct)}%{over && " · acima"}
+          {formatPercentPoints(pct)}
+          {over && " · acima"}
         </span>
         <span
           aria-hidden

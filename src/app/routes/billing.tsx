@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { IconCalendarMonth, IconCalendarStats } from "@tabler/icons-react";
+import { formatMoney, formatMonthDay } from "@/shared/format";
 import { useAwaitWebhook } from "../lib/await-webhook";
 import { settle } from "../lib/route-preload";
 import { NotFound } from "./not-found";
@@ -447,8 +448,6 @@ function NoBillingAccountNote({ name, comped }: { name: string; comped: boolean 
   );
 }
 
-const MONTH_DAY = new Intl.DateTimeFormat("pt-BR", { month: "short", day: "numeric" });
-
 function renewalLine(snapshot: PlanActionSnapshot): string | null {
   // Enterprise is priced by hand: the plan's list price would be a wrong figure.
   if (!snapshot.hasBillingAccount || snapshot.comped || snapshot.tier === "enterprise") return null;
@@ -458,7 +457,7 @@ function renewalLine(snapshot: PlanActionSnapshot): string | null {
       ? `${PLAN_PRICES_YEARLY[snapshot.plan]} por mês, cobrado anualmente`
       : `${PLAN_PRICES[snapshot.plan]} por mês`;
   if (snapshot.cancelAtPeriodEnd || snapshot.periodEnd == null) return price;
-  return `${price}, renova em ${MONTH_DAY.format(new Date(snapshot.periodEnd))}`;
+  return `${price}, renova em ${formatMonthDay(snapshot.periodEnd)}`;
 }
 
 function canCancel(snapshot: PlanActionSnapshot): boolean {
@@ -637,10 +636,6 @@ function InvoiceRow({ invoice }: { invoice: Invoice }) {
       )}
     </div>
   );
-}
-
-function formatMoney(cents: number, currency: string): string {
-  return new Intl.NumberFormat("pt-BR", { style: "currency", currency }).format(cents / 100);
 }
 
 function UsageRow({

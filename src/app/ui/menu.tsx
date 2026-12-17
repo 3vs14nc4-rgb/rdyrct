@@ -59,7 +59,7 @@ export function MenuItem({
       disabled={disabled}
       closeOnClick={closeOnClick}
       className={cn(
-        "flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-sm text-text outline-none select-none data-[highlighted]:bg-surface-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-sm whitespace-nowrap text-text outline-none select-none [&>svg]:shrink-0 data-[highlighted]:bg-surface-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
     >

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { formatDateTimeSeconds } from "@/shared/format";
 import { keepPreviousData, queryOptions, useQuery, type QueryClient } from "@tanstack/react-query";
 import { IconAlertTriangle, IconCircleX, IconInfoCircle, IconList } from "@tabler/icons-react";
 import { api } from "../../lib/api";
@@ -40,16 +41,6 @@ const LEVEL_TONE = { info: "quiet", aviso: "warn", erro: "bad" } as const satisf
   StateTone
 >;
 const LEVEL_LABEL = { info: "Info", aviso: "Aviso", erro: "Erro" } as const;
-
-const WHEN = new Intl.DateTimeFormat("pt-BR", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  hourCycle: "h23",
-});
 
 const logsQuery = (level: Level, q: string, page: number) =>
   queryOptions<AdminLogRow[]>({
@@ -153,7 +144,7 @@ export function AdminLogsPage() {
                           {relativeDate(row.createdAt)}
                         </span>
                         <span className="tnum text-xs text-muted">
-                          {WHEN.format(row.createdAt)}
+                          {formatDateTimeSeconds(row.createdAt)}
                         </span>
                       </span>
                     </Td>

@@ -334,6 +334,10 @@ Pela API REST: \`POST /api/orgs/:orgId/domains\` com \`{"hostname": "go.suamarca
 
 O que mudou em cada lançamento. O trabalho começou em julho de 2026, e a 1.0.0 saiu em 9 de outubro de 2026. O texto completo está no [CHANGELOG.md](https://github.com/baronunread/rdyrct/blob/main/CHANGELOG.md) do repositório, e cada mudança é um [pull request mesclado](https://github.com/baronunread/rdyrct/pulls?q=is%3Apr+is%3Amerged).
 
+## 1.0.2 (2026-12-17)
+
+Título, rótulo e botão em 1 linha só, ícone em todo botão de ação, formatação PT-BR centralizada e design system com tokens e componentes únicos.
+
 ## 1.0.1 (2026-12-17)
 
 Cores novas, ECharts, português total, senha/validade/limite, destino quebrado, modelos, prévia social, lote, link-na-bio, aparelho/país, A/B, pixel, webhook, histórico, logs, cidades, categorias em todos os módulos, multi-domínios e multilinks por destino.

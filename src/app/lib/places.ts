@@ -1,9 +1,4 @@
-const COUNTRY_NAMES = new Intl.DisplayNames("pt-BR", { type: "region" });
-
+import { formatCountry } from "@/shared/format";
 export function countryName(code: string): string {
-  try {
-    return COUNTRY_NAMES.of(code) ?? code;
-  } catch {
-    return code;
-  }
+  return formatCountry(code);
 }

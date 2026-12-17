@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
 import {
+  formatDayTick,
+  formatNumber,
+  formatPercentPoints,
+  formatWeekdayUtc,
+} from "@/shared/format";
+import {
   IconAlertTriangle,
   IconArrowDown,
   IconArrowUp,
@@ -13,7 +19,6 @@ import { useOrgInsights } from "../lib/insights-data";
 import { useOrgLimits } from "../lib/org-limits";
 import { displayHost } from "../lib/display-url";
 import { countryName } from "../lib/places";
-import { formatNumber } from "../lib/numbers";
 import { HrefLink } from "../lib/router-search";
 import { cn } from "../ui/cn";
 import { Skeleton } from "../ui/skeleton";
@@ -54,19 +59,12 @@ function during(days: number): string {
   return `nos últimos ${days} dias`;
 }
 
-const WEEKDAY = new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" });
-const MONTH_DAY = new Intl.DateTimeFormat("pt-BR", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
 function sinceLabel(day: string, now = Date.now()): string {
   const at = Date.parse(`${day}T00:00:00Z`);
   const ago = Math.floor((now - at) / 86_400_000);
   if (ago <= 0) return "hoje";
   if (ago === 1) return "ontem";
-  return ago < 7 ? WEEKDAY.format(at) : MONTH_DAY.format(at);
+  return ago < 7 ? formatWeekdayUtc(at) : formatDayTick(day);
 }
 
 const Ident = ({ children }: { children: ReactNode }) => (
@@ -89,7 +87,7 @@ function sentenceOf(item: OrgInsight, days: number): Sentence {
     return {
       key: `country-${item.country}`,
       tone: up ? "up" : "down",
-      title: `${name} ${up ? "subiu" : "caiu"} ${Math.abs(item.pct)}% em relação a ${before(days)}`,
+      title: `${name} ${up ? "subiu" : "caiu"} ${formatPercentPoints(Math.abs(item.pct))} em relação a ${before(days)}`,
       detail: `${clicks}, ${formatNumber(item.previous)} ${before(days)}`,
     };
   }
@@ -100,7 +98,7 @@ function sentenceOf(item: OrgInsight, days: number): Sentence {
       tone: "down",
       title: (
         <>
-          {link} caiu {item.pct}%
+          {link} caiu {formatPercentPoints(item.pct)}
         </>
       ),
       detail: `${formatNumber(item.previous)} cliques ${before(days)}`,

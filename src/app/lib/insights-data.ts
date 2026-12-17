@@ -1,4 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { formatMonthDay } from "@/shared/format";
 import { api } from "./api";
 import type { DeltaValue, LinkStats, OrgInsights, OrgStats } from "@/shared/types";
 
@@ -125,5 +126,5 @@ export function shortAgo(ts: number, now = Date.now()): string {
   if (hours < 24) return `${hours}h`;
   const days = Math.floor(hours / 24);
   if (days < 30) return `${days}d`;
-  return new Date(ts).toLocaleDateString("pt-BR", { month: "short", day: "numeric" });
+  return formatMonthDay(ts);
 }

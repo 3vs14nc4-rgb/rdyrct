@@ -102,6 +102,30 @@
      pale or a dark border still ends where its frame does. */
   --image-outline: rgb(0 0 0 / 0.08);
 
+  /* Design system EliLink 1.0.2 (docs/design-system.md): tokens únicos de
+     espaço, raio, sombra, fonte e controle. Tela nenhuma inventa medida:
+     usa a escala (Tailwind lê estes valores) ou o componente de src/app/ui. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --shadow-sm: 0 1px 2px rgb(26 43 34 / 0.08);
+  --shadow-md: 0 4px 16px rgb(26 43 34 / 0.12);
+  --shadow-lg: 0 16px 40px rgb(26 43 34 / 0.18);
+  --control-h-sm: 2rem;
+  --control-h-md: 2.25rem;
+  --icon-sm: 0.875rem;
+  --icon-md: 1rem;
+  --page-max: 64rem;
+
   color-scheme: light;
 }
 
@@ -191,6 +215,21 @@
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* stylelint-enable value-keyword-case */
+  --spacing: 0.25rem;
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
   --text-2xs: 11px;
   --text-3xs: 10px;
   --text-4xs: 9px;
@@ -240,7 +279,7 @@
   position: relative;
   margin-inline: auto;
   min-height: 100dvh;
-  max-width: 64rem; /* mesma largura do painel (max-w-5xl) em todas as telas */
+  max-width: var(--page-max); /* mesma largura em todas as telas */
   padding-inline: 1.5rem;
 }
 
@@ -1639,5 +1678,40 @@ body:has([data-hero]) {
 
   .badge-copy {
     display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Design system: 1 linha só (pedido do Eliel, 1.0.2)                */
+/* Título, rótulo e botão do painel nunca quebram em 2 linhas:       */
+/* truncam com … e o texto inteiro fica no title/tooltip do          */
+/* componente. Prosa e título grande de página pública não entram.   */
+/* ---------------------------------------------------------------- */
+@utility one-line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@layer components {
+  [data-app-sheet] :is(h1, h2, h3),
+  [data-app-bar] :is(h1, h2, h3) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-app-sheet] :is(h1, h2, h3) > svg,
+  [data-app-sheet] button > svg {
+    flex: none;
+  }
+  /* Botão cru de tela (fora do Button único) também é 1 linha. */
+  [data-app-sheet] button,
+  [data-app-bar] button {
+    white-space: nowrap;
+  }
+  [data-app-sheet] th {
+    white-space: nowrap;
   }
 }

@@ -3,6 +3,7 @@
  * button that would upgrade their own account and change nothing here.
  */
 import { useRef, useState, type ReactNode } from "react";
+import { formatInt } from "@/shared/format";
 import { errorMessage } from "@/app/lib/error-message";
 import { Check, Lock } from "@/app/ui/icons";
 import { PLAN_LIMITS, PLAN_PRICES } from "@/shared/types";
@@ -70,7 +71,7 @@ const PLAN_NAMES = { hobby: "Hobby", pro: "Pro" } as const;
 
 function planFacts(plan: PaidPlan, reason: Reason): string[] {
   const l = PLAN_LIMITS[plan];
-  const n = (count: number) => count.toLocaleString("pt-BR");
+  const n = formatInt;
   const domains = `${l.domains} custom domain${l.domains === 1 ? "" : "s"}`;
   const qr = "QR style on every code";
   const [lead, next] = reason === "qr" ? [qr, domains] : [domains, qr];
@@ -184,7 +185,7 @@ export function PlanPickerDialog({
             Compare plans
           </HrefLink>
           <Button ref={cta} variant="primary" onClick={() => void go()} disabled={leaving}>
-            <BusyContent busy={leaving}>Continue with {PLAN_NAMES[plan]}</BusyContent>
+            <BusyContent busy={leaving}>Continuar com {PLAN_NAMES[plan]}</BusyContent>
           </Button>
         </div>
       </div>

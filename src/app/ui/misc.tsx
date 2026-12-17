@@ -43,7 +43,7 @@ export function Badge({
     // what centres them; a browser without text-box keeps the line box.
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2 py-0.5 text-2xs tracking-wide whitespace-nowrap supports-[text-box:trim-both_cap_alphabetic]:py-1.5 supports-[text-box:trim-both_cap_alphabetic]:[text-box:trim-both_cap_alphabetic]",
+        "inline-flex max-w-full items-center gap-1 overflow-hidden rounded-full border px-2 py-0.5 text-2xs tracking-wide text-ellipsis whitespace-nowrap [&>svg]:shrink-0 supports-[text-box:trim-both_cap_alphabetic]:py-1.5 supports-[text-box:trim-both_cap_alphabetic]:[text-box:trim-both_cap_alphabetic]",
         badgeColors[color],
         className,
       )}
@@ -80,7 +80,7 @@ export function SlugLink({
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn("rounded-xl bg-surface p-4 smooth-shadow-ring-xs", className)}>
+    <div className={cn("min-w-0 rounded-xl bg-surface p-4 smooth-shadow-ring-xs", className)}>
       {children}
     </div>
   );
@@ -122,7 +122,7 @@ export function Th({ className, ...props }: ThHTMLAttributes<HTMLTableCellElemen
   return (
     <th
       className={cn(
-        "border-b border-border px-4 py-2.5 text-left text-xs font-medium text-muted",
+        "border-b border-border px-4 py-2.5 text-left text-xs font-medium whitespace-nowrap text-muted",
         className,
       )}
       {...props}
@@ -145,7 +145,9 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-xl py-14 text-center smooth-shadow-ring-xs">
-      <p className="font-semibold">{title}</p>
+      <p className="max-w-full truncate font-semibold" title={title}>
+        {title}
+      </p>
       {hint && <p className="max-w-sm text-sm text-pretty text-muted">{hint}</p>}
       {action}
     </div>
@@ -232,13 +234,16 @@ export function PageHeader({
   const Icon = PAGE_ICONS[title as keyof typeof PAGE_ICONS] ?? LinkIcon;
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight whitespace-nowrap">
+      <div className="min-w-0">
+        <h1
+          className="flex min-w-0 items-center gap-2 text-xl font-semibold tracking-tight whitespace-nowrap"
+          title={title}
+        >
           <Icon aria-hidden className="size-5 shrink-0 text-accent" />
-          {title}
+          <span className="truncate">{title}</span>
           {help && <Helptip text={help} label={`Ajuda: ${title}`} />}
         </h1>
-        {sub && <p className="mt-1 text-sm text-pretty text-muted">{sub}</p>}
+        {sub && <p className="mt-1 truncate text-sm text-muted">{sub}</p>}
       </div>
       {action}
     </div>

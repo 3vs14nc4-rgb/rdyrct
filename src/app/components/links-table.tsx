@@ -1,5 +1,6 @@
 // react-doctor-disable-next-line react-doctor/no-flush-sync -- see open() in LinkRow: the mark must be in the DOM before the transition takes its picture.
 import { flushSync } from "react-dom";
+import { formatDateTime, formatInt } from "@/shared/format";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import {
@@ -158,7 +159,7 @@ function LinkCell({
         )}
         {link.healthStatus === "quebrado" && (
           <Tooltip
-            content={`Destino quebrado${link.healthCheckedAt ? ` · conferido em ${new Date(link.healthCheckedAt).toLocaleString("pt-BR")}` : ""}. Confira o endereço de destino.`}
+            content={`Destino quebrado${link.healthCheckedAt ? ` · conferido em ${formatDateTime(link.healthCheckedAt)}` : ""}. Confira o endereço de destino.`}
           >
             <span className="shrink-0">
               <Badge color="pink">destino quebrado</Badge>
@@ -173,7 +174,7 @@ function LinkCell({
           </Tooltip>
         )}
         {link.expiresAt && (
-          <Tooltip content={`Validade até ${new Date(link.expiresAt).toLocaleString("pt-BR")}.`}>
+          <Tooltip content={`Validade até ${formatDateTime(link.expiresAt)}.`}>
             <span className="shrink-0">
               <Badge color="muted">validade {tableDate(link.expiresAt)}</Badge>
             </span>
@@ -181,10 +182,10 @@ function LinkCell({
         )}
         {link.clickLimit && (
           <Tooltip
-            content={`Para de redirecionar ao atingir ${link.clickLimit.toLocaleString("pt-BR")} cliques.`}
+            content={`Para de redirecionar ao atingir ${formatInt(link.clickLimit)} cliques.`}
           >
             <span className="shrink-0">
-              <Badge color="muted">limite {link.clickLimit.toLocaleString("pt-BR")}</Badge>
+              <Badge color="muted">limite {formatInt(link.clickLimit)}</Badge>
             </span>
           </Tooltip>
         )}
@@ -360,7 +361,7 @@ function LinkRowView({
           <TrendCell link={link} />
         </Td>
         <Td className="tnum py-3 text-end text-[15px] font-semibold whitespace-nowrap max-sm:w-[5.25rem] max-sm:px-1">
-          {link.clicks.toLocaleString("pt-BR")}
+          {formatInt(link.clicks)}
         </Td>
         <Td className="hidden py-3 sm:table-cell">
           <span className="flex min-w-0 flex-col gap-0.5">

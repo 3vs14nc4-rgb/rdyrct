@@ -1,4 +1,5 @@
 import { useState, useMemo, type ReactNode } from "react";
+import { formatInt } from "@/shared/format";
 import { INVITABLE_ROLES, type InvitableRole } from "@/shared/types";
 import { oneOf } from "@/shared/lookup";
 import { useCurrentOrg } from "../lib/current-org";
@@ -640,7 +641,7 @@ function seatSummary(org: UserOrg, management: MemberManagement): SeatSummary {
 
 function seatLine(org: UserOrg, canManage: boolean, seats: SeatSummary, members: number): string {
   if (org.plan === "unlimited" || !canManage) {
-    return members === 1 ? "1 pessoa" : `${members.toLocaleString("pt-BR")} pessoas`;
+    return members === 1 ? "1 pessoa" : `${formatInt(members)} pessoas`;
   }
   const line = `${seats.taken} de ${seats.limit} no seu plano`;
   return seats.taken > seats.limit ? `${line} (acima do limite)` : line;

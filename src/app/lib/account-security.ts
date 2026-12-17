@@ -102,12 +102,12 @@ export function deviceName(userAgent: string | null | undefined): string {
       : /Android/.test(ua)
         ? "Android"
         : /Mac OS X|Macintosh/.test(ua)
-          ? "a Mac"
+          ? "um Mac"
           : /Windows/.test(ua)
             ? "Windows"
             : /Linux/.test(ua)
               ? "Linux"
               : null;
-  if (browser && system) return `${browser} on ${system}`;
-  return browser ?? (system ? `A browser on ${system}` : "Another browser");
+  if (browser && system) return `${browser} em ${system}`;
+  return browser ?? (system ? `Um navegador em ${system}` : "Outro navegador");
 }

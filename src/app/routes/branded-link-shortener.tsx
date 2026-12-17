@@ -1,10 +1,10 @@
 /** Figures come from PLAN_LIMITS and PLAN_PRICES so they cannot drift from the plans. */
 import { Link } from "@tanstack/react-router";
+import { formatNumber } from "@/shared/format";
 import { MarketingPage } from "../components/marketing-page";
 import { EndBand, FrameSection, FramedSections } from "../components/marketing-kit";
 import { FaqList } from "../components/faq-list";
 import { trackCta } from "../lib/track-cta";
-import { formatNumber } from "../lib/numbers";
 import { PLAN_LIMITS, PLAN_PRICES } from "@/shared/types";
 import { buttonClass } from "../ui/button-class";
 import { Table, Th, Td } from "../ui/misc";

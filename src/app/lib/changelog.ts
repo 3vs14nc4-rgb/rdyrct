@@ -1,3 +1,4 @@
+import { formatDateLong } from "@/shared/format";
 // CHANGELOG.md stays the one source: the page reads the same text at build time.
 // Only the shapes that file uses are understood.
 export interface Release {
@@ -73,12 +74,7 @@ function releaseHeading(text: string): Pick<Release, "version" | "date" | "unrel
 }
 
 export function formatReleaseDate(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  return formatDateLong(`${date}T12:00:00Z`);
 }
 
 function* lines(markdown: string) {

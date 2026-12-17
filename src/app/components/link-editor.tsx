@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/app/ui/action-icon";
 import {
   useMemo,
   useEffect,
@@ -599,7 +600,7 @@ function QrCustomizationUpsell({ locked }: { locked: boolean }) {
         </span>
       </p>
       <RouterLink to="/billing" className={buttonClass({ variant: "outline", size: "sm" })}>
-        Ver planos
+        <ActionIcon label="Ver planos" /> Ver planos
       </RouterLink>
     </div>
   );

@@ -1,4 +1,5 @@
 import { settle } from "../../lib/route-preload";
+import { formatDateTimeSeconds, formatDateTimeShort } from "@/shared/format";
 import { useMemo, useState } from "react";
 import { useHeld } from "@/app/lib/use-held";
 import * as v from "valibot";
@@ -29,20 +30,6 @@ import { OverflowTip } from "@/app/ui/overflow-tip";
 import { Tooltip } from "@/app/ui/tooltip";
 
 const PAGE_SIZE = 25;
-
-const WHEN = new Intl.DateTimeFormat("pt-BR", {
-  month: "short",
-  day: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-const WHEN_FULL = new Intl.DateTimeFormat("pt-BR", {
-  dateStyle: "medium",
-  timeStyle: "medium",
-  hourCycle: "h23",
-});
 
 const jsonValue: v.GenericSchema<JsonValue> = v.lazy(() =>
   v.union([
@@ -216,7 +203,7 @@ function EntryDialog({ entry: current, onClose }: { entry: Entry | null; onClose
   const entry = useHeld(current);
   const facts: [string, string, boolean][] = entry
     ? [
-        ["Quando", WHEN_FULL.format(entry.createdAt), false],
+        ["Quando", formatDateTimeSeconds(entry.createdAt), false],
         ["Quem", entry.actorEmail ? `${entry.who} · ${entry.actorEmail}` : entry.who, false],
         ["Ação", entry.action, true],
         ["Alvo", entry.target, false],
@@ -290,7 +277,9 @@ function AuditTable({
                 <span className="text-sm first-letter:uppercase">
                   {relativeDate(entry.createdAt)}
                 </span>
-                <span className="tnum text-xs text-muted">{WHEN.format(entry.createdAt)}</span>
+                <span className="tnum text-xs text-muted">
+                  {formatDateTimeShort(entry.createdAt)}
+                </span>
               </span>
             </Td>
             <Tooltip content={entry.actorEmail}>

@@ -1,8 +1,18 @@
 /** Fonte única da versão do EliLink. Cada atualização sobe o patch: 1.0.0 → 1.0.1 → 1.0.2. */
 export const APP_NAME = "EliLink";
-export const APP_VERSION = "1.0.1";
+export const APP_VERSION = "1.0.2";
 
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  {
+    version: "1.0.2",
+    date: "2026-12-17",
+    notes: [
+      "Título, rótulo e botão em 1 linha só, com … quando não cabe",
+      "Ícone em todo botão de ação, do mesmo conjunto",
+      "Formatação PT-BR única: número, data, hora, moeda e percentual",
+      "Design system: tokens e componentes únicos em todas as telas",
+    ],
+  },
   {
     version: "1.0.1",
     date: "2026-12-17",

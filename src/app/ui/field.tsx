@@ -118,7 +118,7 @@ function FieldTip({ label, tip }: { label: string; tip: string }) {
     <Tooltip content={tip}>
       <button
         type="button"
-        aria-label={`About ${label.toLowerCase()}`}
+        aria-label={`Sobre ${label.toLowerCase()}`}
         // A label forwards its clicks to the control it names, which
         // would open the select behind the tooltip.
         onClick={(event) => event.preventDefault()}
@@ -177,10 +177,10 @@ function FieldLabelRow({
   reasonId: string;
 }) {
   return (
-    <span className="mb-1.5 flex min-h-4 items-center gap-1.5 text-xs text-muted">
-      <span className="shrink-0">
+    <span className="mb-1.5 flex min-h-4 min-w-0 items-center gap-1.5 text-xs whitespace-nowrap text-muted">
+      <span className="min-w-0 truncate" title={label}>
         {label}
-        {optional && <span className="text-placeholder"> · optional</span>}
+        {optional && <span className="text-placeholder"> · opcional</span>}
       </span>
       {tip && <FieldTip label={label} tip={tip} />}
       {error ? (

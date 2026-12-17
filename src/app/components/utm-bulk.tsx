@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { formatInt } from "@/shared/format";
 import { Check, Copy, Download } from "@/app/ui/icons";
 import { Button } from "../ui/button";
 import { CopyButton } from "../ui/copy-button";
@@ -89,9 +90,7 @@ export function BulkOutput({ bulk }: { bulk: Bulk }) {
         <p className="min-w-0 flex-1 text-sm text-muted" aria-live="polite">
           {links.length ? (
             <>
-              <span className="tnum font-semibold text-text">
-                {links.length.toLocaleString("pt-BR")}
-              </span>{" "}
+              <span className="tnum font-semibold text-text">{formatInt(links.length)}</span>{" "}
               {links.length === 1 ? "link" : "links"}
             </>
           ) : (

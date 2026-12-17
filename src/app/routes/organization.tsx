@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, type ComponentType, type ReactNode } from "react";
+import { formatDateTimeSeconds, formatInt } from "@/shared/format";
 import { errorMessage } from "@/app/lib/error-message";
 import { useForm } from "react-hook-form";
 import { valibotResolver } from "@hookform/resolvers/valibot";
@@ -253,7 +254,7 @@ function OrgRows({
 
 function deleteHint(links: number | undefined, domains: number): string {
   if (links === undefined) return "Os links e domínios dela param de funcionar na hora.";
-  const linkPart = links === 1 ? "1 link" : `${links.toLocaleString("pt-BR")} links`;
+  const linkPart = links === 1 ? "1 link" : `${formatInt(links)} links`;
   if (domains === 0) return `Os ${linkPart} dela param de funcionar na hora.`;
   return `Os ${linkPart} e ${domains === 1 ? "1 domínio" : `${domains} domínios`} dela param de funcionar na hora.`;
 }
@@ -1018,16 +1019,6 @@ const HISTORY_LABELS: Record<string, string> = Object.fromEntries(
   HISTORY_ACTIONS.filter((a) => a.id).map((a) => [a.id, a.label]),
 );
 
-const HISTORY_WHEN = new Intl.DateTimeFormat("pt-BR", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  hourCycle: "h23",
-});
-
 const historyDetailSchema = v.record(
   v.string(),
   v.union([v.string(), v.number(), v.boolean(), v.null()]),
@@ -1150,7 +1141,7 @@ function HistorySection({ orgId }: { orgId: string }) {
                     </p>
                   </div>
                   <time className="tnum shrink-0 text-xs text-muted">
-                    {HISTORY_WHEN.format(row.createdAt)}
+                    {formatDateTimeSeconds(row.createdAt)}
                   </time>
                 </li>
               );

@@ -1,4 +1,5 @@
 import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
+import { formatDate, formatMonthDay } from "@/shared/format";
 import type { LinkDTO, LinkFacets, LinkFilter, LinkInput, LinkListItem } from "@/shared/types";
 import type { LinkImportHistory } from "@/shared/link-import";
 import { api } from "./api";
@@ -65,18 +66,9 @@ export const useImportHistory = (orgId: string) =>
     enabled: !!orgId,
   });
 
-const DAY_MONTH = new Intl.DateTimeFormat("pt-BR", { month: "short", day: "numeric" });
-const DAY_MONTH_YEAR = new Intl.DateTimeFormat("pt-BR", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-});
-
 export function tableDate(ts: number): string {
   const date = new Date(ts);
-  return (date.getFullYear() === new Date().getFullYear() ? DAY_MONTH : DAY_MONTH_YEAR).format(
-    date,
-  );
+  return date.getFullYear() === new Date().getFullYear() ? formatMonthDay(date) : formatDate(date);
 }
 
 export function addressOf(link: Pick<LinkDTO, "url" | "slug">): string {

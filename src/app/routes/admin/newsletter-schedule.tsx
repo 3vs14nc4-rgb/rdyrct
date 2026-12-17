@@ -1,23 +1,13 @@
 import { useState } from "react";
+import { formatWhenWords, localTimeZone } from "@/shared/format";
 import { Popover } from "@base-ui/react/popover";
 import { buttonClass } from "../../ui/button-class";
 import { Button } from "../../ui/button";
 import { Field, Input } from "../../ui/field";
 import { BusyContent } from "../../ui/spinner";
 
-const WHEN = new Intl.DateTimeFormat("pt-BR", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  hour: "2-digit",
-  minute: "2-digit",
-});
-
 export function whenWords(at: number): string {
-  const parts = WHEN.formatToParts(new Date(at));
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((p) => p.type === type)?.value ?? "";
-  return `${part("weekday")}, ${part("day")} de ${part("month")} às ${part("hour")}:${part("minute")}`;
+  return formatWhenWords(at);
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -33,7 +23,7 @@ function tomorrowMorning(): string {
   return inputValue(date);
 }
 
-const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const ZONE = localTimeZone();
 
 function parseLocal(value: string): number | null {
   if (!value) return null;

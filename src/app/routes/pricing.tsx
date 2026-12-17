@@ -1,6 +1,7 @@
 /** Standalone pricing page (#261). The full table lives in PricingSection (landing.tsx).
  * No self-host section: a buying page that argues for paying nothing argues against itself. */
 import { useState } from "react";
+import { formatNumber } from "@/shared/format";
 import { Link } from "@tanstack/react-router";
 import { MarketingPage } from "../components/marketing-page";
 import { EnterpriseNote } from "../components/enterprise-note";
@@ -8,7 +9,6 @@ import { PlanChangeSection, PricingSection, usePaidPlanTo } from "./landing";
 import { HrefLink } from "../lib/router-search";
 import { trackCta } from "../lib/track-cta";
 import { planFor, NEED_KEYS, type NeedKey, type Needs, type PlanFit } from "../lib/plan-finder";
-import { formatNumber } from "../lib/numbers";
 import { PLAN_LIMITS, PLAN_PRICES, type StoredPlan } from "@/shared/types";
 import { buttonClass } from "../ui/button-class";
 import { Check } from "../ui/icons";

@@ -20,8 +20,8 @@ const variants = {
 } satisfies Record<Variant, string>;
 
 const sizes = {
-  sm: "h-8 px-2.5 text-xs gap-1.5",
-  md: "h-9 px-3.5 text-sm gap-2",
+  sm: "h-(--control-h-sm) px-2.5 text-xs gap-1.5",
+  md: "h-(--control-h-md) px-3.5 text-sm gap-2",
 } satisfies Record<Size, string>;
 
 export function buttonClass({
@@ -36,7 +36,7 @@ export function buttonClass({
   className?: string;
 } = {}): string {
   return cn(
-    "inline-flex cursor-pointer items-center justify-center rounded-lg transition-[background-color,color,filter,scale] duration-200 ease-out disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/30",
+    "inline-flex max-w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg whitespace-nowrap transition-[background-color,color,filter,scale] duration-200 ease-out disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/30",
     !staticProp && "active:scale-[0.97]",
     variants[variant],
     sizes[size],

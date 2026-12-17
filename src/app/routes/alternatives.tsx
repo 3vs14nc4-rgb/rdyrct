@@ -1,13 +1,13 @@
 /** Every competitor figure is what the vendor's pricing page stated on CHECKED: recheck before changing a number.
  * Each page is prerendered at its own path, so three pages share a component, not a parameterised route. */
 import type { ReactNode } from "react";
+import { formatNumber } from "@/shared/format";
 import { Link } from "@tanstack/react-router";
 import { MarketingPage } from "../components/marketing-page";
 import { MarketingLink } from "../components/marketing-link";
 import { EndBand, FrameSection, FramedSections } from "../components/marketing-kit";
 import { FaqList } from "../components/faq-list";
 import { trackCta } from "../lib/track-cta";
-import { formatNumber } from "../lib/numbers";
 import { PLAN_LIMITS, PLAN_PRICES } from "@/shared/types";
 import { buttonClass } from "../ui/button-class";
 import { SUPPORT_EMAIL } from "../ui/footer";

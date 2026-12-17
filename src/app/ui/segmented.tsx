@@ -51,7 +51,7 @@ export function Segmented<Id extends string>({
             aria-pressed={item.locked ? undefined : value === item.id}
             aria-disabled={item.locked || undefined}
             className={cn(
-              "relative inline-flex h-7 cursor-pointer items-center gap-1 rounded-[7px] px-2.5 text-xs transition-colors duration-150 ease-out max-sm:h-9 max-sm:px-3",
+              "relative inline-flex h-7 cursor-pointer items-center gap-1 rounded-[7px] px-2.5 text-xs whitespace-nowrap transition-colors [&>svg]:shrink-0 duration-150 ease-out max-sm:h-9 max-sm:px-3",
               !item.locked && value === item.id
                 ? "font-semibold text-text"
                 : "text-muted [@media(hover:hover)]:hover:text-text",

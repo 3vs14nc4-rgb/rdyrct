@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { formatNumber, formatNumberShort } from "@/shared/format";
 import { HOURS, heatmapGrid } from "../lib/click-buckets";
-import { formatNumber, formatNumberShort } from "../lib/numbers";
 import { Tooltip, TooltipGroup } from "../ui/tooltip";
 import { shade } from "./country-map";
 import { lookup } from "@/shared/lookup";

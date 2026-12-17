@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { formatInt } from "@/shared/format";
 import { useHeld } from "../lib/use-held";
 import type { LinkDTO } from "@/shared/types";
 import { Dialog } from "../ui/dialog";
@@ -10,7 +11,7 @@ import { ApiError } from "../lib/api";
 import { addressOf } from "../lib/links-data";
 import posthog from "../lib/posthog";
 
-const n = (v: number) => v.toLocaleString("pt-BR");
+const n = formatInt;
 
 function warning(links: LinkDTO[]): string {
   const clicks = links.reduce((sum, link) => sum + link.clicks, 0);

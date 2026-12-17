@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { formatInt } from "@/shared/format";
 import { Clock, Copy, Ellipsis, Star, Trash2 } from "@/app/ui/icons";
 // m.tr renders inside a LazyMotion provider set up by the caller (LinksTable).
 import { m } from "motion/react";
@@ -102,11 +103,9 @@ function AliasRow({
       </Td>
       <Td className="hidden lg:table-cell" />
       <Td className="hidden xl:table-cell" />
-      <Tooltip
-        content={`${clicks.toLocaleString("pt-BR")} clique${clicks === 1 ? "" : "s"} nos últimos 7 dias`}
-      >
+      <Tooltip content={`${formatInt(clicks)} clique${clicks === 1 ? "" : "s"} nos últimos 7 dias`}>
         <Td className="tnum py-1.5 text-end text-[13px] whitespace-nowrap text-muted max-sm:px-1">
-          {clicks > 0 && clicks.toLocaleString("pt-BR")}
+          {clicks > 0 && formatInt(clicks)}
         </Td>
       </Tooltip>
       <Td className="tnum hidden py-1.5 text-[12.5px] whitespace-nowrap text-muted sm:table-cell">

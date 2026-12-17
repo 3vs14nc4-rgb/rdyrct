@@ -20,18 +20,18 @@ export function ConsentBanner() {
       className="fixed right-4 bottom-4 z-50 max-w-xs max-sm:left-4 max-sm:max-w-none rounded-xl bg-surface/95 p-4 text-xs text-muted smooth-shadow-ring-xl backdrop-blur"
     >
       <p className="leading-relaxed">
-        A cookie keeps you signed in. With your consent we also use PostHog to see how EliLink is
-        used, including this visit. No advertising.
+        Um cookie mantém você conectado. Com seu consentimento, também medimos o uso do EliLink,
+        incluindo esta visita. Sem publicidade.
         <PrivacyLink />
       </p>
       <div className="mt-3 flex gap-2">
         <Button size="sm" variant="outline" className="flex-1" onClick={revokeAnalyticsConsent}>
-          Reject
+          Recusar
         </Button>
         {/* Same variant on purpose: the Garante and the EDPB treat a bright
            Accept next to a muted Reject as steering the answer. */}
         <Button size="sm" variant="outline" className="flex-1" onClick={grantAnalyticsConsent}>
-          Accept
+          Aceitar
         </Button>
       </div>
     </div>
@@ -42,7 +42,7 @@ export function CookieSettingsButton({ className }: { className?: string }) {
   return (
     // Tailwind v4 gives buttons the default cursor, so the pointer has to be asked for.
     <button type="button" onClick={openConsentBanner} className={cn("cursor-pointer", className)}>
-      Cookie settings
+      Ajustes de cookies
     </button>
   );
 }
@@ -55,7 +55,7 @@ function PrivacyLink() {
       <>
         {" "}
         <Link to="/privacy" hash="cookies" className={className}>
-          Privacy policy
+          Política de privacidade
         </Link>
       </>
     );
@@ -65,7 +65,7 @@ function PrivacyLink() {
     <>
       {" "}
       <a href={OPERATOR_PRIVACY_URL} className={className}>
-        Privacy policy
+        Política de privacidade
       </a>
     </>
   );
