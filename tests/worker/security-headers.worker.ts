@@ -60,10 +60,10 @@ describe("security headers (#21)", () => {
   // Regression: applySecurityHeaders wrote onto immutable headers (ASSETS responses,
   // Response.redirect). The SPA-fallback test cannot catch it. These run as rdyrct.com;
   // self-host.worker.ts checks a fork.
-  it("rdyrct.com allows its own analytics script", () => {
+  it("no author analytics script in this fork", () => {
     const csp = applySecurityHeaders(new Response("ok")).headers.get("content-security-policy");
 
-    expect(csp).toContain("stats.brnr.dev");
+    expect(csp).not.toContain("stats.brnr.dev");
   });
 
   it("loads no images from Product Hunt now the badge is gone", () => {

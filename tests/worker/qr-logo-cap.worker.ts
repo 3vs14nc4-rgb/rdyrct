@@ -40,7 +40,7 @@ async function stored(): Promise<number> {
   let count = 0;
   let cursor: string | undefined;
   for (;;) {
-    const page = await env.MEDIA.list({ prefix: "org-1/", cursor });
+    const page = await env.MEDIA!.list({ prefix: "org-1/", cursor });
     count += page.objects.length;
     if (!page.truncated) return count;
     cursor = page.cursor;
@@ -51,7 +51,7 @@ async function fill(count: number): Promise<void> {
   for (let i = 0; i < count; i += 100)
     await Promise.all(
       Array.from({ length: Math.min(100, count - i) }, (_, k) =>
-        env.MEDIA.put(`org-1/seed-${i + k}.webp`, webp()),
+        env.MEDIA!.put(`org-1/seed-${i + k}.webp`, webp()),
       ),
     );
 }
@@ -78,7 +78,7 @@ describe("the per-org logo cap", () => {
 
   it("counts only this org's objects", async () => {
     await Promise.all(
-      Array.from({ length: 50 }, (_, i) => env.MEDIA.put(`org-2/other-${i}.webp`, webp())),
+      Array.from({ length: 50 }, (_, i) => env.MEDIA!.put(`org-2/other-${i}.webp`, webp())),
     );
     await fill(CAP - 1);
     expect((await upload()).status).toBe(201);

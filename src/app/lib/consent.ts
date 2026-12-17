@@ -59,7 +59,7 @@ function notify() {
   for (const listener of listeners) listener();
 }
 
-if ("window" in globalThis) {
+if ("window" in globalThis && "addEventListener" in globalThis.window) {
   globalThis.window.addEventListener("storage", (event) => {
     if (event.key === CONSENT_KEY || event.key === ANSWERED_AT_KEY) notify();
   });

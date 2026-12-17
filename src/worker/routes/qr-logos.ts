@@ -90,7 +90,10 @@ export async function putQrLogoIfOrgWritable(
 }
 
 qrLogoRoutes.post("/", requireOrgRole("member"), async (c) => {
-  if (!c.env.MEDIA) throw new HTTPException(503, { message: "QR logos are unavailable: R2 storage is not configured" });
+  if (!c.env.MEDIA)
+    throw new HTTPException(503, {
+      message: "QR logos are unavailable: R2 storage is not configured",
+    });
   const { limits } = await orgPlan(c.var.db, c.req.param("orgId")!);
   if (!limits.qrCustom)
     throw new HTTPException(402, {

@@ -535,10 +535,16 @@ async function runScheduled(controller: ScheduledController, env: Env): Promise<
   // Only the daily string runs the batch below. Isolated: one throwing must not stop the other.
   if (controller.cron !== "0 6 * * *") {
     await runIsolated([
-      async () => void (await drainStorageOutbox(env)),
+      async () => {
+        await drainStorageOutbox(env);
+      },
       () => sweepAbuse(env),
-      async () => void (await sweepClickUsageEmails(env)),
-      async () => void (await sweepReportNotices(env)),
+      async () => {
+        await sweepClickUsageEmails(env);
+      },
+      async () => {
+        await sweepReportNotices(env);
+      },
     ]);
     return;
   }
@@ -586,11 +592,19 @@ async function runScheduled(controller: ScheduledController, env: Env): Promise<
 
   // Isolated from each other and from every sweep above: one throwing must not stop another starting.
   await runIsolated([
-    async () => void (await drainStorageOutbox(env)),
+    async () => {
+      await drainStorageOutbox(env);
+    },
     () => sweepAbuse(env),
-    async () => void (await rescanFreeLinks(env)),
-    async () => void (await sweepStaleReportWarnings(env)),
-    async () => void (await sweepClickUsageEmails(env)),
+    async () => {
+      await rescanFreeLinks(env);
+    },
+    async () => {
+      await sweepStaleReportWarnings(env);
+    },
+    async () => {
+      await sweepClickUsageEmails(env);
+    },
   ]);
 }
 

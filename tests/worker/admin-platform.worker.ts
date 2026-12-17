@@ -228,7 +228,7 @@ describe("GET /api/admin/users", () => {
 
 describe("GET /api/admin/users/:id/avatar", () => {
   it("serves the picture to an admin, cached like the owner's own", async () => {
-    await env.MEDIA.put(`${AVATAR_PREFIX}free-1`, new Uint8Array([0xff, 0xd8, 0xff, 0xe0]), {
+    await env.MEDIA!.put(`${AVATAR_PREFIX}free-1`, new Uint8Array([0xff, 0xd8, 0xff, 0xe0]), {
       httpMetadata: { contentType: "image/jpeg" },
     });
     await freeOwnerCookie();
@@ -242,7 +242,7 @@ describe("GET /api/admin/users/:id/avatar", () => {
   });
 
   it("is a 404 for anyone else, even for their own picture", async () => {
-    await env.MEDIA.put(`${AVATAR_PREFIX}free-1`, new Uint8Array([0xff, 0xd8, 0xff, 0xe0]));
+    await env.MEDIA!.put(`${AVATAR_PREFIX}free-1`, new Uint8Array([0xff, 0xd8, 0xff, 0xe0]));
     const cookie = await freeOwnerCookie();
     expect((await get("/admin/users/free-1/avatar", cookie)).status).toBe(404);
   });

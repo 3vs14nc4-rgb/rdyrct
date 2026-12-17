@@ -65,7 +65,7 @@ describe("storeUserAvatar", () => {
     );
     const got = await storeUserAvatar(env, "user-1", "https://lh3.googleusercontent.com/p");
     expect(got).toMatch(AVATAR_URL_RE);
-    const obj = await env.MEDIA.get(`${AVATAR_PREFIX}user-1`);
+    const obj = await env.MEDIA!.get(`${AVATAR_PREFIX}user-1`);
     expect(obj).not.toBeNull();
     expect(obj!.httpMetadata!.contentType).toBe("image/jpeg");
   });
@@ -83,11 +83,11 @@ describe("storeUserAvatar", () => {
 
 describe("deleteUserAvatar", () => {
   it("deletes the object and enqueues a prefix delete", async () => {
-    await env.MEDIA.put(`${AVATAR_PREFIX}user-3`, JPEG);
+    await env.MEDIA!.put(`${AVATAR_PREFIX}user-3`, JPEG);
     const { queue, sent } = captureStorageQueue();
     const e = overrideEnv({ STORAGE_QUEUE: queue });
     await deleteUserAvatar(e, "user-3");
-    expect(await env.MEDIA.get(`${AVATAR_PREFIX}user-3`)).toBeNull();
+    expect(await env.MEDIA!.get(`${AVATAR_PREFIX}user-3`)).toBeNull();
     expect(sent).toEqual([{ op: "r2_delete_prefix", prefix: `${AVATAR_PREFIX}user-3` }]);
   });
 });
@@ -113,7 +113,7 @@ describe("POST/DELETE /api/user/avatar", () => {
     const { image } = (await res.json()) as { image: string };
     expect(image).toMatch(AVATAR_URL_RE);
 
-    const obj = await env.MEDIA.get(`${AVATAR_PREFIX}free-1`);
+    const obj = await env.MEDIA!.get(`${AVATAR_PREFIX}free-1`);
     expect(obj?.httpMetadata?.contentType).toBe("image/png");
     const [row] = await testDb().select().from(schema.user).where(eq(schema.user.id, "free-1"));
     expect(row.image).toBe(image);
@@ -123,7 +123,7 @@ describe("POST/DELETE /api/user/avatar", () => {
     const cookie = await freeOwnerCookie();
     const res = await upload(cookie, "not an image", "image/png");
     expect(res.status).toBe(400);
-    expect(await env.MEDIA.get(`${AVATAR_PREFIX}free-1`)).toBeNull();
+    expect(await env.MEDIA!.get(`${AVATAR_PREFIX}free-1`)).toBeNull();
   });
 
   it("rejects an image larger than the max dimension", async () => {
@@ -131,7 +131,7 @@ describe("POST/DELETE /api/user/avatar", () => {
     const res = await upload(cookie, pngWithWidth(1024), "image/png");
     expect(res.status).toBe(400);
     expect(await res.text()).toContain("512px");
-    expect(await env.MEDIA.get(`${AVATAR_PREFIX}free-1`)).toBeNull();
+    expect(await env.MEDIA!.get(`${AVATAR_PREFIX}free-1`)).toBeNull();
   });
 
   it("401s an unauthenticated upload", async () => {
@@ -147,7 +147,7 @@ describe("POST/DELETE /api/user/avatar", () => {
       new Request("http://localhost/api/user/avatar", { method: "DELETE", headers: { cookie } }),
     );
     expect(res.status).toBe(204);
-    expect(await env.MEDIA.get(`${AVATAR_PREFIX}free-1`)).toBeNull();
+    expect(await env.MEDIA!.get(`${AVATAR_PREFIX}free-1`)).toBeNull();
     const [row] = await testDb().select().from(schema.user).where(eq(schema.user.id, "free-1"));
     expect(row.image).toBeNull();
   });
@@ -182,7 +182,7 @@ describe("GET /api/user/avatar", () => {
     await put(cookie);
     // SAFETY: the GET handler only calls MEDIA.get; every other member is
     // untouched on this path, so the partial proxy stands in for R2Bucket.
-    const fakeMedia = new Proxy(env.MEDIA, {
+    const fakeMedia = new Proxy(env.MEDIA!, {
       get(_t, prop) {
         if (prop === "get")
           return async () => {
@@ -205,7 +205,7 @@ describe("sweepOrphanQrLogos", () => {
     // SAFETY: the fake only needs `list` (returns two old objects, one under
     // avatars/) and `delete` (recorded); sweepOrphanQrLogos touches no other
     // R2Bucket member, so the proxy is safe to treat as a full R2Bucket.
-    const fakeMedia = new Proxy(env.MEDIA, {
+    const fakeMedia = new Proxy(env.MEDIA!, {
       get(_target, prop) {
         if (prop === "list")
           return async () => ({
@@ -252,7 +252,7 @@ describe("GET /api/orgs/:orgId/members/:userId/avatar", () => {
         ).bind(org),
       );
     await env.DB.batch(statements);
-    await env.MEDIA.put(`${AVATAR_PREFIX}pic-1`, PNG_1x1, {
+    await env.MEDIA!.put(`${AVATAR_PREFIX}pic-1`, PNG_1x1, {
       httpMetadata: { contentType: "image/png" },
     });
   }

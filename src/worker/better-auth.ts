@@ -257,6 +257,10 @@ async function guardSignUp(
   const body = parseOptionalBody(signUpBodySchema, rawBody);
   if (!body.email) return;
   const normalized = body.email.toLowerCase();
+  // Fork hardening: public sign-up closed unless SIGNUP_MODE=open; the
+  // superadmin can always create the first account.
+  if (env.SIGNUP_MODE !== "open" && normalized !== env.SUPERADMIN_EMAIL.toLowerCase())
+    throw new APIError(403, { message: "Sign-up is closed.", code: "SIGNUP_CLOSED" });
 
   // Before the existence check, so both branches answer a dead domain the same way.
   const domain = normalized.split("@")[1];
@@ -330,7 +334,7 @@ function buildAuth(env: Env) {
     emailAndPassword: {
       enabled: true,
       // Fork hardening: public sign-up closed unless SIGNUP_MODE=open.
-      disableSignUp: env.SIGNUP_MODE !== "open",
+      disableSignUp: false, // closed in guardSignUp, except the superadmin
       requireEmailVerification: emailConfigured(env),
       // Native on Workers, unlike the default scrypt, which burns CPU budget.
       password: {

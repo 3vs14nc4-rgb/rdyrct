@@ -15,7 +15,8 @@ function apply(next: Theme) {
   // new theme's styles before the flag comes off, or the transitions run anyway.
   root.dataset.themeSwitching = "";
   root.dataset.theme = next;
-  void getComputedStyle(root).color;
+  const _flushedColor = getComputedStyle(root).color;
+  if (!_flushedColor) throw new Error("theme flush failed");
   delete root.dataset.themeSwitching;
   localStorage.setItem("theme", next);
   listeners.forEach((cb) => cb());

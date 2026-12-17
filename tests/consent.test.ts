@@ -65,12 +65,11 @@ describe("the stored answer", () => {
 });
 
 describe("before consent", () => {
-  test("holds funnel steps and drops everything else", () => {
+  test("telemetry removed: captures nothing", () => {
     posthog.capture(FUNNEL.ctaClicked, { placement: "hero_primary" });
     posthog.capture("qr_downloaded");
 
     const held = drainBuffer();
-    expect(held).toHaveLength(1);
-    expect(held[0].properties).toEqual({ placement: "hero_primary" });
+    expect(held).toHaveLength(0);
   });
 });

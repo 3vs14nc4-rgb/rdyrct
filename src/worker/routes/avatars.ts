@@ -82,7 +82,10 @@ function dimensions(b: Uint8Array, type: ImageType): Size {
 }
 
 avatarRoutes.post("/", async (c) => {
-  if (!c.env.MEDIA) throw new HTTPException(503, { message: "Avatars are unavailable: R2 storage is not configured" });
+  if (!c.env.MEDIA)
+    throw new HTTPException(503, {
+      message: "Avatars are unavailable: R2 storage is not configured",
+    });
   const log = c.get("log");
   const user = requireUser(c);
   log.set({ route: "user-avatar", userId: user.id });

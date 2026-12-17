@@ -3,7 +3,7 @@
  * `style` props have no hash story. PostHog needs script-src too (posthog-js injects its
  * assets script), or exception capture dies silently (tests/e2e/production/csp.pw.ts).
  */
-import { POSTHOG_CONFIGURED, RDYRCT_SITE } from "../shared/site";
+import { RDYRCT_SITE } from "../shared/site";
 import type { Env } from "./env";
 import { turnstileMode } from "./turnstile";
 

@@ -61,55 +61,39 @@
   "kv_namespaces": [
     {
       "binding": "LINKS",
-      "id": "aa2cec55f8964d0fba2c23e1e3b5fea1",
+      "id": "42417d5790f044438cd6cb1c89781b94",
     },
   ],
-  // User-supplied images (QR logos, avatars); D1 rows store only the serving
-  // URL (see routes/qr-logos.ts, routes/avatars.ts).
-  "r2_buckets": [
-    {
-      "binding": "MEDIA",
-      "bucket_name": "rdyrct-qr-logos",
-    },
-  ],
+  // R2 opcional neste fork: sem MEDIA, logos de QR/avatares degradam com aviso.
   // Secrets (wrangler secret put …): BETTER_AUTH_SECRET, SUPERADMIN_EMAIL,
   // RESEND_API_KEY, POLAR_ACCESS_TOKEN, POLAR_WEBHOOK_SECRET, CF_API_TOKEN.
   // Local dev reads everything from .dev.vars (see .dev.vars.local.example).
   "vars": {
-    "APP_URL": "https://rdyrct.com",
-    "APP_HOST": "rdyrct.com",
+    "APP_URL": "https://links.primire.com.br",
+    "APP_HOST": "links.primire.com.br",
     // No SHARED_LINK_HOST here on purpose. It is set per deployment, as a
     // secret, once its domain is attached and resolving
     // (`wrangler secret put SHARED_LINK_HOST`). Committed, it would switch
     // every new link to a host that may not exist yet, on this deploy and on
     // every fork of the repo. Unset, shared links use APP_HOST.
-    "MAIL_FROM": "rdyrct <no-reply@mail.rdyrct.com>",
+    "MAIL_FROM": "Primire Links <no-reply@primire.com.br>",
     // The founder's welcome email is sent from this address. Forks leave it unset.
-    "WELCOME_FROM": "Andrea at rdyrct <andrea@mail.rdyrct.com>",
     // Newsletters go out from this address, on a subdomain of their own so a
     // marketing complaint cannot hurt sign-in mail. Verify the domain in
     // Resend first. Unset (forks), a newsletter send is refused.
-    "NEWSLETTER_FROM": "Andrea at rdyrct <andrea@news.rdyrct.com>",
     // news.rdyrct.com receives no mail: replies go to the inbox Email Routing serves.
-    "NEWSLETTER_REPLY_TO": "andrea@mail.rdyrct.com",
     // The postal address in every newsletter's footer (CAN-SPAM asks for one
     // when mailing US recipients). The same one the site shows (shared/business.ts).
-    "POSTAL_ADDRESS": "Andrea Bruno, Viale Gabriele D'Annunzio 23, 34138 Trieste (TS), Italy",
     // "production" or "sandbox" — the SDK maps this to the API base URL.
-    "POLAR_SERVER": "production",
-    "POLAR_PRO_PRODUCT_ID": "5837e285-85c3-4d38-8557-a7b2bdc3b98d",
-    "POLAR_HOBBY_PRODUCT_ID": "60a69be5-ff21-4523-82ab-b6c466772724",
     // Yearly products, priced 10% below twelve months. Create in Polar, then
     // paste the ids here.
-    "POLAR_PRO_YEARLY_PRODUCT_ID": "69d9d016-8c57-4a0d-a9dd-acc492149462",
-    "POLAR_HOBBY_YEARLY_PRODUCT_ID": "f96a3dde-4741-4f7c-a998-29e9adab1c81",
-    "CF_ZONE_ID": "21285955570c1215ae9efd13692c950a",
+    "CF_ZONE_ID": "403858663ae45e61c90fcf5266482b54",
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "rdyrct",
-      "database_id": "cff7eb6e-ee69-4c94-8d51-6ad09de5afd9",
+      "database_id": "734c17a6-20c9-4dd6-9a7a-b46d756c01e0",
       "migrations_dir": "migrations",
     },
   ],
@@ -201,6 +185,7 @@
     },
   ],
   "workers_dev": false,
+  "routes": [{ "pattern": "links.primire.com.br", "custom_domain": true }],
   "preview_urls": false,
   // "0 6 * * *": the daily batch (trim old clicks, sweeps, grace warnings, and
   // a storage_outbox drain). "*/10 * * * *": drain storage_outbox only, so a

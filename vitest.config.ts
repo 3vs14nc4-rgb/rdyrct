@@ -17,6 +17,7 @@ export default defineConfig({
           APP_HOST: "localhost",
           APP_URL: "http://localhost",
           SHARED_LINK_HOST: "short.localhost",
+          SIGNUP_MODE: "open",
           TEST_MIGRATIONS: await readD1Migrations(path.join(import.meta.dirname, "migrations")),
         },
       },

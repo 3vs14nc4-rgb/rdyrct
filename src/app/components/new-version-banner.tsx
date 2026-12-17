@@ -1,6 +1,5 @@
 import { X } from "@/app/ui/icons";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { POSTHOG_CONFIGURED } from "@/shared/site";
 import { Button } from "../ui/button";
 import { useConsentBannerVisible } from "../lib/consent";
 import {
@@ -11,7 +10,7 @@ import {
 } from "../lib/new-version";
 
 function useConsentLift(shown: boolean): number {
-  const consentOpen = useConsentBannerVisible() && POSTHOG_CONFIGURED && shown;
+  const consentOpen = useConsentBannerVisible() && shown;
   const [height, setHeight] = useState(0);
   useEffect(() => {
     const consent = consentOpen && document.querySelector<HTMLElement>("[data-consent-banner]");

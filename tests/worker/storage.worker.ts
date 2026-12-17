@@ -39,7 +39,7 @@ function failingKv(): KVNamespace {
 }
 
 function failingR2(): R2Bucket {
-  return overriding(env.MEDIA, {
+  return overriding(env.MEDIA!, {
     delete: async () => {
       throw new Error("injected R2 failure");
     },
@@ -99,7 +99,7 @@ describe("storage queue: kv_sync", () => {
 
 describe("storage queue: consumer retry", () => {
   it("retries the message when KV is down, then acks once KV recovers", async () => {
-    const db = await seedLink();
+    await seedLink();
     const { batch, ctx } = batchOf("rdyrct-storage", [syncLinkMsg(sampleLink.slug, null)]);
 
     await consumeStorageBatch(overrideEnv({ LINKS: failingKv() }), batch);
@@ -113,24 +113,23 @@ describe("storage queue: consumer retry", () => {
     const succeeded = await getQueueResult(retry.batch, retry.ctx);
     expect(succeeded.explicitAcks).toHaveLength(1);
     expect(await env.LINKS.get("slug:sale")).not.toBeNull();
-    void db;
   });
 
   it("retries an R2 delete under outage, then applies it", async () => {
-    await env.MEDIA.put("org-1/logo.webp", "logo");
+    await env.MEDIA!.put("org-1/logo.webp", "logo");
     const message = deleteQrLogoMsg("/api/orgs/org-1/qr-logo/logo.webp")!;
 
     const down = batchOf("rdyrct-storage", [message]);
     await consumeStorageBatch(overrideEnv({ MEDIA: failingR2() }), down.batch);
     const failed = await getQueueResult(down.batch, down.ctx);
     expect(failed.retryMessages).toHaveLength(1);
-    expect(await env.MEDIA.head("org-1/logo.webp")).not.toBeNull();
+    expect(await env.MEDIA!.head("org-1/logo.webp")).not.toBeNull();
 
     const up = batchOf("rdyrct-storage", [message]);
     await consumeStorageBatch(testEnv, up.batch);
     const succeeded = await getQueueResult(up.batch, up.ctx);
     expect(succeeded.explicitAcks).toHaveLength(1);
-    expect(await env.MEDIA.head("org-1/logo.webp")).toBeNull();
+    expect(await env.MEDIA!.head("org-1/logo.webp")).toBeNull();
   });
 });
 
@@ -178,7 +177,7 @@ describe("org teardown steps under secondary-store outage", () => {
   it("removes the org from D1 and keeps cleanup durable across an outage", async () => {
     const db = await seedLink();
     await env.LINKS.put("slug:sale", "stale");
-    await env.MEDIA.put("org-1/logo.webp", "logo");
+    await env.MEDIA!.put("org-1/logo.webp", "logo");
 
     const gathered = await orgDeleteGather(db, "org-1");
     expect(gathered.kvKeys).toEqual(["slug:sale"]);
@@ -195,12 +194,12 @@ describe("org teardown steps under secondary-store outage", () => {
       "injected R2 failure",
     );
     expect(await env.LINKS.get("slug:sale")).not.toBeNull();
-    expect(await env.MEDIA.head("org-1/logo.webp")).not.toBeNull();
+    expect(await env.MEDIA!.head("org-1/logo.webp")).not.toBeNull();
 
     await deleteKvKeys(testEnv, gathered.kvKeys);
     await deleteR2Prefix(testEnv, "org-1/");
     expect(await env.LINKS.get("slug:sale")).toBeNull();
-    expect(await env.MEDIA.head("org-1/logo.webp")).toBeNull();
+    expect(await env.MEDIA!.head("org-1/logo.webp")).toBeNull();
   });
 });
 
@@ -268,13 +267,13 @@ describe("sweepOrphanQrLogos (#49)", () => {
    * period. R2's `uploaded` is set by the store, so an old object is faked by
    * overriding list() rather than by waiting a day. */
   async function putLogo(key: string) {
-    await env.MEDIA.put(key, new Uint8Array([1, 2, 3]));
+    await env.MEDIA!.put(key, new Uint8Array([1, 2, 3]));
   }
 
   /** The sweep only looks at objects older than the grace period, so run it
    * against an R2 whose listing reports every object as a day and a half old. */
   function agedEnv(): Env {
-    const real = env.MEDIA;
+    const real = env.MEDIA!;
     const uploaded = new Date(Date.now() - 1.5 * DAY_MS);
     const MEDIA = overriding(real, {
       list: async (options?: R2ListOptions) => {
@@ -288,7 +287,7 @@ describe("sweepOrphanQrLogos (#49)", () => {
   }
 
   async function keysInBucket() {
-    return (await env.MEDIA.list()).objects.map((o) => o.key).sort();
+    return (await env.MEDIA!.list()).objects.map((o) => o.key).sort();
   }
 
   it("deletes an object no row points at, and keeps the one a link uses", async () => {
