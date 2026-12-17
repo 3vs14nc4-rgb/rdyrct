@@ -90,6 +90,7 @@ export async function putQrLogoIfOrgWritable(
 }
 
 qrLogoRoutes.post("/", requireOrgRole("member"), async (c) => {
+  if (!c.env.MEDIA) throw new HTTPException(503, { message: "QR logos are unavailable: R2 storage is not configured" });
   const { limits } = await orgPlan(c.var.db, c.req.param("orgId")!);
   if (!limits.qrCustom)
     throw new HTTPException(402, {
@@ -130,7 +131,7 @@ qrLogoRoutes.get("/:file", async (c) => {
   const role = await orgRole(c.var.db, user, orgId);
   if (!role) throw new HTTPException(404, { message: "Not found" });
 
-  const obj = await c.env.MEDIA.get(`${orgId}/${file}`);
+  const obj = c.env.MEDIA ? await c.env.MEDIA.get(`${orgId}/${file}`) : null;
   if (!obj) throw new HTTPException(404, { message: "Not found" });
   const headers = new Headers();
   obj.writeHttpMetadata(headers);
