@@ -76,7 +76,8 @@
     // (`wrangler secret put SHARED_LINK_HOST`). Committed, it would switch
     // every new link to a host that may not exist yet, on this deploy and on
     // every fork of the repo. Unset, shared links use APP_HOST.
-    "MAIL_FROM": "Primire Links <no-reply@primire.com.br>",
+    "MAIL_FROM": "EliLink <no-reply@primire.com.br>",
+    "SITE_NAME": "EliLink",
     // The founder's welcome email is sent from this address. Forks leave it unset.
     // Newsletters go out from this address, on a subdomain of their own so a
     // marketing complaint cannot hurt sign-in mail. Verify the domain in
