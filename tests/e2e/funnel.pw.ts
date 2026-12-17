@@ -5,7 +5,7 @@ import { gunzipSync } from "node:zlib";
 // that leaves the browser has already leaked, reachable or not.
 
 const POSTHOG_GLOB = "**/*.i.posthog.com/**";
-const CONSENT_KEY = "rdyrct:consent:v2";
+const CONSENT_KEY = "EliLink:consent:v2";
 
 test("local browser analytics uses the test project after consent", async ({ page }) => {
   const tokens: string[] = [];

@@ -1,4 +1,4 @@
-# Primire Links (fork)
+# EliLink (fork)
 
 Instância própria em https://links.primire.com.br, cadastro fechado
 (superadmin e quem tem convite aberto entram), login por e-mail, convite

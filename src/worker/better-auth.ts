@@ -175,6 +175,10 @@ type Db = ReturnType<typeof makeDb>;
  */
 const otpSendBodySchema = v.object({ email: optionalText, type: optionalText });
 const signUpBodySchema = v.object({ email: optionalText, name: optionalText });
+const changePasswordBodySchema = v.object({
+  currentPassword: optionalText,
+  newPassword: optionalText,
+});
 
 function bodyOf(ctx: { body?: unknown }): JsonValue {
   // SAFETY: better-auth parsed this out of a JSON request body, so it is JSON;
@@ -225,13 +229,13 @@ async function sendExistingAccountNotice(env: Env, email: string) {
   await sendEmail(
     env,
     email,
-    "Someone tried to sign up with your rdyrct address",
+    "Someone tried to sign up with your EliLink address",
     renderEmail(
       {
-        preheader: "You already have an rdyrct account.",
+        preheader: "You already have an EliLink account.",
         heading: "Someone tried to sign up with your address",
         paragraphs: [
-          "Someone just tried to create an rdyrct account with this address. Nothing changed, and no new account was made.",
+          "Someone just tried to create an EliLink account with this address. Nothing changed, and no new account was made.",
           "If that was you, sign in instead. If you cannot remember your password, reset it.",
         ],
         cta: { label: "Entrar", url: `${env.APP_URL}/login` },
@@ -364,6 +368,7 @@ function buildAuth(env: Env) {
       // Fork hardening: public sign-up closed unless SIGNUP_MODE=open.
       disableSignUp: false, // closed in guardSignUp, except the superadmin
       requireEmailVerification: emailConfigured(env),
+      minPasswordLength: 8,
       // Native on Workers, unlike the default scrypt, which burns CPU budget.
       password: {
         hash: (password) => hashPassword(password),
@@ -373,7 +378,7 @@ function buildAuth(env: Env) {
         await sendEmail(
           env,
           user.email,
-          "Reset your rdyrct password",
+          "Reset your EliLink password",
           renderEmail(
             {
               preheader: "Reset your password. The link lasts one hour.",
@@ -409,10 +414,10 @@ function buildAuth(env: Env) {
           await sendEmail(
             env,
             email,
-            "Your rdyrct verification code",
+            "Your EliLink verification code",
             renderEmail(
               {
-                preheader: `${otp} is your rdyrct verification code.`,
+                preheader: `${otp} is your EliLink verification code.`,
                 heading: "Your verification code",
                 paragraphs: ["Enter this code to finish signing in."],
                 code: otp,
@@ -470,6 +475,7 @@ function buildAuth(env: Env) {
     user: {
       additionalFields: {
         isAdmin: { type: "boolean", defaultValue: false, input: false },
+        mustChangePassword: { type: "boolean", defaultValue: false, input: false },
         banned: { type: "boolean", defaultValue: false, input: false },
         plan: { type: "string", defaultValue: "free", input: false },
         polarSubscriptionCancelAtPeriodEnd: {
@@ -519,6 +525,17 @@ function buildAuth(env: Env) {
         if (ctx.path === "/email-otp/send-verification-otp") {
           return guardVerificationOTPSend(db, bodyOf(ctx));
         }
+        if (ctx.path === "/change-password") {
+          const body = parseOptionalBody(changePasswordBodySchema, bodyOf(ctx));
+          if (!body.newPassword || body.newPassword.length < 8)
+            throw new APIError("BAD_REQUEST", {
+              message: "A senha nova precisa de pelo menos 8 caracteres.",
+            });
+          if (body.newPassword === body.currentPassword)
+            throw new APIError("BAD_REQUEST", {
+              message: "A senha nova precisa ser diferente da atual.",
+            });
+        }
         if (ctx.path === "/sign-up/email") {
           return guardSignUp(env, db, bodyOf(ctx), ctx.headers?.get("x-invite-token") ?? null);
         }
@@ -538,6 +555,14 @@ function buildAuth(env: Env) {
             const email = googleEmailOf(account.idToken);
             return email ? { data: { ...account, email } } : undefined;
           },
+          after: async (account) => {
+            // Troca/reset de senha grava na conta credential: libera o bloqueio.
+            if (account.providerId === "credential")
+              await db
+                .update(schema.user)
+                .set({ mustChangePassword: false })
+                .where(eq(schema.user.id, account.userId));
+          },
         },
       },
       user: {
@@ -552,6 +577,7 @@ function buildAuth(env: Env) {
                 plan: isSuper ? "pro" : "free",
                 emailVerified:
                   user.emailVerified ||
+                  isSuper ||
                   (inviteVerifiedEmails.get(user.email.toLowerCase()) ?? 0) > Date.now(),
               },
             };

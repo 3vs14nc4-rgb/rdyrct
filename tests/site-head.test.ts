@@ -5,13 +5,13 @@ const html = await Bun.file("index.html").text();
 const head = (page: string) => page.slice(0, page.indexOf("</head>"));
 
 describe("siteHead", () => {
-  test("a self-hosted build keeps none of rdyrct.com's head tags", () => {
+  test("a self-hosted build keeps none of links.primire.com.br's head tags", () => {
     const fork = head(siteHead(html, false));
     expect(fork).not.toContain("stats.brnr.dev");
     expect(fork).not.toContain('rel="canonical"');
     expect(fork).not.toContain("og:image");
     expect(fork).not.toContain("application/ld+json");
-    expect(fork).not.toContain("rdyrct.com only");
+    expect(fork).not.toContain("links.primire.com.br only");
   });
 
   test("it keeps what every build needs: title, icon, the theme script", () => {
@@ -21,7 +21,7 @@ describe("siteHead", () => {
     expect(fork).toContain("dataset.theme");
   });
 
-  test("rdyrct.com's own build is left exactly as written", () => {
+  test("links.primire.com.br's own build is left exactly as written", () => {
     expect(siteHead(html, true)).toBe(html);
   });
 });

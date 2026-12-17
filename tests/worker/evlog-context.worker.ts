@@ -45,7 +45,7 @@ describe("background wide events", () => {
         logFailure("second_failed", undefined, { reason: "missing" });
       });
       await expect(
-        asWideEvent(ctx, { kind: "queue", name: "rdyrct-storage", size: 3 }, async () => {
+        asWideEvent(ctx, { kind: "queue", name: "EliLink-storage", size: 3 }, async () => {
           throw new Error("batch exploded");
         }),
       ).rejects.toThrow("batch exploded");

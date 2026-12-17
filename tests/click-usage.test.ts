@@ -97,10 +97,10 @@ describe("clickCapNotice", () => {
     const pro = { ...org, plan: "pro" as const };
     const usage = { clicks: 500_000, limit: 500_000 };
     expect(clickCapNotice(pro, usage, OCT_31_LATE)?.text).toMatch(
-      /Seus links continuam funcionando\..* Para mais, escreva para support@mail\.rdyrct\.com\.$/,
+      /Seus links continuam funcionando\..* Para mais, escreva para suporte@primire\.com\.br\.$/,
     );
     expect(clickCapNotice({ ...pro, role: "admin" }, usage, OCT_31_LATE)?.text).toMatch(
-      / O dono pode escrever para support@mail\.rdyrct\.com pedindo mais\.$/,
+      / O dono pode escrever para suporte@primire\.com\.br pedindo mais\.$/,
     );
     expect(
       clickCapNotice(pro, { clicks: 400_000, limit: 500_000 }, OCT_31_LATE)?.text,

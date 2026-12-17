@@ -16,7 +16,7 @@ import { CopyButton } from "../ui/copy-button";
 import { copyToClipboard } from "../lib/clipboard";
 import { useToast } from "../ui/toast";
 import { useMcpUrl } from "../lib/mcp-url";
-import { RDYRCT_SITE } from "@/shared/site";
+import { ELILINK_SITE } from "@/shared/site";
 import { PLAN_LIMITS } from "@/shared/types";
 
 function CodeBlock({
@@ -68,7 +68,7 @@ function Chapter({ id, title, children }: { id: string; title: string; children:
 const CHAPTERS = [
   { id: "api", label: "REST API" },
   { id: "mcp", label: "MCP server" },
-  ...(RDYRCT_SITE ? [{ id: "domains", label: "Custom domains" }] : []),
+  ...(ELILINK_SITE ? [{ id: "domains", label: "Custom domains" }] : []),
 ];
 
 function ChapterNav({ className, pills }: { className?: string; pills?: boolean }) {
@@ -195,7 +195,7 @@ export function DocsPage() {
 
                   <h3 className="mt-2 font-bold">Authenticating a request</h3>
                   <CodeBlock>{`GET /api/orgs/org_id/links
-Authorization: Bearer rdyrct_live_...`}</CodeBlock>
+Authorization: Bearer EliLink_live_...`}</CodeBlock>
                   <p>
                     The key resolves to your account, so the usual role check applies: reading needs
                     at least <code className="font-mono">viewer</code>, most writes need{" "}
@@ -228,7 +228,7 @@ Authorization: Bearer rdyrct_live_...`}</CodeBlock>
 
                   <h3 className="mt-2 font-bold">OAuth</h3>
                   <p>
-                    rdyrct is a full OAuth 2.1 authorization server for this endpoint: point an MCP
+                    EliLink is a full OAuth 2.1 authorization server for this endpoint: point an MCP
                     client at it and it discovers the flow itself from{" "}
                     <code className="font-mono">/.well-known/oauth-protected-resource/api/mcp</code>
                     . Signing in shows a consent screen naming the client and what it's asking for;
@@ -257,7 +257,7 @@ Authorization: Bearer rdyrct_live_...`}</CodeBlock>
 
                   <h3 className="mt-2 font-bold">Access requirements</h3>
                   <p>
-                    Any rdyrct account works, on any plan. Sign in with OAuth or authenticate with
+                    Any EliLink account works, on any plan. Sign in with OAuth or authenticate with
                     an API key, no region or extra approval needed. A tool call can only see or
                     change what the signed-in account has permission for: reading needs at least a{" "}
                     <code className="font-mono">viewer</code> role on the organization, most writes
@@ -313,7 +313,7 @@ Authorization: Bearer rdyrct_live_...`}</CodeBlock>
                   <CodeBlock mcpUrl="setup">{`URL: ${endpoint}
 Header: Authorization: Bearer YOUR_API_KEY`}</CodeBlock>
                   <CodeBlock>{`POST /api/mcp
-Authorization: Bearer rdyrct_live_...
+Authorization: Bearer EliLink_live_...
 Content-Type: application/json
 Accept: application/json, text/event-stream`}</CodeBlock>
                   <CodeBlock lang="json">{`{
@@ -327,7 +327,7 @@ Accept: application/json, text/event-stream`}</CodeBlock>
 }`}</CodeBlock>
                 </Chapter>
 
-                {RDYRCT_SITE && (
+                {ELILINK_SITE && (
                   <Chapter id="domains" title="Custom domains">
                     <p>
                       Custom domains come with the paid plans: {PLAN_LIMITS.hobby.domains} on Hobby,{" "}
@@ -345,11 +345,11 @@ Accept: application/json, text/event-stream`}</CodeBlock>
                       <li>
                         At the domain's DNS provider, add a CNAME from{" "}
                         <code className="font-mono">go.yourbrand.com</code> to{" "}
-                        <code className="font-mono">rdyrct.com</code> (the Domains page shows it
-                        too). Nothing to set up in Cloudflare.
+                        <code className="font-mono">links.primire.com.br</code> (the Domains page
+                        shows it too). Nothing to set up in Cloudflare.
                       </li>
                       <li>
-                        rdyrct sees the record, usually within minutes, and issues the TLS
+                        EliLink sees the record, usually within minutes, and issues the TLS
                         certificate. Then links on that domain take any slug you choose.
                       </li>
                     </ol>

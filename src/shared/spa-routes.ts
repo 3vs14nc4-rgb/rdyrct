@@ -1,4 +1,4 @@
-import { RDYRCT_SITE, SITE_ONLY_PATHS } from "./site";
+import { ELILINK_SITE, SITE_ONLY_PATHS } from "./site";
 
 /** Twin of the router in src/app/main.tsx: a page missing here would 404 on reload (tests/util.test.ts
  * checks). The Worker 404s anything else, so a crawler gets a real "not found". `$` segments are parameters. */
@@ -29,7 +29,7 @@ export const APP_ROUTES: readonly string[] = [
   "/admin/newsletter",
 ];
 
-const SPA_ROUTES = [...APP_ROUTES, ...(RDYRCT_SITE ? SITE_ONLY_PATHS : [])].map((route) =>
+const SPA_ROUTES = [...APP_ROUTES, ...(ELILINK_SITE ? SITE_ONLY_PATHS : [])].map((route) =>
   route === "/" ? [] : route.slice(1).split("/"),
 );
 

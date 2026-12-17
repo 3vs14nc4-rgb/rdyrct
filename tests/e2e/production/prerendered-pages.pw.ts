@@ -11,11 +11,11 @@ const PRERENDERED_PAGES = [
   { path: "/privacy", heading: "Privacy policy" },
   { path: "/terms", heading: "Terms of service" },
   { path: "/changelog", heading: "Changelog" },
-  { path: "/compare", heading: "Compare rdyrct with other link shorteners" },
-  { path: "/bitly-alternative", heading: "Bitly alternative: rdyrct vs Bitly" },
-  { path: "/rebrandly-alternative", heading: "Rebrandly alternative: rdyrct vs Rebrandly" },
-  { path: "/dub-alternative", heading: "Dub alternative: rdyrct vs Dub" },
-  { path: "/short-io-alternative", heading: "Short.io alternative: rdyrct vs Short.io" },
+  { path: "/compare", heading: "Compare EliLink with other link shorteners" },
+  { path: "/bitly-alternative", heading: "Bitly alternative: EliLink vs Bitly" },
+  { path: "/rebrandly-alternative", heading: "Rebrandly alternative: EliLink vs Rebrandly" },
+  { path: "/dub-alternative", heading: "Dub alternative: EliLink vs Dub" },
+  { path: "/short-io-alternative", heading: "Short.io alternative: EliLink vs Short.io" },
   {
     path: "/google-url-shortener",
     heading: "Google URL shortener (goo.gl): what happened, and what to use now",
@@ -24,8 +24,8 @@ const PRERENDERED_PAGES = [
   { path: "/vcard-qr-code", heading: "vCard QR code generator for business cards" },
   { path: "/wifi-qr-code", heading: "WiFi QR code generator" },
   { path: "/qr-code-monkey-alternative", heading: "QR Code Monkey alternative" },
-  { path: "/flowcode-alternative", heading: "Flowcode alternative: rdyrct vs Flowcode" },
-  { path: "/tinyurl-alternative", heading: "TinyURL alternative: rdyrct vs TinyURL" },
+  { path: "/flowcode-alternative", heading: "Flowcode alternative: EliLink vs Flowcode" },
+  { path: "/tinyurl-alternative", heading: "TinyURL alternative: EliLink vs TinyURL" },
 ] as const;
 
 const HTML_FALLBACK_PAGES = [] as const;
@@ -163,7 +163,7 @@ test("a slow auth chunk leaves the loaded form visible", async ({ page }) => {
   expect(blank).toEqual([]);
 });
 
-// These directories list rdyrct.com for a link back and their checkers read
+// These directories list links.primire.com.br for a link back and their checkers read
 // the served HTML (a text link, or each badge in the footer's carousel).
 // Homepage only; dropped directories stay dropped.
 test("the homepage credits its directories in the served HTML, followed", async ({ request }) => {
@@ -173,11 +173,11 @@ test("the homepage credits its directories in the served HTML, followed", async 
     home.match(new RegExp(`<a[^>]*href="${href.replace(/[.?]/g, "\\$&")}"[^>]*>`))?.[0] ?? "";
   for (const href of [
     "https://twelve.tools",
-    "https://fazier.com/launches/rdyrct.com",
-    "https://peerpush.com/p/rdyrct",
-    "https://launchstag.com/p/rdyrct",
-    "https://www.betterlaunch.co/product/rdyrct",
-    "https://launched.tools/tools/rdyrct",
+    "https://fazier.com/launches/links.primire.com.br",
+    "https://peerpush.com/p/EliLink",
+    "https://launchstag.com/p/EliLink",
+    "https://www.betterlaunch.co/product/EliLink",
+    "https://launched.tools/tools/EliLink",
   ]) {
     expect(anchor(href), href).not.toBe("");
     expect(anchor(href), href).not.toMatch(/nofollow|ugc|sponsored/);
@@ -185,7 +185,7 @@ test("the homepage credits its directories in the served HTML, followed", async 
   expect(home).toContain(
     'src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&amp;theme=light"',
   );
-  expect(home).toContain('src="https://peerpush.com/p/rdyrct/badge.png"');
+  expect(home).toContain('src="https://peerpush.com/p/EliLink/badge.png"');
   expect(res.headers()["content-security-policy"]).toMatch(/img-src[^;]*https:\/\/fazier\.com/);
   expect(res.headers()["content-security-policy"]).toMatch(/img-src[^;]*https:\/\/peerpush\.com/);
   expect(home).toContain('src="https://launchstag.com/badge-light.svg"');
@@ -201,11 +201,11 @@ test("the homepage credits its directories in the served HTML, followed", async 
       /<div class="badge-track[^"]*">(.*?)<div class="badge-copy([^>]*)>(.*?)<\/div><\/div><\/div>/s,
     ) ?? [];
   for (const href of [
-    "https://fazier.com/launches/rdyrct.com",
-    "https://peerpush.com/p/rdyrct",
-    "https://launchstag.com/p/rdyrct",
-    "https://www.betterlaunch.co/product/rdyrct",
-    "https://launched.tools/tools/rdyrct",
+    "https://fazier.com/launches/links.primire.com.br",
+    "https://peerpush.com/p/EliLink",
+    "https://launchstag.com/p/EliLink",
+    "https://www.betterlaunch.co/product/EliLink",
+    "https://launched.tools/tools/EliLink",
   ])
     expect(firstRow, href).toContain(`href="${href}"`);
   expect(copyAttrs).toContain('aria-hidden="true"');
@@ -219,8 +219,8 @@ test("the homepage credits its directories in the served HTML, followed", async 
   const pricing = await (await request.get("/pricing")).text();
   expect(pricing).not.toContain("https://twelve.tools");
   expect(pricing).not.toContain("fazier.com/launches");
-  expect(pricing).not.toContain("peerpush.com/p/rdyrct");
-  expect(pricing).not.toContain("launchstag.com/p/rdyrct");
-  expect(pricing).not.toContain("betterlaunch.co/product/rdyrct");
-  expect(pricing).not.toContain("launched.tools/tools/rdyrct");
+  expect(pricing).not.toContain("peerpush.com/p/EliLink");
+  expect(pricing).not.toContain("launchstag.com/p/EliLink");
+  expect(pricing).not.toContain("betterlaunch.co/product/EliLink");
+  expect(pricing).not.toContain("launched.tools/tools/EliLink");
 });

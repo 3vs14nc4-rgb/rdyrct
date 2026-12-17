@@ -114,7 +114,7 @@ export function SetupFlow({
         org={org}
         invited={invited}
         onInvited={(sent) => setInvited((was) => [...was, ...sent])}
-        doneLabel={step === steps.at(-1) ? "Open rdyrct" : "Continue"}
+        doneLabel={step === steps.at(-1) ? "Open EliLink" : "Continue"}
         onNext={next}
       />
     ),

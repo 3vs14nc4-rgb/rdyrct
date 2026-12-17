@@ -1,6 +1,6 @@
 <div align="center">
 
-# rdyrct
+# EliLink
 
 **Organization-based link shortener + QR codes, running entirely on Cloudflare's edge.**
 
@@ -9,7 +9,7 @@
 [![Bun](https://img.shields.io/badge/Bun-000000?logo=bun&logoColor=white)](https://bun.sh)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev)
 
-Use it at [rdyrct.com](https://rdyrct.com) or self-host it for free. If it's useful to you, a ⭐ helps other people find it.
+Use it at [links.primire.com.br](https://links.primire.com.br) or self-host it for free. If it's useful to you, a ⭐ helps other people find it.
 
 </div>
 
@@ -17,7 +17,7 @@ Use it at [rdyrct.com](https://rdyrct.com) or self-host it for free. If it's use
 
 ## Deploy in one click
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/baronunread/rdyrct)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/3vs14nc4-rgb/rdyrct)
 
 Cloudflare copies this repository to your GitHub account, creates the database, storage and queues, and asks for one thing: the email of the account that becomes the platform admin. Leave every other value as it is. The first build serves your copy on its `workers.dev` address, generates the session key and applies the migrations; each push to your copy deploys it again. When you want your own domain, see [Move to your own domain](#move-to-your-own-domain).
 
@@ -30,7 +30,7 @@ Prefer a terminal? `bun run setup` does the same from a clone: see [Deploy to Cl
 - **Short links** with custom or random slugs, optional UTM parameters (source, medium, campaign, term, content) applied at redirect time.
 - **Grouped link addresses**: renaming a link keeps the old slug redirecting for 48 hours before it's freed, and a link can carry extra aliases that all redirect to the same destination.
 - **QR codes** per link, with live preview and PNG/SVG download. Paid plans add a logo in the center and custom dot styles and colors.
-- **Custom domains** (paid plans: 1 on Hobby, 5 on Pro): connect `links.yourbrand.com` via Cloudflare for SaaS, with slugs namespaced per domain. On rdyrct.com, add the hostname on the Domains page, then add a CNAME from it to `rdyrct.com` at your DNS provider; rdyrct issues the certificate. Nothing to do in Cloudflare.
+- **Custom domains** (paid plans: 1 on Hobby, 5 on Pro): connect `links.yourbrand.com` via Cloudflare for SaaS, with slugs namespaced per domain. On links.primire.com.br, add the hostname on the Domains page, then add a CNAME from it to `links.primire.com.br` at your DNS provider; EliLink issues the certificate. Nothing to do in Cloudflare.
 - **Link import and export**: bring links in from Bitly, Short.io, Rebrandly, Dub or any CSV (paid plans, up to 20,000 rows), and export them to CSV.
 - **REST API and MCP server**: API keys for the REST API (each acts as its account, with that account's roles), and a hosted MCP server at `/api/mcp` with OAuth. See `/docs`.
 - **Organizations** with `owner` / `admin` / `member` / `viewer` roles: admins manage the team, domains, and billing; members manage links; viewers read.
@@ -44,7 +44,7 @@ Prefer a terminal? `bun run setup` does the same from a clone: see [Deploy to Cl
 
 ## Stack
 
-rdyrct is built Cloudflare-first: the entire product runs in a single Worker with no separate backend to host:
+EliLink is built Cloudflare-first: the entire product runs in a single Worker with no separate backend to host:
 
 - **Cloudflare Workers**: one Worker serves the API, the redirect hot path, and the static React app.
 - **D1**: SQLite at the edge, source of truth for auth, orgs, links, clicks, and domains.
@@ -89,10 +89,10 @@ That is the whole setup. On the first run `bun run dev`:
 4. prints the addresses once the app answers:
 
 ```
-  rdyrct     https://rdyrct.localhost
-  scenarios  https://rdyrct.localhost/__dev/scenarios
-  inbox      https://rdyrct-mail.localhost/emails  (header: authorization: Bearer test_token_admin)
-  google     https://rdyrct-google.localhost
+  EliLink     https://EliLink.localhost
+  scenarios  https://EliLink.localhost/__dev/scenarios
+  inbox      https://EliLink-mail.localhost/emails  (header: authorization: Bearer test_token_admin)
+  google     https://EliLink-google.localhost
 ```
 
 Then, in a second terminal, fill the database with fake organizations, links and clicks:
@@ -107,7 +107,7 @@ Ctrl+C stops everything. If one of the three crashes, the other two stop with it
 
 ### Day to day
 
-- **One name per checkout.** The main checkout is `rdyrct`, `rdyrct-mail`, `rdyrct-google`; a git worktree gets the branch in its names (`rdyrct-<branch>`, `rdyrct-<branch>-mail`…), so any number of checkouts run side by side. `bun scripts/dev-hosts.ts` prints this checkout's addresses.
+- **One name per checkout.** The main checkout is `EliLink`, `EliLink-mail`, `EliLink-google`; a git worktree gets the branch in its names (`EliLink-<branch>`, `EliLink-<branch>-mail`…), so any number of checkouts run side by side. `bun scripts/dev-hosts.ts` prints this checkout's addresses.
 - **Email.** Sign-up codes and every other mail land in the local inbox, never a real one:
 
   ```sh
@@ -117,7 +117,7 @@ Ctrl+C stops everything. If one of the three crashes, the other two stop with it
 - **Google sign-in** goes through the local emulator with two accounts, `testuser@gmail.com` and `admin@gmail.com`.
 - **The admin console.** Open the `admin` scenario. (Or set `SUPERADMIN_EMAIL` in `.dev.vars` and sign up with that address.)
 - **Start the database over:** `bun run db:reset:local`, then `bun run dev` and `bun run db:seed:local` again.
-- **rdyrct.com's own pages.** The dev server runs the self-hosted app. Add `VITE_RDYRCT_SITE=1` to `.env` to work on the landing and marketing pages.
+- **links.primire.com.br's own pages.** The dev server runs the self-hosted app. Add `VITE_ELILINK_SITE=1` to `.env` to work on the landing and marketing pages.
 
 ### From another computer or a phone
 
@@ -127,7 +127,7 @@ Switch portless to LAN mode once:
 sudo portless service install --lan
 ```
 
-The addresses then end in `.local` (`https://rdyrct.local`) and any device on the same network opens them; `bun run dev` says so when it starts. The first visit from another device shows a certificate warning, because that device does not trust portless's certificate: continue past it. Every name is a single word before `.local` on purpose: Windows finds only those on a network. On Linux, LAN mode needs `avahi-utils`.
+The addresses then end in `.local` (`https://EliLink.local`) and any device on the same network opens them; `bun run dev` says so when it starts. The first visit from another device shows a certificate warning, because that device does not trust portless's certificate: continue past it. Every name is a single word before `.local` on purpose: Windows finds only those on a network. On Linux, LAN mode needs `avahi-utils`.
 
 ### Integrations
 
@@ -138,7 +138,7 @@ The addresses then end in `.local` (`https://rdyrct.local`) and any device on th
 | Bot check (Turnstile)                | Cloudflare's always-pass test keys                                                                        | nothing                                                                                                                                                                                                                                                                |
 | Custom domains (Cloudflare for SaaS) | simulated: DNS is ready after ~3 s and TLS after ~12 s (`CF_DEV_ENV=simulated`; `instant` skips the wait) | nothing                                                                                                                                                                                                                                                                |
 | Billing (Polar)                      | your [Polar sandbox](https://sandbox.polar.sh)                                                            | plan limits work as they are; checkout needs the sandbox token and product ids in `.dev.vars`. Run `bun run polar:listen` beside `bun run dev` to receive webhooks. `bun run dev` gives the app the secret `polar listen` signs them with, so there is nothing to copy |
-| Blog (`/blog`)                       | proxied to the rdyrct-blog dev server                                                                     | run that repo's dev server; `BLOG_ORIGIN_URL` points at it                                                                                                                                                                                                             |
+| Blog (`/blog`)                       | proxied to the EliLink-blog dev server                                                                    | run that repo's dev server; `BLOG_ORIGIN_URL` points at it                                                                                                                                                                                                             |
 
 ### When something is off
 
@@ -170,18 +170,18 @@ screenshot and trace in `test-results/`.
 ## Deploy to Cloudflare Workers
 
 ```sh
-git clone https://github.com/baronunread/rdyrct
-cd rdyrct && bun install
+git clone https://github.com/baronunread/EliLink
+cd EliLink && bun install
 bun run setup
 ```
 
-Setup asks three things: a name for the worker (Enter keeps `rdyrct`), a domain on your Cloudflare account (or Enter, for a free `*.workers.dev` address) and the email of the account that becomes the platform admin. It stops if your account already runs a worker by that name, so it never deploys over one. Then it:
+Setup asks three things: a name for the worker (Enter keeps `EliLink`), a domain on your Cloudflare account (or Enter, for a free `*.workers.dev` address) and the email of the account that becomes the platform admin. It stops if your account already runs a worker by that name, so it never deploys over one. Then it:
 
-- rewrites your copy of `wrangler.jsonc`: your domain in `APP_URL` and `APP_HOST`, and rdyrct.com's own ids and settings (mail sender, Polar products, Cloudflare zone, Sentry) taken out;
+- rewrites your copy of `wrangler.jsonc`: your domain in `APP_URL` and `APP_HOST`, and links.primire.com.br's own ids and settings (mail sender, Polar products, Cloudflare zone, Sentry) taken out;
 - has Wrangler create the D1 database, KV namespace, R2 bucket and queues on your account, each named after the worker, since a binding with no id gets a new resource on the first deploy;
 - generates `BETTER_AUTH_SECRET`, sets it and `SUPERADMIN_EMAIL` as secrets, builds, deploys, applies the migrations and attaches your domain.
 
-Commit the rewritten `wrangler.jsonc` to your fork. After that, `bun run deploy` ships each update: it applies new migrations, then deploys. Every build is the self-hosted app, which opens on sign-in and carries none of rdyrct.com's marketing pages, analytics or search tags. Only `VITE_RDYRCT_SITE=1` builds rdyrct.com itself, and `bun run deploy` refuses it for any host but rdyrct.com.
+Commit the rewritten `wrangler.jsonc` to your fork. After that, `bun run deploy` ships each update: it applies new migrations, then deploys. Every build is the self-hosted app, which opens on sign-in and carries none of links.primire.com.br's marketing pages, analytics or search tags. Only `VITE_ELILINK_SITE=1` builds links.primire.com.br itself, and `bun run deploy` refuses it for any host but links.primire.com.br.
 
 Everything else is optional. Each piece says what it adds:
 
@@ -209,9 +209,9 @@ bunx wrangler secret bulk prod.secrets.env && rm prod.secrets.env
 
 ### Move to your own domain
 
-For self-hosters: this moves your own copy of the app. To put short links on your domain at rdyrct.com, use the Domains page instead (see Custom domains under [Features](#features)).
+For self-hosters: this moves your own copy of the app. To put short links on your domain at links.primire.com.br, use the Domains page instead (see Custom domains under [Features](#features)).
 
-Started on `workers.dev`, from the button or from setup? Clone your copy, run `bun run setup` and give it the domain (it has to be on your Cloudflare account), then commit `wrangler.jsonc` and push. Setup attaches the domain and keeps your data, your secrets and the session key. By hand instead: Cloudflare dashboard → Workers → your worker → **Settings → Domains & Routes** → **Add → Custom domain**, then set `APP_URL` and `APP_HOST` in `wrangler.jsonc`, remove the vars that are rdyrct.com's (`MAIL_FROM`, `WELCOME_FROM`, `NEWSLETTER_FROM`, `NEWSLETTER_REPLY_TO`, `POSTAL_ADDRESS`, `POLAR_*`, `CF_ZONE_ID`, and `SENTRY_DSN` in a copy made before it became a secret) and `bun run deploy`. Short links live at the root (`https://links.example.com/<slug>`); the app is served on every other path. Keep routes out of `wrangler.jsonc`: a `routes` list replaces whatever is attached in the dashboard, and committing yours would hand it to every fork. The `*/*` route is only for customers' own domains (below).
+Started on `workers.dev`, from the button or from setup? Clone your copy, run `bun run setup` and give it the domain (it has to be on your Cloudflare account), then commit `wrangler.jsonc` and push. Setup attaches the domain and keeps your data, your secrets and the session key. By hand instead: Cloudflare dashboard → Workers → your worker → **Settings → Domains & Routes** → **Add → Custom domain**, then set `APP_URL` and `APP_HOST` in `wrangler.jsonc`, remove the vars that are links.primire.com.br's (`MAIL_FROM`, `WELCOME_FROM`, `NEWSLETTER_FROM`, `NEWSLETTER_REPLY_TO`, `POSTAL_ADDRESS`, `POLAR_*`, `CF_ZONE_ID`, and `SENTRY_DSN` in a copy made before it became a secret) and `bun run deploy`. Short links live at the root (`https://links.example.com/<slug>`); the app is served on every other path. Keep routes out of `wrangler.jsonc`: a `routes` list replaces whatever is attached in the dashboard, and committing yours would hand it to every fork. The `*/*` route is only for customers' own domains (below).
 
 ### Email (optional)
 
@@ -221,7 +221,7 @@ Set `RESEND_API_KEY` and `MAIL_FROM` (a sender at a domain you verified in [Rese
 
 Skip this section to run with no caps and no billing. To sell plans, set `POLAR_SERVER=sandbox` (or `production` when live), `POLAR_PRO_PRODUCT_ID` and `POLAR_HOBBY_PRODUCT_ID` (recurring products you create in Polar), and the secrets `POLAR_ACCESS_TOKEN` and `POLAR_WEBHOOK_SECRET`.
 
-**Polar setup:** create an Organization Access Token with scopes `checkouts:write`, `customer_sessions:write` and `subscriptions:write` (deleting or banning an account revokes its subscription, and confirming a checkout reads the customer's live subscriptions). Add a webhook endpoint at `https://rdyrct.com/api/webhooks/polar` and subscribe to all five events the Worker handles. Miss one and billing state drifts:
+**Polar setup:** create an Organization Access Token with scopes `checkouts:write`, `customer_sessions:write` and `subscriptions:write` (deleting or banning an account revokes its subscription, and confirming a checkout reads the customer's live subscriptions). Add a webhook endpoint at `https://links.primire.com.br/api/webhooks/polar` and subscribe to all five events the Worker handles. Miss one and billing state drifts:
 
 | Event                     | What it does                                                                    |
 | ------------------------- | ------------------------------------------------------------------------------- |
@@ -245,34 +245,34 @@ before the first production deploy.
 Review the [architecture, data flows, and improvement priorities](docs/architecture.md)
 before changing link, domain, logo, or organization delete flows.
 
-**Customer custom domains (paid plans):** to let orgs use `links.theirbrand.com`, enable [Cloudflare for SaaS](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/) on the `rdyrct.com` zone, create an originless proxied fallback origin (e.g. `fallback.rdyrct.com AAAA 100::`), and add a Worker route `*/*` pointing at the `rdyrct` worker. The `CF_API_TOKEN` needs permission **Zone → SSL and Certificates → Edit** scoped to the zone. Also verify your sending domain (e.g. `mail.rdyrct.com`) in [Resend](https://resend.com) so transactional email isn't blocked.
+**Customer custom domains (paid plans):** to let orgs use `links.theirbrand.com`, enable [Cloudflare for SaaS](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/) on the `links.primire.com.br` zone, create an originless proxied fallback origin (e.g. `fallback.links.primire.com.br AAAA 100::`), and add a Worker route `*/*` pointing at the `EliLink` worker. The `CF_API_TOKEN` needs permission **Zone → SSL and Certificates → Edit** scoped to the zone. Also verify your sending domain (e.g. `primire.com.br`) in [Resend](https://resend.com) so transactional email isn't blocked.
 
 ---
 
 ## Configuration
 
-| Name                        | Kind           | Purpose                                                                               |
-| --------------------------- | -------------- | ------------------------------------------------------------------------------------- |
-| `BETTER_AUTH_SECRET`        | secret         | Signs sessions and tokens                                                             |
-| `SUPERADMIN_EMAIL`          | secret         | The account that becomes the platform admin                                           |
-| `RESEND_API_KEY`            | secret         | Resend API key for transactional email                                                |
-| `POLAR_ACCESS_TOKEN`        | secret         | Polar API token (`checkouts:write`, `customer_sessions:write`, `subscriptions:write`) |
-| `POLAR_WEBHOOK_SECRET`      | secret         | Verifies Polar webhook signatures; endpoint `https://rdyrct.com/api/webhooks/polar`   |
-| `CF_API_TOKEN`              | secret         | Cloudflare token with **Zone → SSL and Certificates → Edit** (custom domains)         |
-| `APP_URL`                   | var            | Full public URL of the app, e.g. `https://rdyrct.com`                                 |
-| `APP_HOST`                  | var            | Public host, e.g. `rdyrct.com`                                                        |
-| `SHARED_LINK_HOST`          | secret (opt.)  | Second shared-domain host for new links, e.g. `rdyr.cc`; set after it resolves        |
-| `MAIL_FROM`                 | var            | From address for outgoing email                                                       |
-| `RESEND_BASE_URL`           | var (dev only) | Points at the local Resend emulator                                                   |
-| `POLAR_SERVER`              | var            | `sandbox` or `production`                                                             |
-| `POLAR_PRO_PRODUCT_ID`      | var            | Polar product id for the Pro plan                                                     |
-| `POLAR_HOBBY_PRODUCT_ID`    | var            | Polar product id for the Hobby plan                                                   |
-| `POLAR_*_YEARLY_PRODUCT_ID` | var            | Polar product ids for the yearly Pro and Hobby plans                                  |
-| `CF_ZONE_ID`                | var            | Zone id used for Custom Hostnames                                                     |
-| `NEWSLETTER_FROM`           | var (opt.)     | Newsletter sender, on its own subdomain; unset refuses newsletter sends               |
-| `NEWSLETTER_REPLY_TO`       | var (opt.)     | Where replies to a newsletter go                                                      |
-| `POSTAL_ADDRESS`            | var (opt.)     | Postal address in every newsletter footer                                             |
-| `CF_DEV_ENV`                | var (dev only) | `simulated` fakes the Custom Hostnames API on a timer, `instant` without one          |
+| Name                        | Kind           | Purpose                                                                                       |
+| --------------------------- | -------------- | --------------------------------------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`        | secret         | Signs sessions and tokens                                                                     |
+| `SUPERADMIN_EMAIL`          | secret         | The account that becomes the platform admin                                                   |
+| `RESEND_API_KEY`            | secret         | Resend API key for transactional email                                                        |
+| `POLAR_ACCESS_TOKEN`        | secret         | Polar API token (`checkouts:write`, `customer_sessions:write`, `subscriptions:write`)         |
+| `POLAR_WEBHOOK_SECRET`      | secret         | Verifies Polar webhook signatures; endpoint `https://links.primire.com.br/api/webhooks/polar` |
+| `CF_API_TOKEN`              | secret         | Cloudflare token with **Zone → SSL and Certificates → Edit** (custom domains)                 |
+| `APP_URL`                   | var            | Full public URL of the app, e.g. `https://links.primire.com.br`                               |
+| `APP_HOST`                  | var            | Public host, e.g. `links.primire.com.br`                                                      |
+| `SHARED_LINK_HOST`          | secret (opt.)  | Second shared-domain host for new links, e.g. `rdyr.cc`; set after it resolves                |
+| `MAIL_FROM`                 | var            | From address for outgoing email                                                               |
+| `RESEND_BASE_URL`           | var (dev only) | Points at the local Resend emulator                                                           |
+| `POLAR_SERVER`              | var            | `sandbox` or `production`                                                                     |
+| `POLAR_PRO_PRODUCT_ID`      | var            | Polar product id for the Pro plan                                                             |
+| `POLAR_HOBBY_PRODUCT_ID`    | var            | Polar product id for the Hobby plan                                                           |
+| `POLAR_*_YEARLY_PRODUCT_ID` | var            | Polar product ids for the yearly Pro and Hobby plans                                          |
+| `CF_ZONE_ID`                | var            | Zone id used for Custom Hostnames                                                             |
+| `NEWSLETTER_FROM`           | var (opt.)     | Newsletter sender, on its own subdomain; unset refuses newsletter sends                       |
+| `NEWSLETTER_REPLY_TO`       | var (opt.)     | Where replies to a newsletter go                                                              |
+| `POSTAL_ADDRESS`            | var (opt.)     | Postal address in every newsletter footer                                                     |
+| `CF_DEV_ENV`                | var (dev only) | `simulated` fakes the Custom Hostnames API on a timer, `instant` without one                  |
 
 Secrets are set with `wrangler secret put NAME` or `wrangler secret bulk prod.secrets.env` in production; locally they all come from `.dev.vars` (see `.dev.vars.local.example`).
 

@@ -24,6 +24,8 @@ import {
 import { Tooltip } from "../../ui/tooltip";
 import { useToast } from "../../ui/toast";
 import { ConfirmDialog } from "../../ui/confirm-dialog";
+import { Dialog } from "../../ui/dialog";
+import { Button } from "../../ui/button";
 import { SearchInput } from "./search-input";
 import { TableSkeleton } from "../../ui/skeleton";
 import { paginate } from "./util";
@@ -229,6 +231,7 @@ function UserRow({
   onRevokeComp,
   onSetLimits,
   onConfirm,
+  onResetPassword,
 }: {
   user: AdminUserRow;
   isSelf: boolean;
@@ -236,6 +239,7 @@ function UserRow({
   onRevokeComp: () => void;
   onSetLimits: () => void;
   onConfirm: (kind: UserAction) => void;
+  onResetPassword: () => void;
 }) {
   return (
     <tr className={PHONE.row}>
@@ -290,6 +294,12 @@ function UserRow({
           <AdminToggleMenuItem user={user} isSelf={isSelf} onConfirm={onConfirm} />
           <CompMenuItems user={user} onGrant={onGrantComp} onRevoke={onRevokeComp} />
           <LimitsMenuItem user={user} onClick={onSetLimits} />
+          {!isSelf && (
+            <MenuItem onClick={onResetPassword}>
+              <span className="w-3.5" />
+              Resetar senha…
+            </MenuItem>
+          )}
           <DangerMenuItems user={user} isSelf={isSelf} onConfirm={onConfirm} />
         </Menu>
       </Td>
@@ -306,6 +316,7 @@ function UsersTable({
   onRevokeComp,
   onSetLimits,
   onConfirm,
+  onResetPassword,
   emptyText,
 }: {
   rows: AdminUserRow[];
@@ -316,6 +327,7 @@ function UsersTable({
   onRevokeComp: (user: AdminUserRow) => void;
   onSetLimits: (user: AdminUserRow) => void;
   onConfirm: (kind: UserAction, user: AdminUserRow) => void;
+  onResetPassword: (user: AdminUserRow) => void;
   emptyText: string;
 }) {
   return (
@@ -361,6 +373,7 @@ function UsersTable({
             onRevokeComp={() => onRevokeComp(u)}
             onSetLimits={() => onSetLimits(u)}
             onConfirm={(kind) => onConfirm(kind, u)}
+            onResetPassword={() => onResetPassword(u)}
           />
         ))}
         {rows.length === 0 && (
@@ -430,6 +443,9 @@ function useAdminUserActions() {
   const [confirm, setConfirm] = useState<{ kind: UserAction; user: AdminUserRow } | null>(null);
   const [compFor, setCompFor] = useState<AdminUserRow | null>(null);
   const [limitsFor, setLimitsFor] = useState<AdminUserRow | null>(null);
+  const [tempPassword, setTempPassword] = useState<{ user: AdminUserRow; password: string } | null>(
+    null,
+  );
 
   const patchUser = useMutation({
     mutationFn: ({
@@ -490,6 +506,15 @@ function useAdminUserActions() {
     onError: withErrorToast(toast),
   });
 
+  const resetPassword = useMutation({
+    mutationFn: (user: AdminUserRow) =>
+      api<{ temporaryPassword: string }>(`/admin/users/${user.id}/reset-password`, {
+        method: "POST",
+      }).then((r) => ({ user, password: r.temporaryPassword })),
+    onSuccess: (r) => setTempPassword(r),
+    onError: withErrorToast(toast),
+  });
+
   const remove = useMutation({
     mutationFn: (userId: string) => api(`/admin/users/${userId}`, { method: "DELETE" }),
     onSuccess: () => {
@@ -535,6 +560,9 @@ function useAdminUserActions() {
     runAction,
     grantComp,
     revokeComp,
+    resetPassword,
+    tempPassword,
+    setTempPassword,
     actionPending: patchUser.isPending || remove.isPending,
   };
 }
@@ -550,6 +578,8 @@ function UserDialogs({ actions }: { actions: ReturnType<typeof useAdminUserActio
     setLimits,
     runAction,
     grantComp,
+    tempPassword,
+    setTempPassword,
     actionPending,
   } = actions;
   return (
@@ -573,6 +603,33 @@ function UserDialogs({ actions }: { actions: ReturnType<typeof useAdminUserActio
           pending={grantComp.isPending}
         />
       )}
+      {tempPassword && (
+        <Dialog
+          open
+          onOpenChange={(open) => !open && setTempPassword(null)}
+          title="Senha temporária criada"
+        >
+          <div className="flex flex-col gap-3 text-sm">
+            <p className="text-muted">
+              Passe esta senha para {tempPassword.user.name} ({tempPassword.user.email}) por fora,
+              por exemplo no WhatsApp. No primeiro acesso o sistema obriga a trocar. Ela não aparece
+              de novo.
+            </p>
+            <code className="rounded-lg bg-surface-2 px-3 py-2 text-center font-mono text-base">
+              {tempPassword.password}
+            </code>
+            <Button
+              variant="primary"
+              onClick={() => {
+                void navigator.clipboard.writeText(tempPassword.password);
+                setTempPassword(null);
+              }}
+            >
+              Copiar e fechar
+            </Button>
+          </div>
+        </Dialog>
+      )}
       {limitsFor && (
         <LimitsDialog
           user={limitsFor}
@@ -591,7 +648,7 @@ export function AdminUsersPage() {
   const users = useAdminUsersData();
   const currentUser = useCurrentUser();
   const actions = useAdminUserActions();
-  const { setConfirm, setCompFor, setLimitsFor, revokeComp } = actions;
+  const { setConfirm, setCompFor, setLimitsFor, revokeComp, resetPassword } = actions;
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<UserFilter>("all");
   const [sort, setSort] = useState<Sort>({ key: "joined", dir: -1 });
@@ -664,6 +721,7 @@ export function AdminUsersPage() {
           onRevokeComp={(u) => revokeComp.mutate(u.id)}
           onSetLimits={(u) => setLimitsFor(u)}
           onConfirm={(kind, u) => setConfirm({ kind, user: u })}
+          onResetPassword={(u) => resetPassword.mutate(u)}
           emptyText={emptyMessage(filter, q.trim())}
         />
       )}

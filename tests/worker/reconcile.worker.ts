@@ -297,7 +297,7 @@ describe("entitlement reconciliation", () => {
       expect(mail.sent.map((m) => m.to)).toEqual(["owner@example.com"]);
       expect(mail.sent[0].subject).toContain("over its plan");
       // About their own account: "Not you? Ignore it" would be bad advice.
-      expect(mail.sent[0].text).toContain("Questions? Write to support@mail.rdyrct.com.");
+      expect(mail.sent[0].text).toContain("Questions? Write to suporte@primire.com.br.");
       expect(mail.sent[0].text).not.toContain("Not you?");
 
       await reconcileUser(e, testDb(), "owner-1", NOW + 1000);

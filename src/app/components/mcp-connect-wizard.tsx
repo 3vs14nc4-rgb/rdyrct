@@ -171,7 +171,7 @@ function CursorSteps({ url }: { url: string }) {
           </a>
         </div>
       </>
-      <p>Select Connect next to rdyrct, then sign in and approve access on this site.</p>
+      <p>Select Connect next to EliLink, then sign in and approve access on this site.</p>
       <>
         <p>If the button does nothing, add this to .cursor/mcp.json.</p>
         <CopyField block value={cursorConfig(url)} label="Copy Cursor config" />
@@ -207,7 +207,7 @@ function ClaudeCodeSteps({ url }: { url: string }) {
         <p>Run this in your terminal.</p>
         <CopyField wrap value={claudeCodeCommand(url)} label="Copy command" />
       </>
-      <p>In Claude Code, run /mcp and select rdyrct to sign in.</p>
+      <p>In Claude Code, run /mcp and select EliLink to sign in.</p>
       <p>Approve access on this site.</p>
     </Steps>
   );
@@ -219,7 +219,7 @@ function OtherSteps() {
       <p>Find where your tool manages MCP or connector servers.</p>
       <p>Add a remote server over streamable HTTP with the URL above.</p>
       <>
-        <p>Sign in when the tool asks. rdyrct supports OAuth, so there is no key to paste.</p>
+        <p>Sign in when the tool asks. EliLink supports OAuth, so there is no key to paste.</p>
         <div className="flex flex-wrap items-center gap-2">
           <McpAgentPromptButton />
           <span className="text-xs text-muted">Or have your agent set it up for you.</span>

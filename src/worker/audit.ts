@@ -26,6 +26,7 @@ export type AdminAction =
   | "report.dismiss"
   | "user.ban"
   | "user.unban"
+  | "user.reset_password"
   | "user.delete"
   | "user.comp_grant"
   | "user.comp_revoke"

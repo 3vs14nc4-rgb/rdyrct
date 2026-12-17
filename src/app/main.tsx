@@ -44,7 +44,7 @@ import { marketingRoutes } from "./marketing-routes";
 import { rootRoute } from "./root-route";
 import { resumeAnalyticsIfConsented } from "./lib/posthog";
 import { PRERENDERED_PUBLIC_PATHS } from "@/shared/page-meta";
-import { RDYRCT_SITE } from "@/shared/site";
+import { ELILINK_SITE } from "@/shared/site";
 
 // Every route loads lazily so the entry chunk stays small: marketing visitors never download
 // the app, and the app never downloads the admin pages unless the user is the platform admin.
@@ -307,7 +307,7 @@ const adminNewsletterRoute = createRoute({
 });
 
 const routeTree = rootRoute.addChildren([
-  RDYRCT_SITE ? marketingRoutes() : appHomeRoute,
+  ELILINK_SITE ? marketingRoutes() : appHomeRoute,
   loginRoute,
   signupRoute,
   resetPasswordRoute,

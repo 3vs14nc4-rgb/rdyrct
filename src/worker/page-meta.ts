@@ -2,11 +2,11 @@
 // and Bing renderer has no promised turnaround. Only public routes are listed (#96).
 import { PUBLIC_PAGE_META, type PageMeta } from "@/shared/page-meta";
 import { lookup } from "../shared/lookup";
-import { RDYRCT_SITE } from "../shared/site";
+import { ELILINK_SITE } from "../shared/site";
 import { marked } from "marked";
 
 function pageMeta(url: URL): PageMeta | undefined {
-  return RDYRCT_SITE ? lookup(PUBLIC_PAGE_META, url.pathname) : undefined;
+  return ELILINK_SITE ? lookup(PUBLIC_PAGE_META, url.pathname) : undefined;
 }
 
 function canonicalFor(url: URL, path: string): string {
@@ -158,7 +158,7 @@ export function withPageMeta(
 ): Response {
   const meta = pageMeta(url);
   if (!response.headers.get("content-type")?.includes("text/html")) return response;
-  if (!RDYRCT_SITE) {
+  if (!ELILINK_SITE) {
     const rewriter = new HTMLRewriter().on("title", new Text(siteName || url.hostname));
     if (url.pathname !== "/" && !appShell) rewriter.on("#root", new EmptyRoot());
     return rewriter.transform(response);

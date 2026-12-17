@@ -71,7 +71,7 @@ test("a scenario link signs in as its seeded account and lands on the page", asy
   await page.goto("/__dev/scenarios/fresh?to=/links");
   await expect(page).toHaveURL(/\/links$/);
   await expect(page.getByRole("button", { name: "Account menu" })).toContainText("Sam Rivera");
-  expect(await page.evaluate(() => localStorage.getItem("rdyrct:currentOrg"))).toBe(orgId);
+  expect(await page.evaluate(() => localStorage.getItem("EliLink:currentOrg"))).toBe(orgId);
 
   // A destination that is not a plain app path falls back to the start page
   // instead of being written into the hop page's script.

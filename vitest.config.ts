@@ -23,10 +23,10 @@ export default defineConfig({
       },
     })),
   ],
-  // rdyrct.com unless VITE_RDYRCT_SITE=0 (`bun run test:worker:self-host`).
+  // rdyrct.com unless VITE_ELILINK_SITE=0 (`bun run test:worker:self-host`).
   define: {
-    "import.meta.env.VITE_RDYRCT_SITE": JSON.stringify(
-      process.env.VITE_RDYRCT_SITE === "0" ? "0" : "1",
+    "import.meta.env.VITE_ELILINK_SITE": JSON.stringify(
+      process.env.VITE_ELILINK_SITE === "0" ? "0" : "1",
     ),
   },
   resolve: {

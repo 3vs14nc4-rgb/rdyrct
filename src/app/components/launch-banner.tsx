@@ -1,4 +1,4 @@
-import { RDYRCT_SITE } from "@/shared/site";
+import { ELILINK_SITE } from "@/shared/site";
 import { GITHUB_URL } from "../ui/footer";
 import { Star, X } from "../ui/icons";
 
@@ -6,7 +6,7 @@ import { Star, X } from "../ui/icons";
  * prerendered HTML. The closed mark is read by index.html's pre-paint script, so a closed
  * banner never shows and then shifts the header. */
 export function LaunchBanner() {
-  if (!RDYRCT_SITE) return null;
+  if (!ELILINK_SITE) return null;
   return (
     <div
       data-launch-banner
@@ -19,7 +19,7 @@ export function LaunchBanner() {
     >
       <div className="min-h-0 overflow-hidden">
         <div className="relative mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-2 px-8 py-2 text-sm text-muted max-sm:-mx-3 sm:px-12">
-          <span>rdyrct is open source.</span>
+          <span>EliLink is open source.</span>
           <a
             href={GITHUB_URL}
             target="_blank"

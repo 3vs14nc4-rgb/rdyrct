@@ -31,7 +31,7 @@ export function ChangelogPage() {
       title="Changelog"
       intro={
         <>
-          What changed in each release of rdyrct. Work started in July 2026, and 1.0.0 shipped on 9
+          What changed in each release of EliLink. Work started in July 2026, and 1.0.0 shipped on 9
           October 2026. Every change is a pull request you can read on{" "}
           <a href={`${GITHUB_URL}/pulls?q=is%3Apr+is%3Amerged`} className="text-accent">
             GitHub
@@ -45,7 +45,7 @@ export function ChangelogPage() {
           <h2 className="text-2xl font-bold tracking-tight">{release.version}</h2>
           {release.date && (
             <p className="mt-1 text-sm text-muted">
-              {release.unreleased ? "Live on rdyrct.com, last change " : "Released "}
+              {release.unreleased ? "Live on links.primire.com.br, last change " : "Released "}
               <time dateTime={release.date}>{formatReleaseDate(release.date)}</time>
             </p>
           )}

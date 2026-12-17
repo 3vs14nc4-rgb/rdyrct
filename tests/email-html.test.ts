@@ -13,7 +13,7 @@ describe("escapeHtml", () => {
 
 describe("safeUrl", () => {
   test.each([
-    ["https://rdyrct.com/invite/abc", "https://rdyrct.com/invite/abc"],
+    ["https://links.primire.com.br/invite/abc", "https://links.primire.com.br/invite/abc"],
     ["http://localhost:5173/invite/abc", "http://localhost:5173/invite/abc"],
   ])("keeps %s", (input, expected) => {
     expect(safeUrl(input)).toBe(expected);

@@ -55,7 +55,7 @@ test("the dev scenario switcher does not exist in a built Worker", async ({ requ
   // kept the whole module (seed password included) in the bundle while the
   // route still answered 404.
   const { readdirSync, readFileSync } = await import("node:fs");
-  const dir = "dist/rdyrct";
+  const dir = "dist/EliLink";
   const files = readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) =>
     f.endsWith(".js"),
   );

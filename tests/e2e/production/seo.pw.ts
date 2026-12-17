@@ -11,8 +11,8 @@ const PAGES = [
   { path: "/branded-link-shortener", title: /Custom URL shortener/ },
   { path: "/pricing", title: /URL shortener and QR code generator pricing/ },
   { path: "/roadmap", title: /URL shortener roadmap/ },
-  { path: "/changelog", title: /rdyrct changelog/ },
-  { path: "/compare", title: /Compare rdyrct/ },
+  { path: "/changelog", title: /EliLink changelog/ },
+  { path: "/compare", title: /Compare EliLink/ },
   { path: "/bitly-alternative", title: /Bitly alternative/ },
   { path: "/rebrandly-alternative", title: /Rebrandly alternative/ },
   { path: "/dub-alternative", title: /Dub alternative/ },
@@ -55,7 +55,7 @@ test("a public page negotiates Markdown without changing the browser document", 
   expect(markdown.headers()["link"]).toContain(
     `<${new URL(markdown.url()).origin}/pricing>; rel="canonical"`,
   );
-  expect(await markdown.text()).toContain("# rdyrct pricing");
+  expect(await markdown.text()).toContain("# EliLink pricing");
 
   const html = await request.get("/pricing", { headers: { Accept: "text/html" } });
   expect(html.headers()["content-type"]).toContain("text/html");
@@ -76,7 +76,7 @@ test("the QR page describes itself in the share tags, not the landing page", asy
 test("the signed-in app keeps the default head", async ({ request }) => {
   const html = await (await request.get("/dashboard")).text();
 
-  expect(html).toContain("<title>rdyrct - URL shortener and QR code generator</title>");
+  expect(html).toContain("<title>EliLink - URL shortener and QR code generator</title>");
 });
 
 test("the QR generator exposes its instructions and print guides without JavaScript", async ({
@@ -104,8 +104,8 @@ test("robots.txt declares both sitemaps", async ({ request }) => {
   // The blog is a separate Worker with its own sitemap at /blog/sitemap.xml.
   const robots = await (await request.get("/robots.txt")).text();
 
-  expect(robots).toContain("Sitemap: https://rdyrct.com/sitemap.xml");
-  expect(robots).toContain("Sitemap: https://rdyrct.com/blog/sitemap.xml");
+  expect(robots).toContain("Sitemap: https://links.primire.com.br/sitemap.xml");
+  expect(robots).toContain("Sitemap: https://links.primire.com.br/blog/sitemap.xml");
 });
 
 // Live robots.txt merges Cloudflare's managed block (content signals, AI
@@ -202,7 +202,7 @@ test("pricing.md serves as plain text for agents, not the app shell", async ({ r
   expect(res.headers()["content-type"]).not.toContain("html");
 
   const body = await res.text();
-  expect(body).toContain("# rdyrct pricing");
+  expect(body).toContain("# EliLink pricing");
   expect(body).toContain("Hobby: $4/month");
 });
 
@@ -218,7 +218,7 @@ test("walking off a public page does not take its title along", async ({ page })
   // Asserted as "not the page we left": the landing title depends on whether it
   // claims its own head, while the privacy title carrying over is the bug.
   await page.goto("/privacy");
-  await page.getByRole("link", { name: "rdyrct" }).first().click();
+  await page.getByRole("link", { name: "EliLink" }).first().click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page).not.toHaveTitle(/Privacy policy/);
 });
@@ -230,7 +230,7 @@ test("the share tags carry an image for both card formats", async ({ request }) 
   for (const tag of ["og:image", "twitter:image"]) {
     const attr = tag.startsWith("og:") ? "property" : "name";
     const found = new RegExp(`${attr}="${tag}" content="([^"]*)"`).exec(html)?.[1] ?? "";
-    expect(found, tag).toMatch(/^https:\/\/rdyrct\.com\/og\.png$/);
+    expect(found, tag).toMatch(/^https:\/\/EliLink\.com\/og\.png$/);
   }
 });
 

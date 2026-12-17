@@ -116,7 +116,7 @@ describe("a miss", () => {
 });
 
 describe("the page a short-link host 404s with", () => {
-  it("is styled HTML on the shared host, with a way back to rdyrct", async () => {
+  it("is styled HTML on the shared host, with a way back to EliLink", async () => {
     const res = await follow(`http://${SHARED_HOST}/nobodys3`);
     expect(res.status).toBe(404);
     expect(res.headers.get("content-type")).toContain("text/html");

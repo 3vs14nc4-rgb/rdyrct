@@ -42,5 +42,5 @@ export function statsToCsv(stats: ExportableStats): string {
 
 export function statsFilename(scope: string, days: number): string {
   const today = new Date().toISOString().slice(0, 10);
-  return `rdyrct-${scope}-${days}d-${today}.csv`;
+  return `EliLink-${scope}-${days}d-${today}.csv`;
 }

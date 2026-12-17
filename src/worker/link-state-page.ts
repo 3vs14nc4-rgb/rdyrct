@@ -44,7 +44,7 @@ export async function heldPage(assets: Fetcher, requestUrl: string): Promise<Res
   return new Response(html, { status: 403, headers: HEADERS });
 }
 
-// A 410: gone unless an admin reverses the ban. home is null on a customer domain, for the Made with rdyrct link.
+// A 410: gone unless an admin reverses the ban. home is null on a customer domain, for the Made with EliLink link.
 export async function disabledPage(
   assets: Fetcher,
   requestUrl: string,

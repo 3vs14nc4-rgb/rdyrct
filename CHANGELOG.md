@@ -1,6 +1,15 @@
 # Changelog
 
-## Since 1.2.0 (2026-12-07)
+## 1.0.0 (2026-12-17)
+
+### Lançamento
+
+- EliLink 1.0: lançamento em links.primire.com.br, interface em português,
+  convite por link copiável, logo no QR sem R2, paginação, setas de
+  comparação, helptips e ícones nos títulos. Cada atualização sobe o patch
+  (1.0.1, 1.0.2, ...).
+
+## Histórico anterior (2026-12-07)
 
 Self-hosted copies get these in the next release.
 

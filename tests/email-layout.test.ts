@@ -6,13 +6,13 @@ import {
   renderEmail,
 } from "../src/worker/email-layout";
 
-const APP_URL = "https://rdyrct.example";
+const APP_URL = "https://elilink.example";
 const TO = "person@example.com";
 
 const base = {
-  preheader: "Join Acme on rdyrct.",
+  preheader: "Join Acme on EliLink.",
   heading: "You're invited to join Acme",
-  paragraphs: ["rdyrct shortens links and makes QR codes for them."],
+  paragraphs: ["EliLink shortens links and makes QR codes for them."],
 };
 
 describe("renderEmail (#73)", () => {
@@ -25,7 +25,7 @@ describe("renderEmail (#73)", () => {
 
   test("puts the preheader before the body so inboxes preview it", () => {
     const { html } = renderEmail(base, APP_URL, TO);
-    const preheaderAt = html.html.indexOf("Join Acme on rdyrct.");
+    const preheaderAt = html.html.indexOf("Join Acme on EliLink.");
     const headingAt = html.html.indexOf("<h1");
     expect(preheaderAt).toBeGreaterThan(-1);
     expect(preheaderAt).toBeLessThan(headingAt);
@@ -63,14 +63,14 @@ describe("renderEmail (#73)", () => {
     const { html, text } = renderEmail(
       {
         ...base,
-        cta: { label: "Accept the invite", url: "https://rdyrct.com/invite/abc" },
+        cta: { label: "Accept the invite", url: "https://links.primire.com.br/invite/abc" },
       },
       APP_URL,
       TO,
     );
 
-    expect(html.html).toContain(`href="https://rdyrct.com/invite/abc"`);
-    expect(text).toContain("Accept the invite: https://rdyrct.com/invite/abc");
+    expect(html.html).toContain(`href="https://links.primire.com.br/invite/abc"`);
+    expect(text).toContain("Accept the invite: https://links.primire.com.br/invite/abc");
   });
 
   test("refuses a CTA URL that is not http(s) in both parts", () => {
@@ -107,14 +107,14 @@ describe("renderEmail (#73)", () => {
 
   test("carries a sender footer in both parts", () => {
     const { html, text } = renderEmail(base, APP_URL, TO);
-    expect(html.html).toContain("rdyrct, link shortening and QR codes");
-    expect(text).toContain("rdyrct, link shortening and QR codes.");
+    expect(html.html).toContain("EliLink, link shortening and QR codes");
+    expect(text).toContain("EliLink, link shortening and QR codes.");
   });
 
   test("leaves the footer out of both parts when asked, and nothing else", () => {
     const { html, text } = renderEmail({ ...base, footer: false }, APP_URL, TO);
     for (const part of [html.html, text]) {
-      expect(part).not.toContain("rdyrct, link shortening and QR codes");
+      expect(part).not.toContain("EliLink, link shortening and QR codes");
       expect(part).not.toContain("Not you?");
       expect(part).not.toContain(`Sent to ${TO}`);
     }
@@ -124,16 +124,16 @@ describe("renderEmail (#73)", () => {
 
   test("renders the hero layout in both parts, and leaves the plain layout alone", () => {
     const hero = {
-      eyebrow: "Welcome to rdyrct",
+      eyebrow: "Welcome to EliLink",
       sample: { long: "https://example.com/long", short: "rdyr.cc/hello" },
     };
     const { html, text } = renderEmail({ ...base, hero, footer: false }, APP_URL, TO);
-    expect(html.html).toContain("Welcome to rdyrct");
+    expect(html.html).toContain("Welcome to EliLink");
     // Gmail linkifies a bare host; a zero-width space after each dot stops it.
     expect(html.html).toContain("rdyr.​cc/hello");
     expect(html.html).not.toContain("rdyr.cc/hello");
     expect(html.html).toContain('class="band"');
-    expect(text).toContain("WELCOME TO RDYRCT");
+    expect(text).toContain("WELCOME TO ELILINK");
     expect(text).toContain("https://example.com/long -> rdyr.cc/hello");
     expect(renderEmail(base, APP_URL, TO).html.html).toContain('class="band"');
 
@@ -149,7 +149,7 @@ describe("renderEmail (#73)", () => {
   test("puts the brand image first in every layout, with the word as its alt text", () => {
     const { html } = renderEmail(base, APP_URL, TO);
     expect(html.html).toContain(`src="${APP_URL}/email-logo.png"`);
-    expect(html.html).toContain('alt="rdyrct"');
+    expect(html.html).toContain('alt="EliLink"');
   });
 
   test("swaps the footer advice for mail about the reader's own account", () => {
@@ -169,8 +169,8 @@ describe("renderEmail (#73)", () => {
 
   test("says where to go when the mail was not expected, in both parts", () => {
     const { html, text } = renderEmail(base, APP_URL, TO);
-    expect(html.html).toContain("Not you? Ignore it, or write to support@mail.rdyrct.com.");
-    expect(text).toContain("Not you? Ignore it, or write to support@mail.rdyrct.com.");
+    expect(html.html).toContain("Not you? Ignore it, or write to suporte@primire.com.br.");
+    expect(text).toContain("Not you? Ignore it, or write to suporte@primire.com.br.");
   });
 
   test("keeps a dark-mode block but styles light without it", () => {
@@ -190,7 +190,7 @@ describe("renderEmail (#73)", () => {
 });
 
 describe("renderEmail unsubscribe slot", () => {
-  const link = "https://rdyrct.example/unsubscribe?t=abc.def";
+  const link = "https://elilink.example/unsubscribe?t=abc.def";
 
   test("puts the reader's unsubscribe link in the footer of both parts", () => {
     const { html, text } = renderEmail({ ...base, unsubscribeUrl: link }, APP_URL, TO);
@@ -211,13 +211,13 @@ describe("renderEmail unsubscribe slot", () => {
   });
 
   test("prints the postal address under the link, in both parts", () => {
-    const postalAddress = "rdyrct, 1 Example <Street>, Rome";
+    const postalAddress = "EliLink, 1 Example <Street>, Rome";
     const { html, text } = renderEmail(
       { ...base, unsubscribeUrl: link, postalAddress },
       APP_URL,
       TO,
     );
-    expect(html.html).toContain("rdyrct, 1 Example &lt;Street&gt;, Rome");
+    expect(html.html).toContain("EliLink, 1 Example &lt;Street&gt;, Rome");
     expect(html.html.indexOf("Example &lt;Street")).toBeGreaterThan(
       html.html.indexOf("Unsubscribe</a>"),
     );
@@ -245,7 +245,7 @@ describe("renderEmail blocks slot", () => {
         { text: " " },
         { text: "un", underline: true },
         { lineBreak: true },
-        { text: "docs", href: "https://rdyrct.com/docs" },
+        { text: "docs", href: "https://links.primire.com.br/docs" },
         { text: " and " },
         { text: "bad", href: "javascript:alert(1)" },
       ],
@@ -265,7 +265,7 @@ describe("renderEmail blocks slot", () => {
       items: [[{ kind: "paragraph", content: [{ text: "third" }] }]],
     },
     { kind: "divider" },
-    { kind: "button", label: "Open it", url: "https://rdyrct.com/x" },
+    { kind: "button", label: "Open it", url: "https://links.primire.com.br/x" },
     { kind: "button", label: "Evil", url: "javascript:alert(1)" },
   ];
   const { html, text } = renderEmail({ ...base, paragraphs: [], blocks }, APP_URL, TO);
@@ -279,11 +279,15 @@ describe("renderEmail blocks slot", () => {
     expect(html.html).toContain("<em>it</em>");
     expect(html.html).toContain("<u>un</u>");
     expect(html.html).toContain("<br>");
-    expect(html.html).toMatch(/<a class="link" href="https:\/\/rdyrct.com\/docs"[^>]*>docs<\/a>/);
+    expect(html.html).toMatch(
+      /<a class="link" href="https:\/\/links.primire.com.br\/docs"[^>]*>docs<\/a>/,
+    );
     expect(html.html).toMatch(/<ul class="text"[^>]*><li[^>]*><span>one<\/span><\/li>/);
     expect(html.html).toContain('<ol class="text" start="3"');
     expect(html.html).toContain('<hr class="rule"');
-    expect(html.html).toMatch(/class="cta-link" href="https:\/\/rdyrct.com\/x"[^>]*>Open it</);
+    expect(html.html).toMatch(
+      /class="cta-link" href="https:\/\/links.primire.com.br\/x"[^>]*>Open it</,
+    );
   });
 
   test("drops a javascript: link and button, keeping the link's text", () => {
@@ -303,7 +307,7 @@ describe("renderEmail blocks slot", () => {
         "Small one",
         "",
         "Hi bold it un",
-        "docs (https://rdyrct.com/docs) and bad",
+        "docs (https://links.primire.com.br/docs) and bad",
         "",
         "- one",
         "- two",
@@ -312,7 +316,7 @@ describe("renderEmail blocks slot", () => {
         "",
         "* * *",
         "",
-        "Open it: https://rdyrct.com/x",
+        "Open it: https://links.primire.com.br/x",
         "",
         "",
       ].join("\n"),
@@ -321,7 +325,7 @@ describe("renderEmail blocks slot", () => {
 
   test("previews the first text for the preheader, without buttons", () => {
     expect(blocksPreview(blocks)).toBe(
-      "Big <script>alert(1)</script> Small one Hi bold it un docs (https://rdyrct.com/docs) and bad - one - two 3. third",
+      "Big <script>alert(1)</script> Small one Hi bold it un docs (https://links.primire.com.br/docs) and bad - one - two 3. t…",
     );
     expect(blocksPreview(blocks, 20)).toBe("Big <script>alert(1…");
   });
@@ -342,7 +346,7 @@ describe("renderEmail in Outlook", () => {
   });
 
   test("gives Outlook a VML button that is a link edge to edge, and hides the table one", () => {
-    const url = "https://rdyrct.com/x";
+    const url = "https://links.primire.com.br/x";
     for (const hero of [
       undefined,
       { sample: { long: "https://a.example/long", short: "r.dy/a" } },
@@ -353,7 +357,7 @@ describe("renderEmail in Outlook", () => {
         TO,
       );
       expect(html.html).toMatch(
-        /<!--\[if mso\]><v:roundrect [^>]*href="https:\/\/rdyrct.com\/x"[^>]*>.*Open &lt;it&gt;<\/center><\/v:roundrect><!\[endif\]-->/,
+        /<!--\[if mso\]><v:roundrect [^>]*href="https:\/\/links.primire.com.br\/x"[^>]*>.*Open &lt;it&gt;<\/center><\/v:roundrect><!\[endif\]-->/,
       );
       expect(html.html).toMatch(
         /<!--\[if !mso\]><!--><table[^]*class="cta-link"[^]*<!--<!\[endif\]-->/,

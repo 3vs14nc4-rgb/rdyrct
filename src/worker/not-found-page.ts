@@ -5,7 +5,7 @@
  */
 
 import { MADE_WITH_SLOT } from "../shared/link-pages";
-import { RDYRCT_SITE } from "../shared/site";
+import { ELILINK_SITE } from "../shared/site";
 
 export const PAGE_HEADERS = {
   "content-type": "text/html; charset=utf-8",
@@ -28,7 +28,7 @@ export async function prerenderedPage(
 export function madeWith(rewriter: HTMLRewriter, home: string | null, page: string) {
   return rewriter.on(`[data-slot="${MADE_WITH_SLOT}"]`, {
     element(element) {
-      if (!RDYRCT_SITE || !home) {
+      if (!ELILINK_SITE || !home) {
         element.remove();
         return;
       }

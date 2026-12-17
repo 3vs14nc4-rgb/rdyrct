@@ -20,7 +20,7 @@ import type { ClickBuffer } from "../../src/worker/click-buffer";
 import type { StorageMessage } from "../../src/worker/storage";
 import { hashPassword } from "../../src/worker/password";
 
-const SPA_SHELL = `<!doctype html><html><head><title>rdyrct - branded short links for your team</title></head><body><div id="root"></div></body></html>`;
+const SPA_SHELL = `<!doctype html><html><head><title>EliLink - branded short links for your team</title></head><body><div id="root"></div></body></html>`;
 
 const SHORT_404 = `<!doctype html><html><head><title>Not found</title></head><body data-page="404-short"><div id="root"><h1>No link at this address.</h1><p><a href="/">Go home</a></p></div></body></html>`;
 

@@ -166,9 +166,9 @@ describe("remote MCP server (#139)", () => {
     const { result } = await jsonBody<InitializeResponse>(res);
     const appUrl = authEnv().APP_URL;
     expect(result.serverInfo).toMatchObject({
-      name: "rdyrct",
+      name: "EliLink",
       version: "1.0.0",
-      title: "rdyrct",
+      title: "EliLink",
       websiteUrl: appUrl,
     });
     expect(result.serverInfo.description).toBeTruthy();
@@ -183,7 +183,7 @@ describe("remote MCP server (#139)", () => {
     expect(result.instructions).toContain("slug");
   });
 
-  it("points a self-hosted copy at its own address, never rdyrct.com", async () => {
+  it("points a self-hosted copy at its own address, never links.primire.com.br", async () => {
     const cookie = await freeOwnerCookie();
     const { key } = await mintKey(cookie);
     const res = await callMcp(`Bearer ${key}`, INITIALIZE, {

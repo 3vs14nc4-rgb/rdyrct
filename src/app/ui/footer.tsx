@@ -8,7 +8,7 @@ import { Logo } from "./logo";
 import { SUPPORT_EMAIL } from "@/shared/support";
 import { BUSINESS } from "@/shared/business";
 
-export const GITHUB_URL = "https://github.com/baronunread/rdyrct";
+export const GITHUB_URL = "https://github.com/baronunread/EliLink";
 export { SUPPORT_EMAIL };
 
 const linkClass = "hover:text-accent";
@@ -73,7 +73,7 @@ function Wordmark() {
         className="font-sans font-bold"
         fontSize="300"
       >
-        rdyrct
+        EliLink
       </text>
     </svg>
   );
@@ -83,7 +83,7 @@ function Wordmark() {
 const FEATURED_ON = [{ name: "Twelve Tools", href: "https://twelve.tools" }];
 
 // Their verifier reads the homepage HTML for this exact link and image, so it is theirs, not a
-// copy (img-src allows fazier.com for rdyrct.com's build alone, security-headers.ts).
+// copy (img-src allows fazier.com for links.primire.com.br's build alone, security-headers.ts).
 // The double slash is Fazier's.
 const FAZIER_BADGE = (theme: "light" | "dark") =>
   `https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=${theme}`;
@@ -94,7 +94,7 @@ function FazierBadge({ tabIndex }: BadgeProps) {
   const img = "h-[2.375rem] w-auto";
   return (
     <a
-      href="https://fazier.com/launches/rdyrct.com"
+      href="https://fazier.com/launches/links.primire.com.br"
       tabIndex={tabIndex}
       target="_blank"
       rel="noopener"
@@ -121,21 +121,21 @@ function FazierBadge({ tabIndex }: BadgeProps) {
 }
 
 // From their own embed code: like Fazier's, their page and image, not a copy
-// (img-src allows peerpush.com for rdyrct.com's build alone).
+// (img-src allows peerpush.com for links.primire.com.br's build alone).
 function PeerPushBadge({ tabIndex }: BadgeProps) {
   return (
     <a
-      href="https://peerpush.com/p/rdyrct"
+      href="https://peerpush.com/p/EliLink"
       tabIndex={tabIndex}
       target="_blank"
       rel="noopener"
       className="inline-flex shrink-0 rounded-md opacity-90 transition-opacity hover:opacity-100"
     >
       <img
-        src="https://peerpush.com/p/rdyrct/badge.png"
+        src="https://peerpush.com/p/EliLink/badge.png"
         width={230}
         height={65}
-        alt="rdyrct on PeerPush"
+        alt="EliLink on PeerPush"
         loading="lazy"
         className="h-[2.375rem] w-auto"
       />
@@ -143,12 +143,12 @@ function PeerPushBadge({ tabIndex }: BadgeProps) {
   );
 }
 
-// From their embed code, their own images (img-src allows launchstag.com for rdyrct.com's build alone).
+// From their embed code, their own images (img-src allows launchstag.com for links.primire.com.br's build alone).
 function LaunchstagBadge({ tabIndex }: BadgeProps) {
   const img = "h-[2.375rem] w-auto";
   return (
     <a
-      href="https://launchstag.com/p/rdyrct"
+      href="https://launchstag.com/p/EliLink"
       tabIndex={tabIndex}
       target="_blank"
       rel="noopener"
@@ -175,12 +175,12 @@ function LaunchstagBadge({ tabIndex }: BadgeProps) {
 }
 
 // Their embed code uses the dark image; the light one is the same badge on a light background.
-// img-src allows www.betterlaunch.co for rdyrct.com's build alone.
+// img-src allows www.betterlaunch.co for links.primire.com.br's build alone.
 function BetterLaunchBadge({ tabIndex }: BadgeProps) {
   const img = "h-[2.375rem] w-auto";
   return (
     <a
-      href="https://www.betterlaunch.co/product/rdyrct"
+      href="https://www.betterlaunch.co/product/EliLink"
       tabIndex={tabIndex}
       target="_blank"
       rel="noopener"
@@ -210,7 +210,7 @@ function BetterLaunchBadge({ tabIndex }: BadgeProps) {
 function LaunchedToolsBadge({ tabIndex }: BadgeProps) {
   return (
     <a
-      href="https://launched.tools/tools/rdyrct"
+      href="https://launched.tools/tools/EliLink"
       tabIndex={tabIndex}
       target="_blank"
       rel="noopener"

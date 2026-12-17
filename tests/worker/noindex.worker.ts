@@ -8,7 +8,7 @@ import { applyTestMigrations, fetchWorker, overrideEnv } from "./support";
 beforeEach(applyTestMigrations);
 afterEach(reset);
 
-const SHELL = `<!doctype html><html><head><title>rdyrct</title></head><body><div id="root">app</div></body></html>`;
+const SHELL = `<!doctype html><html><head><title>EliLink</title></head><body><div id="root">app</div></body></html>`;
 
 const assets: Fetcher = {
   fetch: async () =>

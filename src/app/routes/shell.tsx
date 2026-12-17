@@ -46,6 +46,7 @@ import { openCommandMenu } from "../lib/shortcut";
 import { NewLinkHost } from "../components/new-link-host";
 import { OrgMenuItems } from "../components/org-menu-items";
 import { AppNotFound } from "../components/app-not-found";
+import { MustChangePassword } from "../components/must-change-password";
 import { Unreachable } from "../components/unreachable";
 import { InShell } from "../lib/in-shell";
 import { WebMcpLinkTools } from "../components/webmcp-link-tools";
@@ -98,6 +99,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
       <Unreachable onRetry={() => void currentUser.refetch()} retrying={currentUser.isFetching} />
     );
   if (!shell) return <AppShellSkeleton />;
+  if (shell.user.mustChangePassword) return <MustChangePassword email={shell.user.email} />;
   return children;
 }
 
@@ -222,7 +224,7 @@ function PlatformNav({
         <NavItem
           to="/admin"
           icon={LayersIcon}
-          label="Platform"
+          label="Plataforma"
           collapsed={collapsed}
           phone={phone}
         />
@@ -293,7 +295,7 @@ function SidebarTop({ collapsed }: { collapsed: boolean }) {
       ) : (
         <Link
           to="/dashboard"
-          aria-label="rdyrct, dashboard"
+          aria-label="EliLink, dashboard"
           data-setup-logo
           className="grid size-9 shrink-0 place-items-center rounded-lg"
         >
@@ -407,7 +409,7 @@ function AppSidebar({
       <div className={cn("flex h-full flex-col overflow-hidden", phone && "overflow-y-auto")}>
         {phone ? (
           <div className="flex h-12 shrink-0 items-center px-5 pt-1">
-            <Link to="/dashboard" aria-label="rdyrct, dashboard" className="text-base">
+            <Link to="/dashboard" aria-label="EliLink, dashboard" className="text-base">
               <Logo />
             </Link>
           </div>
@@ -780,7 +782,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
           >
             <MorphIcon icon={mobileOpen ? x : menu2} size={20} spring="snappy" />
           </button>
-          <Link to="/dashboard" aria-label="rdyrct, dashboard" className="text-base">
+          <Link to="/dashboard" aria-label="EliLink, dashboard" className="text-base">
             <Logo />
           </Link>
           <button

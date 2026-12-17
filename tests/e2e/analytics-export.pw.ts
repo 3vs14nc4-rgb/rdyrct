@@ -28,7 +28,7 @@ test("an owner can export the analytics view as a CSV (#78)", async ({ page }) =
 
   const { filename, text } = await exportCsvFrom(page, "/analytics");
 
-  expect(filename).toMatch(/^rdyrct-analytics-\d+d-\d{4}-\d{2}-\d{2}\.csv$/);
+  expect(filename).toMatch(/^EliLink-analytics-\d+d-\d{4}-\d{2}-\d{2}\.csv$/);
 
   // The BOM makes Excel read UTF-8 instead of mangling non-ASCII country names.
   expect(text.startsWith("﻿")).toBe(true);

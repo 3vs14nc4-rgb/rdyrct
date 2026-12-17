@@ -20,14 +20,14 @@ export function TermsPage() {
     <LegalPageLayout
       authed={authed}
       title="Terms of service"
-      intro="These terms govern your use of rdyrct. By creating an account or using the service, you agree to them. Last updated 6 November 2026."
+      intro="These terms govern your use of EliLink. By creating an account or using the service, you agree to them. Last updated 6 November 2026."
     >
       <WebMcpMarketingTools />
 
       <section>
         <h2 className="mb-2 font-bold">Acceptance of terms</h2>
         <p className="text-muted">
-          By accessing or using rdyrct, you agree to be bound by these terms. If you do not agree,
+          By accessing or using EliLink, you agree to be bound by these terms. If you do not agree,
           do not use the service.
         </p>
       </section>
@@ -35,7 +35,7 @@ export function TermsPage() {
       <section>
         <h2 className="mb-2 font-bold">Acceptable use</h2>
         <p className="text-muted">
-          You may not use rdyrct to create links that are illegal, malicious, or used for phishing,
+          You may not use EliLink to create links that are illegal, malicious, or used for phishing,
           malware distribution, spam, or other abusive purposes, or links that imitate another brand
           to collect payments or credentials. We reserve the right to disable any link or account
           that violates this policy.
@@ -80,7 +80,7 @@ export function TermsPage() {
         <p className="text-muted">
           Paid plans are billed through Polar, our merchant of record. Subscriptions renew
           automatically until cancelled, and you can manage or cancel your plan at any time from
-          Billing. rdyrct is also open source under the MIT license; you may self-host it from the{" "}
+          Billing. EliLink is also open source under the MIT license; you may self-host it from the{" "}
           <a
             href={GITHUB_URL}
             target="_blank"
@@ -111,7 +111,7 @@ export function TermsPage() {
       <section>
         <h2 className="mb-2 font-bold">Service provided "as is"</h2>
         <p className="text-muted">
-          rdyrct is provided "as is" and "as available," without warranties of any kind. To the
+          EliLink is provided "as is" and "as available," without warranties of any kind. To the
           maximum extent permitted by law, we are not liable for indirect, incidental, or
           consequential damages arising from your use of the service.
         </p>
@@ -120,8 +120,8 @@ export function TermsPage() {
       <section>
         <h2 className="mb-2 font-bold">Termination</h2>
         <p className="text-muted">
-          You may stop using rdyrct and delete your account at any time. We may suspend or terminate
-          access to accounts that violate these terms.
+          You may stop using EliLink and delete your account at any time. We may suspend or
+          terminate access to accounts that violate these terms.
         </p>
       </section>
 
@@ -137,7 +137,7 @@ export function TermsPage() {
       <section>
         <h2 className="mb-2 font-bold">Changes to these terms</h2>
         <p className="text-muted">
-          We may update these terms from time to time. Continued use of rdyrct after changes take
+          We may update these terms from time to time. Continued use of EliLink after changes take
           effect constitutes acceptance of the revised terms.
         </p>
       </section>
@@ -145,7 +145,7 @@ export function TermsPage() {
       <section>
         <h2 className="mb-2 font-bold">Contact</h2>
         <p className="text-muted">
-          rdyrct is run by {BUSINESS.name}, {BUSINESS.address}, P.IVA {BUSINESS.vatNumber}.
+          EliLink is run by {BUSINESS.name}, {BUSINESS.address}, P.IVA {BUSINESS.vatNumber}.
           Questions about these terms can be sent to{" "}
           <a href={`mailto:${SUPPORT_EMAIL}`} className="text-accent hover:underline">
             {SUPPORT_EMAIL}

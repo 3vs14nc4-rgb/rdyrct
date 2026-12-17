@@ -11,7 +11,7 @@ import {
   USER_SIGNED_UP,
 } from "../src/app/lib/funnel";
 
-function browser({ search = "", referrer = "", host = "rdyrct.com" } = {}) {
+function browser({ search = "", referrer = "", host = "links.primire.com.br" } = {}) {
   installBrowserGlobals({
     window: { location: { search, hostname: host } },
     document: { referrer },
@@ -68,7 +68,7 @@ describe("landingContext", () => {
   });
 
   test("drops our own hostname, which is a navigation and not a referral", () => {
-    browser({ referrer: "https://rdyrct.com/pricing", host: "rdyrct.com" });
+    browser({ referrer: "https://links.primire.com.br/pricing", host: "links.primire.com.br" });
     expect(landingContext()).toEqual({});
   });
 
@@ -109,7 +109,7 @@ describe("landingContext", () => {
 describe("Google signups", () => {
   function at(href: string) {
     const replaced: string[] = [];
-    const location = { origin: "https://rdyrct.com", href };
+    const location = { origin: "https://links.primire.com.br", href };
     installBrowserGlobals({
       window: {
         location,
@@ -120,13 +120,13 @@ describe("Google signups", () => {
   }
 
   test("the new-user redirect carries the marker and keeps next's own query", () => {
-    at("https://rdyrct.com/signup");
+    at("https://links.primire.com.br/signup");
     expect(googleSignupUrl("/billing?plan=pro")).toBe("/billing?plan=pro&signup=google");
     expect(googleSignupUrl("/dashboard")).toBe("/dashboard?signup=google");
   });
 
   test("landing with the marker counts one signup and strips it", () => {
-    const replaced = at("https://rdyrct.com/billing?plan=pro&signup=google");
+    const replaced = at("https://links.primire.com.br/billing?plan=pro&signup=google");
     const events: string[] = [];
     captureGoogleSignup((event) => events.push(event));
     expect(events).toEqual([FUNNEL.signupSubmitted, USER_SIGNED_UP]);
@@ -134,7 +134,7 @@ describe("Google signups", () => {
   });
 
   test("a returning Google sign-in, with no marker, counts nothing", () => {
-    at("https://rdyrct.com/dashboard");
+    at("https://links.primire.com.br/dashboard");
     const events: string[] = [];
     captureGoogleSignup((event) => events.push(event));
     expect(events).toEqual([]);

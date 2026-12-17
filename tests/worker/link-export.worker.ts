@@ -47,7 +47,7 @@ describe("GET /api/orgs/:orgId/link-export", () => {
     const res = await exportCsv();
     expect(res.headers.get("content-type")).toBe("text/csv; charset=utf-8");
     expect(res.headers.get("content-disposition")).toMatch(
-      /^attachment; filename="rdyrct-links-acme-inc-\d{4}-\d{2}-\d{2}\.csv"$/,
+      /^attachment; filename="EliLink-links-acme-inc-\d{4}-\d{2}-\d{2}\.csv"$/,
     );
   });
 

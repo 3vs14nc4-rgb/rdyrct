@@ -25,7 +25,7 @@ export function Logo({ className }: { className?: string }) {
       className={cn("inline-flex items-center gap-[0.4em] font-bold tracking-tight", className)}
     >
       <LogoMark />
-      Primire Links
+      EliLink
     </span>
   );
 }

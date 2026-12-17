@@ -113,7 +113,7 @@ function domainStep(domains: DomainDTO[]): Step {
   if (live) return { title: "Use your own domain", done: true, detail: `${live.hostname} is live` };
   if (pending)
     return {
-      title: `Point ${pending.hostname} at rdyrct`,
+      title: `Point ${pending.hostname} at EliLink`,
       done: false,
       detail: <Go to="/domains">One DNS record. We check on our own.</Go>,
       status: <LiveStatus done={false} label="Checking DNS" />,

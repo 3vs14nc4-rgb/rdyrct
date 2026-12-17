@@ -13,16 +13,16 @@ test("a branch becomes one DNS label", () => {
 test("the Worker's addresses all follow the app's host", () => {
   expect(
     devHostVars({
-      name: "rdyrct-x",
-      app: "https://rdyrct-x.local",
-      mail: "https://rdyrct-x-mail.local",
-      google: "https://rdyrct-x-google.local",
+      name: "elilink-x",
+      app: "https://elilink-x.local",
+      mail: "https://elilink-x-mail.local",
+      google: "https://elilink-x-google.local",
     }),
   ).toEqual({
-    APP_URL: "https://rdyrct-x.local",
-    APP_HOST: "rdyrct-x.local",
-    SHARED_LINK_HOST: "rdyrct-x.local",
-    RESEND_BASE_URL: "https://rdyrct-x-mail.local",
-    GOOGLE_EMULATOR_URL: "https://rdyrct-x-google.local",
+    APP_URL: "https://elilink-x.local",
+    APP_HOST: "elilink-x.local",
+    SHARED_LINK_HOST: "elilink-x.local",
+    RESEND_BASE_URL: "https://elilink-x-mail.local",
+    GOOGLE_EMULATOR_URL: "https://elilink-x-google.local",
   });
 });

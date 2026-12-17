@@ -1,4 +1,4 @@
-/* The newsletter editor, in rdyrct's tokens. Loaded only by the admin
+/* The newsletter editor, in EliLink's tokens. Loaded only by the admin
    newsletter page, after the editor's own default theme, so these win.
    The menus are portalled to <body>, hence :root. Every value is a token,
    so both themes follow [data-theme] with nothing repeated here. */
@@ -101,7 +101,7 @@
 }
 
 /* The slash menu's group names, in sentence case like every label here
-   (rdyrct-design: no all-caps tracked eyebrows). */
+   (EliLink-design: no all-caps tracked eyebrows). */
 [data-re-slash-command-category] {
   text-transform: none;
   letter-spacing: normal;

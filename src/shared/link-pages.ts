@@ -1,5 +1,5 @@
 /** Shared by the React views and the Worker fallback so they cannot drift. Neither page names the rule
- * that fired (it would teach the next scammer what to avoid), nor rdyrct: a customer's own domain shows them too. */
+ * that fired (it would teach the next scammer what to avoid), nor EliLink: a customer's own domain shows them too. */
 export const HELD_PAGE = {
   title: "Under review",
   heading: "This link is under review.",

@@ -62,7 +62,7 @@ function McpHero() {
         className="pointer-events-none absolute -top-32 -right-24 -z-10 size-[26rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--accent)_30%,transparent),color-mix(in_oklab,var(--accent)_8%,transparent)_60%,transparent)]"
       />
       <h2 className="max-w-md text-xl font-semibold text-balance">
-        Use rdyrct from your AI assistant
+        Use EliLink from your AI assistant
       </h2>
       <p className="mt-1.5 max-w-xl text-sm text-pretty text-muted">
         It can make links, find them and read their clicks. It signs in as you, so it reaches the

@@ -69,7 +69,7 @@ p.change{display:flex;align-items:center;min-height:44px;margin:4px 0 0}
 `;
 
 function page(status: 200 | 400 | 413 | 429, title: string, body: string): Response {
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(title)}</title><style>${STYLE}</style></head><body data-page="unsubscribe"><main><p class="brand">rdyrct</p>${body}</main></body></html>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(title)}</title><style>${STYLE}</style></head><body data-page="unsubscribe"><main><p class="brand">EliLink</p>${body}</main></body></html>`;
   return new Response(html, {
     status,
     headers: {
@@ -163,7 +163,7 @@ function nowGets(state: MarketingState): string {
   if (state.news && state.offers) return "You get product news and offers.";
   if (state.news) return "You get product news only.";
   if (state.offers) return "You get offers only.";
-  return `You will not get any rdyrct email. ${ACCOUNT_MAIL}`;
+  return `You will not get any EliLink email. ${ACCOUNT_MAIL}`;
 }
 
 unsubscribeRoutes.get("/", async (c) => {
@@ -175,10 +175,10 @@ unsubscribeRoutes.get("/", async (c) => {
   const on = lists.filter((list) => state[list]);
   const off = lists.filter((list) => !state[list]);
   if (on.length === 0) {
-    const title = "You get no rdyrct email";
+    const title = "You get no EliLink email";
     return page(200, title, `<h1>${title}</h1><p>${ACCOUNT_MAIL}</p>${offSection(off)}`);
   }
-  const title = "Stop rdyrct emails";
+  const title = "Stop EliLink emails";
   return page(
     200,
     title,

@@ -39,7 +39,7 @@ test("a paid plan card leads to sign-up, then checkout", async ({ page }) => {
 // A crawler or link preview reads the HTML before any JavaScript runs.
 test("the pricing page's raw HTML carries its own copy, not the homepage's", async ({ page }) => {
   const html = await (await page.request.get("/pricing")).text();
-  expect(html).toContain("<h1>rdyrct pricing</h1>");
+  expect(html).toContain("<h1>EliLink pricing</h1>");
   expect(html).not.toContain("The link shortener that answers to you.");
 });
 

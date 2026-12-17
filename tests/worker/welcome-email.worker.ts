@@ -38,7 +38,7 @@ const post = (path: string, body: JsonValue, cookie?: string) => {
   );
 };
 
-const welcomes = (sent: CapturedEmail[]) => sent.filter((m) => m.subject === "Welcome to rdyrct");
+const welcomes = (sent: CapturedEmail[]) => sent.filter((m) => m.subject === "Welcome to EliLink");
 
 describe("welcome email", () => {
   it("goes out when a new account verifies its address, and says nothing before", async () => {
@@ -58,7 +58,7 @@ describe("welcome email", () => {
     // From a person, so a reply reaches that person.
     // The address comes from WELCOME_FROM, which differs per environment
     // (wrangler vars, .dev.vars); the person does not.
-    expect(welcome?.from).toMatch(/^Andrea at rdyrct <andrea@[^>]+>$/);
+    expect(welcome?.from).toMatch(/^Andrea at EliLink <andrea@[^>]+>$/);
     expect(welcome?.text).toContain("/dashboard");
     expect(welcome?.text).not.toContain("Not you?");
     mail.restore();

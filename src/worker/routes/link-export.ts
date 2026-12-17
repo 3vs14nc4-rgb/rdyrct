@@ -81,7 +81,7 @@ function filename(orgName: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-  return `rdyrct-links-${name || "org"}-${new Date().toISOString().slice(0, 10)}.csv`;
+  return `EliLink-links-${name || "org"}-${new Date().toISOString().slice(0, 10)}.csv`;
 }
 
 linkExportRoutes.get("/", requireOrgRole("viewer"), async (c) => {

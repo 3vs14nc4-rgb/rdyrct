@@ -33,7 +33,7 @@ const MOVE_STEPS = [
   ],
   [
     "Make a new short link",
-    `Paste the destination into rdyrct. On the free plan the link gets a random slug on our domain. From ${PLAN_PRICES.hobby} a month it can sit on your own domain, with words you choose.`,
+    `Paste the destination into EliLink. On the free plan the link gets a random slug on our domain. From ${PLAN_PRICES.hobby} a month it can sit on your own domain, with words you choose.`,
   ],
   [
     "Replace the old link where people find it",
@@ -108,7 +108,7 @@ export function GoogleUrlShortenerPage() {
         <FrameSection
           title={
             <>
-              Move your goo.gl links to rdyrct <span className="text-muted">in four steps.</span>
+              Move your goo.gl links to EliLink <span className="text-muted">in four steps.</span>
             </>
           }
         >
@@ -127,7 +127,7 @@ export function GoogleUrlShortenerPage() {
           <p className="max-w-3xl text-pretty text-muted">
             A goo.gl link belonged to Google, so when Google stopped, so did the link, on every
             flyer and in every old email. A link on a domain you own, such as
-            go.yourcompany.com/menu, keeps its address whichever service sits behind it. rdyrct
+            go.yourcompany.com/menu, keeps its address whichever service sits behind it. EliLink
             includes one custom domain on Hobby ({PLAN_PRICES.hobby} a month) and{" "}
             {PLAN_LIMITS.pro.domains} on Pro ({PLAN_PRICES.pro}), and it is open source, so you can
             run it yourself.

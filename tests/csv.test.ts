@@ -58,6 +58,6 @@ describe("statsToCsv", () => {
 describe("statsFilename", () => {
   test("names the scope, the window, and the day it was taken", () => {
     const today = new Date().toISOString().slice(0, 10);
-    expect(statsFilename("analytics", 30)).toBe(`rdyrct-analytics-30d-${today}.csv`);
+    expect(statsFilename("analytics", 30)).toBe(`EliLink-analytics-30d-${today}.csv`);
   });
 });

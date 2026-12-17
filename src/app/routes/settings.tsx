@@ -31,6 +31,7 @@ import { ConfirmDialog } from "../ui/confirm-dialog";
 import { SettingsSkeleton } from "../components/skeletons";
 import { accountNameSchema } from "../lib/schemas";
 import { useTheme } from "../lib/theme";
+import { APP_NAME, APP_VERSION, CHANGELOG } from "@/shared/version";
 import posthog from "../lib/posthog";
 
 type AccountNameForm = { name: string };
@@ -342,6 +343,20 @@ export function SettingsPage() {
         <AccountGroup user={currentUser.data?.user} />
         <SigningInGroup />
         {currentUser.data?.user.marketingOffered && <EmailGroup user={currentUser.data.user} />}
+        <SettingsGroup title="Sobre">
+          <SettingsRow label={`${APP_NAME} ${APP_VERSION}`} hint="Versão instalada">
+            <span className="tnum text-sm text-muted">v{APP_VERSION}</span>
+          </SettingsRow>
+          {CHANGELOG.map((entry) => (
+            <SettingsRow
+              key={entry.version}
+              label={`Novidades ${entry.version}`}
+              hint={entry.notes.join(" · ")}
+            >
+              <span className="tnum text-sm text-muted">{entry.date}</span>
+            </SettingsRow>
+          ))}
+        </SettingsGroup>
         <DeleteAccountGroup
           disabled={accountDeleteDisabled}
           owned={ownedOrgs}
@@ -354,7 +369,7 @@ export function SettingsPage() {
         open={deleteAccountFlow.open}
         onClose={() => deleteAccountFlow.setOpen(false)}
         onConfirm={deleteAccountFlow.deleteAccount}
-        confirmLabel="Delete account"
+        confirmLabel="Apagar conta"
         danger
         pending={deleteAccountFlow.pending}
         confirmDisabled={accountDeleteDisabled}

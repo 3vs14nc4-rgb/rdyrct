@@ -105,14 +105,14 @@ test("a browser agent can fill the visible QR generator", async ({ page }) => {
 test("the logged-out landing page exposes marketing tools", async ({ page }) => {
   await supportWebMcp(page);
   await page.goto("/");
-  await toolNamed(page, "get_rdyrct_pricing");
-  await toolNamed(page, "get_rdyrct_overview");
+  await toolNamed(page, "get_EliLink_pricing");
+  await toolNamed(page, "get_EliLink_overview");
   await toolNamed(page, "create_qr_code");
 
   const [pricing, overview] = await page.evaluate(async () => {
     const run = (name: string) =>
       window.webMcpTools.find((tool) => tool.name === name)?.execute({});
-    return Promise.all([run("get_rdyrct_pricing"), run("get_rdyrct_overview")]);
+    return Promise.all([run("get_EliLink_pricing"), run("get_EliLink_overview")]);
   });
 
   expect(pricing).toContain("Hobby ($4/mo)");
@@ -143,12 +143,12 @@ test("the marketing tools ride along on the QR generator and legal pages", async
   await supportWebMcp(page);
 
   await page.goto("/qr-code-generator");
-  await toolNamed(page, "get_rdyrct_pricing");
-  await toolNamed(page, "get_rdyrct_overview");
+  await toolNamed(page, "get_EliLink_pricing");
+  await toolNamed(page, "get_EliLink_overview");
   await toolNamed(page, "create_qr_code");
 
   await page.goto("/privacy");
-  await toolNamed(page, "get_rdyrct_pricing");
+  await toolNamed(page, "get_EliLink_pricing");
   await toolNamed(page, "create_qr_code");
 });
 

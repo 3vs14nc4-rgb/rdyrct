@@ -208,10 +208,10 @@ const inScript = (value: string) => JSON.stringify(value).replace(/</g, "\\u003c
 // Sets localStorage before opening the app; the cached /user is cleared so the shell paints the new account.
 function hopPage(scenario: Scenario, row: { email: string; orgId: string }, target: string) {
   return `<!doctype html><meta charset="utf-8"><title>${esc(scenario.title)}</title><script>
-localStorage.setItem("rdyrct:currentOrg", ${inScript(row.orgId)});
-localStorage.setItem("rdyrct:consent:v2", "rejected");
-localStorage.setItem("rdyrct:consent:v2:at", String(Date.now()));
-localStorage.removeItem("rdyrct:user:v2");
+localStorage.setItem("EliLink:currentOrg", ${inScript(row.orgId)});
+localStorage.setItem("EliLink:consent:v2", "rejected");
+localStorage.setItem("EliLink:consent:v2:at", String(Date.now()));
+localStorage.removeItem("EliLink:user:v2");
 location.replace(${inScript(target)});
 </script>Signing in as ${esc(row.email)}…`;
 }

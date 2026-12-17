@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-const APP_ORIGIN = "https://rdyrct.com";
+const APP_ORIGIN = "https://links.primire.com.br";
 const getClientOrigin = () => window.location.origin;
 // The prerender build has no window, so it uses the product origin. During hydration the
 // Worker may have rewritten the endpoint for a self-hosted origin, so the snapshot must match.

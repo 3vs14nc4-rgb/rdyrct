@@ -6,11 +6,11 @@
 import { mkdir, rm } from "node:fs/promises";
 import { PassThrough } from "node:stream";
 import { renderToPipeableStream } from "react-dom/server";
-import { isRdyrctSite } from "./site-mode";
+import { isEliLinkSite } from "./site-mode";
 import { writeSelfHostFiles } from "./self-host-files";
 
 const dir = "dist/client";
-if (!isRdyrctSite()) {
+if (!isEliLinkSite()) {
   await writeSelfHostFiles(dir);
   console.log("self-hosted build: no public pages to prerender");
   process.exit(0);
@@ -18,7 +18,7 @@ if (!isRdyrctSite()) {
 
 // Bun reads import.meta.env from the process, and src/shared/site.ts must
 // agree with the build it is rendering into.
-process.env.VITE_RDYRCT_SITE = "1";
+process.env.VITE_ELILINK_SITE = "1";
 const { App, PRERENDER_ROUTES, preparePublicPage } = await import("../src/app/main");
 const shell = await Bun.file(`${dir}/index.html`).text();
 

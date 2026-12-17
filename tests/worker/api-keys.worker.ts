@@ -39,7 +39,7 @@ describe("API keys (#131)", () => {
     });
     expect(minted.status).toBe(201);
     const key = await jsonBody<ApiKeyDTO>(minted);
-    expect(key.key).toMatch(/^rdyrct_live_/);
+    expect(key.key).toMatch(/^EliLink_live_/);
 
     const res = await call("GET", "/api/orgs/org-1/links", { authorization: `Bearer ${key.key}` });
     expect(res.status).toBe(200);

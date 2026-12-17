@@ -16,7 +16,7 @@ test("the branded link page says what a domain costs and leads to sign-up", asyn
   await expect(page).toHaveURL(/\/signup/);
 });
 
-test("the branded link page puts the hosted setup first: hostname in rdyrct, then the CNAME", async ({
+test("the branded link page puts the hosted setup first: hostname in EliLink, then the CNAME", async ({
   page,
 }) => {
   await page.goto("/branded-link-shortener");
@@ -24,6 +24,6 @@ test("the branded link page puts the hosted setup first: hostname in rdyrct, the
   await expect(sections.first()).toHaveText("Set up in three steps");
   await expect(page.getByText(/Custom domains come with the paid plans/)).toBeVisible();
   const steps = page.getByRole("heading", { level: 3 });
-  await expect(steps.nth(0)).toHaveText("Add the hostname in rdyrct");
+  await expect(steps.nth(0)).toHaveText("Add the hostname in EliLink");
   await expect(steps.nth(1)).toHaveText("Add the CNAME record");
 });

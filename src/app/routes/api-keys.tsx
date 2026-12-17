@@ -21,7 +21,7 @@ import { useToast } from "../ui/toast";
 import { ConfirmDialog } from "../ui/confirm-dialog";
 import { relativeDate, shortDate } from "../lib/dates";
 import { ExternalLink, Plus, Trash2 } from "../ui/icons";
-import { RDYRCT_SITE } from "@/shared/site";
+import { ELILINK_SITE } from "@/shared/site";
 import { cn } from "../ui/cn";
 import { McpTab } from "../components/mcp-tab";
 import { CreateApiKeyDialog } from "../components/create-api-key-dialog";
@@ -198,7 +198,7 @@ const TABS: { id: ApiTab; label: string }[] = [
   { id: "mcp", label: "MCP" },
 ];
 
-const DOCS_URL = RDYRCT_SITE ? "/docs" : "https://rdyrct.com/docs";
+const DOCS_URL = ELILINK_SITE ? "/docs" : "https://links.primire.com.br/docs";
 
 const tabFrom = (params: URLSearchParams): ApiTab => (params.get("tab") === "mcp" ? "mcp" : "keys");
 

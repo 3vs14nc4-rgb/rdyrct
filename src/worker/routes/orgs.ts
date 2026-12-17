@@ -607,12 +607,12 @@ async function mailInvites(
       return sendEmail(
         env,
         invite.email,
-        `You're invited to ${orgName} on rdyrct`,
+        `You're invited to ${orgName} on EliLink`,
         renderEmail(
           {
-            preheader: `Join ${orgName} on rdyrct. The invite lasts 7 days.`,
+            preheader: `Join ${orgName} on EliLink. The invite lasts 7 days.`,
             heading: `You're invited to join ${orgName}`,
-            paragraphs: ["rdyrct shortens links and makes QR codes for them."],
+            paragraphs: ["EliLink shortens links and makes QR codes for them."],
             cta: { label: "Accept the invite", url: `${env.APP_URL}/invite/${invite.token}` },
             note: "The invite expires in 7 days.",
           },
@@ -692,7 +692,7 @@ orgRoutes.post("/:orgId/invites", requireOrgRole("admin"), async (c) => {
   // that already had an invite is mailed again only when the caller asks (#15).
   const toMail = resend ? created : inserts;
   const reused = resend ? [] : created.flatMap((i) => (openToken.has(i.email) ? [i.email] : []));
-  const { failed, error } = await mailInvites(c.env, org?.name ?? "rdyrct", toMail);
+  const { failed, error } = await mailInvites(c.env, org?.name ?? "EliLink", toMail);
   if (error) {
     const log = c.get("log");
     // Counts only: the addresses are personal data.
@@ -829,6 +829,7 @@ async function assertMember(
       email: "",
       name: "",
       isAdmin: false,
+      mustChangePassword: false,
       emailVerified: false,
       plan: "free",
       polarSubscriptionCancelAtPeriodEnd: false,

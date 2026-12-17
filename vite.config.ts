@@ -6,11 +6,11 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { siteHead } from "./scripts/site-head";
-import { isRdyrctSite } from "./scripts/site-mode";
+import { isEliLinkSite } from "./scripts/site-mode";
 
-const SITE = isRdyrctSite();
+const SITE = isEliLinkSite();
 
-const SITE_DEFINE = { "import.meta.env.VITE_RDYRCT_SITE": JSON.stringify(SITE ? "1" : "0") };
+const SITE_DEFINE = { "import.meta.env.VITE_ELILINK_SITE": JSON.stringify(SITE ? "1" : "0") };
 
 /** Mono 700 loads normally: it appears below the fold, and preloading an unpainted weight competes for the same connection. */
 const PRELOAD_FONTS = [
@@ -53,9 +53,9 @@ function preloadFonts(): Plugin {
 }
 
 /** Runs first, so the font preloads land in what is left. */
-function rdyrctSiteHead(): Plugin {
+function elilinkSiteHead(): Plugin {
   return {
-    name: "rdyrct-site-head",
+    name: "elilink-site-head",
     transformIndexHtml: {
       order: "pre",
       handler: (html) => siteHead(html, SITE),
@@ -73,7 +73,7 @@ function selfHostPages(): Plugin {
     resolveId: (id) => (!SITE && id === "./marketing-routes" ? NO_MARKETING : null),
     load: (id) =>
       id === NO_MARKETING
-        ? "export function marketingRoutes() { throw new Error('rdyrct.com only'); }"
+        ? "export function marketingRoutes() { throw new Error('links.primire.com.br only'); }"
         : null,
   };
 }
@@ -82,7 +82,7 @@ export default defineConfig(async (): Promise<UserConfig> => ({
   plugins: [
     react(),
     tailwindcss(),
-    rdyrctSiteHead(),
+    elilinkSiteHead(),
     selfHostPages(),
     preloadFonts(),
     cloudflare({

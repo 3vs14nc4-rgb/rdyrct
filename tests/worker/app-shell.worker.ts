@@ -5,8 +5,8 @@ import { applyTestMigrations, fetchWorker, overrideEnv } from "./support";
 beforeEach(applyTestMigrations);
 afterEach(reset);
 
-const SHELL = `<!doctype html><html><head><title>rdyrct</title></head><body><div id="root"><div data-shell-static="">sidebar</div></div></body></html>`;
-const LANDING = `<!doctype html><html><head><title>rdyrct</title></head><body><div id="root"><h1>Landing hero</h1></div></body></html>`;
+const SHELL = `<!doctype html><html><head><title>EliLink</title></head><body><div id="root"><div data-shell-static="">sidebar</div></div></body></html>`;
+const LANDING = `<!doctype html><html><head><title>EliLink</title></head><body><div id="root"><h1>Landing hero</h1></div></body></html>`;
 
 // Shell files as the build writes them: .txt, served as text/plain.
 function assets({ withShell }: { withShell: boolean }): Fetcher {

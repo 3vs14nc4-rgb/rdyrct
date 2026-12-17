@@ -3,42 +3,42 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Primire Links — encurtador de links e QR codes</title>
+    <title>EliLink — encurtador de links e QR codes</title>
     <meta name="theme-color" content="#f4f0e8" />
     <meta
       name="description"
       content="Encurtador de links e gerador de QR codes da Primire: links curtos no seu domínio, QR codes e estatísticas de cliques sem guardar IP."
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <!-- rdyrct.com only -->
-    <!-- From here to the closing marker belongs to rdyrct.com alone. A
+    <!-- links.primire.com.br only -->
+    <!-- From here to the closing marker belongs to links.primire.com.br alone. A
          self-hosted build drops it: see scripts/site-head.ts. -->
-    <link rel="canonical" href="https://rdyrct.com" />
+    <link rel="canonical" href="https://links.primire.com.br" />
     <!-- Proves site ownership for Jam's AEO challenge; remove after it ends. -->
     <meta name="jam-challenge" content="jam-68ad9390b9" />
-    <meta property="og:title" content="rdyrct - URL shortener and QR code generator" />
+    <meta property="og:title" content="EliLink — encurtador de links e QR codes" />
     <meta
       property="og:description"
       content="Encurtador de links e gerador de QR codes da Primire: links curtos no seu domínio, QR codes e estatísticas de cliques sem guardar IP."
     />
-    <meta property="og:image" content="https://rdyrct.com/og.png" />
+    <meta property="og:image" content="https://links.primire.com.br/og.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:url" content="https://rdyrct.com" />
+    <meta property="og:url" content="https://links.primire.com.br" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="rdyrct" />
+    <meta property="og:site_name" content="EliLink" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- X reads og:image for most cards, but not reliably when twitter:card is
          set explicitly, and it never falls back for the alt text. Same file as
          og:image: one card, one 1200x630 image, no second thing to regenerate
          when scripts/og-image.html changes. -->
-    <meta name="twitter:image" content="https://rdyrct.com/og.png" />
+    <meta name="twitter:image" content="https://links.primire.com.br/og.png" />
     <meta
       name="twitter:image:alt"
-      content="rdyrct, a URL shortener and QR code generator for teams"
+      content="EliLink, encurtador de links e gerador de QR codes para equipes"
     />
-    <meta name="twitter:title" content="rdyrct - URL shortener and QR code generator" />
+    <meta name="twitter:title" content="EliLink — encurtador de links e QR codes" />
     <meta
       name="twitter:description"
       content="Encurtador de links e gerador de QR codes da Primire: links curtos no seu domínio, QR codes e estatísticas de cliques sem guardar IP."
@@ -51,29 +51,29 @@
         "@graph": [
           {
             "@type": "Organization",
-            "@id": "https://rdyrct.com/#organization",
-            "name": "rdyrct",
-            "url": "https://rdyrct.com",
-            "logo": "https://rdyrct.com/favicon.svg",
+            "@id": "https://links.primire.com.br/#organization",
+            "name": "EliLink",
+            "url": "https://links.primire.com.br",
+            "logo": "https://links.primire.com.br/favicon.svg",
             "sameAs": ["https://github.com/baronunread/rdyrct"],
             "contactPoint": {
               "@type": "ContactPoint",
               "contactType": "customer support",
-              "email": "support@mail.rdyrct.com"
+              "email": "suporte@primire.com.br"
             }
           },
           {
             "@type": "WebSite",
-            "@id": "https://rdyrct.com/#website",
-            "name": "rdyrct",
-            "url": "https://rdyrct.com",
+            "@id": "https://links.primire.com.br/#website",
+            "name": "EliLink",
+            "url": "https://links.primire.com.br",
             "description": "URL shortener and QR code generator for teams: branded short links on your own domain, custom QR codes, and privacy-friendly click analytics.",
-            "publisher": { "@id": "https://rdyrct.com/#organization" }
+            "publisher": { "@id": "https://links.primire.com.br/#organization" }
           }
         ]
       }
     </script>
-    <!-- /rdyrct.com only -->
+    <!-- /links.primire.com.br only -->
     <!--
       Theme before paint, so inline and blocking: a file costs a round trip
       and defer would defeat the point. A stored choice wins, otherwise the
@@ -97,12 +97,12 @@
         // tests are dropped.
         try {
           const root = document.documentElement;
-          const user = JSON.parse(localStorage.getItem("rdyrct:user:v2") || "null");
+          const user = JSON.parse(localStorage.getItem("EliLink:user:v2") || "null");
           if (user?.user?.id && Array.isArray(user.orgs)) {
             root.dataset.auth = "in";
             // The prerendered app shell's org and person, from the same cache
             // the sidebar draws from (styles.css, data-shell-slot).
-            const id = localStorage.getItem("rdyrct:currentOrg");
+            const id = localStorage.getItem("EliLink:currentOrg");
             const org = user.orgs.find((o) => o.id === id) || user.orgs[0];
             const name = String(org?.name || "").trim();
             root.style.setProperty("--shell-org-name", JSON.stringify(name));
@@ -118,8 +118,8 @@
           if (localStorage.getItem("sidebar") === "collapsed") root.dataset.sidebar = "collapsed";
           // A closed launch banner stays closed, without a shift on load.
           if (localStorage.getItem("launch-banner") === "closed") root.dataset.bannerClosed = "";
-          localStorage.removeItem("rdyrct:hero-variant:v1");
-          localStorage.removeItem("rdyrct:hero-variant:v2");
+          localStorage.removeItem("EliLink:hero-variant:v1");
+          localStorage.removeItem("EliLink:hero-variant:v2");
         } catch {}
       })();
     </script>
@@ -139,17 +139,17 @@
         color-scheme: dark;
       }
     </style>
-    <!-- rdyrct.com only -->
+    <!-- links.primire.com.br only -->
     <script
       defer
-      data-domain="rdyrct.com"
+      data-domain="links.primire.com.br"
       src="https://stats.brnr.dev/js/4c6e73d608dd3a5e7b28ec7a6fd6a53a.js"
     ></script>
-    <!-- /rdyrct.com only -->
+    <!-- /links.primire.com.br only -->
   </head>
   <body>
     <div id="root">
-      <!-- rdyrct.com only -->
+      <!-- links.primire.com.br only -->
       <!--
         What anything reading the HTML gets instead of running the app:
         crawlers, link previews, answer engines. React replaces this div on
@@ -164,14 +164,14 @@
         <main id="main">
           <h1>The link shortener that answers to you.</h1>
           <p>
-            rdyrct is an organization-based URL shortener and QR code generator that runs entirely
+            EliLink is an organization-based URL shortener and QR code generator that runs entirely
             on Cloudflare. Create branded short links on your own domain, generate custom QR codes,
             and see click analytics that never store an IP address.
           </p>
 
           <h2>Branded short links</h2>
           <p>
-            Point a custom domain at rdyrct and every short link carries your brand instead of a
+            Point a custom domain at EliLink and every short link carries your brand instead of a
             generic host. Choose your own slugs on a custom domain; on the shared rdyr.cc domain,
             slugs are always random so nobody can squat a name that isn't theirs. Hobby includes 1
             custom domain and Pro includes 5, each with automatic TLS.
@@ -193,7 +193,7 @@
             <li>time</li>
           </ul>
           <p>
-            rdyrct never stores an IP address or a precise location, so you see where clicks come
+            EliLink never stores an IP address or a precise location, so you see where clicks come
             from without tracking the people who click. History runs 7 days on Free, 30 days on
             Hobby, and 365 days on Pro.
           </p>
@@ -201,10 +201,11 @@
           <h2>Campaign tracking with UTM tags</h2>
           <p>
             Tag a link with the built-in UTM builder, or paste a URL that already carries UTM
-            parameters and rdyrct reads them back out rather than making you retype them. Campaigns,
-            sources, and mediums are then ranked by clicks. The analytics page compares any period
-            with the one before it, shows an activity heatmap of your busiest hours, and flags links
-            that have gone quiet: no clicks in 30 days, or a drop of more than half week over week.
+            parameters and EliLink reads them back out rather than making you retype them.
+            Campaigns, sources, and mediums are then ranked by clicks. The analytics page compares
+            any period with the one before it, shows an activity heatmap of your busiest hours, and
+            flags links that have gone quiet: no clicks in 30 days, or a drop of more than half week
+            over week.
           </p>
 
           <h2>Built for teams</h2>
@@ -222,10 +223,11 @@
             Rename a slug and the old one keeps redirecting for 48 hours, so a link already printed
             on a flyer or sent to a list does not stop working the moment somebody renames it. Extra
             aliases can point at the same link on purpose. Shorten a URL you have already shortened
-            and rdyrct offers to add it as an alias on the existing link instead of quietly creating
-            a second one, which keeps that link's statistics in one place. Downgrade and nothing is
-            deleted: links on rdyr.cc and rdyrct.com keep working on every plan, and links on your
-            own domain pause after 30 days, with two emails first, until you upgrade again.
+            and EliLink offers to add it as an alias on the existing link instead of quietly
+            creating a second one, which keeps that link's statistics in one place. Downgrade and
+            nothing is deleted: links on rdyr.cc and links.primire.com.br keep working on every
+            plan, and links on your own domain pause after 30 days, with two emails first, until you
+            upgrade again.
           </p>
 
           <h2>Try it without an account</h2>
@@ -282,21 +284,21 @@
           </table>
           <p>
             Hobby and Pro add QR codes with your logo. Several organizations or higher limits are
-            Enterprise, set up by hand: email support@mail.rdyrct.com. rdyrct is also open source
+            Enterprise, set up by hand: email suporte@primire.com.br. EliLink is also open source
             and can be self-hosted on your own Cloudflare account for free.
           </p>
 
           <h2>Frequently asked questions</h2>
-          <h3>Does rdyrct track IP addresses?</h3>
+          <h3>Does EliLink track IP addresses?</h3>
           <p>No. Click analytics store only country, referrer, device, and timestamp.</p>
           <h3>Can I use my own domain?</h3>
           <p>
             Yes, on the Hobby and Pro plans: 1 custom domain on Hobby, 5 on Pro. Custom domains let
             you choose your own slugs.
           </p>
-          <h3>Can I self-host rdyrct?</h3>
+          <h3>Can I self-host EliLink?</h3>
           <p>
-            Yes. rdyrct is open source and runs entirely on Cloudflare Workers, D1, and KV; see
+            Yes. EliLink is open source and runs entirely on Cloudflare Workers, D1, and KV; see
             <a href="https://github.com/baronunread/rdyrct">the GitHub repository</a> for deploy
             instructions. There is no enterprise edition held back: deploy it to your own Cloudflare
             account and you are the platform admin, which means you set your own limits.
@@ -313,7 +315,7 @@
             no clock running. Paid plans add branded links on your own domain, chosen slugs, QR
             codes carrying your logo, and a longer analytics history.
           </p>
-          <h3>Does rdyrct have an API?</h3>
+          <h3>Does EliLink have an API?</h3>
           <p>
             Yes. A REST API that answers to an organization-scoped API key, and a hosted MCP server
             for AI agents, both free on every plan. The <a href="/docs">developer docs</a> list the
@@ -331,7 +333,7 @@
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "Does rdyrct track IP addresses?",
+                "name": "Does EliLink track IP addresses?",
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "No. Click analytics store only country, referrer, device, and timestamp."
@@ -347,10 +349,10 @@
               },
               {
                 "@type": "Question",
-                "name": "Can I self-host rdyrct?",
+                "name": "Can I self-host EliLink?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. rdyrct is open source and runs entirely on Cloudflare Workers, D1, and KV; see the GitHub repository for deploy instructions. There is no enterprise edition held back: deploy it to your own Cloudflare account and you are the platform admin, which means you set your own limits."
+                  "text": "Yes. EliLink is open source and runs entirely on Cloudflare Workers, D1, and KV; see the GitHub repository for deploy instructions. There is no enterprise edition held back: deploy it to your own Cloudflare account and you are the platform admin, which means you set your own limits."
                 }
               },
               {
@@ -371,7 +373,7 @@
               },
               {
                 "@type": "Question",
-                "name": "Does rdyrct have an API?",
+                "name": "Does EliLink have an API?",
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "Yes. A REST API that answers to an organization-scoped API key, and a hosted MCP server for AI agents, both free on every plan. The developer docs list the endpoints and every MCP tool."
@@ -395,10 +397,10 @@
           <a href="/privacy">Privacy policy and cookie policy</a>
           <a href="/terms">Terms of service</a>
           <a href="/signup">Sign up</a>
-          <a href="mailto:support@mail.rdyrct.com">Support</a>
+          <a href="mailto:suporte@primire.com.br">Support</a>
         </nav>
       </div>
-      <!-- /rdyrct.com only -->
+      <!-- /links.primire.com.br only -->
     </div>
     <script type="module" src="/src/app/main.tsx"></script>
   </body>

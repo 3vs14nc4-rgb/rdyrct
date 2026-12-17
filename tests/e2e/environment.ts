@@ -16,7 +16,7 @@ export const selfHostUrl = `http://localhost:${selfHostPort}`;
 // tokens are placeholders: analytics code runs and nothing reaches a real project.
 export const BUILD_ENV = {
   PLAYWRIGHT_TEST: "1",
-  VITE_RDYRCT_SITE: "1",
+  VITE_ELILINK_SITE: "1",
   VITE_PUBLIC_POSTHOG_PROJECT_TOKEN: "your_posthog_project_token",
   VITE_PUBLIC_POSTHOG_HOST: "https://eu.i.posthog.com",
   VITE_PUBLIC_POSTHOG_DEV_PROJECT_TOKEN: "phc_e2e",

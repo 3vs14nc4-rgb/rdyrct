@@ -221,7 +221,7 @@ describe("the unsubscribe page", () => {
     const res = await visit(token);
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(html).toContain("Stop rdyrct emails");
+    expect(html).toContain("Stop EliLink emails");
     expect(html).toContain('name="offers" value="on" checked');
     expect(html).not.toContain('name="news"');
     expect(html).toMatch(/<b>Product news<\/b>.*<em>Off<\/em>/);
@@ -244,7 +244,7 @@ describe("the unsubscribe page", () => {
     const none = await (
       await visit(await signUnsubscribeToken(authEnv(), "reader-3", "news"))
     ).text();
-    expect(none).toContain("You get no rdyrct email");
+    expect(none).toContain("You get no EliLink email");
     expect(none).not.toContain("<form");
     expect(none).toContain("To get these, turn them on in");
   });
@@ -271,7 +271,7 @@ describe("the unsubscribe page", () => {
       { ticked: ["news", "offers"], said: "You get product news and offers." },
       { ticked: ["news"], said: "You get product news only." },
       { ticked: ["offers"], said: "You get offers only." },
-      { ticked: [], said: "You will not get any rdyrct email." },
+      { ticked: [], said: "You will not get any EliLink email." },
     ];
     for (const [i, { ticked, said }] of cases.entries()) {
       const id = `reader-${i}`;
@@ -299,7 +299,7 @@ describe("the unsubscribe page", () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain("You are unsubscribed");
-    expect(html).toContain("You will not get any rdyrct email.");
+    expect(html).toContain("You will not get any EliLink email.");
     expect(await consentRow("reader-1")).toMatchObject({ news: null, offers: null });
     await env.DB.prepare("update user set news_opt_in_at = 5 where id = 'reader-1'").run();
     await visit(token, "POST", undefined, "&scope=all");
@@ -579,7 +579,10 @@ describe("sending a newsletter", () => {
               type: "text",
               text: "the changelog",
               marks: [
-                { type: "link", attrs: { href: "https://rdyrct.com/changelog", target: "_blank" } },
+                {
+                  type: "link",
+                  attrs: { href: "https://links.primire.com.br/changelog", target: "_blank" },
+                },
               ],
             },
           ],
@@ -589,7 +592,7 @@ describe("sending a newsletter", () => {
           content: [{ type: "listItem", content: [para("One")] }],
         },
         { type: "horizontalRule", attrs: { class: "divider" } },
-        button("https://rdyrct.com/changelog"),
+        button("https://links.primire.com.br/changelog"),
       ),
       sendId: "send-0001",
     });
@@ -610,17 +613,19 @@ describe("sending a newsletter", () => {
       expect(email.html).toContain("Unsubscribe");
       expect(email.text).toContain(`Unsubscribe: ${link}`);
       expect(email.text).toContain(
-        "You get this because you opted in to product news from rdyrct.",
+        "You get this because you opted in to product news from EliLink.",
       );
       expect(email.html).toContain("Read more");
       expect(email.html).toContain("<h2");
       expect(email.html).toContain("Big &lt;news&gt;");
       expect(email.html).toContain("<strong>this</strong>");
-      expect(email.html).toContain('href="https://rdyrct.com/changelog"');
+      expect(email.html).toContain('href="https://links.primire.com.br/changelog"');
       expect(email.text).toContain("Big <news>");
-      expect(email.text).toContain("Read this and the changelog (https://rdyrct.com/changelog)");
+      expect(email.text).toContain(
+        "Read this and the changelog (https://links.primire.com.br/changelog)",
+      );
       expect(email.text).toContain("- One");
-      expect(email.text).toContain("Read more: https://rdyrct.com/changelog");
+      expect(email.text).toContain("Read more: https://links.primire.com.br/changelog");
     }
     const [first, second] = sent;
     expect(first.headers["List-Unsubscribe"]).not.toBe(second.headers["List-Unsubscribe"]);
@@ -899,7 +904,7 @@ describe("sending a newsletter", () => {
     const cookie = await adminCookie();
     const res = await json(cookie, "POST", "/api/admin/newsletter/preview", {
       ...issue,
-      doc: doc(para("Hello <there>"), button("https://rdyrct.com/x")),
+      doc: doc(para("Hello <there>"), button("https://links.primire.com.br/x")),
     });
     expect(res.status).toBe(200);
     const { html } = await jsonBody<{ html: string }>(res);
@@ -1046,7 +1051,7 @@ describe("sending to one list", () => {
     expect(addressesOf(mail).sort()).toEqual(["both@example.com", "offers-only@example.com"]);
     const sent = mail.batches.flatMap((b) => b.emails);
     for (const email of sent) {
-      expect(email.text).toContain("You get this because you opted in to offers from rdyrct.");
+      expect(email.text).toContain("You get this because you opted in to offers from EliLink.");
       const link = new URL(email.headers["List-Unsubscribe"].slice(1, -1));
       const named = await verifyUnsubscribeToken(authEnv(), link.searchParams.get("t") ?? "");
       expect(named?.list).toBe("offers");

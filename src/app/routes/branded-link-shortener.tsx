@@ -13,12 +13,12 @@ const PATH = "/branded-link-shortener";
 
 const STEPS = [
   {
-    title: "Add the hostname in rdyrct",
-    body: "On the Domains page, type a hostname you own, such as go.yourcompany.com. rdyrct shows the record to add, with a copy button.",
+    title: "Add the hostname in EliLink",
+    body: "On the Domains page, type a hostname you own, such as go.yourcompany.com. EliLink shows the record to add, with a copy button.",
   },
   {
     title: "Add the CNAME record",
-    body: "At your DNS provider, add a CNAME from go.yourcompany.com to rdyrct.com. We see it, usually within minutes, and issue a TLS certificate. Nothing to renew, ever.",
+    body: "At your DNS provider, add a CNAME from go.yourcompany.com to links.primire.com.br. We see it, usually within minutes, and issue a TLS certificate. Nothing to renew, ever.",
   },
   {
     title: "Make links with words you choose",
@@ -30,7 +30,7 @@ const PLANS = [
   [
     "Free",
     "$0",
-    `rdyrct's shared domain with random slugs, ${PLAN_LIMITS.free.links} links. No custom domain.`,
+    `EliLink's shared domain with random slugs, ${PLAN_LIMITS.free.links} links. No custom domain.`,
   ],
   [
     "Hobby",
@@ -92,7 +92,7 @@ export function BrandedLinkShortenerPage() {
           <p className="max-w-3xl text-pretty text-muted">
             A link on a generic shortener could lead anywhere, so people hesitate before they tap
             it, and spam filters treat it the same way. A link on your own domain says who sent it,
-            and the words after the slash say what is behind it. With rdyrct that costs{" "}
+            and the words after the slash say what is behind it. With EliLink that costs{" "}
             {PLAN_PRICES.hobby} a month, certificate included.
           </p>
         </FrameSection>
@@ -119,7 +119,7 @@ export function BrandedLinkShortenerPage() {
           <p className="text-sm text-muted">
             Coming from another tool? See{" "}
             <Link to="/rebrandly-alternative" className="text-accent underline underline-offset-4">
-              rdyrct and Rebrandly
+              EliLink and Rebrandly
             </Link>{" "}
             or{" "}
             <Link to="/compare" className="text-accent underline underline-offset-4">

@@ -14,7 +14,7 @@ async function shorten(page: import("@playwright/test").Page, destination: strin
   await field.fill(destination);
   await page.getByRole("button", { name: "Shorten it" }).click();
 
-  // By its own label: the page header links the word "rdyrct" too, and a loose
+  // By its own label: the page header links the word "EliLink" too, and a loose
   // selector finds that first.
   const newest = page.getByRole("link", { name: "Your short link" }).first();
   await expect(newest).toBeVisible({ timeout: 20_000 });

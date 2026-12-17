@@ -4,7 +4,7 @@
 import * as v from "valibot";
 import { ORG_PLANS, ORG_ROLES, type CurrentUser } from "@/shared/types";
 
-const KEY = "rdyrct:user:v2";
+const KEY = "EliLink:user:v2";
 
 const limitsSchema = v.object({
   orgs: v.number(),
@@ -24,6 +24,9 @@ const userSchema = v.object({
   email: v.string(),
   name: v.string(),
   isAdmin: v.boolean(),
+  // Optional so a cache written before the field existed still paints; the
+  // refetch and the server block are the truth, never this copy.
+  mustChangePassword: v.optional(v.boolean(), false),
   emailVerified: v.boolean(),
   plan: planField,
   tier: tierField,

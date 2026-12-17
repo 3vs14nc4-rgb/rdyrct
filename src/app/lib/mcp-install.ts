@@ -1,6 +1,6 @@
 // Cursor: https://cursor.com/docs/context/mcp/install-links (base64 of the mcp.json entry)
 // VS Code: https://code.visualstudio.com/api/extension-guides/ai/mcp (encodeURIComponent of the entry)
-const MCP_SERVER_NAME = "rdyrct";
+const MCP_SERVER_NAME = "EliLink";
 
 function base64(text: string): string {
   const bytes = new TextEncoder().encode(text);

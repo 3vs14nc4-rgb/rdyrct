@@ -310,7 +310,7 @@ test("the developer claim is backed by a roadmap of real issues", async ({ page 
   for (const href of await issues.evaluateAll((links) =>
     links.map((l) => l.getAttribute("href")),
   )) {
-    expect(href).toMatch(/^https:\/\/github\.com\/baronunread\/rdyrct\/issues\/(new|\d+)$/);
+    expect(href).toMatch(/^https:\/\/github\.com\/baronunread\/EliLink\/issues\/(new|\d+)$/);
   }
 
   for (const stage of ["Next", "Later", "Shipped"]) {
@@ -329,7 +329,7 @@ test("the docs are reachable from the landing, the roadmap from the footer", asy
   await expect(page).toHaveURL(/\/docs$/);
   const domains = page.locator("#domains");
   await expect(domains.getByRole("heading", { name: "Custom domains" })).toBeVisible();
-  await expect(domains).toContainText("to rdyrct.com");
+  await expect(domains).toContainText("to links.primire.com.br");
 
   await page.goto("/pricing");
   await page.locator("footer").getByRole("link", { name: "Roadmap" }).click();
@@ -392,7 +392,7 @@ test("the changelog shows the latest release and pricing links to the comparison
   await expect(page.getByRole("heading", { level: 2, name: "1.0.0" })).toBeVisible();
   await expect(page.locator('time[datetime="2026-10-09"]')).toHaveText("9 October 2026");
   await page.goto("/pricing");
-  await page.getByRole("link", { name: "See how rdyrct compares" }).click();
+  await page.getByRole("link", { name: "See how EliLink compares" }).click();
   await expect(page).toHaveURL(/\/compare$/);
 });
 
@@ -423,7 +423,7 @@ for (const { path, name } of [
   { path: "/tinyurl-alternative", name: "TinyURL" },
   { path: "/flowcode-alternative", name: "Flowcode" },
 ]) {
-  test(`${path} compares rdyrct with ${name}, including where ${name} wins`, async ({ page }) => {
+  test(`${path} compares EliLink with ${name}, including where ${name} wins`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
     await expect(page.getByRole("columnheader", { name, exact: true }).first()).toBeVisible();
@@ -431,7 +431,7 @@ for (const { path, name } of [
       page.getByRole("heading", { name: `Where ${name} is the better choice` }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Where rdyrct is the better choice" }),
+      page.getByRole("heading", { name: "Where EliLink is the better choice" }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Sign up free" }).click();
     await expect(page).toHaveURL(/\/signup/);
@@ -546,7 +546,7 @@ test("header and footer carry the logo, named by the word alone", async ({ page 
   await page.goto("/");
 
   for (const region of [page.getByRole("banner"), page.getByRole("contentinfo")]) {
-    const home = region.getByRole("link", { name: "rdyrct", exact: true });
+    const home = region.getByRole("link", { name: "EliLink", exact: true });
     await expect(home).toBeVisible();
     await expect(home.locator("svg[aria-hidden='true']")).toBeVisible();
   }

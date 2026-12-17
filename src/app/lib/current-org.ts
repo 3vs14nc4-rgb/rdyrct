@@ -5,7 +5,7 @@ import type { UserOrg } from "@/shared/types";
 // There is no org id in the URL: the current org lives here, backed by
 // localStorage so a reload keeps it.
 
-const KEY = "rdyrct:currentOrg";
+const KEY = "EliLink:currentOrg";
 
 function read(): string | null {
   try {

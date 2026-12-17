@@ -191,7 +191,7 @@ const launchEnv = () =>
   overrideEnv({
     ...authEnv(),
     SHARED_LINK_HOST: "rdyr.cc",
-    APP_HOST: "rdyrct.com",
+    APP_HOST: "links.primire.com.br",
     SUPERADMIN_EMAIL: "admin@example.com",
   });
 
@@ -266,9 +266,9 @@ describe("chaining through our own short links", () => {
       );
 
     expect((await create("https://rdyr.cc/abc1234")).status).toBe(422);
-    expect((await create("https://rdyrct.com/abc1234")).status).toBe(422);
-    expect((await create("https://rdyrct.com/pricing")).status).toBe(201);
-    expect((await create("https://rdyrct.com/")).status).toBe(201);
+    expect((await create("https://links.primire.com.br/abc1234")).status).toBe(422);
+    expect((await create("https://links.primire.com.br/pricing")).status).toBe(201);
+    expect((await create("https://links.primire.com.br/")).status).toBe(201);
   });
 });
 

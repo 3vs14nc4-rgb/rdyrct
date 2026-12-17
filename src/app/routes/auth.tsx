@@ -242,9 +242,9 @@ const AUTH_MODE_COPY = {
 function SignupSubtitle({ next }: { next: string }) {
   const body = storedAnonLinks().length
     ? "Crie a conta para guardar seu link e os cliques dele."
-    : next.startsWith("/billing") || next.startsWith("/welcome")
-      ? "Crie sua conta para continuar. Não precisa de cartão."
-      : null;
+    : next.startsWith("/invite/")
+      ? "Você foi convidado. Crie sua conta com o e-mail do convite."
+      : "Cadastro só por convite do admin. Se você recebeu um link de convite, abra ele.";
   if (!body) return null;
   return <p className="-mt-2 text-center text-xs text-pretty text-muted">{body}</p>;
 }
@@ -496,6 +496,11 @@ function AuthFormView({
       <form onSubmit={onFormSubmit} onInput={onInput} noValidate className="contents">
         <AuthHeading>{copy.title}</AuthHeading>
         {mode === "signup" && <SignupSubtitle next={next} />}
+        {mode === "login" && (
+          <p className="-mt-2 text-center text-xs text-pretty text-muted">
+            Admin e usuário entram aqui, com e-mail e senha.
+          </p>
+        )}
         <InviteBanner next={next} />
         {mode === "signup" && <SignupViewed />}
         <GoogleEntry
@@ -541,7 +546,7 @@ function AuthFormView({
   );
 }
 
-const PENDING_KEY = "rdyrct:pendingVerify";
+const PENDING_KEY = "EliLink:pendingVerify";
 interface Pending {
   email: string;
   next: string;
@@ -712,7 +717,7 @@ function useForgotPassword(
   const submitForgot = async (email: string) => {
     if (!emailEnabled) {
       toast(
-        "O envio de e-mail está desligado aqui, então não dá para redefinir a senha por e-mail.",
+        "Sem e-mail aqui: peça ao admin para resetar sua senha no painel. Ele te passa uma temporária e você troca no acesso.",
         "error",
       );
       return;

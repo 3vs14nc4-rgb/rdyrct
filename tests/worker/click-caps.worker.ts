@@ -408,8 +408,8 @@ describe("the 80% and 100% emails", () => {
     expect(pro.body.text).not.toContain("Upgrade");
     // Where to write for more is the footer's "Questions? Write to ...":
     // said once, not twice.
-    expect(pro.body.text.split("support@mail.rdyrct.com")).toHaveLength(2);
-    expect(pro.body.text).toContain("Questions? Write to support@mail.rdyrct.com.");
+    expect(pro.body.text.split("suporte@primire.com.br")).toHaveLength(2);
+    expect(pro.body.text).toContain("Questions? Write to suporte@primire.com.br.");
     const proNear = clickUsageEmail(
       "near",
       { ...base, plan: "pro", clicks: 400_000 },

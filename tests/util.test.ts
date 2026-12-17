@@ -291,7 +291,7 @@ describe("isDisposableEmail", () => {
 
   test("leaves ordinary providers alone", () => {
     expect(isDisposableEmail("me@gmail.com")).toBe(false);
-    expect(isDisposableEmail("dev@rdyrct.com")).toBe(false);
+    expect(isDisposableEmail("dev@links.primire.com.br")).toBe(false);
   });
 
   test("does not flag mainstream regional providers like qq.com", () => {

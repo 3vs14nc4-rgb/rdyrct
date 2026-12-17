@@ -2,7 +2,7 @@ import * as v from "valibot";
 
 export type AuthMethod = "google" | "password";
 
-const KEY = "rdyrct:last-auth:v1";
+const KEY = "EliLink:last-auth:v1";
 
 const schema = v.object({
   method: v.picklist(["google", "password"]),

@@ -1,6 +1,6 @@
 import { uid } from "./util";
 
-export const API_KEY_PREFIX = "rdyrct_live_";
+export const API_KEY_PREFIX = "EliLink_live_";
 
 const DISPLAY_CHARS = 6;
 

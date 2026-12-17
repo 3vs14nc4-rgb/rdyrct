@@ -17,12 +17,7 @@ export function AuthPanel({ children, className }: { children: ReactNode; classN
           className,
         )}
       >
-        <Link
-          to="/"
-          aria-label="Primire Links, início"
-          data-setup-logo
-          className="self-center text-base"
-        >
+        <Link to="/" aria-label="EliLink, início" data-setup-logo className="self-center text-base">
           <Logo />
         </Link>
         {children}

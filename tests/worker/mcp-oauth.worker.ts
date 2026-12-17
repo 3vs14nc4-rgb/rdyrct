@@ -35,7 +35,7 @@ async function registerTestClient() {
   await env.DB.batch([
     env.DB.prepare(
       `insert or ignore into oauth_resource (id, identifier, name, created_at, updated_at)
-       values ('resource-row', ?, 'rdyrct MCP', 0, 0)`,
+       values ('resource-row', ?, 'EliLink MCP', 0, 0)`,
     ).bind(RESOURCE),
     env.DB.prepare(
       `insert into oauth_client (id, client_id, disabled, redirect_uris,
@@ -352,7 +352,7 @@ describe("MCP dynamic client registration", () => {
   it("registers an MCP SDK client with no session and links it to the MCP resource", async () => {
     await env.DB.prepare(
       `insert or ignore into oauth_resource (id, identifier, name, created_at, updated_at)
-       values ('resource-row', ?, 'rdyrct MCP', 0, 0)`,
+       values ('resource-row', ?, 'EliLink MCP', 0, 0)`,
     )
       .bind(RESOURCE)
       .run();

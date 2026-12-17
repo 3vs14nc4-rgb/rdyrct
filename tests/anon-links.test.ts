@@ -8,7 +8,7 @@ import {
 } from "../src/app/lib/anon-links";
 
 const HOUR = 60 * 60 * 1000;
-const KEY = "rdyrct:anon-links:v3";
+const KEY = "EliLink:anon-links:v3";
 
 function fakeStorage() {
   const map = new Map<string, string>();
@@ -25,7 +25,7 @@ function fakeStorage() {
 function link(slug: string, expiresIn = 24 * HOUR) {
   return {
     slug,
-    url: `https://rdyrct.com/${slug}`,
+    url: `https://links.primire.com.br/${slug}`,
     claimToken: `tok-${slug}`,
     expiresAt: Date.now() + expiresIn,
   };
@@ -45,7 +45,7 @@ describe("keeping links across a reload", () => {
     expect(storedAnonLinks()).toEqual([
       {
         slug: "aaa111",
-        url: "https://rdyrct.com/aaa111",
+        url: "https://links.primire.com.br/aaa111",
         source: "https://example.com/one",
         claimToken: "tok-aaa111",
         expiresAt: expect.any(Number),
@@ -86,7 +86,7 @@ describe("the cap", () => {
       JSON.stringify(
         ["old000", "old111", "old222"].map((slug) => ({
           slug,
-          url: `https://rdyrct.com/${slug}`,
+          url: `https://links.primire.com.br/${slug}`,
           source: "https://example.com",
           claimToken: `tok-${slug}`,
           expiresAt: Date.now() + HOUR,

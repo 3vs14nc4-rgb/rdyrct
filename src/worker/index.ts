@@ -57,7 +57,7 @@ import { appShellPage } from "../shared/app-shell";
 import { RESERVED_SLUGS, SLUG_RE } from "./util";
 import { markdownPage, withPageMeta } from "./page-meta";
 import { PRERENDERED_PUBLIC_PATHS } from "../shared/page-meta";
-import { RDYRCT_SITE } from "../shared/site";
+import { ELILINK_SITE } from "../shared/site";
 import { canonicalSpaPath } from "../shared/spa-routes";
 import { enforcePublicAuthRateLimit, enforceSignedApiRateLimit } from "./rate-limit";
 import { applySecurityHeaders, turnstileAllowed } from "./security-headers";
@@ -269,8 +269,8 @@ app.on(
   (c) => getAuth(c.env).handler(c.req.raw),
 );
 
-// Public, gated by Turnstile and its own rate-limit namespace (#96). Only rdyrct.com takes links from strangers.
-if (RDYRCT_SITE) app.route("/api/shorten", shortenRoutes);
+// Public, gated by Turnstile and its own rate-limit namespace (#96). Only links.primire.com.br takes links from strangers.
+if (ELILINK_SITE) app.route("/api/shorten", shortenRoutes);
 
 app.route("/api/reports", reportRoutes);
 
@@ -291,6 +291,17 @@ app.post("/api/webhooks/polar", (c) => {
 const api = new Hono<AppEnv>();
 // withSession allows an OAuth token on /api/mcp only (#242).
 api.use("*", withSession({ oauthTokenPath: "/api/mcp" }));
+// Senha temporária: só /api/user e /api/config passam; trocar a senha é em
+// /api/auth/change-password (fora deste app). O resto responde 403 até trocar.
+api.use("*", async (c, next) => {
+  const user = c.get("user");
+  if (user?.mustChangePassword && c.req.path !== "/api/user" && c.req.path !== "/api/config")
+    return c.json(
+      { message: "Troque a senha temporária para continuar.", code: "MUST_CHANGE_PASSWORD" },
+      403,
+    );
+  await next();
+});
 api.use("*", enforceSignedApiRateLimit);
 // Enrich before await next() so a short-circuited response (a 429) keeps the user on the wide event.
 api.use("*", async (c, next) => {
@@ -424,18 +435,18 @@ async function spaResponse(c: Context<AppEnv>, status?: 404): Promise<Response> 
 
 // A fork must not advertise us: the same rule madeWith applies on the redirect path.
 function withoutMadeWith(response: Response): Response {
-  if (RDYRCT_SITE || !response.headers.get("content-type")?.includes("text/html")) return response;
+  if (ELILINK_SITE || !response.headers.get("content-type")?.includes("text/html")) return response;
   return madeWith(new HTMLRewriter(), null, "page").transform(response);
 }
 
-if (!RDYRCT_SITE)
+if (!ELILINK_SITE)
   app.get("/", (c) => {
     c.get("log")?.set({ route: c.req.path, redirect: { to: "/dashboard", why: "self-hosted" } });
     return c.redirect("/dashboard", 302);
   });
 
 app.get("/pricing.md", (c) => {
-  if (!RDYRCT_SITE) return serveSpa(c, 404);
+  if (!ELILINK_SITE) return serveSpa(c, 404);
   c.get("log")?.set({ route: c.req.path });
   const canonicalUrl = new URL(c.req.url);
   canonicalUrl.pathname = "/pricing";

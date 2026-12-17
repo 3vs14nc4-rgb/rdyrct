@@ -19,13 +19,13 @@ import { ArrowRight } from "../ui/icons";
 const CHECKED = "November 2026";
 
 const ORG_FAQ: [string, string] = [
-  "How many organizations does each rdyrct plan include?",
+  "How many organizations does each EliLink plan include?",
   `${PLAN_LIMITS.pro.orgs}, on Free, Hobby and Pro alike. Only its owner pays, and teammates join it. For several organizations, email us about Enterprise.`,
 ];
 
-const RDYRCT_PRICE_LINE = `Free, or ${PLAN_PRICES.hobby} a month with a custom domain`;
+const ELILINK_PRICE_LINE = `Free, or ${PLAN_PRICES.hobby} a month with a custom domain`;
 
-const RDYRCT_ROWS = {
+const ELILINK_ROWS = {
   entry: `Hobby, ${PLAN_PRICES.hobby} a month`,
   links: `${formatNumber(PLAN_LIMITS.hobby.links)} links held at one time (delete one to free a slot)`,
   domains: `${PLAN_LIMITS.hobby.domains} custom domain`,
@@ -43,7 +43,7 @@ interface Alternative {
   title: string;
   intro: string;
   answer: string;
-  theirs: typeof RDYRCT_ROWS;
+  theirs: typeof ELILINK_ROWS;
   theyWin: string[];
   weWin: string[];
   plans: [plan: string, price: string, includes: string][];
@@ -59,9 +59,9 @@ const ALTERNATIVES = {
     pricingUrl: "bitly.com/pages/pricing",
     blurb: "The best-known shortener, with an Enterprise tier",
     theirPrice: "From $29 a month with a custom domain",
-    title: "Bitly alternative: rdyrct vs Bitly",
+    title: "Bitly alternative: EliLink vs Bitly",
     intro: "What each costs once you want links on your own domain, and who should stay put.",
-    answer: `Bitly's first plan with a custom domain is Growth at $29 a month on annual billing. rdyrct includes one from ${PLAN_PRICES.hobby} a month. If you only need branded links, that is the difference. If you need an enterprise contract, Bitly is the safer pick.`,
+    answer: `Bitly's first plan with a custom domain is Growth at $29 a month on annual billing. EliLink includes one from ${PLAN_PRICES.hobby} a month. If you only need branded links, that is the difference. If you need an enterprise contract, Bitly is the safer pick.`,
     theirs: {
       entry: "Growth, $29 a month (billed annually)",
       links: "500 new links a month, renewing every month",
@@ -71,7 +71,7 @@ const ALTERNATIVES = {
     },
     theyWin: [
       "An Enterprise tier with custom pricing and two years of click history, for a company that needs a vendor contract.",
-      "Its link allowance renews every month. 500 new links a month adds up to more than a cap on links held at one time, which is what rdyrct has.",
+      "Its link allowance renews every month. 500 new links a month adds up to more than a cap on links held at one time, which is what EliLink has.",
       "Premium allows 3,000 links and 200 QR codes a month, with a year of click data.",
       "It is the best-known name, which matters when a legal or procurement team has to approve the tool.",
     ],
@@ -104,11 +104,11 @@ const ALTERNATIVES = {
         "Links on bit.ly stay with Bitly, so keep that account for as long as they must work. Make new links on your own domain from now on.",
       ],
       [
-        "Is rdyrct cheaper than Bitly?",
+        "Is EliLink cheaper than Bitly?",
         `For one custom domain, yes: ${PLAN_PRICES.hobby} a month against $29 a month. Bitly's Free and Core plans cost less but have no custom domain.`,
       ],
       [
-        "Does rdyrct have an API?",
+        "Does EliLink have an API?",
         "Yes, on every plan, along with an MCP server for AI assistants.",
       ],
       ORG_FAQ,
@@ -121,9 +121,9 @@ const ALTERNATIVES = {
     pricingUrl: "rebrandly.com/pricing",
     blurb: "Branded links and QR codes",
     theirPrice: "Free, or from $11 a month billed yearly",
-    title: "Rebrandly alternative: rdyrct vs Rebrandly",
+    title: "Rebrandly alternative: EliLink vs Rebrandly",
     intro: "Where each is cheaper, and the one thing Rebrandly gives away that we do not.",
-    answer: `Rebrandly's free plan includes a custom domain and ours does not. Past the free plans, rdyrct costs less: one custom domain from ${PLAN_PRICES.hobby} a month, where Rebrandly's Essentials costs $11 a month billed yearly. If you need a domain without paying, use Rebrandly.`,
+    answer: `Rebrandly's free plan includes a custom domain and ours does not. Past the free plans, EliLink costs less: one custom domain from ${PLAN_PRICES.hobby} a month, where Rebrandly's Essentials costs $11 a month billed yearly. If you need a domain without paying, use Rebrandly.`,
     theirs: {
       entry: "Free, $0 (Essentials $11 a month billed yearly, $16 monthly)",
       links: "10 new links and 10 QR codes a month on Free, 250 on Essentials",
@@ -134,7 +134,7 @@ const ALTERNATIVES = {
     theyWin: [
       "A custom domain on the free plan, plus a free rebrand.ly domain.",
       "Two custom domains on Essentials, against one on our Hobby.",
-      "Its link allowance renews every month, where rdyrct caps the links you hold at one time.",
+      "Its link allowance renews every month, where EliLink caps the links you hold at one time.",
       "QR codes counted next to links, with 1,500 of each a month on Professional.",
     ],
     weWin: [
@@ -163,11 +163,11 @@ const ALTERNATIVES = {
     faq: [
       [
         "Does Rebrandly have a free custom domain?",
-        "Yes, one on the free plan. rdyrct's free plan has no custom domain: that starts on Hobby.",
+        "Yes, one on the free plan. EliLink's free plan has no custom domain: that starts on Hobby.",
       ],
       [
         "Which is better for QR codes?",
-        "Rebrandly counts QR codes per month and watermarks them on Free. rdyrct has a free QR generator with no account and no watermark, and logo and color QR codes on paid plans.",
+        "Rebrandly counts QR codes per month and watermarks them on Free. EliLink has a free QR generator with no account and no watermark, and logo and color QR codes on paid plans.",
       ],
       [
         "Can I use more than one organization?",
@@ -183,9 +183,9 @@ const ALTERNATIVES = {
     pricingUrl: "dub.co/pricing",
     blurb: "Link management built for volume",
     theirPrice: "From $90 a month, no free plan listed",
-    title: "Dub alternative: rdyrct vs Dub",
+    title: "Dub alternative: EliLink vs Dub",
     intro: "Dub is built for volume. Here is what that costs, and when it is more than you need.",
-    answer: `Dub's pricing page lists no free plan, and its plans start at $90 a month. rdyrct includes a custom domain from ${PLAN_PRICES.hobby} a month. If you create thousands of links a month, Dub is built for that and we are not. If you create a few hundred, you are paying for volume you will not use.`,
+    answer: `Dub's pricing page lists no free plan, and its plans start at $90 a month. EliLink includes a custom domain from ${PLAN_PRICES.hobby} a month. If you create thousands of links a month, Dub is built for that and we are not. If you create a few hundred, you are paying for volume you will not use.`,
     theirs: {
       entry: "Business, $90 a month",
       links: "10,000 new links a month",
@@ -196,13 +196,13 @@ const ALTERNATIVES = {
     theyWin: [
       "10,000 new links and 250,000 tracked events a month on Business, and 50,000 links on Advanced.",
       "100 custom domains and 10 users on Business, 250 domains and 20 users on Advanced.",
-      "Three to five years of analytics history, against 30 to 365 days on rdyrct.",
+      "Three to five years of analytics history, against 30 to 365 days on EliLink.",
     ],
     weWin: [
       `A custom domain from ${PLAN_PRICES.hobby} a month, and ${PLAN_LIMITS.pro.domains} domains on Pro for ${PLAN_PRICES.pro}, where Dub starts at $90.`,
       `A free plan, with ${PLAN_LIMITS.free.links} links and a QR code generator. Dub lists none.`,
       "Click analytics that never store a visitor's IP address.",
-      "The API and MCP connector on every plan. Both can be self-hosted: Dub's code is AGPL-3.0 with an enterprise folder under a commercial licence, rdyrct's is MIT.",
+      "The API and MCP connector on every plan. Both can be self-hosted: Dub's code is AGPL-3.0 with an enterprise folder under a commercial licence, EliLink's is MIT.",
     ],
     plans: [
       [
@@ -222,14 +222,14 @@ const ALTERNATIVES = {
     faq: [
       [
         "Does Dub have a free plan?",
-        "Its pricing page lists a 14-day trial and no free plan. rdyrct's Free plan has no card and no trial clock, but no custom domain either.",
+        "Its pricing page lists a 14-day trial and no free plan. EliLink's Free plan has no card and no trial clock, but no custom domain either.",
       ],
       [
         "When is Dub the better choice?",
-        "When you create thousands of links a month, need a hundred domains, or want years of click history. rdyrct tops out at 3,000 links held at once on Pro.",
+        "When you create thousands of links a month, need a hundred domains, or want years of click history. EliLink tops out at 3,000 links held at once on Pro.",
       ],
       [
-        "Can I try rdyrct before moving?",
+        "Can I try EliLink before moving?",
         "Yes. The Free plan needs no card, and the QR generator needs no account.",
       ],
       ORG_FAQ,
@@ -241,7 +241,7 @@ const ALTERNATIVES = {
     pricingUrl: "short.io/pricing",
     blurb: "Branded links with a large free plan",
     theirPrice: "Free, or $5 a month for more",
-    title: "Short.io alternative: rdyrct vs Short.io",
+    title: "Short.io alternative: EliLink vs Short.io",
     intro: "Short.io is cheaper on raw numbers. Here is when that stops mattering.",
     answer: `Short.io beats us on price and free-plan size: its free plan lists 5 custom domains, and ours lists none. We are the better pick when you care that click analytics never store a visitor's IP address, or want to host the code yourself. For a budget with no other needs, take Short.io.`,
     theirs: {
@@ -277,12 +277,12 @@ const ALTERNATIVES = {
         "Its pricing page lists a free plan with no card. After 50,000 tracked clicks in a month, statistics are restricted but existing links keep working.",
       ],
       [
-        "Why would I choose rdyrct over a larger free plan?",
+        "Why would I choose EliLink over a larger free plan?",
         "Mostly for privacy and ownership: no IP addresses stored, and public code you can host yourself.",
       ],
       [
         "Do both let me use my own domain?",
-        `Yes. Short.io includes domains on its free plan. rdyrct includes ${PLAN_LIMITS.hobby.domains} from Hobby and ${PLAN_LIMITS.pro.domains} on Pro.`,
+        `Yes. Short.io includes domains on its free plan. EliLink includes ${PLAN_LIMITS.hobby.domains} from Hobby and ${PLAN_LIMITS.pro.domains} on Pro.`,
       ],
       ORG_FAQ,
     ],
@@ -294,10 +294,10 @@ const ALTERNATIVES = {
     pricingUrl: "tinyurl.com/app/pricing",
     blurb: "The oldest free shortener, with paid branded domains",
     theirPrice: "Free, or $9 a month with a branded domain",
-    title: "TinyURL alternative: rdyrct vs TinyURL",
+    title: "TinyURL alternative: EliLink vs TinyURL",
     intro:
       "TinyURL is free until you want your own domain or your numbers. Here is what each costs then.",
-    answer: `TinyURL shortens a link for free, with no account. Its branded domains and analytics start on Pro at $9 a month, with 125 new links a month. rdyrct includes a custom domain and 30 days of click analytics from ${PLAN_PRICES.hobby} a month. If you only ever need a short link and nothing about who clicked it, TinyURL's free tool is enough.`,
+    answer: `TinyURL shortens a link for free, with no account. Its branded domains and analytics start on Pro at $9 a month, with 125 new links a month. EliLink includes a custom domain and 30 days of click analytics from ${PLAN_PRICES.hobby} a month. If you only ever need a short link and nothing about who clicked it, TinyURL's free tool is enough.`,
     theirs: {
       entry: "Pro, $9 a month ($108 a year)",
       links: "125 new links a month on Pro, $1.50 for each 10 more",
@@ -306,7 +306,7 @@ const ALTERNATIVES = {
       free: "Short links with no account; branded domains and analytics need a paid plan",
     },
     theyWin: [
-      "Shorten as many links as you like with no account at all. rdyrct's home page makes one link without an account, then asks you to sign up.",
+      "Shorten as many links as you like with no account at all. EliLink's home page makes one link without an account, then asks you to sign up.",
       "3 branded domains on Pro at $9 a month, where our Hobby has 1 (Pro has 5, for the same $9).",
       "Unlimited tracked clicks on Pro, and Bulk 50K at $69 a month for 50,000 new links a month.",
       "Link expiry dates you can set, and an Enterprise plan with a 99.9% uptime guarantee.",
@@ -344,7 +344,7 @@ const ALTERNATIVES = {
       ],
       [
         "Bitly or TinyURL?",
-        `Bitly's first plan with a custom domain costs $29 a month, TinyURL's $9 and rdyrct's ${PLAN_PRICES.hobby}. Our Bitly page has the detail.`,
+        `Bitly's first plan with a custom domain costs $29 a month, TinyURL's $9 and EliLink's ${PLAN_PRICES.hobby}. Our Bitly page has the detail.`,
       ],
     ],
   },
@@ -355,10 +355,10 @@ const ALTERNATIVES = {
     checked: "November 2026",
     blurb: "A QR code platform for brands, with landing pages",
     theirPrice: "Free for 2 codes, or $25 a month (annual)",
-    title: "Flowcode alternative: rdyrct vs Flowcode",
+    title: "Flowcode alternative: EliLink vs Flowcode",
     intro:
-      "Flowcode is a QR platform built for large brands. Here is what it costs, and when rdyrct is the simpler choice.",
-    answer: `Flowcode's free plan holds 2 codes with analytics for 500 scans, and its first paid plan, Pro Plus, is $25 a month billed annually for 50 codes. rdyrct's free plan holds ${PLAN_LIMITS.free.links} links, each with a QR code, and a custom domain starts at ${PLAN_PRICES.hobby} a month. If you need landing pages, CRM integrations or an enterprise team, Flowcode is built for that and we are not.`,
+      "Flowcode is a QR platform built for large brands. Here is what it costs, and when EliLink is the simpler choice.",
+    answer: `Flowcode's free plan holds 2 codes with analytics for 500 scans, and its first paid plan, Pro Plus, is $25 a month billed annually for 50 codes. EliLink's free plan holds ${PLAN_LIMITS.free.links} links, each with a QR code, and a custom domain starts at ${PLAN_PRICES.hobby} a month. If you need landing pages, CRM integrations or an enterprise team, Flowcode is built for that and we are not.`,
     theirs: {
       entry: "Not stated. First paid plan: Pro Plus, $25 a month, billed annually",
       links: "50 codes on Pro Plus, 2 on Free, 150 or more on Growth",
@@ -410,11 +410,11 @@ const ALTERNATIVES = {
       ],
       [
         "What happens to my Flowcode codes if I stop paying?",
-        "Not stated on the pricing page. Ask Flowcode before you print. With rdyrct, a code points at a short link you own, and links keep redirecting on every plan.",
+        "Not stated on the pricing page. Ask Flowcode before you print. With EliLink, a code points at a short link you own, and links keep redirecting on every plan.",
       ],
       [
         "Which is better for a small team or a single campaign?",
-        `If you want a code, a custom domain and scan counts for a low fixed price, rdyrct from ${PLAN_PRICES.hobby} a month. If you need landing pages and CRM links, Flowcode.`,
+        `If you want a code, a custom domain and scan counts for a low fixed price, EliLink from ${PLAN_PRICES.hobby} a month. If you need landing pages and CRM links, Flowcode.`,
       ],
     ],
     blog: { href: "/blog/flowcode-alternatives", label: "More on Flowcode alternatives" },
@@ -536,12 +536,12 @@ function AlternativePage({ data }: { data: Alternative }) {
           <p className="max-w-3xl text-pretty text-muted">{data.answer}</p>
         </FrameSection>
 
-        <FrameSection title={`rdyrct and ${data.name}`}>
+        <FrameSection title={`EliLink and ${data.name}`}>
           <Table minWidth="sm:min-w-xl" className={LIT_TABLE}>
             <thead>
               <tr>
                 <Th></Th>
-                <Th className="bg-accent/5">rdyrct</Th>
+                <Th className="bg-accent/5">EliLink</Th>
                 <Th>{data.name}</Th>
               </tr>
             </thead>
@@ -549,15 +549,15 @@ function AlternativePage({ data }: { data: Alternative }) {
               {glance.map(([label, key]) => (
                 <tr key={key}>
                   <Td className="font-bold">{label}</Td>
-                  <Td className="bg-accent/5">{RDYRCT_ROWS[key]}</Td>
+                  <Td className="bg-accent/5">{ELILINK_ROWS[key]}</Td>
                   <Td className="text-muted">{data.theirs[key]}</Td>
                 </tr>
               ))}
             </tbody>
           </Table>
           <p className="text-xs text-muted">
-            {data.name} figures from {data.pricingUrl}, {data.checked ?? CHECKED}. rdyrct figures
-            from our pricing page. Every rdyrct plan includes {PLAN_LIMITS.pro.orgs} organization;
+            {data.name} figures from {data.pricingUrl}, {data.checked ?? CHECKED}. EliLink figures
+            from our pricing page. Every EliLink plan includes {PLAN_LIMITS.pro.orgs} organization;
             several is Enterprise.
           </p>
         </FrameSection>
@@ -570,7 +570,7 @@ function AlternativePage({ data }: { data: Alternative }) {
             <BulletList items={data.theyWin} />
           </div>
           <div className="flex flex-col gap-3">
-            <h2 className="text-xl font-bold tracking-tight">Where rdyrct is the better choice</h2>
+            <h2 className="text-xl font-bold tracking-tight">Where EliLink is the better choice</h2>
             <BulletList items={data.weWin} />
           </div>
         </FrameSection>
@@ -591,7 +591,7 @@ function AlternativePage({ data }: { data: Alternative }) {
 
 const QR_TOOLS = ["QR Code Monkey", "QR.io", "QR Code Generator Pro"] as const;
 
-const QR_ROWS: [label: string, rdyrct: string, theirs: [string, string, string]][] = [
+const QR_ROWS: [label: string, EliLink: string, theirs: [string, string, string]][] = [
   [
     "Price",
     `Generator free; links you can track from free, logo codes from ${PLAN_PRICES.hobby} a month`,
@@ -656,10 +656,10 @@ const QR_FAQ: Alternative["faq"] = [
   ],
   [
     "Can I change where a printed code points?",
-    "Only if the code holds a short link you control. In rdyrct, make the code for one of your links, then change the link's destination whenever you like. The printed code stays the same.",
+    "Only if the code holds a short link you control. In EliLink, make the code for one of your links, then change the link's destination whenever you like. The printed code stays the same.",
   ],
   [
-    "Does rdyrct put a watermark on QR codes?",
+    "Does EliLink put a watermark on QR codes?",
     "No, not in the free generator and not on any plan.",
   ],
 ];
@@ -669,7 +669,7 @@ function QrAlternativePage() {
     <MarketingPage
       path="/qr-code-monkey-alternative"
       title="QR Code Monkey alternative"
-      intro="QR Code Monkey, QR.io and QR Code Generator Pro against rdyrct: what a code costs, what you can download, and what it takes to count scans."
+      intro="QR Code Monkey, QR.io and QR Code Generator Pro against EliLink: what a code costs, what you can download, and what it takes to count scans."
     >
       <FramedSections>
         <FrameSection title="The short answer">
@@ -680,18 +680,18 @@ function QrAlternativePage() {
             </MarketingLink>{" "}
             are both free and need no account. Ours has no ads and sends nothing you type to a
             server. QR Code Monkey has more download formats. To count scans or change a code after
-            printing, QR.io charges $39.99 a month for one plan. rdyrct does it with a short link,
+            printing, QR.io charges $39.99 a month for one plan. EliLink does it with a short link,
             free for {PLAN_LIMITS.free.links} links, with logo codes from {PLAN_PRICES.hobby} a
             month.
           </p>
         </FrameSection>
 
-        <FrameSection title="rdyrct and three QR generators">
+        <FrameSection title="EliLink and three QR generators">
           <Table minWidth="min-w-3xl" className={LIT_TABLE}>
             <thead>
               <tr>
                 <Th></Th>
-                <Th className="bg-accent/5">rdyrct</Th>
+                <Th className="bg-accent/5">EliLink</Th>
                 {QR_TOOLS.map((tool) => (
                   <Th key={tool}>{tool}</Th>
                 ))}
@@ -713,7 +713,7 @@ function QrAlternativePage() {
           </Table>
           <p className="text-xs text-muted">
             Figures from qrcode-monkey.com, qr.io/pricing and qr-code-generator.com/pricing,{" "}
-            {CHECKED}. rdyrct figures from our pricing page.
+            {CHECKED}. EliLink figures from our pricing page.
           </p>
         </FrameSection>
 
@@ -731,7 +731,7 @@ function QrAlternativePage() {
             />
           </div>
           <div className="flex flex-col gap-3">
-            <h2 className="text-xl font-bold tracking-tight">Where rdyrct is the better choice</h2>
+            <h2 className="text-xl font-bold tracking-tight">Where EliLink is the better choice</h2>
             <BulletList
               items={[
                 "The free generator has no ads, no account and no watermark, and the code is made in your browser.",
@@ -770,7 +770,7 @@ const COMPARE_CARDS = [
     path,
     blurb,
     theirPrice,
-    ourPrice: RDYRCT_PRICE_LINE,
+    ourPrice: ELILINK_PRICE_LINE,
   })),
   {
     name: "QR Code Monkey",
@@ -785,7 +785,7 @@ function CompareIndex() {
   return (
     <MarketingPage
       path="/compare"
-      title="Compare rdyrct with other link shorteners"
+      title="Compare EliLink with other link shorteners"
       intro="What each costs once you want links on your own domain, and when the other tool is the better pick."
     >
       <FramedSections>
@@ -806,7 +806,7 @@ function CompareIndex() {
                   <dd className="font-medium text-balance">{tool.theirPrice}</dd>
                 </div>
                 <div className="flex flex-col gap-1 rounded-md border border-accent/30 bg-accent/5 p-3">
-                  <dt className="text-sm text-muted">rdyrct</dt>
+                  <dt className="text-sm text-muted">EliLink</dt>
                   <dd className="font-medium text-balance">{tool.ourPrice}</dd>
                 </div>
               </dl>

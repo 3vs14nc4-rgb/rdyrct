@@ -61,7 +61,7 @@ import { PageHeader } from "../ui/misc";
 import { Segmented } from "../ui/segmented";
 import { SettingsGroup, SettingsRow } from "../ui/settings-rows";
 import { EnterpriseNote } from "../components/enterprise-note";
-import { RDYRCT_SITE } from "@/shared/site";
+import { ELILINK_SITE } from "@/shared/site";
 import { SUPPORT_EMAIL } from "@/shared/support";
 import { BusyContent } from "../ui/spinner";
 import { Skeleton } from "../ui/skeleton";
@@ -715,7 +715,7 @@ function EnterpriseTerms({ limits }: { limits: PlanLimits }) {
         <span className="text-sm">{limits.qrCustom ? "Yes" : "No"}</span>
       </SettingsRow>
       <SettingsRow label="Change your limits">
-        {RDYRCT_SITE ? (
+        {ELILINK_SITE ? (
           <a
             href={`mailto:${SUPPORT_EMAIL}?subject=Enterprise limits`}
             className="text-sm text-accent hover:underline"

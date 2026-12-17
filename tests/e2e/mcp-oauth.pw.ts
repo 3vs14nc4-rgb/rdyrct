@@ -27,7 +27,7 @@ async function registerTestClient(page: Page, request: APIRequestContext): Promi
   await rawSql(
     page,
     `insert or ignore into oauth_resource (id, identifier, name, created_at, updated_at)
-     values (?, ?, 'rdyrct MCP', 0, 0)`,
+     values (?, ?, 'EliLink MCP', 0, 0)`,
     [`resource-${Date.now()}`, RESOURCE],
   );
   const res = await request.post(`${appUrl}/api/auth/oauth2/register`, {
@@ -108,7 +108,7 @@ test("connects an MCP client via OAuth consent, then revokes it from Connected a
   await page.getByRole("button", { name: "Disconnect app" }).click();
   await expect(page.getByText("Playwright Client")).toHaveCount(0);
   await expect(
-    page.getByRole("heading", { name: "Use rdyrct from your AI assistant" }),
+    page.getByRole("heading", { name: "Use EliLink from your AI assistant" }),
   ).toBeVisible();
 
   const revokedMcpRes = await request.post(`${appUrl}/api/mcp`, {

@@ -34,30 +34,30 @@ export const PRERENDERED_PUBLIC_PATHS = new Set<string>([
 /** The client hook restores this on leaving a public page: "what the document arrived with" is wrong
  * for a visitor who arrived on the public page itself. */
 export const DEFAULT_PAGE_META: PageMeta = {
-  title: "rdyrct - URL shortener and QR code generator",
+  title: "EliLink - URL shortener and QR code generator",
   description:
     "URL shortener and QR code generator for teams: branded short links on your own domain, custom QR codes, and privacy-friendly click analytics.",
 };
 
 export const PUBLIC_PAGE_META = {
   "/": {
-    title: "rdyrct - URL shortener and QR code generator",
+    title: "EliLink - URL shortener and QR code generator",
     description:
       "URL shortener and QR code generator for teams: branded short links on your own domain, custom QR codes, and privacy-friendly click analytics.",
-    markdown: `# rdyrct
+    markdown: `# EliLink
 
-rdyrct is a URL shortener and QR code generator for teams. Create short links on a domain people recognise, make branded QR codes, and see privacy-friendly click analytics.
+EliLink is a URL shortener and QR code generator for teams. Create short links on a domain people recognise, make branded QR codes, and see privacy-friendly click analytics.
 
 ## What you can do
 
 - Shorten a link without an account, then sign up to manage it.
 - Use a custom domain for links whose slug you choose.
 - Make QR codes with a logo, colors, rounded dots, and PNG or SVG downloads.
-- See click country, referrer, device type, and time. rdyrct never stores an IP address.
+- See click country, referrer, device type, and time. EliLink never stores an IP address.
 
 ## Getting started
 
-[Create a free account](/signup) or [compare plans](/pricing). You can also [self-host rdyrct on Cloudflare](https://github.com/baronunread/rdyrct).`,
+[Create a free account](/signup) or [compare plans](/pricing). You can also [self-host EliLink on Cloudflare](https://github.com/baronunread/rdyrct).`,
   },
   "/qr-code-generator": {
     title: "QR code generator with logo - PNG and SVG, no account",
@@ -81,7 +81,7 @@ PNG is a fixed-size image for websites, documents, email, and slides. SVG is a v
 
 This generator makes static QR codes: the link or text is stored in the pattern itself. The code does not expire and has no scan limit, but changing its destination means making a new code. To measure scans or change where a code leads later, make a QR code for a short link you manage. The short link can count visits while the QR code stays the same.
 
-The QR code and optional logo are processed in your browser. rdyrct does not receive or store the value you enter or the logo you choose.
+The QR code and optional logo are processed in your browser. EliLink does not receive or store the value you enter or the logo you choose.
 
 [Open the QR code generator](/qr-code-generator)`,
   },
@@ -115,7 +115,7 @@ Put your name, phone, email, company and website in a QR code. One scan offers t
 
 Make a QR code that opens a WhatsApp chat with your number, with an optional message already typed. The code holds a wa.me link, so the person scanning does not need your number saved. Free, no account.
 
-To count scans or change the number later, make a short link to the wa.me address in rdyrct and a QR code for that.
+To count scans or change the number later, make a short link to the wa.me address in EliLink and a QR code for that.
 
 [Open the WhatsApp QR code generator](/whatsapp-qr-code)`,
   },
@@ -130,7 +130,7 @@ You cannot make goo.gl links any more: Google stopped taking new ones in 2018. O
 ## Move your links
 
 1. Open each goo.gl link and note where it goes.
-2. Make a new short link to the same place in rdyrct, on your own domain from $4 a month.
+2. Make a new short link to the same place in EliLink, on your own domain from $4 a month.
 3. Replace the old link on your site, profiles and documents. Make a QR code for anything printed.
 4. Watch the clicks by country, referrer and device.
 
@@ -150,19 +150,19 @@ Put short links on your own domain, such as go.yourcompany.com/spring, instead o
 
 Custom domains come with the paid plans: 1 on Hobby ($4 a month), 5 on Pro ($9 a month). The free plan uses our shared domain. An owner or admin adds the domain.
 
-1. On the Domains page in rdyrct, add a hostname you own, such as go.yourcompany.com. rdyrct shows the record to add.
-2. At your DNS provider, add a CNAME from go.yourcompany.com to rdyrct.com. We see it, usually within minutes, and issue a TLS certificate.
+1. On the Domains page in EliLink, add a hostname you own, such as go.yourcompany.com. EliLink shows the record to add.
+2. At your DNS provider, add a CNAME from go.yourcompany.com to links.primire.com.br. We see it, usually within minutes, and issue a TLS certificate.
 3. Make links with words you choose. Each gets a QR code and click analytics by country, referrer and device.
 
 ## What it costs
 
-- Free: rdyrct's shared domain with random slugs. No custom domain.
+- Free: EliLink's shared domain with random slugs. No custom domain.
 - Hobby, $4 a month: 1 custom domain, slugs you choose, 500 links.
 - Pro, $9 a month: 5 custom domains, 3,000 links, 25 members.
 
 Moving from Bitly, Rebrandly, Short.io or Dub? Import your links and keep the same short URLs on your own domain. Links printed on the old service's own domain, like bit.ly, stay with it.
 
-[See rdyrct and Rebrandly compared](/rebrandly-alternative) or [sign up free](/signup).`,
+[See EliLink and Rebrandly compared](/rebrandly-alternative) or [sign up free](/signup).`,
   },
   "/utm-builder": {
     title: "UTM builder and generator for Google Analytics, free",
@@ -207,12 +207,12 @@ The link is built in your browser. Nothing you type is sent anywhere unless you 
 [Open the UTM builder](/utm-builder)`,
   },
   "/pricing": {
-    title: "URL shortener and QR code generator pricing - rdyrct",
+    title: "URL shortener and QR code generator pricing - EliLink",
     description:
-      "Free, Hobby and Pro plans for rdyrct: short links, custom domains, branded QR codes and click analytics. Start free, or self-host on your Cloudflare account.",
-    markdown: `# rdyrct pricing
+      "Free, Hobby and Pro plans for EliLink: short links, custom domains, branded QR codes and click analytics. Start free, or self-host on your Cloudflare account.",
+    markdown: `# EliLink pricing
 
-rdyrct is an organization-based link shortener and QR code generator that runs entirely on Cloudflare.
+EliLink is an organization-based link shortener and QR code generator that runs entirely on Cloudflare.
 
 ## Free: $0/month
 
@@ -253,11 +253,11 @@ rdyrct is an organization-based link shortener and QR code generator that runs e
 
 ## Enterprise
 
-Several organizations, custom limits and higher caps, set up by hand. Email [support@mail.rdyrct.com](mailto:support@mail.rdyrct.com?subject=Enterprise).
+Several organizations, custom limits and higher caps, set up by hand. Email [suporte@primire.com.br](mailto:suporte@primire.com.br?subject=Enterprise).
 
 ## Self-hosting
 
-rdyrct is MIT licensed. Deploy it to your own Cloudflare account and set your own plan. There are no plan limits and no direct email support, for the cost of your own Cloudflare bill.
+EliLink is MIT licensed. Deploy it to your own Cloudflare account and set your own plan. There are no plan limits and no direct email support, for the cost of your own Cloudflare bill.
 
 [Read the deploy guide](https://github.com/baronunread/rdyrct)
 
@@ -269,10 +269,10 @@ rdyrct is MIT licensed. Deploy it to your own Cloudflare account and set your ow
 - Click analytics never store an IP address.`,
   },
   "/docs": {
-    title: "rdyrct developer docs - REST API and MCP server",
+    title: "EliLink developer docs - REST API and MCP server",
     description:
-      "How to authenticate against the rdyrct REST API and its hosted MCP server: getting an API key, the endpoints, and the full MCP tool list. Free on every plan.",
-    markdown: `# rdyrct developer docs
+      "How to authenticate against the EliLink REST API and its hosted MCP server: getting an API key, the endpoints, and the full MCP tool list. Free on every plan.",
+    markdown: `# EliLink developer docs
 
 The REST API answers to an API key. The MCP server answers to OAuth (recommended) or the same key. Both are free on every plan.
 
@@ -286,14 +286,14 @@ Every organization route under \`/api/orgs/:orgId\` answers to a key the same wa
 
 \`\`\`
 GET /api/orgs/org_id/links
-Authorization: Bearer rdyrct_live_...
+Authorization: Bearer EliLink_live_...
 \`\`\`
 
 ## MCP server
 
 A hosted [MCP](https://modelcontextprotocol.io) endpoint at \`{{MCP_URL}}\`, stateless, for an AI chatbot's connectors.
 
-**OAuth (recommended)**: rdyrct is a full OAuth 2.1 authorization server for this endpoint. Point an MCP client at the URL above and it discovers the flow itself from \`/.well-known/oauth-protected-resource/api/mcp\`, no key to copy or lose. Revoke a connection any time from [API keys](/api-keys)' MCP tab.
+**OAuth (recommended)**: EliLink is a full OAuth 2.1 authorization server for this endpoint. Point an MCP client at the URL above and it discovers the flow itself from \`/.well-known/oauth-protected-resource/api/mcp\`, no key to copy or lose. Revoke a connection any time from [API keys](/api-keys)' MCP tab.
 
 **API key**: the same key as the REST API works too, with the same header.
 
@@ -301,7 +301,7 @@ Tools: \`create_link\`, \`update_link\`, \`delete_link\`, \`list_links\`, \`get_
 
 \`\`\`
 POST /api/mcp
-Authorization: Bearer rdyrct_live_...
+Authorization: Bearer EliLink_live_...
 Content-Type: application/json
 Accept: application/json, text/event-stream
 
@@ -318,25 +318,29 @@ Accept: application/json, text/event-stream
 
 ## Custom domains
 
-On rdyrct.com, custom domains come with the paid plans: 1 on Hobby, 5 on Pro. The free plan uses the shared domain.
+On links.primire.com.br, custom domains come with the paid plans: 1 on Hobby, 5 on Pro. The free plan uses the shared domain.
 
 1. An owner or admin adds a hostname you own, such as go.yourbrand.com, on the [Domains](/domains) page.
-2. At the domain's DNS provider, add a CNAME from go.yourbrand.com to rdyrct.com (the Domains page shows it too). Nothing to set up in Cloudflare.
-3. rdyrct sees the record, usually within minutes, and issues the TLS certificate. Then links on that domain take any slug you choose.
+2. At the domain's DNS provider, add a CNAME from go.yourbrand.com to links.primire.com.br (the Domains page shows it too). Nothing to set up in Cloudflare.
+3. EliLink sees the record, usually within minutes, and issues the TLS certificate. Then links on that domain take any slug you choose.
 
 Through the REST API: \`POST /api/orgs/:orgId/domains\` with \`{"hostname": "go.yourbrand.com"}\`, then \`GET /api/orgs/:orgId/domains/:id/records\` for the record to add.`,
   },
   "/changelog": {
-    title: "rdyrct changelog - what changed in each release",
+    title: "EliLink changelog - what changed in each release",
     description:
-      "What changed in each release of rdyrct, the open-source URL shortener and QR code generator: new features, fixes, and what an upgrade means for self-hosters.",
-    markdown: `# rdyrct changelog
+      "What changed in each release of EliLink, the open-source URL shortener and QR code generator: new features, fixes, and what an upgrade means for self-hosters.",
+    markdown: `# EliLink changelog
 
 What changed in each release. Work started in July 2026, and 1.0.0 shipped on 9 October 2026. The full text is [CHANGELOG.md](https://github.com/baronunread/rdyrct/blob/main/CHANGELOG.md) in the repository, and every change is a [merged pull request](https://github.com/baronunread/rdyrct/pulls?q=is%3Apr+is%3Amerged).
 
-## Since 1.2.0 (2026-12-07)
+## 1.0.0 (2026-12-17)
 
-Live on rdyrct.com. Short links on the shared domain are never reused, the UTM builder tags many links at once, a Flowcode comparison page, and fuller MCP tool descriptions.
+EliLink 1.0 em links.primire.com.br: português, convite por link, logo no QR sem R2.
+
+## Histórico anterior (2026-12-07)
+
+Live on links.primire.com.br. Short links on the shared domain are never reused, the UTM builder tags many links at once, a Flowcode comparison page, and fuller MCP tool descriptions.
 
 ## 1.2.0 (2026-11-09)
 
@@ -348,137 +352,137 @@ Bring your links from Bitly, Short.io, Rebrandly or Dub with their short URLs un
 
 ## 1.0.0 (2026-10-09)
 
-First stable release. rdyrct now runs on your own Cloudflare account with only two secrets.`,
+First stable release. EliLink now runs on your own Cloudflare account with only two secrets.`,
   },
   "/compare": {
-    title: "Compare rdyrct with Bitly, Rebrandly, Dub, Short.io and TinyURL",
+    title: "Compare EliLink with Bitly, Rebrandly, Dub, Short.io and TinyURL",
     description:
-      "How rdyrct compares with Bitly, Rebrandly, Dub, Short.io and TinyURL on price, custom domains, link limits and analytics, and when each is the better pick.",
-    markdown: `# Compare rdyrct with other link shorteners
+      "How EliLink compares with Bitly, Rebrandly, Dub, Short.io and TinyURL on price, custom domains, link limits and analytics, and when each is the better pick.",
+    markdown: `# Compare EliLink with other link shorteners
 
-- [rdyrct vs Bitly](/bitly-alternative)
-- [rdyrct vs Rebrandly](/rebrandly-alternative)
-- [rdyrct vs Dub](/dub-alternative)
-- [rdyrct vs Short.io](/short-io-alternative)
-- [rdyrct vs TinyURL](/tinyurl-alternative)
-- [rdyrct vs QR Code Monkey, QR.io and QR Code Generator Pro](/qr-code-monkey-alternative)
-- [rdyrct vs Flowcode](/flowcode-alternative)
+- [EliLink vs Bitly](/bitly-alternative)
+- [EliLink vs Rebrandly](/rebrandly-alternative)
+- [EliLink vs Dub](/dub-alternative)
+- [EliLink vs Short.io](/short-io-alternative)
+- [EliLink vs TinyURL](/tinyurl-alternative)
+- [EliLink vs QR Code Monkey, QR.io and QR Code Generator Pro](/qr-code-monkey-alternative)
+- [EliLink vs Flowcode](/flowcode-alternative)
 
 Each page compares price, custom domains, link limits and analytics history, and says where the other tool is the better choice.`,
   },
   "/bitly-alternative": {
-    title: "Bitly alternative: rdyrct vs Bitly pricing and limits",
+    title: "Bitly alternative: EliLink vs Bitly pricing and limits",
     description:
-      "rdyrct against Bitly: what each costs with a custom domain, the link and analytics limits, and when Bitly is still the better choice. Free plan, no card.",
-    markdown: `# Bitly alternative: rdyrct vs Bitly
+      "EliLink against Bitly: what each costs with a custom domain, the link and analytics limits, and when Bitly is still the better choice. Free plan, no card.",
+    markdown: `# Bitly alternative: EliLink vs Bitly
 
-Bitly's first plan with a custom domain is Growth at $29 a month on annual billing. rdyrct includes one from $4 a month. If you need an enterprise contract, Bitly is the safer pick.
+Bitly's first plan with a custom domain is Growth at $29 a month on annual billing. EliLink includes one from $4 a month. If you need an enterprise contract, Bitly is the safer pick.
 
-Every rdyrct plan includes 1 organization; several is Enterprise.
+Every EliLink plan includes 1 organization; several is Enterprise.
 
-[Compare in full](/bitly-alternative) or [see rdyrct pricing](/pricing).`,
+[Compare in full](/bitly-alternative) or [see EliLink pricing](/pricing).`,
   },
   "/rebrandly-alternative": {
-    title: "Rebrandly alternative: rdyrct vs Rebrandly pricing, limits",
+    title: "Rebrandly alternative: EliLink vs Rebrandly pricing, limits",
     description:
-      "rdyrct against Rebrandly: plan prices, custom domains, link and QR limits, and the one thing Rebrandly's free plan gives that ours does not. Start free.",
-    markdown: `# Rebrandly alternative: rdyrct vs Rebrandly
+      "EliLink against Rebrandly: plan prices, custom domains, link and QR limits, and the one thing Rebrandly's free plan gives that ours does not. Start free.",
+    markdown: `# Rebrandly alternative: EliLink vs Rebrandly
 
-Rebrandly's free plan includes a custom domain and rdyrct's does not. Past the free plans, rdyrct costs less: a custom domain from $4 a month.
+Rebrandly's free plan includes a custom domain and EliLink's does not. Past the free plans, EliLink costs less: a custom domain from $4 a month.
 
-Every rdyrct plan includes 1 organization; several is Enterprise.
+Every EliLink plan includes 1 organization; several is Enterprise.
 
-[Compare in full](/rebrandly-alternative) or [see rdyrct pricing](/pricing).`,
+[Compare in full](/rebrandly-alternative) or [see EliLink pricing](/pricing).`,
   },
   "/dub-alternative": {
-    title: "Dub alternative: rdyrct vs Dub pricing and limits",
+    title: "Dub alternative: EliLink vs Dub pricing and limits",
     description:
-      "rdyrct against Dub: plan prices, custom domains, link and event limits, and when Dub's volume is worth $90 a month. Start free, no card.",
-    markdown: `# Dub alternative: rdyrct vs Dub
+      "EliLink against Dub: plan prices, custom domains, link and event limits, and when Dub's volume is worth $90 a month. Start free, no card.",
+    markdown: `# Dub alternative: EliLink vs Dub
 
-Dub's pricing page lists no free plan, and its plans start at $90 a month. rdyrct includes a custom domain from $4 a month. If you create thousands of links a month, Dub is built for that.
+Dub's pricing page lists no free plan, and its plans start at $90 a month. EliLink includes a custom domain from $4 a month. If you create thousands of links a month, Dub is built for that.
 
-Every rdyrct plan includes 1 organization; several is Enterprise.
+Every EliLink plan includes 1 organization; several is Enterprise.
 
-[Compare in full](/dub-alternative) or [see rdyrct pricing](/pricing).`,
+[Compare in full](/dub-alternative) or [see EliLink pricing](/pricing).`,
   },
   "/short-io-alternative": {
-    title: "Short.io alternative: rdyrct vs Short.io pricing and limits",
+    title: "Short.io alternative: EliLink vs Short.io pricing and limits",
     description:
-      "rdyrct against Short.io: plans, custom domains, link and click limits, and where Short.io's bigger free plan wins. We never store a visitor's IP address.",
-    markdown: `# Short.io alternative: rdyrct vs Short.io
+      "EliLink against Short.io: plans, custom domains, link and click limits, and where Short.io's bigger free plan wins. We never store a visitor's IP address.",
+    markdown: `# Short.io alternative: EliLink vs Short.io
 
-Short.io beats rdyrct on price and free-plan size. rdyrct is the better pick when click analytics must never store an IP address, or when you want to host the code yourself.
+Short.io beats EliLink on price and free-plan size. EliLink is the better pick when click analytics must never store an IP address, or when you want to host the code yourself.
 
-Every rdyrct plan includes 1 organization; several is Enterprise.
+Every EliLink plan includes 1 organization; several is Enterprise.
 
-[Compare in full](/short-io-alternative) or [see rdyrct pricing](/pricing).`,
+[Compare in full](/short-io-alternative) or [see EliLink pricing](/pricing).`,
   },
   "/qr-code-monkey-alternative": {
-    title: "QR Code Monkey alternative: rdyrct vs QR.io and QR Code Generator Pro",
+    title: "QR Code Monkey alternative: EliLink vs QR.io and QR Code Generator Pro",
     description:
-      "QR Code Monkey, QR.io and QR Code Generator Pro against rdyrct: prices, downloads, logo codes, and what it costs to count scans. Free generator, no account.",
+      "QR Code Monkey, QR.io and QR Code Generator Pro against EliLink: prices, downloads, logo codes, and what it costs to count scans. Free generator, no account.",
     markdown: `# QR Code Monkey alternative
 
-For a static code with your logo, QR Code Monkey and rdyrct's [QR code generator](/qr-code-generator) are both free and need no account. rdyrct's has no ads and sends nothing you type to a server. To count scans or change a code after printing, QR.io charges $39.99 a month ($350 a year) for its one plan, and QR Code Generator Pro has a 14-day trial, then 2 to 250 dynamic codes by plan. rdyrct does it with a short link, free for 30 links, with logo codes from $4 a month.
+For a static code with your logo, QR Code Monkey and EliLink's [QR code generator](/qr-code-generator) are both free and need no account. EliLink's has no ads and sends nothing you type to a server. To count scans or change a code after printing, QR.io charges $39.99 a month ($350 a year) for its one plan, and QR Code Generator Pro has a 14-day trial, then 2 to 250 dynamic codes by plan. EliLink does it with a short link, free for 30 links, with logo codes from $4 a month.
 
-[Compare in full](/qr-code-monkey-alternative) or [see rdyrct pricing](/pricing).`,
+[Compare in full](/qr-code-monkey-alternative) or [see EliLink pricing](/pricing).`,
   },
   "/flowcode-alternative": {
-    title: "Flowcode alternative: rdyrct vs Flowcode pricing and limits",
+    title: "Flowcode alternative: EliLink vs Flowcode pricing and limits",
     description:
-      "rdyrct against Flowcode: what each costs for QR codes, code and scan limits, and when Flowcode's landing pages and enterprise features are worth it. Start free.",
-    markdown: `# Flowcode alternative: rdyrct vs Flowcode
+      "EliLink vs Flowcode: QR code pricing, code and scan limits, and when Flowcode is worth it. Start free.",
+    markdown: `# Flowcode alternative: EliLink vs Flowcode
 
-Flowcode's free plan holds 2 codes, and its first paid plan, Pro Plus, is $25 a month billed annually for 50 codes. rdyrct's free plan holds 30 links, each with a QR code, and a custom domain starts at $4 a month. If you need landing pages, CRM integrations or an enterprise team, Flowcode is built for that.
+Flowcode's free plan holds 2 codes, and its first paid plan, Pro Plus, is $25 a month billed annually for 50 codes. EliLink's free plan holds 30 links, each with a QR code, and a custom domain starts at $4 a month. If you need landing pages, CRM integrations or an enterprise team, Flowcode is built for that.
 
-[Compare in full](/flowcode-alternative) or [see rdyrct pricing](/pricing).`,
+[Compare in full](/flowcode-alternative) or [see EliLink pricing](/pricing).`,
   },
   "/tinyurl-alternative": {
-    title: "TinyURL alternative: rdyrct vs TinyURL pricing and limits",
+    title: "TinyURL alternative: EliLink vs TinyURL pricing and limits",
     description:
-      "rdyrct against TinyURL: what a branded domain costs at each, link and click limits, and when TinyURL's free tool is all you need. Start free, no card.",
-    markdown: `# TinyURL alternative: rdyrct vs TinyURL
+      "EliLink against TinyURL: what a branded domain costs at each, link and click limits, and when TinyURL's free tool is all you need. Start free, no card.",
+    markdown: `# TinyURL alternative: EliLink vs TinyURL
 
-TinyURL shortens a link for free, with no account. Its branded domains and analytics start on Pro at $9 a month, with 125 new links a month. rdyrct includes a custom domain and 30 days of click analytics from $4 a month.
+TinyURL shortens a link for free, with no account. Its branded domains and analytics start on Pro at $9 a month, with 125 new links a month. EliLink includes a custom domain and 30 days of click analytics from $4 a month.
 
-[Compare in full](/tinyurl-alternative) or [see rdyrct pricing](/pricing).`,
+[Compare in full](/tinyurl-alternative) or [see EliLink pricing](/pricing).`,
   },
   "/roadmap": {
-    title: "URL shortener roadmap - what rdyrct is building next",
+    title: "URL shortener roadmap - what EliLink is building next",
     description:
-      "What rdyrct is building next, what comes later, and what already works. Every planned item is an open GitHub issue you can read, comment on, or patch.",
+      "What EliLink is building next, what comes later, and what already works. Every planned item is an open GitHub issue you can read, comment on, or patch.",
     markdown: undefined,
   },
   "/signup": {
-    title: "Criar conta — Primire Links",
+    title: "Criar conta — EliLink",
     description:
-      "Create a free rdyrct account: short links with click analytics, QR codes, and UTM tracking for your team. No card required.",
+      "Create a free EliLink account: short links with click analytics, QR codes, and UTM tracking for your team. No card required.",
     markdown: undefined,
   },
   "/report": {
-    title: "Report a short link - rdyrct",
+    title: "Report a short link - EliLink",
     description:
-      "Report an rdyrct short link used for phishing, malware or spam. We review every report and stop links that break our terms. Your email is optional.",
+      "Report an EliLink short link used for phishing, malware or spam. We review every report and stop links that break our terms. Your email is optional.",
     markdown: undefined,
   },
   "/login": {
-    title: "Entrar — Primire Links",
+    title: "Entrar — EliLink",
     description:
-      "Entre na sua conta Primire Links para cuidar dos links curtos, QR codes e estatísticas.",
+      "Entre na sua conta EliLink para cuidar dos links curtos, QR codes e estatísticas.",
     markdown: undefined,
   },
   "/privacy": {
-    title: "Privacy policy - rdyrct never stores your IP address",
+    title: "Privacy policy - EliLink never stores your IP address",
     description:
-      "What rdyrct stores and what it does not: click analytics keep country, referrer, device and time, never an IP address or a precise location.",
+      "What EliLink stores and what it does not: click analytics keep country, referrer, device and time, never an IP address or a precise location.",
     markdown: `# Privacy policy
 
-This policy explains what rdyrct collects, why, the legal basis for it, and how you can exercise your rights. Last updated 6 November 2026.
+This policy explains what EliLink collects, why, the legal basis for it, and how you can exercise your rights. Last updated 6 November 2026.
 
 ## Data controller
 
-Andrea Bruno (Viale Gabriele D'Annunzio 23, 34138 Trieste (TS), Italy; P.IVA 01457780326) is the data controller for rdyrct. For a privacy request or question, email [support@mail.rdyrct.com](mailto:support@mail.rdyrct.com).
+Andrea Bruno (Viale Gabriele D'Annunzio 23, 34138 Trieste (TS), Italy; P.IVA 01457780326) is the data controller for EliLink. For a privacy request or question, email [suporte@primire.com.br](mailto:suporte@primire.com.br).
 
 ## Data we collect
 
@@ -486,7 +490,7 @@ We collect your account email address and name, plus the organizations, links, d
 
 If you accept analytics, PostHog records product events tied to your account. It does not autocapture what you type or replay your screen. Until you answer the banner, a few steps on the current page are held in browser memory: accepting sends them, rejecting discards them. Sentry receives technical error reports with the error, browser, and page path, after query strings are removed. If you choose to get product news or offers by email, we record which lists you joined, when, and where you said so.
 
-On rdyrct.com, a page-view counter we run ourselves (Plausible) counts visits: the page, the site you came from, your browser, device type, and country. It sets no cookie and keeps no IP address. The footer of our homepage shows badges from Fazier, PeerPush, Launchstag and Better Launch that your browser loads from their sites, which tells them your IP address and browser.
+On links.primire.com.br, a page-view counter we run ourselves (Plausible) counts visits: the page, the site you came from, your browser, device type, and country. It sets no cookie and keeps no IP address. The footer of our homepage shows badges from Fazier, PeerPush, Launchstag and Better Launch that your browser loads from their sites, which tells them your IP address and browser.
 
 ## Why we process it
 
@@ -494,7 +498,7 @@ We process account and organization data to provide the service, send transactio
 
 ## Cookies
 
-rdyrct sets a necessary session cookie. If you accept analytics, PostHog also sets a cookie. Local storage keeps your banner answer, your theme, the organization you last opened, your account details for a fast reload (cleared on sign-out), your setup progress, and whether the home page already showed you a discount; none of it is sent anywhere. We do not use advertising cookies.
+EliLink sets a necessary session cookie. If you accept analytics, PostHog also sets a cookie. Local storage keeps your banner answer, your theme, the organization you last opened, your account details for a fast reload (cleared on sign-out), your setup progress, and whether the home page already showed you a discount; none of it is sent anywhere. We do not use advertising cookies.
 
 ## Sub-processors
 
@@ -504,23 +508,23 @@ We use Cloudflare for hosting, storage, and the Turnstile check on forms, Resend
 
 We retain account and organization data while your account is active, and click analytics for 400 days. You can access, correct, export, or erase your data, object to or restrict processing, withdraw consent, or delete your account in Settings. If you are in the EU, you may complain to the Italian data protection authority.
 
-For help, email [support@mail.rdyrct.com](mailto:support@mail.rdyrct.com).`,
+For help, email [suporte@primire.com.br](mailto:suporte@primire.com.br).`,
   },
   "/terms": {
-    title: "Terms of service - rdyrct URL shortener and QR codes",
+    title: "Terms of service - EliLink URL shortener and QR codes",
     description:
-      "The rules for using rdyrct: acceptable use for links and QR codes, account and organization responsibilities, billing via Polar, and the self-host license.",
+      "The rules for using EliLink: acceptable use for links and QR codes, account and organization responsibilities, billing via Polar, and the self-host license.",
     markdown: `# Terms of service
 
-These terms govern your use of rdyrct. By creating an account or using the service, you agree to them. Last updated 6 November 2026.
+These terms govern your use of EliLink. By creating an account or using the service, you agree to them. Last updated 6 November 2026.
 
 ## Acceptance and acceptable use
 
-Use rdyrct only if you agree to these terms. Do not create links that are illegal, malicious, used for phishing, malware distribution, spam, or other abuse, or that imitate another brand to collect payments or credentials. We may pause or disable a link or account that breaks this rule, block a destination host, and suspend the organizations of a banned account, deleting them 90 days later unless we lift the ban. A pause is not a verdict: we tell the owner why and restore the links if we were wrong.
+Use EliLink only if you agree to these terms. Do not create links that are illegal, malicious, used for phishing, malware distribution, spam, or other abuse, or that imitate another brand to collect payments or credentials. We may pause or disable a link or account that breaks this rule, block a destination host, and suspend the organizations of a banned account, deleting them 90 days later unless we lift the ban. A pause is not a verdict: we tell the owner why and restore the links if we were wrong.
 
 ## Reporting abuse and appeals
 
-Report a link with the [report form](/report). A report alone never suspends a link. On the free plan it shows visitors a warning first, and the link keeps working. To appeal a pause or suspension, email [support@mail.rdyrct.com](mailto:support@mail.rdyrct.com) with the name of your organization and what the link is for.
+Report a link with the [report form](/report). A report alone never suspends a link. On the free plan it shows visitors a warning first, and the link keeps working. To appeal a pause or suspension, email [suporte@primire.com.br](mailto:suporte@primire.com.br) with the name of your organization and what the link is for.
 
 ## Accounts and organizations
 
@@ -528,7 +532,7 @@ You must keep your account secure and are responsible for activity under organiz
 
 ## Plans and billing
 
-Polar is rdyrct's merchant of record for paid plans. Subscriptions renew until you cancel them, and you can manage them in Billing. rdyrct is MIT licensed and can be self-hosted from the [public repository](https://github.com/baronunread/rdyrct). Hosted-service terms do not apply to a self-hosted installation.
+Polar is EliLink's merchant of record for paid plans. Subscriptions renew until you cancel them, and you can manage them in Billing. EliLink is MIT licensed and can be self-hosted from the [public repository](https://github.com/baronunread/rdyrct). Hosted-service terms do not apply to a self-hosted installation.
 
 Links keep redirecting however many clicks they get. Each plan records a set number of clicks a month for each organization (5,000 on Free, 50,000 on Hobby, 500,000 on Pro). Past that, the rest of that month's clicks are not recorded for analytics; the links themselves keep working.
 
@@ -536,10 +540,10 @@ Every plan includes one organization; higher limits are available by arrangement
 
 ## Service, termination, and law
 
-rdyrct is provided as is and as available, without warranties. You may stop using it and delete your account at any time. We may suspend or terminate accounts that break these terms. Italian law governs these terms, without limiting mandatory consumer rights in your country.
+EliLink is provided as is and as available, without warranties. You may stop using it and delete your account at any time. We may suspend or terminate accounts that break these terms. Italian law governs these terms, without limiting mandatory consumer rights in your country.
 
 ## Changes and contact
 
-We may update these terms. Continuing to use rdyrct after a change takes effect accepts the revised terms. Email [support@mail.rdyrct.com](mailto:support@mail.rdyrct.com) with questions.`,
+We may update these terms. Continuing to use EliLink after a change takes effect accepts the revised terms. Email [suporte@primire.com.br](mailto:suporte@primire.com.br) with questions.`,
   },
 } satisfies Record<string, PageMeta>;

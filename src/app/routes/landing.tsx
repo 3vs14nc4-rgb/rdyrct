@@ -74,12 +74,12 @@ const faqs = [
     a: `They keep redirecting, every one. Each plan counts a set number of clicks a month for each organization: ${exactCount(PLAN_LIMITS.free.trackedClicks)} on Free, ${exactCount(PLAN_LIMITS.hobby.trackedClicks)} on Hobby and ${exactCount(PLAN_LIMITS.pro.trackedClicks)} on Pro. Past that, the rest of the month's clicks are not recorded in your analytics, and the count starts again on the 1st. The owner gets an email at 80% and at 100%.`,
   },
   {
-    q: "How is rdyrct privacy-friendly?",
+    q: "How is EliLink privacy-friendly?",
     a: "Click analytics store only country, referrer, device type, and timestamp. Never an IP address, never a precise location, and no cross-site tracking.",
   },
   {
     q: "Can I track campaigns?",
-    a: "Yes. Tag links with the built-in UTM builder, or paste a URL that already has UTM parameters, and rdyrct ranks campaigns, sources, and mediums by clicks. The analytics page also shows trends against the previous period, an activity heatmap, and links that have gone quiet, with windows from 24 hours to a year depending on your plan.",
+    a: "Yes. Tag links with the built-in UTM builder, or paste a URL that already has UTM parameters, and EliLink ranks campaigns, sources, and mediums by clicks. The analytics page also shows trends against the previous period, an activity heatmap, and links that have gone quiet, with windows from 24 hours to a year depending on your plan.",
   },
   {
     q: "Can I use my own domain?",
@@ -111,7 +111,7 @@ const faqs = [
   },
   {
     q: "Can I self-host instead?",
-    a: "Yes. rdyrct is open source and deploys to your own Cloudflare account. There are no plan limits, and support is GitHub issues rather than email.",
+    a: "Yes. EliLink is open source and deploys to your own Cloudflare account. There are no plan limits, and support is GitHub issues rather than email.",
   },
 ];
 
@@ -397,7 +397,7 @@ function MobilePlans({
         <MobilePlanCard key={tier.name} {...tier} />
       ))}
       <p className="text-center text-xs text-muted">
-        Prefer your own infra? rdyrct is open source:{" "}
+        Prefer your own infra? EliLink is open source:{" "}
         <a
           href={GITHUB_URL}
           target="_blank"
@@ -604,8 +604,8 @@ function GithubMark({ size = 17 }: { size?: number }) {
 }
 
 const SELF_HOST_STEPS = [
-  ["git clone", "https://github.com/baronunread/rdyrct"],
-  ["cd rdyrct && bun install", ""],
+  ["git clone", "https://github.com/baronunread/EliLink"],
+  ["cd EliLink && bun install", ""],
   ["bun run", "setup"],
 ] as const;
 

@@ -3,7 +3,7 @@ import { Button } from "./button";
 import { cn } from "./cn";
 import { openConsentBanner, useConsentBannerVisible } from "../lib/consent";
 import { grantAnalyticsConsent, revokeAnalyticsConsent } from "../lib/posthog";
-import { RDYRCT_SITE } from "@/shared/site";
+import { ELILINK_SITE } from "@/shared/site";
 
 const OPERATOR_PRIVACY_URL = import.meta.env.VITE_PRIVACY_URL;
 
@@ -20,7 +20,7 @@ export function ConsentBanner() {
       className="fixed right-4 bottom-4 z-50 max-w-xs max-sm:left-4 max-sm:max-w-none rounded-xl bg-surface/95 p-4 text-xs text-muted smooth-shadow-ring-xl backdrop-blur"
     >
       <p className="leading-relaxed">
-        A cookie keeps you signed in. With your consent we also use PostHog to see how rdyrct is
+        A cookie keeps you signed in. With your consent we also use PostHog to see how EliLink is
         used, including this visit. No advertising.
         <PrivacyLink />
       </p>
@@ -50,7 +50,7 @@ export function CookieSettingsButton({ className }: { className?: string }) {
 function PrivacyLink() {
   const className =
     "text-accent underline decoration-accent/40 underline-offset-2 [@media(hover:hover)]:hover:decoration-accent";
-  if (RDYRCT_SITE) {
+  if (ELILINK_SITE) {
     return (
       <>
         {" "}

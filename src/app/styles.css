@@ -92,7 +92,7 @@
   --sh-sign: var(--muted);
   --sh-comment: var(--muted);
 
-  /* The landing's lit surfaces (rdyrct-design, "Light on the marketing
+  /* The landing's lit surfaces (EliLink-design, "Light on the marketing
      pages"): a hairline of light along a panel's top edge and a long soft
      shadow under it, warm on cream. */
   --lit-top: rgb(255 255 255 / 0.9);
@@ -339,7 +339,7 @@
   }
 }
 
-/* A live status (ui/live-status.tsx; rdyrct-design, "A live status is a
+/* A live status (ui/live-status.tsx; EliLink-design, "A live status is a
    dot"): an amber dot that ripples and a shimmering label while the app is
    checking, a mint dot with one burst once it settles. Still under reduced
    motion, and still for a status that was settled when the page opened. */
@@ -512,7 +512,7 @@ html {
   /* Figtree carries everything anybody reads. Monospace is reserved for
      identifiers, the strings a person copies or types, and is asked for
      explicitly by the components that hold them (Slug, key fields, code).
-     See the rdyrct-design skill. */
+     See the EliLink-design skill. */
   font-family: var(--font-sans);
   /* Inherited by the mono descendants too, which is the point: JetBrains
      Mono ships programming ligatures on by default (calt), which
@@ -1235,7 +1235,7 @@ svg.ts-chart:focus-visible {
   pointer-events: none;
 }
 
-.rdyrct-toast {
+.EliLink-toast {
   grid-area: 1 / 1;
   justify-self: end;
   width: 100%;
@@ -1250,7 +1250,7 @@ svg.ts-chart:focus-visible {
     opacity 200ms ease;
 }
 
-.rdyrct-toast[data-starting-style] {
+.EliLink-toast[data-starting-style] {
   opacity: 0;
   transform: translateY(calc(var(--toast-index, 0) * -0.65rem + 1.5rem))
     scale(calc(1 - var(--toast-index, 0) * 0.06));
@@ -1259,10 +1259,10 @@ svg.ts-chart:focus-visible {
 /* Hovering or focusing the stack spaces every toast out to its real,
    measured position (--toast-offset-y, in px) so each becomes fully
    readable and individually closable, instead of just the frontmost one. */
-.rdyrct-toast[data-expanded] {
+.EliLink-toast[data-expanded] {
   opacity: 1;
   transform: translateY(calc(var(--toast-offset-y, 0px) * -1)) scale(1);
-  /* Read by .rdyrct-toast-timer circle below: an inherited custom property
+  /* Read by .EliLink-toast-timer circle below: an inherited custom property
      keeps that rule a plain descendant selector instead of repeating this
      one's [data-expanded] condition. */
   --toast-timer-play-state: paused;
@@ -1270,20 +1270,20 @@ svg.ts-chart:focus-visible {
 
 /* Last, so a toast being dismissed always collapses and fades regardless of
    the expanded/collapsed state above. */
-.rdyrct-toast[data-ending-style] {
+.EliLink-toast[data-ending-style] {
   opacity: 0;
   transform: translateY(calc(var(--toast-index, 0) * -0.65rem + 0.75rem))
     scale(calc(1 - var(--toast-index, 0) * 0.06));
   transition-duration: 250ms;
 }
 
-.rdyrct-toast[data-limited] {
+.EliLink-toast[data-limited] {
   display: none;
 }
 
 /* 0.75rem from the top: centred on a one-line toast (44px tall, a 20px
    button), and level with the first line of a toast with a second one. */
-.rdyrct-toast-close {
+.EliLink-toast-close {
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
@@ -1303,33 +1303,33 @@ svg.ts-chart:focus-visible {
     scale 150ms ease;
 }
 
-.rdyrct-toast-close-front,
-.rdyrct-toast[data-expanded] .rdyrct-toast-close {
+.EliLink-toast-close-front,
+.EliLink-toast[data-expanded] .EliLink-toast-close {
   pointer-events: auto;
 }
 
 /* The ring is 20px; the press target reaches 32 without moving it. */
-.rdyrct-toast-close::after {
+.EliLink-toast-close::after {
   content: "";
   position: absolute;
   inset: -6px;
 }
 
-.rdyrct-toast-close:focus-visible {
+.EliLink-toast-close:focus-visible {
   color: var(--text);
 }
 
 @media (hover: hover) {
-  .rdyrct-toast-close:hover {
+  .EliLink-toast-close:hover {
     color: var(--text);
   }
 }
 
-.rdyrct-toast-close:active {
+.EliLink-toast-close:active {
   scale: 0.96;
 }
 
-.rdyrct-toast-timer {
+.EliLink-toast-timer {
   position: absolute;
   inset: -3px;
   width: calc(100% + 6px);
@@ -1344,22 +1344,22 @@ svg.ts-chart:focus-visible {
    --toast-timer-play-state (set above, on the expanded toast) freezes the
    ring in step so it doesn't finish before the toast actually would, which'd
    read as the toast lying about its remaining time. */
-.rdyrct-toast-timer circle {
+.EliLink-toast-timer circle {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
-  animation: rdyrct-toast-timer 3250ms linear forwards;
+  animation: EliLink-toast-timer 3250ms linear forwards;
   animation-play-state: var(--toast-timer-play-state, running);
 }
 
-@keyframes rdyrct-toast-timer {
+@keyframes EliLink-toast-timer {
   to {
     stroke-dashoffset: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rdyrct-toast,
-  .rdyrct-toast-timer circle,
+  .EliLink-toast,
+  .EliLink-toast-timer circle,
   .toast-stack {
     animation: none;
     transition: none;
@@ -1468,25 +1468,25 @@ svg.ts-chart:focus-visible {
 /* The colour picker in a colour chip's popover (ui/color-chips.tsx), on
    react-colorful: a rounded square, a slim hue strip under it, and small
    ringed handles, instead of the library's chunky defaults. */
-.rdyrct-color-picker .react-colorful {
+.EliLink-color-picker .react-colorful {
   width: 100%;
   height: 168px;
   gap: 10px;
 }
-.rdyrct-color-picker .react-colorful__saturation {
+.EliLink-color-picker .react-colorful__saturation {
   border-radius: 10px;
   border-bottom: 0;
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 12%, transparent);
 }
-.rdyrct-color-picker .react-colorful__hue {
+.EliLink-color-picker .react-colorful__hue {
   flex: none;
   height: 12px;
   border-radius: 999px;
 }
-.rdyrct-color-picker .react-colorful__last-control {
+.EliLink-color-picker .react-colorful__last-control {
   border-radius: 999px;
 }
-.rdyrct-color-picker .react-colorful__pointer {
+.EliLink-color-picker .react-colorful__pointer {
   width: 16px;
   height: 16px;
   border-width: 2px;
@@ -1494,11 +1494,11 @@ svg.ts-chart:focus-visible {
     0 0 0 1px rgb(0 0 0 / 0.25),
     0 1px 3px rgb(0 0 0 / 0.35);
 }
-.rdyrct-color-picker .react-colorful__hue-pointer {
+.EliLink-color-picker .react-colorful__hue-pointer {
   width: 14px;
   height: 14px;
 }
-.rdyrct-color-picker .react-colorful__interactive:focus .react-colorful__pointer {
+.EliLink-color-picker .react-colorful__interactive:focus .react-colorful__pointer {
   transform: translate(-50%, -50%) scale(1.15);
 }
 

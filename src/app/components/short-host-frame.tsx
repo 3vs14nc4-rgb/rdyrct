@@ -28,7 +28,7 @@ export function ShortHostFrame({
           href="/"
           className="absolute inset-x-0 bottom-6 mx-auto w-fit py-2 text-xs text-muted hover:text-text"
         >
-          Made with rdyrct
+          Made with EliLink
         </a>
       )}
     </div>

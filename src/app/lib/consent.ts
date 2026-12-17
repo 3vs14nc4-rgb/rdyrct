@@ -2,8 +2,8 @@
 // after six months (Garante's 2021 cookie guidelines); GDPR Art. 7(3) needs a way to withdraw.
 import { useSyncExternalStore } from "react";
 
-export const CONSENT_KEY = "rdyrct:consent:v2";
-const ANSWERED_AT_KEY = "rdyrct:consent:v2:at";
+export const CONSENT_KEY = "EliLink:consent:v2";
+const ANSWERED_AT_KEY = "EliLink:consent:v2:at";
 const LIFETIME_MS = 183 * 24 * 60 * 60 * 1000;
 const browserReady = () => true;
 const serverSnapshot = () => false;

@@ -102,7 +102,7 @@ function ToastList() {
         toast={toast}
         swipeDirection="down"
         className={cn(
-          "rdyrct-toast flex min-h-11 gap-2.5 rounded-xl bg-surface py-2.5 pr-10 pl-3.5 text-sm text-text smooth-shadow-ring-xl",
+          "EliLink-toast flex min-h-11 gap-2.5 rounded-xl bg-surface py-2.5 pr-10 pl-3.5 text-sm text-text smooth-shadow-ring-xl",
           detail ? "items-start" : "items-center",
         )}
       >
@@ -123,11 +123,11 @@ function ToastList() {
           <Toast.Action className="-my-1 h-8 shrink-0 cursor-pointer rounded-lg px-2.5 text-sm font-medium text-text transition-[background-color,scale] duration-200 ease-out active:scale-[0.97] [@media(hover:hover)]:hover:bg-surface-2" />
         )}
         <Toast.Close
-          className={cn("rdyrct-toast-close", index === 0 && "rdyrct-toast-close-front")}
+          className={cn("EliLink-toast-close", index === 0 && "EliLink-toast-close-front")}
           aria-label="Dismiss notification"
         >
           {index === 0 && (
-            <svg className="rdyrct-toast-timer" viewBox="0 0 16 16" aria-hidden="true">
+            <svg className="EliLink-toast-timer" viewBox="0 0 16 16" aria-hidden="true">
               <circle cx="8" cy="8" r="6.5" pathLength="1" />
             </svg>
           )}

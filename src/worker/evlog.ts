@@ -12,7 +12,7 @@ const sentryDrain = createSentryDrain();
 
 initLogger({
   drain: sentryDrain,
-  env: { service: "rdyrct" },
+  env: { service: "EliLink" },
   // Head sampling keeps every warn/error and samples the high-volume info logs (redirects, SPA fallback).
   sampling: {
     rates: { info: 10, warn: 100, error: 100 },

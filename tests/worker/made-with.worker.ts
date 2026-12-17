@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { MADE_WITH_SLOT } from "../../src/shared/link-pages";
-import { RDYRCT_SITE } from "../../src/shared/site";
+import { ELILINK_SITE } from "../../src/shared/site";
 import { notFoundPage } from "../../src/worker/not-found-page";
 import { disabledPage } from "../../src/worker/link-state-page";
 
 // The worker tests have no built assets: a stand-in for the prerendered file,
 // with the markers the build writes.
 function assetsServing(name: string): Fetcher {
-  const html = `<html><body data-page="${name}"><div id="root"><a href="/">Go home</a><a data-slot="${MADE_WITH_SLOT}" href="/">Made with rdyrct</a></div></body></html>`;
+  const html = `<html><body data-page="${name}"><div id="root"><a href="/">Go home</a><a data-slot="${MADE_WITH_SLOT}" href="/">Made with EliLink</a></div></body></html>`;
   return {
     fetch: async () => new Response(html),
     connect: () => {
@@ -16,27 +16,27 @@ function assetsServing(name: string): Fetcher {
   };
 }
 
-describe.runIf(RDYRCT_SITE)("the made-with link on rdyrct.com", () => {
-  it("points the 404 on our own host at rdyrct.com, tagged, and keeps the home link", async () => {
+describe.runIf(ELILINK_SITE)("the made-with link on links.primire.com.br", () => {
+  it("points the 404 on our own host at links.primire.com.br, tagged, and keeps the home link", async () => {
     const res = await notFoundPage(
       assetsServing("404-short"),
       "https://rdyr.cc/gone",
-      "https://rdyrct.com",
+      "https://links.primire.com.br",
     );
     const html = await res.text();
 
     expect(res.status).toBe(404);
     expect(html).toContain(
-      'href="https://rdyrct.com/?utm_source=short-link&utm_medium=referral&utm_campaign=made-with&utm_content=404"',
+      'href="https://links.primire.com.br/?utm_source=short-link&utm_medium=referral&utm_campaign=made-with&utm_content=404"',
     );
-    expect(html).toContain('<a href="https://rdyrct.com">Go home</a>');
+    expect(html).toContain('<a href="https://links.primire.com.br">Go home</a>');
   });
 
   it("tags the disabled page as its own", async () => {
     const res = await disabledPage(
       assetsServing("link-disabled"),
       "https://rdyr.cc/x",
-      "https://rdyrct.com",
+      "https://links.primire.com.br",
     );
 
     expect(res.status).toBe(410);
@@ -48,7 +48,7 @@ describe.runIf(RDYRCT_SITE)("the made-with link on rdyrct.com", () => {
       await notFoundPage(assetsServing("404-short"), "https://go.example.com/x", null),
       await disabledPage(assetsServing("link-disabled"), "https://go.example.com/x", null),
     ]) {
-      expect(await res.text()).not.toContain("Made with rdyrct");
+      expect(await res.text()).not.toContain("Made with EliLink");
     }
   });
 });

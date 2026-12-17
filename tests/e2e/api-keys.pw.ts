@@ -17,10 +17,10 @@ test("mint a key from its own nav tab, use it, then revoke it", async ({ page, r
   await dialog.getByRole("button", { name: "Create key" }).click();
 
   await expect(page.getByText("Playwright key is ready")).toBeVisible();
-  const keyText = await page.locator("code", { hasText: "rdyrct_live_" }).textContent();
+  const keyText = await page.locator("code", { hasText: "EliLink_live_" }).textContent();
   const key = keyText?.trim();
   if (!key) throw new Error("Minted key was never shown");
-  expect(key).toMatch(/^rdyrct_live_/);
+  expect(key).toMatch(/^EliLink_live_/);
 
   await expect(page.getByRole("button", { name: "Copy key" })).toBeVisible();
   await expect(page.getByRole("dialog").getByRole("button", { name: /MCP/ })).toHaveCount(0);
@@ -58,12 +58,12 @@ test("the selected tab survives a full page reload", async ({ page }) => {
   await page.getByRole("button", { name: "MCP", exact: true }).click();
   await expect(page).toHaveURL(/[?&]tab=mcp/);
   await expect(
-    page.getByRole("heading", { name: "Use rdyrct from your AI assistant" }),
+    page.getByRole("heading", { name: "Use EliLink from your AI assistant" }),
   ).toBeVisible();
 
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Use rdyrct from your AI assistant" }),
+    page.getByRole("heading", { name: "Use EliLink from your AI assistant" }),
   ).toBeVisible();
   await expect(page.getByPlaceholder("Key name, e.g. Claude")).not.toBeVisible();
 });
@@ -83,7 +83,7 @@ test("the connect wizard notices a new connection while waiting", async ({ page 
   await rawSql(
     page,
     `insert or ignore into oauth_resource (id, identifier, name, created_at, updated_at)
-     values (?, ?, 'rdyrct MCP', 0, 0)`,
+     values (?, ?, 'EliLink MCP', 0, 0)`,
     [`resource-${clientId}`, `${appUrl}/api/mcp`],
   );
   await rawSql(
@@ -125,7 +125,7 @@ test("the assistant tiles switch the steps and stay in the URL", async ({ page }
   const cursorLink = page.getByRole("link", { name: "Add to Cursor" });
   await expect(cursorLink).toHaveAttribute(
     "href",
-    /^cursor:\/\/anysphere\.cursor-deeplink\/mcp\/install\?name=rdyrct&config=/,
+    /^cursor:\/\/anysphere\.cursor-deeplink\/mcp\/install\?name=EliLink&config=/,
   );
 
   await page.getByRole("button", { name: "VS Code", exact: true }).click();
@@ -135,7 +135,7 @@ test("the assistant tiles switch the steps and stay in the URL", async ({ page }
   );
 
   await page.getByRole("button", { name: "Claude Code", exact: true }).click();
-  await expect(page.getByText("claude mcp add --transport http rdyrct")).toBeVisible();
+  await expect(page.getByText("claude mcp add --transport http EliLink")).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole("button", { name: "Claude Code", exact: true })).toHaveAttribute(

@@ -26,7 +26,7 @@ export interface Env {
   BETTER_AUTH_SECRET: string;
   SUPERADMIN_EMAIL: string;
   RESEND_API_KEY?: string; // unset: no email goes out and sign-up skips verification
-  MAIL_FROM: string; // var, e.g. "me <no-reply@mail.rdyrct.com>"
+  MAIL_FROM: string; // var, e.g. "me <no-reply@primire.com.br>"
   // var. Sender of the founder welcome email; unset, no welcome is sent: its text is in one person voice, which a self-hosted instance has no right to borrow.
   WELCOME_FROM?: string;
   // var. Sender of every newsletter, on its own subdomain so a marketing complaint cannot reach MAIL_FROM reputation. Unset, a send is refused.
@@ -35,7 +35,7 @@ export interface Env {
   NEWSLETTER_REPLY_TO?: string;
   // var, optional: printed under every newsletter unsubscribe link (US CAN-SPAM asks for one).
   POSTAL_ADDRESS?: string;
-  APP_URL: string; // var, e.g. "https://rdyrct.com"; SPA/API origin
+  APP_URL: string; // var, e.g. "https://links.primire.com.br"; SPA/API origin
   RESEND_BASE_URL?: string; // var; dev points at the emulate.dev Resend emulator
 
   GOOGLE_CLIENT_ID?: string;
@@ -52,7 +52,7 @@ export interface Env {
   // injected by tests; unset everywhere else, where the routes build a real Polar client
   BILLING?: BillingProvider;
 
-  APP_HOST: string; // var, e.g. "rdyrct.com"; the app/API origin and CNAME target
+  APP_HOST: string; // var, e.g. "links.primire.com.br"; the app/API origin and CNAME target
   // var, self-hosted copies only: what every tab is titled. Unset, the tab says the host the copy answers on.
   SITE_NAME?: string;
   // var, e.g. rdyr.cc: the shorter host for new shared-domain links. Both hosts read the same KV keys, since a shared slug key has no host. Unset means APP_HOST.
@@ -84,6 +84,7 @@ export interface SessionUser {
   email: string;
   name: string;
   isAdmin: boolean;
+  mustChangePassword: boolean;
   emailVerified: boolean;
   plan: OrgPlan;
   polarSubscriptionCancelAtPeriodEnd: boolean;

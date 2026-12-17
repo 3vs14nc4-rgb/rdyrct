@@ -205,7 +205,7 @@ export function RoadmapPage() {
     <MarketingPage
       path="/roadmap"
       title="What we are building"
-      intro="rdyrct is built in the open. Every planned item is an issue you can read, argue with, or send a patch to. No dates: one person maintains this, so any date would be a guess."
+      intro="EliLink is built in the open. Every planned item is an issue you can read, argue with, or send a patch to. No dates: one person maintains this, so any date would be a guess."
     >
       <div className="-mt-px mb-16 border-x border-border/70">
         <FrameRow className="p-4 sm:p-6">

@@ -146,11 +146,11 @@ function destinationIssue(env: Env, destination: string, blocked: Set<string>): 
   if (isShortenerDestination(destination))
     return "The destination is another link shortener. Point the link at the final URL.";
   const host = blockHostOf(destination);
-  if (host && blocked.has(host)) return "That destination is not allowed on rdyrct.";
+  if (host && blocked.has(host)) return "That destination is not allowed on EliLink.";
   try {
     assertNotOwnShortLink(env, destination);
   } catch {
-    return "A link cannot point at another rdyrct short link.";
+    return "A link cannot point at another EliLink short link.";
   }
   return null;
 }

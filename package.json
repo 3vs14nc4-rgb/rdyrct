@@ -1,6 +1,6 @@
 {
-  "name": "rdyrct",
-  "version": "1.2.0",
+  "name": "elilink",
+  "version": "1.0.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -15,7 +15,7 @@
     "format:check": "bun fmt --check",
     "test": "bun test",
     "test:worker": "vitest run --config vitest.config.ts",
-    "test:worker:self-host": "VITE_RDYRCT_SITE=0 vitest run --config vitest.config.ts tests/worker/self-host.worker.ts",
+    "test:worker:self-host": "VITE_ELILINK_SITE=0 vitest run --config vitest.config.ts tests/worker/self-host.worker.ts",
     "e2e:install": "playwright install chromium",
     "e2e:smoke": "playwright test",
     "e2e:production": "playwright test --config playwright.production.config.ts",
@@ -134,31 +134,31 @@
         "description": "Leave as it is, like `APP_URL`."
       },
       "MAIL_FROM": {
-        "description": "rdyrct.com's sender. Your copy drops it until you set `APP_HOST` yourself. Email needs a [Resend](https://resend.com) key too."
+        "description": "EliLink's sender. Your copy drops it until you set `APP_HOST` yourself. Email needs a [Resend](https://resend.com) key too."
       },
       "WELCOME_FROM": {
-        "description": "rdyrct.com's. Your copy drops it."
+        "description": "EliLink's. Your copy drops it."
       },
       "NEWSLETTER_FROM": {
-        "description": "rdyrct.com's. Your copy drops it, and so sends no newsletter."
+        "description": "EliLink's. Your copy drops it, and so sends no newsletter."
       },
       "POLAR_SERVER": {
-        "description": "Billing, which is off on your copy unless you set up [Polar](https://polar.sh). Your copy drops rdyrct.com's values."
+        "description": "Billing, which is off on your copy unless you set up [Polar](https://polar.sh). Your copy drops EliLink's values."
       },
       "POLAR_PRO_PRODUCT_ID": {
-        "description": "rdyrct.com's. Your copy drops it."
+        "description": "EliLink's. Your copy drops it."
       },
       "POLAR_HOBBY_PRODUCT_ID": {
-        "description": "rdyrct.com's. Your copy drops it."
+        "description": "EliLink's. Your copy drops it."
       },
       "POLAR_PRO_YEARLY_PRODUCT_ID": {
-        "description": "rdyrct.com's. Your copy drops it."
+        "description": "EliLink's. Your copy drops it."
       },
       "POLAR_HOBBY_YEARLY_PRODUCT_ID": {
-        "description": "rdyrct.com's. Your copy drops it."
+        "description": "EliLink's. Your copy drops it."
       },
       "CF_ZONE_ID": {
-        "description": "rdyrct.com's. Your copy drops it. Customers' own domains need your zone and an API token."
+        "description": "EliLink's. Your copy drops it. Customers' own domains need your zone and an API token."
       }
     }
   },

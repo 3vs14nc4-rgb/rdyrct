@@ -161,7 +161,7 @@ export function HeroShortener() {
     prime,
     challenge,
   } = useAnonShortener();
-  // This card only exists on rdyrct.com, whose shared host is rdyr.cc until config answers.
+  // This card only exists on links.primire.com.br, whose shared host is rdyr.cc until config answers.
   const linkHost = useConfig().data?.linkHost ?? "rdyr.cc";
 
   return (

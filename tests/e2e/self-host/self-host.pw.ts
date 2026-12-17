@@ -7,7 +7,7 @@ test("the front door is the sign-in page", async ({ page }) => {
   await expect(page).toHaveTitle("localhost");
 });
 
-test("rdyrct.com's pages are not there", async ({ page }) => {
+test("links.primire.com.br's pages are not there", async ({ page }) => {
   for (const path of [
     "/pricing",
     "/docs",
@@ -31,32 +31,36 @@ test("rdyrct.com's pages are not there", async ({ page }) => {
   }
 });
 
-test("a dead link does not advertise rdyrct", async ({ page }) => {
+test("a dead link does not advertise EliLink", async ({ page }) => {
   const res = await page.goto("/no-such-link-x9");
   expect(res?.status()).toBe(404);
   await expect(
     page.getByRole("heading", { level: 1, name: "No link at this address." }),
   ).toBeVisible();
-  await expect(page.getByText("Made with rdyrct")).toHaveCount(0);
+  await expect(page.getByText("Made with EliLink")).toHaveCount(0);
 });
 
-test("a link page opened directly does not advertise rdyrct either", async ({ request }) => {
+test("a link page opened directly does not advertise EliLink either", async ({ request }) => {
   const html = await (await request.get("/link-disabled")).text();
-  expect(html).not.toContain("Made with rdyrct");
+  expect(html).not.toContain("Made with EliLink");
 });
 
-test("nothing in the page reports to rdyrct.com or claims its address", async ({ request }) => {
+test("nothing in the page reports to links.primire.com.br or claims its address", async ({
+  request,
+}) => {
   const html = await (await request.get("/login")).text();
   expect(html).not.toContain("stats.brnr.dev");
   expect(html).not.toContain('rel="canonical"');
   expect(html).not.toContain("og:image");
 });
 
-test("crawlers are asked to stay out, and rdyrct.com's guides are gone", async ({ request }) => {
+test("crawlers are asked to stay out, and links.primire.com.br's guides are gone", async ({
+  request,
+}) => {
   expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /");
   for (const path of ["/sitemap.xml", "/llms.txt"]) {
     const body = await (await request.get(path)).text();
-    expect(body, path).not.toContain("rdyrct.com");
+    expect(body, path).not.toContain("links.primire.com.br");
   }
 });
 

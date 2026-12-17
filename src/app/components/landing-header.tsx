@@ -251,7 +251,7 @@ function AuthActions() {
         href={GITHUB_URL}
         target="_blank"
         rel="noreferrer"
-        aria-label="Star rdyrct on GitHub"
+        aria-label="Star EliLink on GitHub"
         className="mr-1 inline-flex size-9 shrink-0 items-center justify-center gap-2 rounded-full text-muted transition-colors hover:text-text lg:h-9 lg:w-auto lg:border lg:border-border lg:bg-surface lg:px-3.5 lg:text-text lg:hover:border-muted"
       >
         <Github size={18} className="lg:size-4" />

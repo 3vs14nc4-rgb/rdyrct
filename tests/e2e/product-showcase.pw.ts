@@ -5,7 +5,7 @@ test("the showcase switches views and shows only the current theme's screenshot"
 }) => {
   await page.addInitScript(() => localStorage.setItem("theme", "dark"));
   await page.goto("/");
-  const showcase = page.getByRole("region", { name: "The rdyrct app" });
+  const showcase = page.getByRole("region", { name: "The EliLink app" });
   await showcase.scrollIntoViewIfNeeded();
 
   const tabs = showcase.getByRole("tab");
@@ -35,7 +35,7 @@ test("the showcase switches views and shows only the current theme's screenshot"
 
 test("the views advance on their own until the visitor picks one", async ({ page }) => {
   await page.goto("/");
-  const showcase = page.getByRole("region", { name: "The rdyrct app" });
+  const showcase = page.getByRole("region", { name: "The EliLink app" });
   await expect(showcase.getByRole("tab", { name: "Dashboard" })).toHaveAttribute(
     "aria-selected",
     "true",

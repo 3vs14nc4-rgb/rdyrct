@@ -1,7 +1,7 @@
 /**
  * Benefits only: no redirects, data centres or competitor names here (the docs
  * and comparison pages cover those). Panels are the product's own UI over
- * sample data, never a screenshot (rdyrct-design, "Anti-patterns").
+ * sample data, never a screenshot (EliLink-design, "Anti-patterns").
  */
 import {
   lazy,

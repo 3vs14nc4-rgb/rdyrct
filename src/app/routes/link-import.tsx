@@ -614,7 +614,7 @@ function Counts({
   const chips: { key: string; label: ReactNode; value: number; tone?: string }[] = [
     { key: "now", label: "ready", value: tally.now },
     { key: "following", label: "follow when live", value: tally.following },
-    { key: "exists", label: "already on rdyrct", value: tally.exists },
+    { key: "exists", label: "already on EliLink", value: tally.exists },
     { key: "left", label: "left out", value: tally.leftOut },
     { key: "refused", label: "can't import", value: tally.refused, tone: "text-danger" },
     {
@@ -1249,8 +1249,8 @@ function JobView({
       />
       <p className="max-w-prose text-sm text-pretty text-muted">
         {onNext
-          ? "They answer as soon as their domain points at rdyrct, which is the next step."
-          : "Their domain already points at rdyrct, so they answer now."}
+          ? "They answer as soon as their domain points at EliLink, which is the next step."
+          : "Their domain already points at EliLink, so they answer now."}
       </p>
       <Problems
         rows={job.failures.map((row) => ({
@@ -1305,9 +1305,9 @@ function SwitchStep({
   const byHost = new Map((domains.data ?? []).map((domain) => [domain.hostname, domain]));
 
   return (
-    <Section title="Last step: point your domains at rdyrct">
+    <Section title="Last step: point your domains at EliLink">
       <p className="max-w-prose text-sm text-pretty text-muted">
-        Your links are on rdyrct. Until you change the DNS, people still reach them through{" "}
+        Your links are on EliLink. Until you change the DNS, people still reach them through{" "}
         {serviceName}.
       </p>
       <ul className={LIST_CARD}>
@@ -1332,7 +1332,7 @@ function SwitchStep({
                 <>
                   <p className="max-w-prose text-sm text-pretty">
                     The certificate is issued. Change this CNAME at your DNS provider, and your
-                    links answer from rdyrct as soon as it takes effect, with no gap.
+                    links answer from EliLink as soon as it takes effect, with no gap.
                   </p>
                   <RecordLine
                     type="CNAME"

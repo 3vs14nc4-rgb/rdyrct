@@ -25,6 +25,6 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 180_000,
     gracefulShutdown: { signal: "SIGTERM", timeout: 500 },
-    env: { PLAYWRIGHT_TEST: "1", VITE_RDYRCT_SITE: "0" },
+    env: { PLAYWRIGHT_TEST: "1", VITE_ELILINK_SITE: "0" },
   },
 });

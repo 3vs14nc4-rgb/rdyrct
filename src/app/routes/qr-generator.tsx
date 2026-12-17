@@ -215,7 +215,7 @@ function TrackingSection() {
       <h2 className="text-lg font-bold">Want to know if anyone scans it?</h2>
       <p className="text-sm text-muted">
         A static code stores its destination in the dots, so nothing reports back. Point it at a
-        short link instead and rdyrct counts every scan by country, device, and time, without
+        short link instead and EliLink counts every scan by country, device, and time, without
         storing an IP address. Start free and upgrade anytime.{" "}
         <a href="/blog/qr-code-tracking" className="text-accent underline underline-offset-4">
           How QR code tracking works
@@ -283,7 +283,7 @@ function OpenSourceNote() {
         address for a PNG.
       </p>
       <p>
-        rdyrct, the team-based link and QR analytics behind this page, is how the work gets paid
+        EliLink, the team-based link and QR analytics behind this page, is how the work gets paid
         for. It exists so this generator can stay free, and so the businesses using it can see which
         poster, flyer or shop window actually brought people in. If that is useful to you,{" "}
         <Link to="/signup" className="text-accent hover:underline">
@@ -326,7 +326,7 @@ const qrFaqs = [
   },
   {
     q: "Does the QR code generator upload my link or logo?",
-    a: "No. The code is made in your browser, and the logo is prepared there too. rdyrct does not receive or store the value you enter or the logo you choose.",
+    a: "No. The code is made in your browser, and the logo is prepared there too. EliLink does not receive or store the value you enter or the logo you choose.",
   },
 ];
 
@@ -485,7 +485,7 @@ export function QrGeneratorPage() {
             short link you manage. The short link can count visits while the QR code stays the same.
           </p>
           <p className="text-muted">
-            The QR code and optional logo are processed in your browser. rdyrct does not receive or
+            The QR code and optional logo are processed in your browser. EliLink does not receive or
             store the value you enter or the logo you choose.
           </p>
         </section>

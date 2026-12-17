@@ -4,8 +4,8 @@ import * as v from "valibot";
 import { UTM_KEYS } from "@/shared/utm";
 import type { UtmFields } from "@/shared/utm";
 
-const KEY = "rdyrct:utm-templates:v1";
-const CHANGED = "rdyrct:utm-templates";
+const KEY = "EliLink:utm-templates:v1";
+const CHANGED = "EliLink:utm-templates";
 
 const MAX_UTM_TEMPLATES = 12;
 

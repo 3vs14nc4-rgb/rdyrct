@@ -53,7 +53,7 @@ export function ProductShowcase() {
 
   return (
     <section
-      aria-label="The rdyrct app"
+      aria-label="The EliLink app"
       // Clips the glow at the screen edge: the negative margin cancels the column's 1.5rem padding.
       className="relative -mx-6 px-6 pt-4 pb-6 [overflow-x:clip] md:pt-8"
       onPointerEnter={() => setHeld(true)}

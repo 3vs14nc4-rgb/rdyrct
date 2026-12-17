@@ -13,7 +13,7 @@ test("a member can export the org's links as a CSV (#75)", async ({ page }) => {
 
   const { filename, text } = await exportCsvFrom(page, "/links", "Export");
 
-  expect(filename).toMatch(/^rdyrct-links-.+-\d{4}-\d{2}-\d{2}\.csv$/);
+  expect(filename).toMatch(/^EliLink-links-.+-\d{4}-\d{2}-\d{2}\.csv$/);
 
   const [header, row, ...rest] = text.split("\r\n");
 

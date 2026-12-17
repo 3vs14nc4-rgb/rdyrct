@@ -79,7 +79,7 @@ test("shows the notice instead of reloading when sessionStorage is unavailable",
 test("recognises a deleted chunk in each engine's wording, as production serves it", () => {
   // A chunk gone after a deploy comes back as the SPA's HTML with a 200.
   // Messages copied from Chromium, Firefox and WebKit importing one.
-  const url = "https://rdyrct.com/assets/pricing-CUkH27n3.js";
+  const url = "https://links.primire.com.br/assets/pricing-CUkH27n3.js";
   for (const message of [
     `Failed to fetch dynamically imported module: ${url}`,
     `error loading dynamically imported module: ${url}`,

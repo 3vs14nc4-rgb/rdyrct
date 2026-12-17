@@ -7,7 +7,7 @@ import { randomBytes } from "node:crypto";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { applyEdits, modify, parse, type JSONPath } from "jsonc-parser";
 import * as v from "valibot";
-import { namesRdyrct } from "./site-mode";
+import { namesEliLink } from "./site-mode";
 
 const WRANGLER = new URL("../wrangler.jsonc", import.meta.url);
 
@@ -238,7 +238,7 @@ async function freeWorkerName(): Promise<string> {
 if (import.meta.main) {
   const source = readFileSync(WRANGLER, "utf8");
   // pending.workers.dev: an earlier run stopped before it learned the address.
-  if (!namesRdyrct(source) && !source.includes(PENDING_HOST)) {
+  if (!namesEliLink(source) && !source.includes(PENDING_HOST)) {
     console.log("This copy is already set up. Ship updates with `bun run deploy`.");
     process.exit(0);
   }

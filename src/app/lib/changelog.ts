@@ -4,7 +4,7 @@ export interface Release {
   version: string;
   /** YYYY-MM-DD from a heading like `## 1.2.0 (2026-11-09)`. */
   date?: string;
-  /** The "Since x.y.z" section: live on rdyrct.com, not yet a release. */
+  /** The "Since x.y.z" section: live on links.primire.com.br, not yet a release. */
   unreleased: boolean;
   intro: string[];
   sections: { title: string; items: string[] }[];

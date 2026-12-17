@@ -7,7 +7,7 @@ import { captureAlert } from "./sentry";
 
 /**
  * A service message: no promotion, unsubscribe link or consent. A pitch is marketing and
- * goes through the newsletter (rdyrct-email skill). "Once" is a claim on `welcome_sent_at`:
+ * goes through the newsletter (EliLink-email skill). "Once" is a claim on `welcome_sent_at`:
  * the UPDATE matches only while null. A failed send is not retried.
  */
 export async function sendWelcomeOnce(
@@ -26,13 +26,13 @@ export async function sendWelcomeOnce(
     await sendEmail(
       env,
       user.email,
-      "Welcome to rdyrct",
+      "Welcome to EliLink",
       renderEmail(
         {
           preheader: "You can shorten links for free now.",
           heading: "Thanks for signing up",
           paragraphs: [
-            "I'm Andrea, the founder of rdyrct, and I'm glad you're here.",
+            "I'm Andrea, the founder of EliLink, and I'm glad you're here.",
             "You can shorten links for free now.",
           ],
           hero: {

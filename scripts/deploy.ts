@@ -1,15 +1,15 @@
 /**
- * The flag must agree with wrangler.jsonc's `APP_HOST`, or nothing ships: a forgotten flag would put rdyrct.com live
- * without its landing page, a stray one would give a fork rdyrct.com's pages. The rdyrct.com build sends source
+ * The flag must agree with wrangler.jsonc's `APP_HOST`, or nothing ships: a forgotten flag would put links.primire.com.br live
+ * without its landing page, a stray one would give a fork links.primire.com.br's pages. The links.primire.com.br build sends source
  * maps to PostHog; the upload deletes them from dist/.
  */
 import { $ } from "bun";
 import { readFileSync } from "node:fs";
 import { deploySelfHosted } from "./setup";
-import { isRdyrctSite, namesRdyrct } from "./site-mode";
+import { isEliLinkSite, namesEliLink } from "./site-mode";
 
 const source = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8");
-const site = isRdyrctSite();
+const site = isEliLinkSite();
 
 // Extra flags go to wrangler deploy, e.g. `--secrets-file` to change a secret in the same version as the code.
 const deployFlags = process.argv.slice(2);
@@ -20,23 +20,23 @@ if (deployFlags.includes("--dry-run")) {
   process.exit(1);
 }
 
-// Cloudflare builds a copy whose wrangler.jsonc still describes rdyrct.com, so it gets the self-hosted config.
-if (process.env.WORKERS_CI === "1" && !site && namesRdyrct(source)) {
+// Cloudflare builds a copy whose wrangler.jsonc still describes links.primire.com.br, so it gets the self-hosted config.
+if (process.env.WORKERS_CI === "1" && !site && namesEliLink(source)) {
   const host = await deploySelfHosted({ source, dropIds: false });
   console.log(`Deployed a self-hosted copy to https://${host}`);
   process.exit(0);
 }
 
-if (site !== namesRdyrct(source)) {
+if (site !== namesEliLink(source)) {
   console.error(
     site
-      ? "VITE_RDYRCT_SITE=1 builds rdyrct.com, but wrangler.jsonc deploys somewhere else. Remove the flag."
-      : "wrangler.jsonc still deploys to rdyrct.com. Run `bun run setup` to set up your own copy, or, on rdyrct.com, add VITE_RDYRCT_SITE=1 to .env.",
+      ? "VITE_ELILINK_SITE=1 builds links.primire.com.br, but wrangler.jsonc deploys somewhere else. Remove the flag."
+      : "wrangler.jsonc still deploys to links.primire.com.br. Run `bun run setup` to set up your own copy, or, on links.primire.com.br, add VITE_ELILINK_SITE=1 to .env.",
   );
   process.exit(1);
 }
 
-console.log(site ? "Deploying rdyrct.com" : "Deploying a self-hosted copy");
+console.log(site ? "Deploying links.primire.com.br" : "Deploying a self-hosted copy");
 
 await $`bun run build`.env({ ...process.env, POSTHOG_SOURCEMAPS: site ? "1" : "0" });
 if (site) await $`bun run posthog:upload`;

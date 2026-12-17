@@ -28,7 +28,7 @@ function useFieldAria() {
   return invalid ? { "aria-invalid": true, "aria-describedby": describedBy } : {};
 }
 
-// The shape that says so without the colour (rdyrct-design: semantic colour never carries
+// The shape that says so without the colour (EliLink-design: semantic colour never carries
 // meaning alone). Place it in a `relative` box around the input; the input needs `pr-8`.
 export function InvalidMark({ className }: { className?: string }) {
   return (

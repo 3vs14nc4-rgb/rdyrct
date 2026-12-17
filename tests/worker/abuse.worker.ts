@@ -232,7 +232,7 @@ describe("sweepAbusiveOrgs", () => {
     const owner = mail.sent.filter((m) => m.to === "owner@example.com");
     expect(owner).toHaveLength(1);
     expect(owner[0]?.subject).toBe("Your links are on hold");
-    expect(owner[0]?.text).toContain("write to support@mail.rdyrct.com");
+    expect(owner[0]?.text).toContain("write to suporte@primire.com.br");
     // The owner is told it happened, not which rule fired.
     expect(owner[0]?.text).not.toMatch(/201|burst|redirects/);
     const admin = mail.sent.filter((m) => m.to === "admin@example.com");

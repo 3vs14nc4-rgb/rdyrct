@@ -38,8 +38,8 @@ export function newsletterConfigured(env: Env): boolean {
 }
 
 const FOOTER_LINE = {
-  news: "You get this because you opted in to product news from rdyrct.",
-  offers: "You get this because you opted in to offers from rdyrct.",
+  news: "You get this because you opted in to product news from EliLink.",
+  offers: "You get this because you opted in to offers from EliLink.",
 } satisfies Record<MarketingList, string>;
 
 export async function renderIssue(

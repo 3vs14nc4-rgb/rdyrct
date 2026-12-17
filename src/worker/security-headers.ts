@@ -3,7 +3,7 @@
  * `style` props have no hash story. PostHog needs script-src too (posthog-js injects its
  * assets script), or exception capture dies silently (tests/e2e/production/csp.pw.ts).
  */
-import { RDYRCT_SITE } from "../shared/site";
+import { ELILINK_SITE } from "../shared/site";
 import type { Env } from "./env";
 import { turnstileMode } from "./turnstile";
 
@@ -11,11 +11,11 @@ const POSTHOG = ""; // telemetry removed in this fork
 const SENTRY =
   "https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://*.ingest.us.sentry.io";
 const STATS = ""; // author telemetry removed in this fork
-/** The only remote images: each directory wants its own badge. rdyrct.com only. */
-const FAZIER = RDYRCT_SITE ? "https://fazier.com" : "";
-const PEERPUSH = RDYRCT_SITE ? "https://peerpush.com" : "";
-const LAUNCHSTAG = RDYRCT_SITE ? "https://launchstag.com" : "";
-const BETTERLAUNCH = RDYRCT_SITE ? "https://www.betterlaunch.co" : "";
+/** The only remote images: each directory wants its own badge. links.primire.com.br only. */
+const FAZIER = ELILINK_SITE ? "https://fazier.com" : "";
+const PEERPUSH = ELILINK_SITE ? "https://peerpush.com" : "";
+const LAUNCHSTAG = ELILINK_SITE ? "https://launchstag.com" : "";
+const BETTERLAUNCH = ELILINK_SITE ? "https://www.betterlaunch.co" : "";
 
 const TURNSTILE = "https://challenges.cloudflare.com";
 
@@ -26,7 +26,7 @@ const directive = (...parts: string[]) => parts.filter(Boolean).join(" ");
  * exact bytes between the tags: a formatter reindenting that block breaks it,
  * silently and only in production. tests/theme-init.test.ts recomputes it.
  */
-const THEME_INIT_HASH = "'sha256-WT7DRSIUPW1UJ8Sl+CccEgo69mkW5WedEO/xrvrD5hQ='";
+const THEME_INIT_HASH = "'sha256-u2l1xCAGiAp2EG7tKYHfMUpRi8FnhYbVVvQBZrSXsvk='";
 
 // The React Refresh preamble is inline and script-src 'self' refuses it.
 // `import.meta.env.DEV` is a build-time constant, so a deployed Worker cannot

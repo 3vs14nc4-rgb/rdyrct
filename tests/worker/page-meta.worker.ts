@@ -5,13 +5,13 @@ import { markdownPage, withPageMeta } from "../../src/worker/page-meta";
 // asset bundle and serves no HTML. The full path is in tests/e2e/production/seo.pw.ts.
 
 const SHELL = `<!doctype html><html><head>
-<title>rdyrct - branded short links for your team</title>
+<title>EliLink - branded short links for your team</title>
 <meta name="description" content="Branded short links for your team." />
-<link rel="canonical" href="https://rdyrct.com" />
-<meta property="og:title" content="rdyrct" />
+<link rel="canonical" href="https://links.primire.com.br" />
+<meta property="og:title" content="EliLink" />
 <meta property="og:description" content="Branded short links for your team." />
-<meta property="og:url" content="https://rdyrct.com" />
-<meta name="twitter:title" content="rdyrct" />
+<meta property="og:url" content="https://links.primire.com.br" />
+<meta name="twitter:title" content="EliLink" />
 <meta name="twitter:description" content="Branded short links for your team." />
 </head><body></body></html>`;
 
@@ -20,7 +20,7 @@ function shell(): Response {
 }
 
 async function rewrite(path: string): Promise<string> {
-  const url = new URL(`https://rdyrct.com${path}`);
+  const url = new URL(`https://links.primire.com.br${path}`);
   return withPageMeta(shell(), url).text();
 }
 
@@ -30,7 +30,7 @@ describe("the head a public page ships", () => {
 
     expect(html).toContain("<title>QR code generator with logo - PNG and SVG, no account");
     expect(html).toMatch(/name="description" content="Make a custom QR code for free/);
-    expect(html).toContain('href="https://rdyrct.com/qr-code-generator"');
+    expect(html).toContain('href="https://links.primire.com.br/qr-code-generator"');
   });
 
   it("leads the landing page with what people search for", async () => {
@@ -47,7 +47,7 @@ describe("the head a public page ships", () => {
     for (const tag of ["og:title", "twitter:title"]) {
       expect(html).toMatch(new RegExp(`"${tag}" content="QR code generator`));
     }
-    expect(html).toContain('"og:url" content="https://rdyrct.com/qr-code-generator"');
+    expect(html).toContain('"og:url" content="https://links.primire.com.br/qr-code-generator"');
   });
 
   it("leaves the signed-in app on the default head", async () => {
@@ -55,15 +55,15 @@ describe("the head a public page ships", () => {
 
     // Closing tag included: without it the assertion is a prefix, and a title
     // with something appended to it would pass.
-    expect(html).toContain("<title>rdyrct - branded short links for your team</title>");
+    expect(html).toContain("<title>EliLink - branded short links for your team</title>");
   });
 
   it("sends app routes an empty root, not the landing page the build baked into the shell", async () => {
-    const baked = `<!doctype html><html><head><title>rdyrct</title></head><body><div id="root" data-prerendered="/"><h1>Know which channel earned the click.</h1></div></body></html>`;
+    const baked = `<!doctype html><html><head><title>EliLink</title></head><body><div id="root" data-prerendered="/"><h1>Know which channel earned the click.</h1></div></body></html>`;
     const page = (path: string) =>
       withPageMeta(
         new Response(baked, { headers: { "content-type": "text/html" } }),
-        new URL(`https://rdyrct.com${path}`),
+        new URL(`https://links.primire.com.br${path}`),
       ).text();
 
     const dashboard = await page("/dashboard");
@@ -74,7 +74,7 @@ describe("the head a public page ships", () => {
 
   it("does not touch anything that is not HTML", async () => {
     const asset = new Response("body{}", { headers: { "content-type": "text/css" } });
-    const out = withPageMeta(asset, new URL("https://rdyrct.com/"));
+    const out = withPageMeta(asset, new URL("https://links.primire.com.br/"));
 
     expect(await out.text()).toBe("body{}");
   });
@@ -82,34 +82,34 @@ describe("the head a public page ships", () => {
 
 describe("the Markdown representation", () => {
   it("serves a canonical Markdown document only when it is preferred", async () => {
-    const url = new URL("https://rdyrct.com/pricing");
+    const url = new URL("https://links.primire.com.br/pricing");
     const markdown = markdownPage(url, "text/html;q=0.4, text/markdown;q=0.9");
 
     expect(markdown?.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
     expect(markdown?.headers.get("Vary")).toBe("Accept");
     expect(markdown?.headers.get("cache-control")).toBe("public, max-age=3600, must-revalidate");
     expect(markdown?.headers.get("Link")).toContain(
-      '<https://rdyrct.com/pricing>; rel="canonical"',
+      '<https://links.primire.com.br/pricing>; rel="canonical"',
     );
-    expect(await markdown?.text()).toContain("# rdyrct pricing");
+    expect(await markdown?.text()).toContain("# EliLink pricing");
   });
 
   it("keeps HTML when it is at least as preferred as Markdown", () => {
-    const url = new URL("https://rdyrct.com/pricing");
+    const url = new URL("https://links.primire.com.br/pricing");
 
     expect(markdownPage(url, "text/markdown;q=0.8, text/html;q=0.8")).toBeNull();
     expect(markdownPage(url, "text/markdown;q=0, text/html")).toBeNull();
   });
 
   it("reads a bare text/markdown as its default q=1 and drops an unparseable q", () => {
-    const url = new URL("https://rdyrct.com/pricing");
+    const url = new URL("https://links.primire.com.br/pricing");
 
     expect(markdownPage(url, "text/markdown")).not.toBeNull();
     expect(markdownPage(url, "text/markdown;q=nonsense")).toBeNull();
   });
 
   it("ranks HTML above Markdown through a wildcard and trims around the semicolon", () => {
-    const url = new URL("https://rdyrct.com/pricing");
+    const url = new URL("https://links.primire.com.br/pricing");
 
     expect(markdownPage(url, "text/markdown;q=0.9, */*;q=1")).toBeNull();
     expect(markdownPage(url, "text/markdown ;q=0.9")).not.toBeNull();
@@ -117,7 +117,7 @@ describe("the Markdown representation", () => {
 
   it("quotes front matter so prose with colons stays valid YAML", async () => {
     const markdown = await markdownPage(
-      new URL("https://rdyrct.com/pricing"),
+      new URL("https://links.primire.com.br/pricing"),
       "text/markdown;q=1",
     )?.text();
 
@@ -126,7 +126,7 @@ describe("the Markdown representation", () => {
   });
 
   it("varies the HTML response that has a Markdown alternative", () => {
-    const response = withPageMeta(shell(), new URL("https://rdyrct.com/pricing"));
+    const response = withPageMeta(shell(), new URL("https://links.primire.com.br/pricing"));
 
     expect(response.headers.get("Vary")).toBe("Accept");
   });
@@ -139,26 +139,26 @@ describe("the body a page ships before JavaScript", () => {
       { headers: { "content-type": "text/html; charset=utf-8" } },
     );
   const body = (path: string) =>
-    withPageMeta(withRoot(), new URL(`https://rdyrct.com${path}`)).text();
+    withPageMeta(withRoot(), new URL(`https://links.primire.com.br${path}`)).text();
 
   it("gives the pricing page its own copy in place of the homepage's", async () => {
     const html = await body("/pricing");
     expect(html).not.toContain("Homepage copy");
-    expect(html).toContain("<h1>rdyrct pricing</h1>");
+    expect(html).toContain("<h1>EliLink pricing</h1>");
     expect(html).toContain("<h2>Hobby: $4/month</h2>");
     expect(html).toContain('<a href="/signup">Sign up free</a>');
   });
 
   it("fills in the MCP address on the docs page", async () => {
     const html = await body("/docs");
-    expect(html).toContain("https://rdyrct.com/api/mcp");
+    expect(html).toContain("https://links.primire.com.br/api/mcp");
     expect(html).not.toContain("{{MCP_URL}}");
   });
 
   it("falls back to the title and description where a page has no Markdown", async () => {
     const html = await body("/roadmap");
     expect(html).not.toContain("Homepage copy");
-    expect(html).toContain("<h1>URL shortener roadmap - what rdyrct is building next</h1>");
+    expect(html).toContain("<h1>URL shortener roadmap - what EliLink is building next</h1>");
   });
 
   it("leaves the homepage's hand-written fallback alone", async () => {

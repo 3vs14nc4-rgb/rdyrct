@@ -24,7 +24,7 @@ test("a new account gets one welcome email once its address is verified", async 
   await signUpThroughForm(page, email, "test-password-123");
 
   await expect
-    .poll(async () => (await subjectsSentTo(page, email)).filter((s) => s === "Welcome to rdyrct"))
+    .poll(async () => (await subjectsSentTo(page, email)).filter((s) => s === "Welcome to EliLink"))
     .toHaveLength(1);
 });
 
@@ -108,7 +108,7 @@ test.describe("authentication forms", () => {
 
     // Simulates closing the tab: sessionStorage's pendingVerify survives a same-tab navigation,
     // and readPending() would skip the /login form and the EMAIL_NOT_VERIFIED branch under test.
-    await page.evaluate(() => sessionStorage.removeItem("rdyrct:pendingVerify"));
+    await page.evaluate(() => sessionStorage.removeItem("EliLink:pendingVerify"));
     await page.goto("/login");
     await submitLogin(page, email, password);
     await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible({
@@ -195,7 +195,7 @@ test.describe("authentication forms", () => {
     await page.goto("/signup");
     await page.evaluate(
       ({ key, email, next }) => sessionStorage.setItem(key, JSON.stringify({ email, next })),
-      { key: "rdyrct:pendingVerify", email, next: "/dashboard" },
+      { key: "EliLink:pendingVerify", email, next: "/dashboard" },
     );
     await page.reload();
     await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();

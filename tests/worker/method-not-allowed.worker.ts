@@ -43,7 +43,7 @@ describe("wrong method, wrong path", () => {
 
   it("answers a bare /api without crashing on the missing wide-event logger", async () => {
     // `/api/*` matches `/api`, but evlog's include globs don't, so `log` is
-    // absent here (RDYRCT-9): the fallback must not call `.set` on it.
+    // absent here (ELILINK-9): the fallback must not call `.set` on it.
     const res = await call("GET", "/api");
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ message: "Not found" });

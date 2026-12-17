@@ -325,7 +325,7 @@ const TOOLS: Tool[] = [
     name: "create_link",
     title: "Create a short link",
     description:
-      "Shorten a URL into a new short link. Returns the link as JSON: its short URL (url), slug, destination, title and domain, plus the organization's count of links in use (quotaUsage). Needs the member role or higher. Refuses when the organization already has a link to the same destination on the same domain, or is at its plan's link limit. Some destinations are refused (blocked hosts, other link shorteners, rdyrct short links), and the error says which. On a free plan, one that looks like a scam is saved on hold and does not redirect until rdyrct reviews it.",
+      "Shorten a URL into a new short link. Returns the link as JSON: its short URL (url), slug, destination, title and domain, plus the organization's count of links in use (quotaUsage). Needs the member role or higher. Refuses when the organization already has a link to the same destination on the same domain, or is at its plan's link limit. Some destinations are refused (blocked hosts, other link shorteners, EliLink short links), and the error says which. On a free plan, one that looks like a scam is saved on hold and does not redirect until EliLink reviews it.",
     inputSchema: {
       type: "object",
       properties: {
@@ -362,7 +362,7 @@ const TOOLS: Tool[] = [
     name: "update_link",
     title: "Update a short link",
     description:
-      "Point an existing link at a new destination, or change its title. The slug and short URL stay the same, so anyone who already has the link reaches the new destination; the old destination is not kept. Find the link by slug, or by its current destination. Needs the member role or higher. Returns the updated link as JSON. Some destinations are refused (blocked hosts, other link shorteners, rdyrct short links), and the error says which. On a free plan, one that looks like a scam is saved on hold and does not redirect until rdyrct reviews it.",
+      "Point an existing link at a new destination, or change its title. The slug and short URL stay the same, so anyone who already has the link reaches the new destination; the old destination is not kept. Find the link by slug, or by its current destination. Needs the member role or higher. Returns the updated link as JSON. Some destinations are refused (blocked hosts, other link shorteners, EliLink short links), and the error says which. On a free plan, one that looks like a scam is saved on hold and does not redirect until EliLink reviews it.",
     inputSchema: {
       type: "object",
       properties: {
@@ -533,7 +533,7 @@ const TOOLS: Tool[] = [
 ];
 
 const SERVER_INSTRUCTIONS = [
-  "rdyrct makes short links, counts their clicks, and makes QR codes.",
+  "EliLink makes short links, counts their clicks, and makes QR codes.",
   "Every tool but generate_qr_code acts on one organization. Leave org_id out when the person belongs to one; if they belong to more, the tool answers with each one's name and id, and you call it again with the id they mean.",
   'A slug is the part of a short link after the domain: in a short link ending /promo, the slug is "promo". Find a link by its slug, or by its destination when the person names the page it points to. list_links returns both.',
   "Links on the shared domain get a random slug. A chosen slug needs one of the organization's own domains (the domain argument).",
@@ -543,9 +543,9 @@ const SERVER_INSTRUCTIONS = [
 /** Its URLs come from APP_URL, so a self-hosted copy points at itself. Both icons are in public/. */
 function serverInfo(env: Env): Implementation {
   return {
-    name: "rdyrct",
+    name: "EliLink",
     version: "1.0.0",
-    title: "rdyrct",
+    title: "EliLink",
     description:
       "Make and change short links, read their click stats, check plan limits, invite teammates, and make QR codes.",
     websiteUrl: env.APP_URL,

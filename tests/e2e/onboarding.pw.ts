@@ -214,7 +214,7 @@ test("a domain typed before checkout is added when they come back paid", async (
   });
   await page.route("**/api/orgs/*/domains/dom-onboard/records", (route) =>
     route.fulfill({
-      json: { records: [{ type: "CNAME", name: "go.example.org", value: "rdyrct.test" }] },
+      json: { records: [{ type: "CNAME", name: "go.example.org", value: "EliLink.test" }] },
     }),
   );
 
@@ -236,7 +236,7 @@ test("a domain typed before checkout is added when they come back paid", async (
   expect(asked).toEqual([{ plan: "hobby", interval: "year", from: "welcome" }]);
   await expect(heading(page, "Hobby is on")).toHaveCount(0);
   expect(posted).toEqual([{ hostname: "go.example.org" }]);
-  await expect(page.getByText("rdyrct.test").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("EliLink.test").filter({ visible: true })).toBeVisible();
   await expect(card(page)).toContainText("Checking DNS");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(heading(page, "Invite your team")).toBeVisible();

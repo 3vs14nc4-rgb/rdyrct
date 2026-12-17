@@ -177,7 +177,7 @@ function codeBlock(code: string): SafeHtml {
 function bandRow(appUrl: string): SafeHtml {
   return emailHtml`<tr>
           <td class="band" align="center" bgcolor="${DARK.bg}" style="padding:22px 26px;background:${DARK.bg};border-radius:12px 12px 0 0">
-            <img src="${`${appUrl}/email-logo.png`}" width="106" height="32" alt="rdyrct" style="display:inline-block;border:0;font-family:${FONT};font-size:22px;font-weight:700;color:${DARK.text}">
+            <img src="${`${appUrl}/email-logo.png`}" width="106" height="32" alt="EliLink" style="display:inline-block;border:0;font-family:${FONT};font-size:22px;font-weight:700;color:${DARK.text}">
           </td>
         </tr>`;
 }
@@ -285,7 +285,7 @@ ${preheaderBlock(content.preheader)}
             : emailHtml`<tr>
           <td style="padding:24px 26px 26px">
             <hr class="rule" style="border:none;border-top:1px solid ${LIGHT.border};margin:0 0 14px">
-            <p class="muted" style="margin:0;font-family:${FONT};font-size:12px;line-height:1.6;color:${LIGHT.muted}">rdyrct, link shortening and QR codes. Sent to ${to}. ${content.footerLine ?? NOT_YOU}${content.unsubscribeUrl ? emailHtml` <a class="muted" href="${safeUrl(content.unsubscribeUrl)}" style="color:${LIGHT.muted};text-decoration:underline">Unsubscribe</a>.` : null}</p>
+            <p class="muted" style="margin:0;font-family:${FONT};font-size:12px;line-height:1.6;color:${LIGHT.muted}">EliLink, link shortening and QR codes. Sent to ${to}. ${content.footerLine ?? NOT_YOU}${content.unsubscribeUrl ? emailHtml` <a class="muted" href="${safeUrl(content.unsubscribeUrl)}" style="color:${LIGHT.muted};text-decoration:underline">Unsubscribe</a>.` : null}</p>
             ${content.unsubscribeUrl && content.postalAddress ? emailHtml`<p class="muted" style="margin:6px 0 0;font-family:${FONT};font-size:12px;line-height:1.6;color:${LIGHT.muted}">${content.postalAddress}</p>` : null}
           </td>
         </tr>`
@@ -325,7 +325,7 @@ function renderText(content: EmailContent, appUrl: string, to: string): string {
   if (content.footer !== false) {
     lines.push(
       "--",
-      "rdyrct, link shortening and QR codes.",
+      "EliLink, link shortening and QR codes.",
       `Sent to ${to}.`,
       content.footerLine ?? NOT_YOU,
       ...(content.unsubscribeUrl ? [`Unsubscribe: ${safeUrl(content.unsubscribeUrl)}`] : []),

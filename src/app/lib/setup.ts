@@ -28,8 +28,8 @@ export type OrgSetup = v.InferOutput<typeof OrgSetup>;
 
 const Stored = v.record(v.string(), OrgSetup);
 
-const KEY = "rdyrct:setup:v2";
-const EVENT = "rdyrct:setup";
+const KEY = "EliLink:setup:v2";
+const EVENT = "EliLink:setup";
 
 let cache: { raw: string | null; value: Record<string, OrgSetup> } | null = null;
 

@@ -1,6 +1,6 @@
-# rdyrct: URL shortener and QR code generator for teams
+# EliLink: URL shortener and QR code generator for teams
 
-> rdyrct is an organization-based link shortener and QR code generator that runs
+> EliLink is an organization-based link shortener and QR code generator that runs
 > entirely on Cloudflare: branded short links on your own domain, custom QR
 > codes, and click analytics that never store an IP address. This file describes
 > the site so an assistant can answer questions about it and cite it. Read it and
@@ -10,7 +10,7 @@
 
 ## Core Content
 
-[rdyrct](https://rdyrct.com/)
+[EliLink](https://links.primire.com.br/)
 
 - Overview of short link creation, branding, and QR codes
 - Explanation of privacy-friendly click analytics
@@ -19,7 +19,7 @@
 - Price plans and self-hosting options
 - Frequently asked questions regarding privacy, campaign tracking, custom domains, and plans
 
-[Get started free](/signup) | [Self-host from GitHub](https://github.com/baronunread/rdyrct) | [View on GitHub](https://github.com/baronunread/rdyrct)
+[Get started free](/signup) | [Self-host from GitHub](https://github.com/baronunread/EliLink) | [View on GitHub](https://github.com/baronunread/EliLink)
 
 ## Features and Capabilities
 
@@ -38,8 +38,8 @@
 - Free plan: up to 30 links, 7-day analytics, 5,000 clicks counted a month, random slugs
 - Hobby plan: $4/month, 500 links, 30-day analytics, 50,000 clicks counted a month, 1 custom domain, QR codes with your logo
 - Pro plan: $9/month, 3000 links, 365-day analytics, 500,000 clicks counted a month, email support
-- Custom domains (Hobby and Pro only): add the hostname on rdyrct's Domains page, then add a CNAME from that hostname to rdyrct.com at your DNS provider (the page shows it); rdyrct issues the TLS certificate
-- Enterprise: several organizations and higher limits, set up by hand (email support@mail.rdyrct.com)
+- Custom domains (Hobby and Pro only): add the hostname on EliLink's Domains page, then add a CNAME from that hostname to links.primire.com.br at your DNS provider (the page shows it); EliLink issues the TLS certificate
+- Enterprise: several organizations and higher limits, set up by hand (email suporte@primire.com.br)
 - Past a plan's monthly click count, links keep redirecting; only that month's later clicks go unrecorded
 
 [Sign up free](/signup) | [Start Hobby](/signup?next=%2Fbilling%3Fplan%3Dhobby) | [Start Pro](/signup?next=%2Fbilling%3Fplan%3Dpro)
@@ -51,35 +51,35 @@
 - Click analytics never store an IP address
 - Open-source codebase for self-hosting
 
-[rdyrct deploy guide](https://github.com/baronunread/rdyrct)
+[EliLink deploy guide](https://github.com/baronunread/EliLink)
 
 ## Resources
 
-- [Self-hosted deployment instructions](https://github.com/baronunread/rdyrct)
-- [Pricing](https://rdyrct.com/pricing) (request `Accept: text/markdown` for Markdown)
-- [Development roadmap](https://rdyrct.com/roadmap)
-- [Changelog](https://rdyrct.com/changelog) (every release dated, from 1.0.0 on 9 October 2026)
-- [Compare rdyrct with other shorteners](https://rdyrct.com/compare)
-- [rdyrct vs Bitly](https://rdyrct.com/bitly-alternative)
-- [rdyrct vs Rebrandly](https://rdyrct.com/rebrandly-alternative)
-- [rdyrct vs Dub](https://rdyrct.com/dub-alternative)
-- [rdyrct vs Short.io](https://rdyrct.com/short-io-alternative)
-- [rdyrct vs QR Code Monkey, QR.io and QR Code Generator Pro](https://rdyrct.com/qr-code-monkey-alternative)
-- [rdyrct vs TinyURL](https://rdyrct.com/tinyurl-alternative)
-- [rdyrct vs Flowcode](https://rdyrct.com/flowcode-alternative)
-- [Privacy policy and cookie details](https://rdyrct.com/privacy)
-- [FAQs and feature explanations](https://rdyrct.com/#faq)
+- [Self-hosted deployment instructions](https://github.com/baronunread/EliLink)
+- [Pricing](https://links.primire.com.br/pricing) (request `Accept: text/markdown` for Markdown)
+- [Development roadmap](https://links.primire.com.br/roadmap)
+- [Changelog](https://links.primire.com.br/changelog) (every release dated, from 1.0.0 on 9 October 2026)
+- [Compare EliLink with other shorteners](https://links.primire.com.br/compare)
+- [EliLink vs Bitly](https://links.primire.com.br/bitly-alternative)
+- [EliLink vs Rebrandly](https://links.primire.com.br/rebrandly-alternative)
+- [EliLink vs Dub](https://links.primire.com.br/dub-alternative)
+- [EliLink vs Short.io](https://links.primire.com.br/short-io-alternative)
+- [EliLink vs QR Code Monkey, QR.io and QR Code Generator Pro](https://links.primire.com.br/qr-code-monkey-alternative)
+- [EliLink vs TinyURL](https://links.primire.com.br/tinyurl-alternative)
+- [EliLink vs Flowcode](https://links.primire.com.br/flowcode-alternative)
+- [Privacy policy and cookie details](https://links.primire.com.br/privacy)
+- [FAQs and feature explanations](https://links.primire.com.br/#faq)
 
 ## Optional
 
-- [Blog](https://rdyrct.com/blog)
-- [API and MCP docs](https://rdyrct.com/docs)
-- [QR code generator](https://rdyrct.com/qr-code-generator)
-- [UTM builder](https://rdyrct.com/utm-builder)
-- [Custom URL shortener](https://rdyrct.com/branded-link-shortener)
-- [Google URL shortener (goo.gl): what happened](https://rdyrct.com/google-url-shortener)
-- [WhatsApp QR code generator](https://rdyrct.com/whatsapp-qr-code)
-- [vCard QR code generator](https://rdyrct.com/vcard-qr-code)
-- [WiFi QR code generator](https://rdyrct.com/wifi-qr-code)
-- [Terms](https://rdyrct.com/terms)
-- [Report a link](https://rdyrct.com/report)
+- [Blog](https://links.primire.com.br/blog)
+- [API and MCP docs](https://links.primire.com.br/docs)
+- [QR code generator](https://links.primire.com.br/qr-code-generator)
+- [UTM builder](https://links.primire.com.br/utm-builder)
+- [Custom URL shortener](https://links.primire.com.br/branded-link-shortener)
+- [Google URL shortener (goo.gl): what happened](https://links.primire.com.br/google-url-shortener)
+- [WhatsApp QR code generator](https://links.primire.com.br/whatsapp-qr-code)
+- [vCard QR code generator](https://links.primire.com.br/vcard-qr-code)
+- [WiFi QR code generator](https://links.primire.com.br/wifi-qr-code)
+- [Terms](https://links.primire.com.br/terms)
+- [Report a link](https://links.primire.com.br/report)

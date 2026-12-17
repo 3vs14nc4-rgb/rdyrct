@@ -31,13 +31,13 @@ function planLine(plan: StoredPlan): string {
 
 const PRICING = [
   ...ORG_PLANS.map(planLine),
-  "Every plan covers one organization, and only its owner needs a paid plan. Enterprise (several organizations, higher limits) is set up by hand: email support@mail.rdyrct.com.",
+  "Every plan covers one organization, and only its owner needs a paid plan. Enterprise (several organizations, higher limits) is set up by hand: email suporte@primire.com.br.",
   "Clicks are counted per organization per calendar month. Past a plan's count, links keep redirecting and only the counting stops until the next month.",
-  "rdyrct is open source and self-hosts on your own Cloudflare account with no plan limits and no email support.",
+  "EliLink is open source and self-hosts on your own Cloudflare account with no plan limits and no email support.",
 ].join("\n");
 
 const OVERVIEW = [
-  "rdyrct is a link shortener and QR code generator for teams, running entirely on Cloudflare.",
+  "EliLink is a link shortener and QR code generator for teams, running entirely on Cloudflare.",
   "The free plan is a working shortener: short links, click tracking (country, referrer, device, and time, never an IP address), and a QR code generator. No credit card.",
   "Paid plans add a custom domain with your own slugs, branded QR codes, more links and team members, and a longer analytics history.",
   "Links on the shared domain always get a random slug; chosen slugs need a custom domain.",
@@ -53,17 +53,17 @@ export function WebMcpMarketingTools() {
   useEffect(() => {
     const tools: WebMcpTool[] = [
       {
-        name: "get_rdyrct_pricing",
+        name: "get_EliLink_pricing",
         description:
-          "Get rdyrct's plans, prices, and per-plan limits (links, team members, custom domains, analytics history, clicks counted a month).",
+          "Get EliLink's plans, prices, and per-plan limits (links, team members, custom domains, analytics history, clicks counted a month).",
         inputSchema: { type: "object", properties: {} },
         annotations: { readOnlyHint: true },
         execute: async () => marketingResult(PRICING),
       },
       {
-        name: "get_rdyrct_overview",
+        name: "get_EliLink_overview",
         description:
-          "Get a short summary of what rdyrct is, what the free plan includes, and what paid plans add.",
+          "Get a short summary of what EliLink is, what the free plan includes, and what paid plans add.",
         inputSchema: { type: "object", properties: {} },
         annotations: { readOnlyHint: true },
         execute: async () => marketingResult(OVERVIEW),

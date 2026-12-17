@@ -11,7 +11,7 @@ import { errorMessage } from "./error-message";
 import { useToast } from "../ui/toast";
 import posthog from "./posthog";
 
-const KEY = "rdyrct:pending-qr-style";
+const KEY = "EliLink:pending-qr-style";
 
 const pendingSchema = v.object({
   orgId: v.string(),

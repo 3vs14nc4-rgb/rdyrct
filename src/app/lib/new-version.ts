@@ -53,7 +53,7 @@ export function reloadNow() {
   else window.location.reload();
 }
 
-const RELOAD_COUNT_PREFIX = "rdyrct:chunk-reload-count:";
+const RELOAD_COUNT_PREFIX = "EliLink:chunk-reload-count:";
 
 // More than one: a `lazyRouteComponent` route may have spent its own reload, or the first
 // reload raced a deploy still landing. Bounded, so a broken deploy stops.

@@ -782,7 +782,7 @@ export function UtmBuilderPage() {
           <SplitHeading
             className="text-2xl sm:text-3xl"
             lead="See which campaign each click came from."
-            rest="Shorten the tagged link with rdyrct and every click is counted by campaign, country and device, with no IP address stored."
+            rest="Shorten the tagged link with EliLink and every click is counted by campaign, country and device, with no IP address stored."
           />
           <HrefLink
             href={ctaTo}

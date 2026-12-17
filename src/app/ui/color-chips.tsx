@@ -57,7 +57,7 @@ export function ColorChip({
           <Popover.Popup
             aria-label={`${label} colour`}
             // fallow-ignore-next-line css-token-drift
-            className="rdyrct-color-picker w-[232px] origin-[var(--transform-origin)] rounded-xl bg-surface p-3 smooth-shadow-ring-xl transition-[opacity,scale] duration-150 ease-out data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0"
+            className="EliLink-color-picker w-[232px] origin-[var(--transform-origin)] rounded-xl bg-surface p-3 smooth-shadow-ring-xl transition-[opacity,scale] duration-150 ease-out data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0"
           >
             <HexColorPicker color={hex} onChange={onChange} />
             <div role="group" aria-label="Quick colours" className="mt-3 grid grid-cols-8 gap-1.5">

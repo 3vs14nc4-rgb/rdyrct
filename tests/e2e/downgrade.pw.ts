@@ -253,7 +253,7 @@ test("losing seats demotes the newest members to viewer, and says so", async ({
 
   // No "demoted" marker is rendered: it would repeat the over-limit notice in
   // every row.
-  await page.addInitScript(() => localStorage.setItem("rdyrct:consent:v2", "granted"));
+  await page.addInitScript(() => localStorage.setItem("EliLink:consent:v2", "granted"));
   await page.goto("/members");
   await expect(
     page.getByText(/Nobody was removed\. Remove a member or revoke an invite to make room/),

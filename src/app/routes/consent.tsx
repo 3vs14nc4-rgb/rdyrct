@@ -78,7 +78,7 @@ function ConsentDetails({
   return (
     <>
       <p className="text-sm">
-        <span className="font-bold text-accent">{clientName}</span> wants access to your rdyrct
+        <span className="font-bold text-accent">{clientName}</span> wants access to your EliLink
         account
         {email && (
           <>

@@ -21,8 +21,8 @@ async function reloadWithoutScripts(
 }
 
 const signedIn = {
-  "rdyrct:user:v2": JSON.stringify(CACHED_USER),
-  "rdyrct:currentOrg": "o1",
+  "EliLink:user:v2": JSON.stringify(CACHED_USER),
+  "EliLink:currentOrg": "o1",
 };
 
 test("a signed-in reload paints the sidebar from the HTML, with the cached org and person", async ({

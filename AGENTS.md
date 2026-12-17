@@ -29,7 +29,7 @@ bun add <pkg>               # dependencies
 bunx agent-browser          # real-browser checks: screenshots, clicking through pages. Use it for any visual verification; do not hand-roll headless Chrome
 bun run db:seed:local       # seed local D1/KV with fake data (run dev server first; finds this checkout's server itself)
 bun run polar:listen        # forward Polar sandbox webhooks to this checkout (needs the Polar CLI)
-bun run deploy              # build, apply D1 migrations, deploy; VITE_RDYRCT_SITE=1 (in .env) for rdyrct.com, otherwise a self-hosted copy
+bun run deploy              # build, apply D1 migrations, deploy; VITE_ELILINK_SITE=1 (in .env) for rdyrct.com, otherwise a self-hosted copy
 ```
 
 **Account states, one link each.** With the dev server running and the seed
@@ -69,7 +69,7 @@ The restore puts the whole database back, so every write since that moment
 is lost.
 
 **One repo builds two things: rdyrct.com, and the copy a fork self-hosts.**
-`VITE_RDYRCT_SITE=1` builds rdyrct.com; without it every build, dev
+`VITE_ELILINK_SITE=1` builds rdyrct.com; without it every build, dev
 server included, is a self-hosted copy (`scripts/site-mode.ts`). It lives
 in the gitignored `.env`, never in a committed file, because a fork copies
 those. `bun run deploy` refuses when the flag and `APP_HOST` in

@@ -11,7 +11,7 @@ test("a toast carries a tick for an outcome and a cross for a failure", async ({
   await page.keyboard.press("ControlOrMeta+KeyK");
   await page.getByPlaceholder("Search links, pages and actions").fill(invitee);
   await page.getByRole("option", { name: `Invite ${invitee}` }).click();
-  const sent = page.locator(".rdyrct-toast").filter({ hasText: `Invite sent to ${invitee}` });
+  const sent = page.locator(".EliLink-toast").filter({ hasText: `Invite sent to ${invitee}` });
   await expect(sent).toBeVisible();
   await expect(sent.locator('[data-toast-mark="ok"]')).toBeVisible();
 
@@ -22,7 +22,7 @@ test("a toast carries a tick for an outcome and a cross for a failure", async ({
   await page.keyboard.press("ControlOrMeta+KeyK");
   await page.getByPlaceholder("Search links, pages and actions").fill(again);
   await page.getByRole("option", { name: `Invite ${again}` }).click();
-  const failed = page.locator(".rdyrct-toast").filter({ hasNotText: "Invite sent" }).first();
+  const failed = page.locator(".EliLink-toast").filter({ hasNotText: "Invite sent" }).first();
   await expect(failed).toBeVisible();
   await expect(failed.locator('[data-toast-mark="error"]')).toBeVisible();
 });

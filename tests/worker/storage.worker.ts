@@ -100,7 +100,7 @@ describe("storage queue: kv_sync", () => {
 describe("storage queue: consumer retry", () => {
   it("retries the message when KV is down, then acks once KV recovers", async () => {
     await seedLink();
-    const { batch, ctx } = batchOf("rdyrct-storage", [syncLinkMsg(sampleLink.slug, null)]);
+    const { batch, ctx } = batchOf("EliLink-storage", [syncLinkMsg(sampleLink.slug, null)]);
 
     await consumeStorageBatch(overrideEnv({ LINKS: failingKv() }), batch);
     const failed = await getQueueResult(batch, ctx);
@@ -108,7 +108,7 @@ describe("storage queue: consumer retry", () => {
     expect(failed.explicitAcks).toEqual([]);
     expect(await env.LINKS.get("slug:sale")).toBeNull();
 
-    const retry = batchOf("rdyrct-storage", [syncLinkMsg(sampleLink.slug, null)]);
+    const retry = batchOf("EliLink-storage", [syncLinkMsg(sampleLink.slug, null)]);
     await consumeStorageBatch(testEnv, retry.batch);
     const succeeded = await getQueueResult(retry.batch, retry.ctx);
     expect(succeeded.explicitAcks).toHaveLength(1);
@@ -119,13 +119,13 @@ describe("storage queue: consumer retry", () => {
     await env.MEDIA!.put("org-1/logo.webp", "logo");
     const message = deleteQrLogoMsg("/api/orgs/org-1/qr-logo/logo.webp")!;
 
-    const down = batchOf("rdyrct-storage", [message]);
+    const down = batchOf("EliLink-storage", [message]);
     await consumeStorageBatch(overrideEnv({ MEDIA: failingR2() }), down.batch);
     const failed = await getQueueResult(down.batch, down.ctx);
     expect(failed.retryMessages).toHaveLength(1);
     expect(await env.MEDIA!.head("org-1/logo.webp")).not.toBeNull();
 
-    const up = batchOf("rdyrct-storage", [message]);
+    const up = batchOf("EliLink-storage", [message]);
     await consumeStorageBatch(testEnv, up.batch);
     const succeeded = await getQueueResult(up.batch, up.ctx);
     expect(succeeded.explicitAcks).toHaveLength(1);
@@ -141,12 +141,12 @@ describe("storage queue: dead-letter visibility", () => {
     const loggedDeadLetter = () =>
       errors.mock.calls.some(([a]) => String(a).includes("storage_message_dead_letter"));
 
-    const early = batchOf("rdyrct-storage", [syncLinkMsg("sale", null)], 1);
+    const early = batchOf("EliLink-storage", [syncLinkMsg("sale", null)], 1);
     await consumeStorageBatch(down, early.batch);
     expect((await getQueueResult(early.batch, early.ctx)).retryMessages).toHaveLength(1);
     expect(loggedDeadLetter()).toBe(false);
 
-    const last = batchOf("rdyrct-storage", [syncLinkMsg("sale", null)], 6);
+    const last = batchOf("EliLink-storage", [syncLinkMsg("sale", null)], 6);
     await consumeStorageBatch(down, last.batch);
     expect((await getQueueResult(last.batch, last.ctx)).retryMessages).toHaveLength(1);
     expect(loggedDeadLetter()).toBe(true);
@@ -155,7 +155,7 @@ describe("storage queue: dead-letter visibility", () => {
 
   it("acks every message and captures a Sentry alert once it reaches the dead-letter queue", async () => {
     const captureSpy = vi.spyOn(Sentry, "captureMessage").mockReturnValue("");
-    const { batch, ctx } = batchOf("rdyrct-storage-dlq", [
+    const { batch, ctx } = batchOf("EliLink-storage-dlq", [
       syncLinkMsg("sale", null),
       deleteQrLogoMsg("/api/orgs/org-1/qr-logo/logo.webp")!,
     ]);

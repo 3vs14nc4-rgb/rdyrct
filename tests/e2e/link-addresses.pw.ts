@@ -12,7 +12,7 @@ import {
 } from "./orgs";
 
 const password = "test-password-123";
-const authFile = join(mkdtempSync(join(tmpdir(), "rdyrct-e2e-")), "auth.json");
+const authFile = join(mkdtempSync(join(tmpdir(), "EliLink-e2e-")), "auth.json");
 
 // A sign-up per test would trip the email-send rate limit (3/60s, shared by
 // the whole e2e run), so this file signs up once and reuses the session.

@@ -6,7 +6,7 @@ import { api } from "./api";
 import type { AnonLink } from "./shorten-anon";
 
 // An old value parses as junk and is discarded: v2 stored bare claim tokens.
-const KEY = "rdyrct:anon-links:v3";
+const KEY = "EliLink:anon-links:v3";
 
 // A product limit, not a security one: Turnstile and the anon_link rate limit handle abuse.
 // The second link is where trying it becomes signing up. It frees as the link expires.
@@ -52,7 +52,7 @@ export function storedAnonLinks(): StoredAnonLink[] {
 }
 
 // The `storage` event only reaches other tabs, and the landing page's link bar lives in this one.
-const ANON_LINKS_CHANGED = "rdyrct:anon-links";
+const ANON_LINKS_CHANGED = "EliLink:anon-links";
 
 export function anonLinksSnapshot(): string | null {
   try {

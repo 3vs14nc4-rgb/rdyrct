@@ -42,11 +42,11 @@ test("the header and the launch banner ask for a GitHub star, on a phone too", a
   const banner = page.locator("[data-launch-banner]");
   await expect(banner.getByRole("link", { name: "Star it on GitHub" })).toHaveAttribute(
     "href",
-    "https://github.com/baronunread/rdyrct",
+    "https://github.com/baronunread/EliLink",
   );
   const star = page
     .locator("header[data-marketing-header]")
-    .getByRole("link", { name: "Star rdyrct on GitHub" });
+    .getByRole("link", { name: "Star EliLink on GitHub" });
   await expect(star).toBeVisible();
   await expect(star).toContainText("Star on GitHub");
 

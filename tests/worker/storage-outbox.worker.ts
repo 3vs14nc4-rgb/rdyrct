@@ -155,7 +155,7 @@ describe("a send the queue refuses", () => {
 
 describe("a message that exhausted every delivery", () => {
   it("goes to the outbox instead of being alerted on and dropped", async () => {
-    const { batch } = batchOf("rdyrct-storage-dlq", [syncLinkMsg("gone", null)]);
+    const { batch } = batchOf("EliLink-storage-dlq", [syncLinkMsg("gone", null)]);
 
     await logDeadLetterBatch(testEnv, batch);
 
@@ -168,7 +168,7 @@ describe("a message that exhausted every delivery", () => {
 describe("a dead-letter batch whose outbox row cannot be written", () => {
   it("retries instead of acknowledging, because the row is the only record left", async () => {
     await env.DB.exec("drop table storage_outbox");
-    const { batch, ctx } = batchOf("rdyrct-storage-dlq", [syncLinkMsg("gone", null)]);
+    const { batch, ctx } = batchOf("EliLink-storage-dlq", [syncLinkMsg("gone", null)]);
 
     await logDeadLetterBatch(testEnv, batch);
 

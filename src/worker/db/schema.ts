@@ -19,6 +19,8 @@ export const user = sqliteTable("user", {
   emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
   image: text("image"),
   isAdmin: integer("is_admin", { mode: "boolean" }).notNull().default(false),
+  // Senha temporária (admin semeado ou reset pelo admin): bloqueia o app até trocar.
+  mustChangePassword: integer("must_change_password", { mode: "boolean" }).notNull().default(false),
   banned: integer("banned", { mode: "boolean" }).notNull().default(false),
   lastSeenAt: integer("last_seen_at"),
   // DERIVED: coalesce(comp_plan, entitling subscription_plan, free). Only entitlement.ts

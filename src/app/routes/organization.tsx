@@ -254,7 +254,7 @@ function DeleteOrgGroup({ orgId, onDelete }: { orgId: string; onDelete: () => vo
       {only ? (
         <SettingsRow
           label="Delete organization"
-          hint="This is your only organization. To leave rdyrct, delete your account instead."
+          hint="This is your only organization. To leave EliLink, delete your account instead."
         >
           <HrefLink href="/settings" className={buttonClass({ variant: "outline" })}>
             Go to Settings

@@ -19,14 +19,14 @@ export function PrivacyPage() {
     <LegalPageLayout
       authed={authed}
       title="Privacy policy"
-      intro="This policy explains what data rdyrct collects, why, the legal basis for it, and how you can exercise your rights. Last updated 6 November 2026."
+      intro="This policy explains what data EliLink collects, why, the legal basis for it, and how you can exercise your rights. Last updated 6 November 2026."
     >
       <WebMcpMarketingTools />
 
       <section>
         <h2 className="mb-2 font-bold">Data controller</h2>
         <p className="text-muted">
-          The data controller for rdyrct is <span className="text-text">{BUSINESS.name}</span>,{" "}
+          The data controller for EliLink is <span className="text-text">{BUSINESS.name}</span>,{" "}
           {BUSINESS.address}, P.IVA {BUSINESS.vatNumber}. For any privacy request or question,
           contact{" "}
           <a href={`mailto:${SUPPORT_EMAIL}`} className="text-accent hover:underline">
@@ -66,12 +66,12 @@ export function PrivacyPage() {
           in the app, or in Settings).
         </p>
         <p className="mt-2 text-muted">
-          On rdyrct.com, a page-view counter we run ourselves (Plausible) counts visits: the page,
-          the site you came from, your browser, device type, and country. It sets no cookie and
-          keeps no IP address, so it cannot tell that two visits came from the same person. The
-          footer of our homepage shows badges from Fazier, PeerPush, Launchstag and Better Launch
-          that your browser loads from their sites. Like any image from another site, that request
-          tells them your IP address and browser.
+          On links.primire.com.br, a page-view counter we run ourselves (Plausible) counts visits:
+          the page, the site you came from, your browser, device type, and country. It sets no
+          cookie and keeps no IP address, so it cannot tell that two visits came from the same
+          person. The footer of our homepage shows badges from Fazier, PeerPush, Launchstag and
+          Better Launch that your browser loads from their sites. Like any image from another site,
+          that request tells them your IP address and browser.
         </p>
       </section>
 
@@ -89,7 +89,7 @@ export function PrivacyPage() {
           <CookieSettingsButton className="text-accent hover:underline" />, here or at the foot of
           any public page. We ask again after six months. We process technical error reports through
           Sentry for our legitimate interest in keeping the service secure and reliable. Sentry does
-          not set a cookie in rdyrct. We check where links point against Google&apos;s list of
+          not set a cookie in EliLink. We check where links point against Google&apos;s list of
           unsafe sites for our legitimate interest in keeping phishing and malware off the service.
           When you sign up, reset a password, shorten a link from the home page, build a UTM link,
           or report a link, Cloudflare Turnstile reads signals from your browser and connection to
@@ -105,7 +105,7 @@ export function PrivacyPage() {
       <section id="cookies">
         <h2 className="mb-2 font-bold">Cookies</h2>
         <p className="text-muted">
-          rdyrct sets a strictly-necessary session cookie to keep you signed in. If you accept
+          EliLink sets a strictly-necessary session cookie to keep you signed in. If you accept
           analytics in the cookie banner, PostHog also sets a cookie to recognize you across visits;
           if you reject or ignore the banner, that cookie is never set. Your answer to the banner is
           kept in your browser&apos;s local storage for six months. Local storage also keeps a few

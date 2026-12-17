@@ -141,7 +141,7 @@ export function WifiQrPage() {
           <p className="text-muted">
             The code holds the network name, the password and the kind of security in one line of
             text. The camera on an iPhone or an Android phone reads it and offers to join. Nothing
-            goes through rdyrct or anyone else: the phone talks to your router directly.
+            goes through EliLink or anyone else: the phone talks to your router directly.
           </p>
           <p className="text-muted">
             Change the password and the code stops working, so make a new one. Print it where guests
@@ -152,7 +152,7 @@ export function WifiQrPage() {
       faqs={[
         {
           q: "Is it safe to put my WiFi password in a QR code?",
-          a: "Anyone who scans the code can join, the same as anyone you tell the password to. Use it for a guest network, not the one your work computers are on. The code is made in your browser, so rdyrct never sees the password.",
+          a: "Anyone who scans the code can join, the same as anyone you tell the password to. Use it for a guest network, not the one your work computers are on. The code is made in your browser, so EliLink never sees the password.",
         },
         {
           q: "Which security option do I pick?",
@@ -322,7 +322,7 @@ export function WhatsappQrPage() {
         },
         {
           q: "Can I count how many people scan it?",
-          a: "Not with a code that holds the wa.me link itself. Make a short link to the wa.me address in rdyrct and a QR code for that: every scan is counted, and you can change the number later without reprinting.",
+          a: "Not with a code that holds the wa.me link itself. Make a short link to the wa.me address in EliLink and a QR code for that: every scan is counted, and you can change the number later without reprinting.",
         },
         {
           q: "Does it work with WhatsApp Business?",

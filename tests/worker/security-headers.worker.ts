@@ -58,7 +58,7 @@ describe("security headers (#21)", () => {
   });
 
   // Regression: applySecurityHeaders wrote onto immutable headers (ASSETS responses,
-  // Response.redirect). The SPA-fallback test cannot catch it. These run as rdyrct.com;
+  // Response.redirect). The SPA-fallback test cannot catch it. These run as links.primire.com.br;
   // self-host.worker.ts checks a fork.
   it("no author analytics script in this fork", () => {
     const csp = applySecurityHeaders(new Response("ok")).headers.get("content-security-policy");
@@ -87,10 +87,10 @@ describe("security headers (#21)", () => {
 describe("Turnstile in the CSP (#304)", () => {
   const keys = { TURNSTILE_SITE_KEY: "site", TURNSTILE_SECRET_KEY: "secret" };
   const at = (overrides: Parameters<typeof overrideEnv>[0]) =>
-    overrideEnv({ APP_HOST: "rdyrct.com", ...overrides });
+    overrideEnv({ APP_HOST: "links.primire.com.br", ...overrides });
 
   it("is allowed on the app host when both keys are set", () => {
-    expect(turnstileAllowed(at(keys), "https://rdyrct.com/signup")).toBe(true);
+    expect(turnstileAllowed(at(keys), "https://links.primire.com.br/signup")).toBe(true);
   });
 
   it("is never allowed on a link host", () => {
@@ -99,7 +99,7 @@ describe("Turnstile in the CSP (#304)", () => {
   });
 
   it("is not allowed with either key missing", () => {
-    const url = "https://rdyrct.com/signup";
+    const url = "https://links.primire.com.br/signup";
     expect(turnstileAllowed(at({ ...keys, TURNSTILE_SECRET_KEY: undefined }), url)).toBe(false);
     expect(turnstileAllowed(at({ ...keys, TURNSTILE_SITE_KEY: undefined }), url)).toBe(false);
   });

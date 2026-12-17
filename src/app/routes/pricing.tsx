@@ -299,7 +299,7 @@ function PlanFinder({
           <p className="text-sm text-muted">
             {fit.plan
               ? fitReason(fit)
-              : "That is past what Pro covers. Self-host rdyrct on your own Cloudflare account, or write to support@mail.rdyrct.com."}
+              : "That is past what Pro covers. Self-host EliLink on your own Cloudflare account, or write to suporte@primire.com.br."}
           </p>
         </div>
       </div>
@@ -346,7 +346,7 @@ export function PricingPage() {
         <p className="text-sm text-muted">
           Comparing tools?{" "}
           <Link to="/compare" className="text-accent hover:underline">
-            See how rdyrct compares
+            See how EliLink compares
           </Link>{" "}
           with Bitly, Rebrandly, Dub and Short.io.
         </p>

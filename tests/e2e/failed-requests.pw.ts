@@ -14,7 +14,7 @@ test("a failed /user keeps you signed in and offers Retry", async ({ page }) => 
 
   await fail(page, /\/api\/user$/);
   await page.goto("/links");
-  const heading = page.getByRole("heading", { level: 1, name: "Could not reach rdyrct" });
+  const heading = page.getByRole("heading", { level: 1, name: "Could not reach EliLink" });
   await expect(heading).toBeVisible();
   await expect(page).toHaveURL(/\/links$/);
 
@@ -37,7 +37,7 @@ test("a failed /user on /welcome keeps you there and offers Retry", async ({ pag
 
   await fail(page, /\/api\/user$/);
   await page.goto("/welcome");
-  const heading = page.getByRole("heading", { level: 1, name: "Could not reach rdyrct" });
+  const heading = page.getByRole("heading", { level: 1, name: "Could not reach EliLink" });
   await expect(heading).toBeVisible();
   await expect(page).toHaveURL(/\/welcome$/);
 

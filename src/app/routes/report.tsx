@@ -112,7 +112,7 @@ export function ReportPage() {
     <LegalPageLayout
       authed={authed}
       title="Report a link"
-      intro="Tell us about a rdyrct short link used for phishing, malware or spam. We review reports and stop links that break our terms. We do not store your IP address, and your email is optional."
+      intro="Tell us about a EliLink short link used for phishing, malware or spam. We review reports and stop links that break our terms. We do not store your IP address, and your email is optional."
     >
       {send.isSuccess ? (
         <p role="status" className="rounded-lg bg-surface-2 p-4">

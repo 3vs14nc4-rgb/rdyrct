@@ -1,20 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { reset } from "cloudflare:test";
-import { RDYRCT_SITE } from "../../src/shared/site";
+import { ELILINK_SITE } from "../../src/shared/site";
 import { applySecurityHeaders } from "../../src/worker/security-headers";
 import { markdownPage, withPageMeta } from "../../src/worker/page-meta";
 import { notFoundPage } from "../../src/worker/not-found-page";
 import { applyTestMigrations, fetchWorker } from "./support";
 
-// Runs only as test:worker:self-host (VITE_RDYRCT_SITE=0, see vitest.config.ts);
-// every other worker test runs as rdyrct.com, where this file checks nothing.
+// Runs only as test:worker:self-host (VITE_ELILINK_SITE=0, see vitest.config.ts);
+// every other worker test runs as links.primire.com.br, where this file checks nothing.
 
 beforeEach(applyTestMigrations);
 afterEach(reset);
 
-describe.runIf(!RDYRCT_SITE)("a self-hosted build", () => {
-  it("does not advertise rdyrct on a dead link's page", async () => {
-    const html = `<html><body data-page="404-short"><div id="root"><a href="/">Go home</a><a data-slot="made-with" href="/">Made with rdyrct</a></div></body></html>`;
+describe.runIf(!ELILINK_SITE)("a self-hosted build", () => {
+  it("does not advertise EliLink on a dead link's page", async () => {
+    const html = `<html><body data-page="404-short"><div id="root"><a href="/">Go home</a><a data-slot="made-with" href="/">Made with EliLink</a></div></body></html>`;
     const assets: Fetcher = {
       fetch: async () => new Response(html),
       connect: () => {
@@ -23,7 +23,7 @@ describe.runIf(!RDYRCT_SITE)("a self-hosted build", () => {
     };
     const res = await notFoundPage(assets, "http://localhost/gone", "http://localhost");
 
-    expect(await res.text()).not.toContain("Made with rdyrct");
+    expect(await res.text()).not.toContain("Made with EliLink");
   });
 
   it("opens on the app, not a landing page", async () => {
@@ -34,7 +34,7 @@ describe.runIf(!RDYRCT_SITE)("a self-hosted build", () => {
   });
 
   it.each(["/pricing", "/docs", "/privacy", "/terms", "/report", "/bitly-alternative"])(
-    "answers rdyrct.com's %s with a 404",
+    "answers links.primire.com.br's %s with a 404",
     async (path) => {
       const res = await fetchWorker(new Request(`http://localhost${path}`));
 
@@ -42,7 +42,7 @@ describe.runIf(!RDYRCT_SITE)("a self-hosted build", () => {
     },
   );
 
-  it("moves no wrong-case address to rdyrct.com's pages", async () => {
+  it("moves no wrong-case address to links.primire.com.br's pages", async () => {
     const res = await fetchWorker(new Request("http://localhost/PRICING", { redirect: "manual" }));
 
     expect(res.status).toBe(404);
@@ -75,12 +75,15 @@ describe.runIf(!RDYRCT_SITE)("a self-hosted build", () => {
     expect(res.status).toBe(404);
   });
 
-  it("describes no page as rdyrct.com's: every tab carries the copy's own name", async () => {
+  it("describes no page as links.primire.com.br's: every tab carries the copy's own name", async () => {
     const url = new URL("https://links.example.com/pricing");
     const shell = () =>
-      new Response("<html><head><title>rdyrct - URL shortener</title></head><body></body></html>", {
-        headers: { "content-type": "text/html" },
-      });
+      new Response(
+        "<html><head><title>EliLink - URL shortener</title></head><body></body></html>",
+        {
+          headers: { "content-type": "text/html" },
+        },
+      );
 
     expect(await withPageMeta(shell(), url).text()).toContain("<title>links.example.com</title>");
     expect(await withPageMeta(shell(), url, "Acme links").text()).toContain(
@@ -89,7 +92,7 @@ describe.runIf(!RDYRCT_SITE)("a self-hosted build", () => {
     expect(markdownPage(url, "text/markdown")).toBeNull();
   });
 
-  it("allows no rdyrct.com analytics script", () => {
+  it("allows no links.primire.com.br analytics script", () => {
     const csp = applySecurityHeaders(new Response("ok")).headers.get("content-security-policy");
 
     expect(csp).not.toContain("stats.brnr.dev");

@@ -21,7 +21,7 @@ import {
   type NewsletterAnswers,
 } from "@/shared/types";
 
-const TOKEN_LABEL = "rdyrct:newsletter-unsubscribe:v1";
+const TOKEN_LABEL = "EliLink:newsletter-unsubscribe:v1";
 
 export const UNSUBSCRIBE_PATH = "/unsubscribe";
 

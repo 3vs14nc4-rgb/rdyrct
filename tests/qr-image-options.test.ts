@@ -11,7 +11,9 @@ describe("the image options a logo needs", () => {
   });
 
   test("switches it off for a blob URL too", () => {
-    const options = imageOptionsFor(resolveLook({ logo: "blob:https://rdyrct.com/abc-123" }));
+    const options = imageOptionsFor(
+      resolveLook({ logo: "blob:https://links.primire.com.br/abc-123" }),
+    );
     expect(options.saveAsBlob).toBe(false);
   });
 

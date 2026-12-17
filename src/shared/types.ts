@@ -156,6 +156,7 @@ export interface User {
   email: string;
   name: string;
   isAdmin: boolean;
+  mustChangePassword: boolean;
   emailVerified: boolean;
   plan: OrgPlan;
   tier: AccountTier;

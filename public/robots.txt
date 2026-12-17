@@ -7,7 +7,7 @@
 # forget, and it would go stale the week a new crawler appears.
 #
 # What is left is the part only this repo knows: which paths are worth
-# crawling, and where the sitemaps are. Fetch https://rdyrct.com/robots.txt
+# crawling, and where the sitemaps are. Fetch https://links.primire.com.br/robots.txt
 # to read the merged result rather than this file alone.
 #
 # See also /llms.txt and /llms-full.txt (what this site is, for an
@@ -22,5 +22,5 @@ Disallow: /api/
 # page's noindex from the crawler. The Worker sends X-Robots-Tag: noindex on
 # each of them instead (src/worker/noindex.ts).
 
-Sitemap: https://rdyrct.com/sitemap.xml
-Sitemap: https://rdyrct.com/blog/sitemap.xml
+Sitemap: https://links.primire.com.br/sitemap.xml
+Sitemap: https://links.primire.com.br/blog/sitemap.xml

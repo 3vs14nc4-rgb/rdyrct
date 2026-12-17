@@ -217,11 +217,11 @@ test.describe("marketing email opt-in", () => {
     await page.keyboard.type(" news. Read the docs");
     for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
     await page.getByRole("button", { name: "Add link" }).click();
-    await page.getByPlaceholder("Paste a link").fill("https://rdyrct.com/docs");
+    await page.getByPlaceholder("Paste a link").fill("https://links.primire.com.br/docs");
     await page.keyboard.press("Enter");
     await expect(editor.locator("h2")).toHaveText("Half off");
     await expect(editor.locator("strong")).toHaveText("big");
-    await expect(editor.locator('a[href="https://rdyrct.com/docs"]')).toHaveText("docs");
+    await expect(editor.locator('a[href="https://links.primire.com.br/docs"]')).toHaveText("docs");
 
     await page.getByRole("button", { name: "Preview", exact: true }).click();
     const preview = page.getByRole("dialog", { name: "Preview" });
@@ -260,18 +260,18 @@ test.describe("marketing email opt-in", () => {
     await replace.getByRole("button", { name: "Replace" }).click();
     await expect(page.getByLabel("Subject")).toHaveValue(subject);
 
-    const footer = "You get this because you opted in to offers from rdyrct.";
+    const footer = "You get this because you opted in to offers from EliLink.";
     const link = await unsubscribeLinkIn(page, offersReader, footer);
     await unsubscribeLinkIn(page, bothReader, footer);
     expect(await latestMailTextTo(page, offersReader)).toContain(
-      "This is big news. Read the docs (https://rdyrct.com/docs)",
+      "This is big news. Read the docs (https://links.primire.com.br/docs)",
     );
     expect(await subjectsSentTo(page, newsReader)).not.toContain(subject);
 
     await page.context().clearCookies();
     const bothLink = await unsubscribeLinkIn(page, bothReader, footer);
     await page.goto(bothLink);
-    await expect(page.getByRole("heading", { name: "Stop rdyrct emails" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Stop EliLink emails" })).toBeVisible();
     const newsBox = page.getByRole("checkbox", { name: /Product news/ });
     const offersBox = page.getByRole("checkbox", { name: /Offers/ });
     await expect(newsBox).toBeChecked();
@@ -295,7 +295,7 @@ test.describe("marketing email opt-in", () => {
     await expect(page.getByRole("checkbox", { name: /Offers/ })).toBeChecked();
     await page.getByRole("button", { name: "Unsubscribe from all" }).click();
     await expect(page.getByRole("heading", { name: "You are unsubscribed" })).toBeVisible();
-    await expect(page.getByText(/You will not get any rdyrct email/)).toBeVisible();
+    await expect(page.getByText(/You will not get any EliLink email/)).toBeVisible();
     expect(await consentOf(page, offersReader)).toMatchObject({ offers: null, news: null });
   });
 

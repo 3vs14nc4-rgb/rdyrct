@@ -57,6 +57,7 @@ import {
 } from "../admin-usage";
 import { computeWindows } from "../rollups";
 import { serveAvatar } from "./avatars";
+import { hashPassword } from "../password";
 
 const ownerName = sql<string | null>`(
   select "user".name from org_members
@@ -875,6 +876,56 @@ async function writeComp(
 }
 
 /** Manual too: an admin fixing a stuck org runs this route (#158). */
+// Esqueci a senha sem e-mail pago: o admin gera uma senha temporária, passa
+// pra pessoa por fora (WhatsApp) e ela é obrigada a trocar no primeiro acesso.
+adminRoutes.post("/users/:userId/reset-password", async (c) => {
+  const log = c.get("log");
+  const targetId = c.req.param("userId");
+  log.set({ userId: targetId });
+  const db = c.var.db;
+  const [target] = await db
+    .select({ id: schema.user.id })
+    .from(schema.user)
+    .where(eq(schema.user.id, targetId));
+  if (!target) throw new HTTPException(404, { message: "Usuário não encontrado" });
+  const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  const temporaryPassword = [...bytes].map((b) => alphabet[b % alphabet.length]).join("");
+  const hashed = await hashPassword(temporaryPassword);
+  const [cred] = await db
+    .select({ id: schema.account.id })
+    .from(schema.account)
+    .where(and(eq(schema.account.userId, targetId), eq(schema.account.providerId, "credential")));
+  if (cred)
+    await db
+      .update(schema.account)
+      .set({ password: hashed, updatedAt: new Date() })
+      .where(eq(schema.account.id, cred.id));
+  else
+    await db.insert(schema.account).values({
+      id: crypto.randomUUID(),
+      accountId: targetId,
+      providerId: "credential",
+      userId: targetId,
+      password: hashed,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+  await db
+    .update(schema.user)
+    .set({ mustChangePassword: true, emailVerified: true })
+    .where(eq(schema.user.id, targetId));
+  await db.delete(schema.session).where(eq(schema.session.userId, targetId));
+  await recordAdminAction(c.env, {
+    actorUserId: c.var.user!.id,
+    action: "user.reset_password",
+    targetType: "user",
+    targetId,
+    detail: {},
+  });
+  return c.json({ temporaryPassword });
+});
+
 adminRoutes.post("/users/:userId/reconcile", async (c) => {
   const log = c.get("log");
   log.set({ userId: c.req.param("userId") });

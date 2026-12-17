@@ -106,7 +106,7 @@ describe("Cloudflare rate limiting", () => {
   });
 
   it("builds a stable opaque public key without exposing the address", async () => {
-    const request = new Request("https://rdyrct.com/api/auth/sign-in/email", {
+    const request = new Request("https://links.primire.com.br/api/auth/sign-in/email", {
       headers: {
         "cf-connecting-ip": "203.0.113.9",
         "user-agent": "rate-limit-test",
