@@ -82,6 +82,7 @@ function dimensions(b: Uint8Array, type: ImageType): Size {
 }
 
 avatarRoutes.post("/", async (c) => {
+  if (!c.env.MEDIA) throw new HTTPException(503, { message: "Avatars are unavailable: R2 storage is not configured" });
   const log = c.get("log");
   const user = requireUser(c);
   log.set({ route: "user-avatar", userId: user.id });
@@ -143,7 +144,7 @@ export async function serveAvatar(c: Context<AppEnv>, userId: string): Promise<R
   // Neither deserves a 500 or a Sentry issue: answer 503 and let the client retry.
   let obj: R2ObjectBody | null;
   try {
-    obj = await c.env.MEDIA.get(`${AVATAR_PREFIX}${userId}`);
+    obj = c.env.MEDIA ? await c.env.MEDIA.get(`${AVATAR_PREFIX}${userId}`) : null;
   } catch (err) {
     log.set({ avatarReadError: String(err) });
     return c.body(null, 503, { "Retry-After": "2", "Cache-Control": "no-store" });
