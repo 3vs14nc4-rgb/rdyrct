@@ -40,6 +40,7 @@ import { banUser, ownedDestinationHosts, unbanUser } from "../abuse-hold";
 import { jsonBodyLimit } from "../body-limit";
 import { adminLinkRoutes } from "./admin-links";
 import { adminNewsletterRoutes } from "./admin-newsletter";
+import { adminCloudflareRoutes } from "./admin-cloudflare";
 import { consentAnswerOf } from "../marketing";
 import { recordAdminAction } from "../audit";
 import { WEB_RISK_LOOKUPS_PER_DAY, webRiskDay } from "../risk";
@@ -87,6 +88,7 @@ adminRoutes.use("*", requireAdmin);
 // mounted above this line is reachable by any signed-in user (#67).
 adminRoutes.route("/links", adminLinkRoutes);
 adminRoutes.route("/newsletter", adminNewsletterRoutes);
+adminRoutes.route("/cloudflare", adminCloudflareRoutes);
 
 adminRoutes.get("/audit", async (c) => {
   const log = c.get("log");

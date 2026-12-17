@@ -153,6 +153,8 @@ describe("remote MCP server (#139)", () => {
         "get_org_stats",
         "get_plan_usage",
         "invite_member",
+        "list_categories",
+        "list_domains",
         "generate_qr_code",
       ]),
     );
@@ -167,7 +169,7 @@ describe("remote MCP server (#139)", () => {
     const appUrl = authEnv().APP_URL;
     expect(result.serverInfo).toMatchObject({
       name: "EliLink",
-      version: "1.0.0",
+      version: "1.0.3",
       title: "EliLink",
       websiteUrl: appUrl,
     });
@@ -180,7 +182,7 @@ describe("remote MCP server (#139)", () => {
     ]);
     expect(result.capabilities).toEqual({ tools: {} });
     expect(result.instructions).toContain("org_id");
-    expect(result.instructions).toContain("slug");
+    expect(result.instructions).toContain("palavra final");
   });
 
   it("points a self-hosted copy at its own address, never links.primire.com.br", async () => {
@@ -233,6 +235,8 @@ describe("remote MCP server (#139)", () => {
       get_org_stats: [true, false, true, false],
       get_plan_usage: [true, false, true, false],
       invite_member: [false, false, false, true],
+      list_categories: [true, false, true, false],
+      list_domains: [true, false, true, false],
       generate_qr_code: [true, false, true, false],
     });
     expect(tools.get("invite_member")!.inputSchema.properties!.role!.default).toBe("member");
@@ -271,7 +275,7 @@ describe("remote MCP server (#139)", () => {
     const body = await jsonBody<JsonRpcResponse>(res);
     expect(body.result?.isError).toBe(true);
     const text = body.result!.content![0]!.text!;
-    expect(text).toMatch(/shortener/i);
+    expect(text).toMatch(/encurtador/i);
     expect(text).not.toMatch(/Request failed with status/);
   });
 
@@ -341,7 +345,7 @@ describe("remote MCP server (#139)", () => {
     expect(res.status).toBe(200);
     const body = await jsonBody<JsonRpcResponse>(res);
     expect(body.result?.isError).toBe(true);
-    expect(body.result?.content?.[0]?.text).toContain("not a member");
+    expect(body.result?.content?.[0]?.text).toContain("não é membro");
   });
 
   // The stats tools once returned the dashboard's whole DTO. Lock in that the

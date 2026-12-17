@@ -84,6 +84,7 @@ const adminUsers = () => import("./routes/admin/users");
 const adminAudit = () => import("./routes/admin/audit");
 const adminLogs = () => import("./routes/admin/logs");
 const adminNewsletter = () => import("./routes/admin/newsletter");
+const adminCloudflare = () => import("./routes/admin/cloudflare");
 const adminLayout = () => import("./routes/admin/layout");
 const AdminLayout = lazy(() => adminLayout().then((m) => ({ default: m.AdminLayout })));
 
@@ -319,6 +320,12 @@ const adminNewsletterRoute = createRoute({
   component: lazyPage(adminNewsletter, "AdminNewsletterPage"),
   loader: adminLoader(adminNewsletter),
 });
+const adminCloudflareRoute = createRoute({
+  ...adminPage,
+  path: "cloudflare",
+  component: lazyPage(adminCloudflare, "AdminCloudflarePage"),
+  loader: adminLoader(adminCloudflare),
+});
 
 const routeTree = rootRoute.addChildren([
   ELILINK_SITE ? marketingRoutes() : appHomeRoute,
@@ -350,6 +357,7 @@ const routeTree = rootRoute.addChildren([
       adminAuditRoute,
       adminLogsRoute,
       adminNewsletterRoute,
+      adminCloudflareRoute,
     ]),
   ]),
 ]);

@@ -2,7 +2,7 @@ import { Hono, type Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { createError, EvlogError } from "evlog";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import * as v from "valibot";
 import type { JsonValue, LinkStats, OrgStats } from "../../shared/types";
 import type { CallToolResult, Implementation, Tool } from "@modelcontextprotocol/sdk/types.js";
@@ -516,6 +516,31 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    name: "list_categories",
+    title: "Listar categorias",
+    description:
+      "Categorias da organização por módulo (links, domínios, modelos, página, equipe, pixel, webhook), com cor e ícone. Devolve JSON.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        module: {
+          type: "string",
+          description: "Filtrar por módulo, ex.: links. Deixe de fora para todos.",
+        },
+        org_id: ORG_ID_PROPERTY,
+      },
+    },
+    annotations: READ_ONLY,
+  },
+  {
+    name: "list_domains",
+    title: "Listar domínios",
+    description:
+      "Domínios próprios da organização com status (ativo, conferindo DNS, emitindo certificado, erro). Use o hostname ativo no argumento domain de create_link. Devolve JSON.",
+    inputSchema: { type: "object", properties: { org_id: ORG_ID_PROPERTY } },
+    annotations: READ_ONLY,
+  },
+  {
     name: "generate_qr_code",
     title: "Criar um QR code",
     description:
@@ -552,7 +577,7 @@ const SERVER_INSTRUCTIONS = [
 function serverInfo(env: Env): Implementation {
   return {
     name: "EliLink",
-    version: "1.0.0",
+    version: "1.0.3",
     title: "EliLink",
     description:
       "Crie e mude links curtos, leia as estatísticas de cliques deles, confira os limites do plano, convide colegas de equipe e crie QR codes.",
@@ -757,6 +782,51 @@ async function generateQrCode(t: ToolCtx): Promise<CallToolResult> {
   return { content: [{ type: "image", data: btoa(binary), mimeType: "image/png" }] };
 }
 
+const listCategoriesArgs = v.object({ module: v.optional(v.string()), org_id: orgIdField });
+
+async function listCategories(t: ToolCtx): Promise<CallToolResult> {
+  const parsed = parseArgs(listCategoriesArgs, t.rawArgs);
+  if (!parsed.ok) return parsed.result;
+  const orgId = await resolveOrg(t.db, t.user, parsed.value.org_id);
+  const where = parsed.value.module
+    ? and(eq(schema.categories.orgId, orgId), eq(schema.categories.module, parsed.value.module))
+    : eq(schema.categories.orgId, orgId);
+  const rows = await t.db
+    .select({
+      id: schema.categories.id,
+      module: schema.categories.module,
+      name: schema.categories.name,
+      color: schema.categories.color,
+      icon: schema.categories.icon,
+    })
+    .from(schema.categories)
+    .where(where)
+    .orderBy(asc(schema.categories.module), asc(schema.categories.name));
+  // SAFETY: rows são registros planos do D1 (texto/número/nulo); o clone JSON
+  // só normaliza pra JsonValue, sem inventar campo.
+  return textResult(JSON.parse(JSON.stringify(rows)) as JsonValue);
+}
+
+async function listDomains(t: ToolCtx): Promise<CallToolResult> {
+  const parsed = parseArgs(planUsageArgs, t.rawArgs);
+  if (!parsed.ok) return parsed.result;
+  const orgId = await resolveOrg(t.db, t.user, parsed.value.org_id);
+  const rows = await t.db
+    .select({
+      id: schema.domains.id,
+      hostname: schema.domains.hostname,
+      status: schema.domains.status,
+      rootRedirect: schema.domains.rootRedirect,
+      createdAt: schema.domains.createdAt,
+    })
+    .from(schema.domains)
+    .where(eq(schema.domains.orgId, orgId))
+    .orderBy(asc(schema.domains.hostname));
+  // SAFETY: rows são registros planos do D1 (texto/número/nulo); o clone JSON
+  // só normaliza pra JsonValue, sem inventar campo.
+  return textResult(JSON.parse(JSON.stringify(rows)) as JsonValue);
+}
+
 const TOOL_HANDLERS = {
   create_link: createLink,
   update_link: updateLink,
@@ -766,6 +836,8 @@ const TOOL_HANDLERS = {
   get_org_stats: getOrgStats,
   get_plan_usage: getPlanUsage,
   invite_member: inviteMember,
+  list_categories: listCategories,
+  list_domains: listDomains,
   generate_qr_code: generateQrCode,
 } satisfies Record<string, ToolHandler>;
 

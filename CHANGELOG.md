@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 (2026-12-17)
+
+- Integração Cloudflare no admin: zona, DNS, Worker, D1, KV, filas e tráfego.
+- Servidor MCP completo: links, QR, estatísticas, categorias e domínios.
+- Chave de API pro MCP com configuração pronta pra copiar.
+- Skeleton inteligente fechado: QR, brilho próprio e sem pulo de tela.
+
 ## 1.0.2 (2026-12-17)
 
 - Título, rótulo e botão em 1 linha só (trunca com …), no computador e no celular.

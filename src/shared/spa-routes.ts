@@ -29,6 +29,7 @@ export const APP_ROUTES: readonly string[] = [
   "/admin/audit",
   "/admin/logs",
   "/admin/newsletter",
+  "/admin/cloudflare",
 ];
 
 const SPA_ROUTES = [...APP_ROUTES, ...(ELILINK_SITE ? SITE_ONLY_PATHS : [])].map((route) =>

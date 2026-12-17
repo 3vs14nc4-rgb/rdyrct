@@ -14,6 +14,7 @@ import {
   isAssistantId,
   type AssistantId,
 } from "./mcp-connect-wizard";
+import { McpKeySection } from "./mcp-key-section";
 
 function useAssistant(): [AssistantId, (id: AssistantId) => void] {
   const [params, setParams] = useSearchParams();
@@ -173,6 +174,8 @@ export function McpTab() {
         apps={apps.data}
         onDisconnect={disconnect.setTarget}
       />
+
+      <McpKeySection />
 
       <McpConnectWizard
         assistant={assistant}

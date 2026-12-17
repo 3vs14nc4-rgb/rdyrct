@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { QrSkeleton } from "../ui/skeleton";
 import { QR_CORNER_STYLES, QR_DEFAULT_CORNER } from "@/shared/types";
 import { oneOf } from "@/shared/lookup";
 import QRCodeStyling, {
@@ -181,6 +182,7 @@ export function QRPreview({
 }) {
   const holder = useRef<HTMLDivElement>(null);
   const qr = useRef<QRCodeStyling | null>(null);
+  const [ready, setReady] = useState(false);
 
   const look = resolveLook({ logo, dotStyle, color, corner, eyeColor, bg, logoSize });
 
@@ -192,6 +194,7 @@ export function QRPreview({
     } else {
       qr.current.update(previewUpdate(url, look, roomForLogo));
     }
+    setReady(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url, look.dot, look.corner, look.ink, look.eye, look.bg, look.logo, look.logoSize]);
 
@@ -199,8 +202,10 @@ export function QRPreview({
 
   return (
     <div className="flex flex-col items-center gap-3">
+      {!ready && !sizeClass && <QrSkeleton size={size} />}
       <div
         ref={holder}
+        hidden={!ready && !sizeClass}
         role="img"
         aria-label={label ?? `Código QR de ${url}`}
         className={cn(

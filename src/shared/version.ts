@@ -1,8 +1,18 @@
 /** Fonte única da versão do EliLink. Cada atualização sobe o patch: 1.0.0 → 1.0.1 → 1.0.2. */
 export const APP_NAME = "EliLink";
-export const APP_VERSION = "1.0.2";
+export const APP_VERSION = "1.0.3";
 
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  {
+    version: "1.0.3",
+    date: "2026-12-17",
+    notes: [
+      "Integração Cloudflare no admin: zona, DNS, Worker, D1, KV, filas e tráfego",
+      "Servidor MCP completo: links, QR, estatísticas, categorias e domínios",
+      "Chave de API pro MCP com configuração pronta pra copiar",
+      "Skeleton inteligente fechado: QR, brilho próprio e sem pulo de tela",
+    ],
+  },
   {
     version: "1.0.2",
     date: "2026-12-17",

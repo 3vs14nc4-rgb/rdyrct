@@ -5,14 +5,14 @@ export function Skeleton({ className, ...props }: HTMLAttributes<HTMLDivElement>
   return (
     <div
       aria-hidden
-      className={cn("animate-pulse rounded-md bg-surface-2", className)}
+      className={cn("skeleton-shimmer rounded-md bg-surface-2", className)}
       {...props}
     />
   );
 }
 
 export function SkeletonStatus({
-  label = "loading…",
+  label = "Carregando…",
   className,
   testId,
   children,
@@ -23,9 +23,23 @@ export function SkeletonStatus({
   children: ReactNode;
 }) {
   return (
-    <div role="status" className={className} data-testid={testId}>
+    <div role="status" aria-busy="true" aria-live="polite" className={className} data-testid={testId}>
       <span className="sr-only">{label}</span>
       {children}
+    </div>
+  );
+}
+
+/** QR no tamanho exato do preview: nenhum pulo quando o código desenha. */
+export function QrSkeleton({ size = 208, className }: { size?: number; className?: string }) {
+  return (
+    <div role="status" aria-busy="true" aria-live="polite" className={className}>
+      <span className="sr-only">Carregando QR…</span>
+      <div
+        aria-hidden
+        style={{ width: size, height: size }}
+        className="skeleton-shimmer rounded-lg bg-surface-2"
+      />
     </div>
   );
 }
@@ -39,7 +53,7 @@ export function TableSkeleton({ rows = 4, testId }: { rows?: number; testId?: st
       className="overflow-hidden rounded-lg bg-surface smooth-shadow-ring-xs"
       data-testid={testId}
     >
-      <span className="sr-only">loading…</span>
+      <span className="sr-only">Carregando…</span>
       <div className="flex items-center gap-6 border-b border-border px-4 py-3">
         <Skeleton className="h-2.5 w-16" />
         <Skeleton className="h-2.5 w-24" />

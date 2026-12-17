@@ -15,6 +15,7 @@ import {
   IconListDetails,
   IconTerminal2,
   IconUsers,
+  IconCloud,
 } from "@tabler/icons-react";
 import { LayersIcon } from "../../ui/nav-icons";
 import { Helptip } from "../../ui/misc";
@@ -27,6 +28,7 @@ const TABS = [
   { to: "/admin/audit", end: false, label: "Registro de auditoria", icon: IconListDetails },
   { to: "/admin/logs", end: false, label: "Logs", icon: IconTerminal2 },
   { to: "/admin/newsletter", end: false, label: "Newsletter", icon: IconMail },
+  { to: "/admin/cloudflare", end: false, label: "Cloudflare", icon: IconCloud },
 ] as const;
 
 function RangeControl() {
