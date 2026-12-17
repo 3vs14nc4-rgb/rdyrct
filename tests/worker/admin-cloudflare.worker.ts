@@ -19,7 +19,7 @@ describe("integração Cloudflare no admin", () => {
     const res = await get(await adminCookie());
     expect(res.status).toBe(200);
     const body = await jsonBody<{ version: string; bindings: unknown[] }>(res);
-    expect(body.version).toBe("1.0.3");
+    expect(body.version).toBe("1.0.4");
     expect(Array.isArray(body.bindings)).toBe(true);
     expect(body).not.toHaveProperty("cfApiToken");
     expect(JSON.stringify(body)).toContain("links.lacolmeia.com.br");

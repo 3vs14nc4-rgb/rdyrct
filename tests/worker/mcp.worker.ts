@@ -131,9 +131,13 @@ describe("remote MCP server (#139)", () => {
   beforeEach(applyTestMigrations);
   afterEach(reset);
 
-  it("401s with no Authorization header", async () => {
-    const res = await callMcp(undefined, { jsonrpc: "2.0", id: 1, method: "tools/list" });
+  it("401s with no Authorization header, in PT-BR and echoing the id", async () => {
+    const res = await callMcp(undefined, { jsonrpc: "2.0", id: 7, method: "tools/list" });
     expect(res.status).toBe(401);
+    expect(res.headers.get("www-authenticate")).toContain("oauth-protected-resource");
+    const body = await jsonBody<{ id: number; error: { message: string } }>(res);
+    expect(body.id).toBe(7);
+    expect(body.error.message).toContain("Você não entrou");
   });
 
   it("lists the connector tools", async () => {
@@ -169,7 +173,7 @@ describe("remote MCP server (#139)", () => {
     const appUrl = authEnv().APP_URL;
     expect(result.serverInfo).toMatchObject({
       name: "EliLink",
-      version: "1.0.3",
+      version: "1.0.4",
       title: "EliLink",
       websiteUrl: appUrl,
     });

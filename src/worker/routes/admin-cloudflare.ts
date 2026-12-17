@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { sql } from "drizzle-orm";
 import type { AppEnv, Env } from "../env";
+import { APP_VERSION } from "../../shared/version";
 
 /** Integração Cloudflare do admin: só leitura, credencial nunca sai daqui. */
 export const adminCloudflareRoutes = new Hono<AppEnv>();
@@ -117,7 +118,7 @@ adminCloudflareRoutes.get("/", async (c) => {
   return c.json({
     host: env.APP_HOST,
     appUrl: env.APP_URL,
-    version: "1.0.3",
+    version: APP_VERSION,
     bindings: [
       { nome: "Worker (EliLink)", ok: true, detalhe: env.APP_HOST },
       {

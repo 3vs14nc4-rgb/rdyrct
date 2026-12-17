@@ -15,6 +15,7 @@ import {
   type AssistantId,
 } from "./mcp-connect-wizard";
 import { McpKeySection } from "./mcp-key-section";
+import { IconPlugConnectedX } from "@tabler/icons-react";
 
 function useAssistant(): [AssistantId, (id: AssistantId) => void] {
   const [params, setParams] = useSearchParams();
@@ -62,12 +63,11 @@ function McpHero() {
         aria-hidden
         className="pointer-events-none absolute -top-32 -right-24 -z-10 size-[26rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--accent)_30%,transparent),color-mix(in_oklab,var(--accent)_8%,transparent)_60%,transparent)]"
       />
-      <h2 className="max-w-md text-xl font-semibold text-balance">
-        Use o EliLink pelo seu assistente de IA
+      <h2 className="truncate text-xl font-semibold whitespace-nowrap">
+        EliLink no seu assistente de IA
       </h2>
       <p className="mt-1.5 max-w-xl text-sm text-pretty text-muted">
-        Ele pode criar links, encontrá-los e ler os cliques deles. Entra como você, então alcança as
-        organizações das quais você faz parte e nada além disso.
+        Cria links, encontra e lê cliques. Entra como você: só as suas organizações.
       </p>
     </section>
   );
@@ -103,7 +103,7 @@ function ConnectedRow({ app, onDisconnect }: { app: ConnectedApp; onDisconnect: 
         aria-label={`Desconectar ${app.clientName}`}
         onClick={onDisconnect}
       >
-        Desconectar
+        <IconPlugConnectedX size={14} aria-hidden /> Desconectar
       </Button>
     </li>
   );

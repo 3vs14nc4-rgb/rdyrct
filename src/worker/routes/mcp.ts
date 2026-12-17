@@ -19,6 +19,7 @@ import { linkRoutes } from "./links";
 import { orgRoutes } from "./orgs";
 import { isValidHttpUrl } from "../util";
 import { jsonBodyLimit } from "../body-limit";
+import { APP_VERSION } from "../../shared/version";
 
 // The remote MCP server (#139): the chatbot-connector surface, separate from the browser-only
 // WebMCP tools in src/app/components/webmcp-*.tsx.
@@ -577,7 +578,7 @@ const SERVER_INSTRUCTIONS = [
 function serverInfo(env: Env): Implementation {
   return {
     name: "EliLink",
-    version: "1.0.3",
+    version: APP_VERSION,
     title: "EliLink",
     description:
       "Crie e mude links curtos, leia as estatísticas de cliques deles, confira os limites do plano, convide colegas de equipe e crie QR codes.",
@@ -858,20 +859,39 @@ mcpRoutes.all("/", async (c) => {
   const user = c.var.user;
   const authorization = c.req.header("authorization");
   if (!user || !authorization) {
-    // withSession already rejected the token; requireMcpAuth re-runs only to build the RFC 9728
-    // WWW-Authenticate challenge. Its handler firing would be a real bug: both verify the same token.
-    return requireMcpAuth(
+    // requireMcpAuth só monta o desafio RFC 9728; o corpo 401 da biblioteca é
+    // inglês com id null, então mantemos o cabeçalho e respondemos em PT-BR.
+    const challenge = await requireMcpAuth(
       getAuth(c.env),
       () => {
         throw createError({
           status: 401,
           message: "Você não entrou",
-          why: "Este endpoint aceita um token de acesso OAuth ou uma chave de API com escopo, não uma sessão do navegador.",
-          fix: "Conecte via OAuth a partir de um cliente MCP, ou envie Authorization: Bearer <chave de API> criada em Chaves de API.",
+          why: "Este endpoint aceita um token de acesso OAuth ou uma chave de API, não uma sessão do navegador.",
+          fix: "Conecte via OAuth a partir de um cliente MCP, ou envie Authorization: Bearer <chave de API> criada em API → Chaves de API.",
         });
       },
       { resource: mcpResource(c.env) },
-    )(c.req.raw);
+    )(c.req.raw.clone());
+    // SAFETY: corpo JSON-RPC já parseado; só o id é lido, e id ausente vira null.
+    const raw = (await c.req.raw
+      .clone()
+      .json()
+      .catch(() => null)) as { id?: JsonValue } | null;
+    const headers = new Headers(challenge.headers);
+    headers.set("content-type", "application/json");
+    return new Response(
+      JSON.stringify({
+        jsonrpc: "2.0",
+        error: {
+          code: -32000,
+          message:
+            "Você não entrou. Conecte via OAuth ou envie Authorization: Bearer <chave de API> criada em API → Chaves de API.",
+        },
+        id: raw?.id ?? null,
+      }),
+      { status: 401, headers },
+    );
   }
 
   // The MCP SDK (and the ajv and zod it brings) loads here, on the one route

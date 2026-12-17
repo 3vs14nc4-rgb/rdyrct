@@ -21,10 +21,10 @@ import { TableSkeleton } from "../ui/skeleton";
 import { useToast } from "../ui/toast";
 import { ConfirmDialog } from "../ui/confirm-dialog";
 import { relativeDate, shortDate } from "../lib/dates";
-import { ExternalLink, Plus, Trash2 } from "../ui/icons";
-import { ELILINK_SITE } from "@/shared/site";
+import { Plus, Trash2 } from "../ui/icons";
 import { cn } from "../ui/cn";
 import { McpTab } from "../components/mcp-tab";
+import { ApiDocsTab } from "../components/api-docs-tab";
 import { IconBook, IconKey, IconPlugConnected } from "@tabler/icons-react";
 import { CreateApiKeyDialog } from "../components/create-api-key-dialog";
 import { NoOrgState } from "../components/no-org";
@@ -204,15 +204,15 @@ function ApiKeysSection({ orgId, section }: { orgId: string; section: ApiKeysSta
 }
 
 /** API keys stay owner-only: minting a standing credential is the same trust as changing who has one (api-keys.ts). */
-type ApiTab = "keys" | "mcp";
+type ApiTab = "keys" | "mcp" | "docs";
 const TABS: { id: ApiTab; label: string; icon: typeof IconKey }[] = [
   { id: "keys", label: "Chaves de API", icon: IconKey },
   { id: "mcp", label: "MCP", icon: IconPlugConnected },
+  { id: "docs", label: "Documentação", icon: IconBook },
 ];
 
-const DOCS_URL = ELILINK_SITE ? "/docs" : "https://links.primire.com.br/docs";
-
-const tabFrom = (params: URLSearchParams): ApiTab => (params.get("tab") === "mcp" ? "mcp" : "keys");
+const tabFrom = (params: URLSearchParams): ApiTab =>
+  params.get("tab") === "mcp" ? "mcp" : params.get("tab") === "docs" ? "docs" : "keys";
 
 function useApiTab(): [ApiTab, (tab: ApiTab) => void] {
   const [params, setParams] = useSearchParams();
@@ -251,17 +251,6 @@ function ApiTabBar({ active, onChange }: { active: ApiTab; onChange: (tab: ApiTa
           <StableLabel>{tab.label}</StableLabel>
         </button>
       ))}
-      <a
-        href={DOCS_URL}
-        target="_blank"
-        rel="noreferrer"
-        className="inline-flex cursor-pointer items-center gap-1 pb-2.5 text-sm whitespace-nowrap text-muted outline-none focus-visible:text-text focus-visible:underline [@media(hover:hover)]:hover:text-text"
-      >
-        <IconBook size={15} aria-hidden />
-        Documentação
-        <ExternalLink size={13} aria-hidden />
-        <span className="sr-only">(abre em uma nova aba)</span>
-      </a>
       <TabUnderline bar={bar} />
     </nav>
   );
@@ -296,6 +285,8 @@ function ApiView({ orgId, isOwner }: { orgId: string; isOwner: boolean }) {
       <ApiTabBar active={tab} onChange={setTab} />
       {tab === "mcp" ? (
         <McpTab />
+      ) : tab === "docs" ? (
+        <ApiDocsTab />
       ) : isOwner ? (
         <ApiKeysSection orgId={orgId} section={section} />
       ) : (

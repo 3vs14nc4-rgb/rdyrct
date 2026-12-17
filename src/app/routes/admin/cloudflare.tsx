@@ -14,6 +14,7 @@ import { Helptip, LoadError } from "../../ui/misc";
 import { Skeleton } from "../../ui/skeleton";
 import { SectionHeading, StateLabel } from "./admin-kit";
 import { formatNumber } from "@/shared/format";
+import { lookup } from "@/shared/lookup";
 
 interface CloudflareStatus {
   host: string;
@@ -30,6 +31,22 @@ interface CloudflareStatus {
   lacolmeia: { hostname: string; status: string; steps: string[] };
   freeLimits: string;
 }
+
+const STATUS_PT = {
+  active: "ativo",
+  pending: "pendente",
+  initializing: "iniciando",
+  moved: "movido",
+  deleted: "apagado",
+  deactivated: "desativado",
+} as const;
+const statusPt = (s: string) => lookup(STATUS_PT, s) ?? s;
+const formatBytes = (n: number) =>
+  n >= 1e9
+    ? `${formatNumber(n / 1e9)} GB`
+    : n >= 1e6
+      ? `${formatNumber(n / 1e6)} MB`
+      : `${formatNumber(n / 1e3)} KB`;
 
 const statusQuery = queryOptions<CloudflareStatus>({
   queryKey: ["admin", "cloudflare"],
@@ -136,7 +153,8 @@ export function AdminCloudflarePage() {
               >
                 {data.zone ? (
                   <p className="text-sm">
-                    <strong>{data.zone.name}</strong> · {data.zone.status} · plano {data.zone.plan}
+                    <strong>{data.zone.name}</strong> · {statusPt(data.zone.status)} · plano{" "}
+                    {data.zone.plan}
                   </p>
                 ) : (
                   <p className="text-sm text-muted">Zona não lida — veja o aviso acima.</p>
@@ -174,7 +192,8 @@ export function AdminCloudflarePage() {
               >
                 {data.analytics ? (
                   <p className="text-sm">
-                    <strong>{formatNumber(data.analytics.requests24h)}</strong> pedidos em 24h
+                    <strong>{formatNumber(data.analytics.requests24h)}</strong> pedidos ·{" "}
+                    {formatBytes(data.analytics.bandwidth24h)} em 24h
                   </p>
                 ) : (
                   <p className="text-xs text-muted">{data.analyticsMotivo}</p>
@@ -190,7 +209,7 @@ export function AdminCloudflarePage() {
                           {d.hostname} · {d.org}
                         </span>
                         <StateLabel tone={d.status === "active" ? "ok" : "warn"}>
-                          {d.status}
+                          {statusPt(d.status)}
                         </StateLabel>
                       </li>
                     ))}
@@ -206,7 +225,7 @@ export function AdminCloudflarePage() {
                 helptip="Passo a passo pra ativar quando lacolmeia.com.br entrar na Cloudflare."
               >
                 <p className="text-sm">
-                  Estado: <strong>{data.lacolmeia.status}</strong>
+                  Estado: <strong>{statusPt(data.lacolmeia.status)}</strong>
                 </p>
                 <ol className="mt-2 flex list-decimal flex-col gap-1 pl-5 text-xs text-muted">
                   {data.lacolmeia.steps.map((s) => (

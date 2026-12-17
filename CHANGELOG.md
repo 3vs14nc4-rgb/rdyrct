@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.4 (2026-12-17)
+
+- Auditoria da integração: erro de acesso do MCP em português, com o id da chamada.
+- Documentação da API e do MCP dentro do painel (aba Documentação), sem link quebrado.
+- Aba Cloudflare com estados em português e tráfego com banda.
+- Versão numa fonte única (painel, MCP e Cloudflare iguais).
+
 ## 1.0.3 (2026-12-17)
 
 - Integração Cloudflare no admin: zona, DNS, Worker, D1, KV, filas e tráfego.
