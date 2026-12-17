@@ -329,6 +329,7 @@ async function kvSync(env: Env, db: DB, key: string): Promise<void> {
 }
 
 export async function deleteR2Prefix(env: Env, prefix: string): Promise<void> {
+  if (!env.MEDIA) return; // R2 optional in this fork
   for (;;) {
     const page = await env.MEDIA.list({ prefix, limit: R2_LIST_LIMIT });
     if (!page.objects.length) return;
@@ -441,6 +442,7 @@ export async function sweepOrphanQrLogos(env: Env): Promise<number> {
     if (key) referenced.add(key);
   }
 
+  if (!env.MEDIA) return 0; // R2 optional in this fork
   const cutoff = Date.now() - QR_LOGO_ORPHAN_GRACE_MS;
   let cursor: string | undefined;
   let deleted = 0;
